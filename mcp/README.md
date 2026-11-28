@@ -5,7 +5,7 @@ Dos servidores MCP locales (stdio), independientes entre sí:
 | Servidor | Datos | Uso |
 |---|---|---|
 | `setas_mcp.py` | Lee en vivo `knowledge_base/metadata/*.yaml` (especies, prioridad, inventario, sensores); solo la arquitectura de automatización y los SOPs están embebidos | Consultas estructuradas sobre cultivo, sin datos copiados que se desincronicen del KB |
-| `setas_bridge_mcp.py` | Lee `knowledge_base/`, `field-os-simulador/` y docs del repo **en vivo desde disco** — sin datos hardcodeados | Puente de lectura/escritura para que cualquier agente (Claude, ChatGPT, Codex, Antigravity) vea el estado actual del repo y coordine cambios (`CHANGELOG.md`, `FARM_BRAIN.md`) sin editar el filesystem a ciegas |
+| `setas_bridge_mcp.py` | Lee `knowledge_base/`, `field-os-simulador/` y docs del repo **en vivo desde disco** — sin datos hardcodeados | Puente de lectura para cualquier agente (Claude, ChatGPT, Codex, Antigravity); sus tools de propuesta escriben solo en `mcp/inbox/propuestas_kb.md`, nunca en el KB |
 
 Ambos pueden correr en paralelo — no comparten estado ni se importan entre sí.
 
@@ -14,7 +14,7 @@ Ambos pueden correr en paralelo — no comparten estado ni se importan entre sí
 | Archivo | Descripción |
 |---|---|
 | `setas_mcp.py` | Servidor MCP principal (FastMCP/Python) — lee `knowledge_base/metadata/` en vivo |
-| `setas_bridge_mcp.py` | Servidor puente (FastMCP/Python) — lectura/escritura en vivo sobre el repo |
+| `setas_bridge_mcp.py` | Servidor puente (FastMCP/Python) — lectura en vivo del repo + bandeja de propuestas |
 | `claude_desktop_config_snippet.json` | Snippet para `claude_desktop_config.json` (ambos servidores) |
 | `chatgpt_system_prompt.md` | System prompt para Custom GPT en OpenAI |
 
@@ -76,7 +76,7 @@ ChatGPT no soporta MCP nativo. La integración es vía **system prompt** (`chatg
 
 ## Tools disponibles — `setas_bridge_mcp.py`
 
-Todas las rutas son relativas a la raíz del repo. Las tools de lectura recorren el filesystem en cada llamada (sin caché ni datos embebidos); las de escritura solo pueden **agregar** contenido a `CHANGELOG.md` y `FARM_BRAIN.md` — nunca sobrescriben ni borran.
+Todas las rutas son relativas a la raíz del repo. Las tools de lectura recorren el filesystem en cada llamada (sin caché ni datos embebidos); las de propuesta solo agregan a `mcp/inbox/propuestas_kb.md`; incorporar una propuesta a `CHANGELOG.md` o `FARM_BRAIN.md` pasa por un PR revisado (`knowledge_base/AGENTS.md`).
 
 | Tool | Tipo | Descripción |
 |---|---|---|
@@ -86,8 +86,8 @@ Todas las rutas son relativas a la raíz del repo. Las tools de lectura recorren
 | `setas_bridge_search` | lectura | Busca texto literal en archivos bajo un directorio |
 | `setas_bridge_get_farm_brain` | lectura | Atajo: `knowledge_base/FARM_BRAIN.md` completo |
 | `setas_bridge_get_index` | lectura | Atajo: `knowledge_base/INDEX.yaml` completo |
-| `setas_bridge_append_changelog` | escritura | Agrega una entrada a `CHANGELOG.md` |
-| `setas_bridge_append_farm_brain_note` | escritura | Agrega una nota fechada a `FARM_BRAIN.md` |
+| `setas_bridge_append_changelog` | propuesta | Registra una entrada de CHANGELOG en `mcp/inbox/propuestas_kb.md` (no edita el KB) |
+| `setas_bridge_append_farm_brain_note` | propuesta | Registra una nota de estado en `mcp/inbox/propuestas_kb.md` (no edita el KB) |
 
 Archivos con credenciales (`gmail_credentials.json`, `gmail_token.json`, `firebase/` bajo `setas-os/`, cualquier ruta que contenga `secret`/`credentials`/`token.json`/`.env`) están bloqueados en ambas direcciones.
 
