@@ -3,7 +3,7 @@ title: Pasteurización de Sustratos
 document_id: DOC-0011
 category: substrates
 load_priority: selective
-last_reviewed: 2026-06-29
+last_reviewed: 2026-11-28
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -91,15 +91,15 @@ Pasteurización a 75–82°C por 1–2 horas es suficiente para paja de trigo y 
 ### Hidratación Previa
 - Paja seca contiene ~10–12% humedad.
 - Objetivo final: 65–70% FC.
-- Relación agua:paja seca ≈ 3:1 en peso para alcanzar FC.
+- Agua a agregar ≈ 1,5 L por kg de paja tal como llega (12 % de humedad) para llegar a 65 %; ver la fórmula. (Corregido el 2026-11-28: decía «agua:paja seca ≈ 3:1», que lleva la mezcla a ~75–78 % de humedad, la zona bacteriana según `substrate_library.md`.)
 
 ### Fórmula para Calcular Agua a Agregar
 ```
-Agua a agregar (L) = Peso seco sustrato (kg) × (FC objetivo - Humedad inicial) / (1 - FC objetivo)
+Agua a agregar (L) = Peso del sustrato tal como llega (kg) × (FC objetivo - Humedad inicial) / (1 - FC objetivo)
 ```
 Para paja con 12% humedad inicial → objetivo 65% FC:
 ```
-Agua = 1 kg × (0.65 - 0.12) / (1 - 0.65) = 1 kg × 0.53/0.35 = 1.51 L/kg paja seca
+Agua = 1 kg × (0.65 - 0.12) / (1 - 0.65) = 1 kg × 0.53/0.35 = 1.51 L por kg de paja tal como llega (12 % de humedad)
 ```
 
 # Best Practices

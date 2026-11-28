@@ -75,9 +75,9 @@ Gaitán-Hernández et al. (2014) demostraron que la interacción entre la cepa d
 
 ## Límites de Altitud Andina y Adaptación de Recintos (Holgado-Rojas et al. 2019 — paper_025; ARK-010, ARK-011)
 
-Holgado-Rojas et al. (2019) evaluaron el cultivo de shiitake en zonas de alta altitud en la región de Cusco (Perú), hasta 3.300 m s.n.m.:
+Holgado-Rojas et al. (2019) evaluaron el cultivo artesanal de shiitake en tres comunidades de Cusco (Perú): Harin (~2.929 m), San Nicolás de Bari (~3.405 m) y Huayllay (~3.665 m):
 
-- **Límites térmicos:** La producción fue viable en pisos andinos medios, pero fracasó en el piso más alto debido a temperaturas nocturnas extremas (<5 °C prolongadas) y oscilaciones térmicas diurnas no amortiguadas.
+- **Límites térmicos:** *L. edodes* fructificó en San Nicolás de Bari y Harin (EB ≈51,3 % y 40,6 %; ciclos ≈135 y 155 d) y no fructificó en Huayllay, el sitio más alto, frío y variable. La fuente no aísla causalmente la altitud ni la temperatura, y no reporta un umbral nocturno: el fracaso en Huayllay es una señal de frontera, no un límite térmico cuantificado (`09_research/p0_full_pdf_reprocessing_2026-08-13.md`, paper_025). Corregido el 2026-11-28 (corrección verificable): la versión anterior decía «hasta 3.300 m» y atribuía el fracaso a noches <5 °C prolongadas.
 - **Lección para Tenjo (2.600 m):** Tenjo presenta temperaturas medias compatibles con cepas medias/frías, pero la variabilidad nocturna exige aislamiento térmico en el recinto y calefacción modulada para evitar estancamiento del micelio.
 - **Separación modular de fases:** El estudio demostró la viabilidad de adaptar recintos existentes mediante cerramientos plásticos independientes para incubación seca y fructificación húmeda, principio reflejado en el diseño de Tenjo.
 
@@ -202,9 +202,9 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 # References
 
 - Chang, S.-T., & Miles, P. G. (2004). *Mushrooms: Cultivation, Nutritional Value, Medicinal Effect, and Environmental Impact* (2nd ed.), cap. 13, pp. 249–267; especialmente pp. 264–266 (PDF pp. 289–291).
-- Gaitán-Hernández, R., Cortés-Pérez, L. A., & Mata, G. (2014). Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by using supplemented spawn. *Annals of Forest Science*, 71(8), 917–927. [paper_023]
-- Holgado-Rojas, M. E., et al. (2019). Cultivo del hongo comestible *Lentinula edodes* (Shiitake) en zonas altoandinas de la región de Cusco. *Cantua*, 15, 45–54. [paper_025]
-- Rocha, F. (2025). Shiitake production on synthetic logs: Induction techniques, block geometry, and rehydration dynamics. *Journal of Applied Mycology and Biotechnology*, 14(1), 102–115. [paper_022]
+- Gaitán-Hernández, R., Cortés & Mata, G. (2014). Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by use of supplemented spawn. *Brazilian Journal of Microbiology*, 45(2), 467–474. https://doi.org/10.1590/S1517-83822014000200013 [paper_023]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Annals of Forest Science* 71(8)) no corresponde al DOI registrado.
+- Holgado-Rojas, M. E., et al. (2019). Cultivo de *Pleurotus* sp. y *Lentinula edodes* bajo condiciones artesanales en comunidades campesinas de la Región Cusco / Perú. *Ecología Aplicada*, 18(2). https://doi.org/10.21704/rea.v18i2.1331 [paper_025]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Cantua* 15) no corresponde al DOI registrado.
+- Rocha et al. (2025). Impact of substrate amount and fruiting induction methods in *Lentinula edodes* cultivation. *Horticulturae*, 11(8), 915. https://doi.org/10.3390/horticulturae11080915 [paper_022]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Journal of Applied Mycology and Biotechnology* 14(1)) no corresponde al DOI registrado.
 - Rodríguez Valencia, N., & Jaramillo López, C. (2005). *Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera*. Cenicafé/FNC. [paper_006]
 - Shi, M., Sun, X., Ma, X., Li, X., Cao, J., Qi, W. y Wang, H. (2026). Physics-guided machine learning for predicting the internal temperature of mushroom bags. *Agriculture*, 16(13), 1454. https://doi.org/10.3390/agriculture16131454 [paper_026]. Corregida el 2026-11-19 (DEC-026, corrección verificable): la cita anterior a *Computers and Electronics in Agriculture* 218, 108722 corresponde a otro artículo (Crossref).
 - Stamets, P. (2000). *Growing Gourmet and Medicinal Mushrooms*. Ten Speed Press.

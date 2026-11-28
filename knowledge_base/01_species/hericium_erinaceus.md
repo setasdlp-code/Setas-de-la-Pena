@@ -254,7 +254,7 @@ Solo después de obtener un primer ciclo estable. Comparar bandas definidas por 
 - ¿Qué vida útil real se alcanza a 4–5°C con el empaque y transporte disponibles?
 - ¿Qué requisitos vigentes de INVIMA aplican a producto fresco, polvo, extracto y claims?
 
-- Atila, F. (2019). Cultivation of *Hericium erinaceus* and *Lentinula edodes* on agro-industrial wastes and effect of environmental factors on yield and morphology. *Scientia Horticulturae*, 254, 185–194. [paper_024]
+- Atila, F. (2019). The use of phenolic-rich agricultural wastes for *Hericium erinaceus* and *Lentinula edodes* cultivation. *Ege Üniversitesi Ziraat Fakültesi Dergisi*, 56. https://doi.org/10.20289/zfdergi.528957 [paper_024]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Scientia Horticulturae* 254) no corresponde al DOI registrado.
 - Friedman, M. (2015). Chemistry, Nutrition, and Health-Promoting Properties of *Hericium erinaceus*. *Journal of Agricultural and Food Chemistry*, 63(32), 7108–7123. https://doi.org/10.1021/acs.jafc.5b02914
 - Mori, K. et al. (2009). Improving effects of Yamabushitake on mild cognitive impairment: a double-blind placebo-controlled clinical trial. *Phytotherapy Research*, 23(3), 367–372. https://doi.org/10.1002/ptr.2634
 - Tabi, A. N. M. et al. (2021). The effect of different fruiting temperatures on the yield and nutritional parameters of some wild and hybrid *Hericium* isolates. *Scientia Horticulturae*, 280, 109915. https://doi.org/10.1016/j.scienta.2021.109915
