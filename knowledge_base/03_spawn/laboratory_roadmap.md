@@ -3,8 +3,9 @@ title: Laboratory Roadmap — Strategic Evolution of Laboratory Capability
 category: spawn
 document_id: LAB-ROADMAP-001
 load_priority: always
-last_reviewed: 2026-06-30
-status: strategic
+last_reviewed: 2026-11-28
+status: active
+status_note: "strategic"
 authority: architectural
 version: 1.0
 ---
@@ -58,7 +59,7 @@ Laboratory competency is therefore Priority 1 for long-term operational independ
 
 ## 4. Why the Project Starts With a Still Air Box (SAB)
 
-The Still Air Box is the optimal starting point for several reasons:
+The Still Air Box is the recommended starting point for several reasons:
 
 ### Economic
 - SAB construction: <$50 USD in materials

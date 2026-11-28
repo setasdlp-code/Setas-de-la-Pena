@@ -5,6 +5,7 @@ category: project
 load_priority: on_request
 last_reviewed: 2026-09-03
 confidence: high
+status: active
 ---
 
 # Análisis de Completitud: Compilación de Adecuación de Espacios para Cultivos de Setas

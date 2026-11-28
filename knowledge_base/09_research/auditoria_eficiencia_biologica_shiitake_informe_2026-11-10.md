@@ -4,7 +4,8 @@ document_id: RES-SHI-EB-20261110
 category: research
 load_priority: on_request
 last_reviewed: 2026-11-10
-status: pending_source_verification
+status: draft
+status_note: "pending_source_verification"
 authority: advisory_research
 confidence: low
 primary_sources:

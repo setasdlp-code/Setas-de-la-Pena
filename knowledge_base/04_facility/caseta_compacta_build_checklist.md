@@ -5,7 +5,8 @@ category: facility
 load_priority: selective
 last_reviewed: 2026-11-27
 confidence: LOW
-status: construcción reportada por propietario — aislamiento ejecutado; calificación térmica pendiente
+status: active
+status_note: "construcción reportada por propietario — aislamiento ejecutado; calificación térmica pendiente"
 primary_sources:
   - Sesión de diseño con Sebastián, 2026-08-29
   - Declaración del propietario, 2026-11-27 (aislamiento ejecutado y comportamiento diurno)

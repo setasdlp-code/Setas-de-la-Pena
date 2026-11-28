@@ -17,6 +17,7 @@ related_documents:
   - ../06_operations/operational_commissioning.md
   - ../06_operations/quality_control.md
   - ../09_research/commissioning_validation_research.md
+status: active
 ---
 
 # Executive Summary

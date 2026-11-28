@@ -15,6 +15,7 @@ related_documents:
   - ../09_research/literature_audit_2026-07-23.md
   - pleurotus_ostreatus.md
   - ../02_substrates/substrate_library.md
+status: active
 ---
 
 # Executive Summary

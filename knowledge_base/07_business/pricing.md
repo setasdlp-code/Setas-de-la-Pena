@@ -12,6 +12,7 @@ related_documents:
   - economics.md
   - colombian_market.md
   - ../06_operations/quality_control.md
+status: active
 ---
 
 # Estado

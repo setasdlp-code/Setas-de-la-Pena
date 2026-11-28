@@ -2,7 +2,8 @@
 title: P0 reprocessed sources — canonical ID reconciliation
 document_id: DOC-0071
 category: research
-status: verified_source_reconciliation
+status: active
+status_note: "verified_source_reconciliation"
 load_priority: on_request
 last_reviewed: 2026-08-13
 ---

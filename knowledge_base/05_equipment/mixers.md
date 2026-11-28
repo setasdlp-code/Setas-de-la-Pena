@@ -3,7 +3,7 @@ title: Mezcladores y Equipos de Preparación de Sustrato
 document_id: DOC-0029
 category: equipment
 load_priority: selective
-last_reviewed: 2026-06-29
+last_reviewed: 2026-11-28
 confidence: medium
 primary_sources:
   - Internal records
@@ -12,6 +12,7 @@ related_documents:
   - ../02_substrates/pasteurization.md
   - ../02_substrates/sterilization.md
   - ../04_facility/workflow.md
+status: active
 ---
 
 # Executive Summary
@@ -62,7 +63,7 @@ Los equipos de preparación de sustrato determinan la velocidad y consistencia d
 
 ### Prensa de Bloques
 
-La prensa de bloques garantiza densidad uniforme de cada bloque de sustrato — crítico para:
+La prensa de bloques busca una densidad uniforme de cada bloque de sustrato — crítico para:
 - Consistencia de colonización.
 - Peso estándar por bloque.
 - Menor número de espacios de aire internos (sitios de contaminación).

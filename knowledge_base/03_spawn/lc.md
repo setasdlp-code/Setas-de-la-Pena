@@ -13,6 +13,7 @@ related_documents:
   - grain_spawn.md
   - culture_storage.md
   - laboratory_roadmap.md
+status: active
 ---
 
 # Architectural Context

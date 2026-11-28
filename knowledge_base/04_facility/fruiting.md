@@ -16,6 +16,7 @@ related_documents:
   - ../01_species/lentinula_edodes.md
   - ../06_operations/quality_control.md
   - ../09_research/clima_iluminacion_cloudlab_844_2026-11-26.md
+status: active
 ---
 
 # Executive Summary

@@ -1,7 +1,8 @@
 ---
 title: Shiitake — comercialización, procesamiento, textura y sabor
 category: research
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 species: Lentinula edodes
 scope: [market, postharvest, drying, rehydration, powder, fermentation, flavor, texture, regulation]

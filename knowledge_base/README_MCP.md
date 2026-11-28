@@ -4,6 +4,7 @@ document_id: DOC-0052
 category: project
 load_priority: always
 last_reviewed: 2026-07-24
+status: active
 ---
 
 # README_MCP — Instrucciones de Recuperación para Modelos de Lenguaje

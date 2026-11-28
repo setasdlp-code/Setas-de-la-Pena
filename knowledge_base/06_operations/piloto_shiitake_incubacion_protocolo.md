@@ -16,6 +16,7 @@ related_documents:
   - ../CURRENT_OPERATIONS.md
   - shiitake_microlote_pellets_sop_v1.md
   - ../DECISIONS.md
+status: draft
 ---
 
 # Alcance y estado

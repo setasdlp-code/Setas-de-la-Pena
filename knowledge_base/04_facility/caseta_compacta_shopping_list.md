@@ -5,7 +5,8 @@ category: facility
 load_priority: selective
 last_reviewed: 2026-08-29
 confidence: MEDIUM
-status: draft — cantidades estimadas de diseño, no cotizadas en firme salvo donde se indica
+status: active
+status_note: "draft — cantidades estimadas de diseño, no cotizadas en firme salvo donde se indica"
 primary_sources:
   - caseta_compacta_build_checklist.md (DOC-0103)
   - caseta_compacta_structural_handoff.md (DOC-0104)

@@ -3,7 +3,7 @@ title: Biblioteca de Sustratos
 document_id: DOC-0013
 category: substrates
 load_priority: selective
-last_reviewed: 2026-11-08
+last_reviewed: 2026-11-28
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -22,6 +22,7 @@ related_documents:
   - ../01_species/pleurotus_djamor.md
   - ../09_research/active_research_knowledge.md
   - shiitake_pellets_microlote_receta_v1.md
+status: active
 ---
 
 # Executive Summary
@@ -90,7 +91,7 @@ Fuente: `09_research/corroboracion_2026-10/djamor_ganoderma_kpi.md` (snippets, s
 | Pulpa de café (en mezcla, ≤15%) | ? | ? | ★★ | ★★ | ★★ |
 | Aserrín de tallo de café | ? | ? | ★★ | ? | ★★ |
 
-★★★★★ = Óptimo / ★★★ = Adecuado / ★ = No recomendado / ? = sin dato para esa especie
+★★★★★ = Calificación máxima en la fuente / ★★★ = Adecuado / ★ = No recomendado / ? = sin dato para esa especie
 
 **Nota (sustratos de café):** las calificaciones provienen de una sola fuente colombiana (paper_006, Cenicafé 2005) para *L. edodes* y *G. lucidum*, en clima más cálido que Tenjo. No hay datos para Pleurotus/Hericium sobre café en esa fuente. Borra sola BE shiitake ~16,9%; aserrín de tallo ~17,1% — usar siempre en mezcla formulada, no puros.
 

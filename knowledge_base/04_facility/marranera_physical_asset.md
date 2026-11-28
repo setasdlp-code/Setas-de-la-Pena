@@ -5,6 +5,7 @@ category: facility
 load_priority: selective
 last_reviewed: 2026-09-03
 confidence: high
+status: active
 ---
 
 # ASSET: MARRANERA — CENTRO DE CULTIVO SETAS DE LA PEÑA

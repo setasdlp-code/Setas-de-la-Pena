@@ -11,6 +11,7 @@ related_documents:
   - ../07_business/suppliers.md
   - ../09_research/incubation_module_engineering_review_2026-08-05.md
   - ../FARM_BRAIN.md
+status: active
 ---
 
 # Executive Summary

@@ -1,7 +1,8 @@
 ---
 title: "Shiitake: propiedades medicinales y nivel real de evidencia"
 category: research
-status: "PENDIENTE DE VALIDACIÓN"
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 date: 2026-08-16
 species: "Lentinula edodes"

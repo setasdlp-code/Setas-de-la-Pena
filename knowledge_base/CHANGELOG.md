@@ -5,6 +5,7 @@ category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
 last_reviewed: 2026-11-19
+status: active
 ---
 
 # CHANGELOG
@@ -23,6 +24,14 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-11-28
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | Auditoría DOC-0151 (`09_research/auditoria_kb_y_vacios_2026-11-28.md`). Correcciones editoriales: 45 rutas de `related_documents` pasan a ser relativas al documento; eliminadas dos referencias a archivos inexistentes (`block1_energy_edge_ai_2026.md`); corregidos dos enlaces mal anidados y cinco enlaces del cuerpo de `08_brand/design-system-documentation.md`; nota de fuente faltante en la tabla de respiración poscosecha de `deep_research_synthesis_2026.md`. |
+| [KB] | Investigación consultiva DOC-0151 sobre ALT04, ALT07, CQ01 y CQ04; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
+| [KB] | Correcciones de DOC-0151 §A2.6 y §A2.8: `status` añadido a 75 documentos y normalizado en 34 con el valor ya curado en `INDEX.yaml` (texto libre conservado en `status_note`); 15 reemplazos de redacción «óptimo/garantiza» en 10 documentos sin cambiar valores. Corregido el diagnóstico de `smoke_runtime.py` (fallo de entorno, no del repo). |
 
 ### 2026-11-20
 

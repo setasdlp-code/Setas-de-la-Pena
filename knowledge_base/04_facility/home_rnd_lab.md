@@ -17,6 +17,7 @@ related_documents:
   - ../05_equipment/martha.md
   - ../05_equipment/environmental_control.md
   - ../DECISIONS.md
+status: active
 ---
 
 # Executive Summary

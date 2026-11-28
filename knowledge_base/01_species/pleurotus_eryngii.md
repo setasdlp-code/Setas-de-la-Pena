@@ -12,9 +12,10 @@ primary_sources:
 related_documents:
   - pleurotus_ostreatus.md
   - pleurotus_djamor.md
-  - 02_substrates/substrate_library.md
-  - 02_substrates/sterilization.md
-  - 04_facility/fruiting.md
+  - ../02_substrates/substrate_library.md
+  - ../02_substrates/sterilization.md
+  - ../04_facility/fruiting.md
+status: active
 ---
 
 # Executive Summary
