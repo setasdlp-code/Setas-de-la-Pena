@@ -1,5 +1,16 @@
-# Reglas de Firestore: se prueban en cada cambio y se despliegan al entrar a main.
+# Reglas de Firestore: se prueban en cada cambio; el despliegue es MANUAL.
 #
+# Desplegar: Actions → Firestore rules → Run workflow, rama main, y escribir
+# "desplegar" en la confirmación. Un push a main que cambie las reglas deja un
+# aviso de despliegue pendiente en el resumen, para que la deriva siga visible.
+#
+# Por qué manual (2026-11-28): desplegar al fusionar publicó las reglas que exigen
+# usuarios/{uid} con esa colección vacía, y todas las cuentas se quedaron sin
+# acceso a los datos durante más de un día. Un cambio de reglas puede necesitar
+# un paso previo en datos (crear documentos, asignar claims) que CI no puede
+# verificar; quien despliega tiene que haberlo hecho antes.
+#
+# Historia anterior:
 # Existe porque la deriva ya ocurrió: producción estuvo corriendo reglas que no
 # eran las del repositorio — le faltaban el endurecimiento de `public_lotes`
 # (c542a97) y las reglas del cuaderno de campo (#251) — porque nada ataba un
@@ -23,6 +34,11 @@ on:
       - 'field-os-simulador/setas-os/tests/rules/**'
       - '.github/workflows/firestore-rules.yml'
   workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Escribe "desplegar" para publicar las reglas en sdlp-os. Antes: ¿el cambio necesita datos previos (p. ej. usuarios/{uid})?'
+        required: true
+        default: ''
 
 defaults:
   run:
@@ -49,10 +65,31 @@ jobs:
       - name: Reglas del cuaderno de campo
         run: npm run test:rules:field
 
+  # Un push a main ya no despliega: deja el aviso de que las reglas de main y
+  # las de producción pueden diferir hasta que alguien despliegue a mano.
+  pending:
+    name: Avisar despliegue pendiente
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::warning title=Reglas de Firestore sin desplegar::Las reglas cambiaron en main y NO se desplegaron. Despliega a mano: Actions → Firestore rules → Run workflow (main, confirmar = desplegar)."
+          {
+            echo "### Reglas de Firestore pendientes de desplegar"
+            echo ""
+            echo "Este commit cambió las reglas en \`main\`. Producción sigue con las anteriores"
+            echo "hasta que alguien las despliegue a mano:"
+            echo ""
+            echo "1. Si el cambio necesita datos previos (por ejemplo, documentos \`usuarios/{uid}\`), créalos primero."
+            echo "2. Actions → **Firestore rules** → **Run workflow**, rama \`main\`, confirmación \`desplegar\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Desplegar reglas a sdlp-os
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Solo a mano, desde main y con la confirmación escrita.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmar == 'desplegar'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,9 +97,8 @@ jobs:
         with:
           node-version: 22
       # El despliegue sólo ocurre si existe la credencial. Sin ella el job avisa
-      # en el resumen en vez de fallar: un push a main no debería romperse por
-      # una credencial ausente, pero tampoco debe pasar en silencio dejando
-      # producción con reglas viejas, que es exactamente lo que ya pasó.
+      # en el resumen en vez de fallar, con el comando para desplegar desde una
+      # máquina con sesión de Firebase.
       - name: Comprobar credencial
         id: cred
         env:
