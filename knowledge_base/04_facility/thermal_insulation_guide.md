@@ -13,8 +13,8 @@ related_documents:
   - master_blueprint.md
   - fruiting.md
   - incubation.md
-  - 05_equipment/environmental_control.md
-  - 07_business/economics.md
+  - ../05_equipment/environmental_control.md
+  - ../07_business/economics.md
 ---
 
 # Executive Summary

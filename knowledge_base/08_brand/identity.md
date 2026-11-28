@@ -12,7 +12,7 @@ primary_sources:
 related_documents:
   - illustration_style.md
   - packaging.md
-  - 07_business/colombian_market.md
+  - ../07_business/colombian_market.md
 ---
 
 # Executive Summary

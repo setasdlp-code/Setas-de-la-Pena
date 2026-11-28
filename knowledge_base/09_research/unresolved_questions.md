@@ -298,3 +298,11 @@ Verificación 2026-11-17 (CQ01–CQ07): dos búsquedas independientes confirman 
 - Siguen requiriendo acuerdo con comprador o validación local: unidad de muestreo y n por cosecha, longitud de pie, clases y umbral de Grade A.
 
 Para cerrar la verificación hay que permitir esos hosts en la red de la sesión y leer los textos primarios.
+
+## Evidencia consultiva añadida — 2026-11-28
+
+`09_research/auditoria_kb_y_vacios_2026-11-28.md` (DOC-0151) aporta evidencia a ALT04, ALT07, CQ01 y CQ04 sin cerrarlas:
+
+- **ALT04:** serie de laboratorio Tier 1 (Jomura et al. 2020, roble + salvado, 25 °C, placa): 73 → 520 → 550 (día 29) → 72 mg CO₂ kg⁻¹ h⁻¹ (día 49); ≈ 1,5 W/kg seco en el pico por cálculo con RQ = 1. Prior para dimensionar el ensayo M4, no parámetro de control.
+- **ALT07:** a 2.600 m la pO₂ es ≈ 15,5 kPa (−27 %); el CO₂ medido dentro de bolsas de shiitake (3,8–6,0 %) indica que el intercambio del filtro domina sobre la altitud. Propuesta: bajar a prioridad Media y resolver con CO₂/O₂ de cabeza de bolsa en el lote 1.
+- **CQ01/CQ04:** confirmado que UNECE FFV-24 es solo *Agaricus*; existe la norma china NY/T 1061-2006 para shiitake fresco y seco (grados extra/primera/segunda; calibres S/M/L por diámetro; apertura 开伞度 en escala 0–10). Tablas numéricas pendientes de lectura del PDF oficial.

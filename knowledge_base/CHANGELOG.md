@@ -24,6 +24,13 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-11-28
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | Auditoría DOC-0151 (`09_research/auditoria_kb_y_vacios_2026-11-28.md`). Correcciones editoriales: 45 rutas de `related_documents` pasan a ser relativas al documento; eliminadas dos referencias a archivos inexistentes (`block1_energy_edge_ai_2026.md`); corregidos dos enlaces mal anidados y cinco enlaces del cuerpo de `08_brand/design-system-documentation.md`; nota de fuente faltante en la tabla de respiración poscosecha de `deep_research_synthesis_2026.md`. |
+| [KB] | Investigación consultiva DOC-0151 sobre ALT04, ALT07, CQ01 y CQ04; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
+
 ### 2026-11-20
 
 | Tipo | Descripción |

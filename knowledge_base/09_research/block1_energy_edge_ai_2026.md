@@ -11,8 +11,6 @@ related_documents:
   - deep_research_synthesis_2026.md
   - literature_database.md
   - ../04_facility/fruiting.md
-  - ../04_facility/ventilation.md
-  - ../05_equipment/esp32_firmware.md
 ---
 
 # Deep Research Bloque 1: Climatización Andina, FAE Entálpico y Edge AI

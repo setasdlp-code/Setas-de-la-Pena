@@ -13,8 +13,8 @@ primary_sources:
   - Piepenbring 2015 (APS Press — book_005, nomenclatura)
 related_documents:
   - hericium_erinaceus.md
-  - 02_substrates/substrate_library.md
-  - 07_business/economics.md
+  - ../02_substrates/substrate_library.md
+  - ../07_business/economics.md
 ---
 
 # Executive Summary

@@ -14,8 +14,8 @@ related_documents:
   - agar.md
   - lc.md
   - culture_storage.md
-  - batch_tracking.md
-  - 02_substrates/sterilization.md
+  - ../06_operations/batch_tracking.md
+  - ../02_substrates/sterilization.md
   - laboratory_roadmap.md
   - ../09_research/active_research_knowledge.md
 ---

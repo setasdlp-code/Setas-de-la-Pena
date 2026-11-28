@@ -13,9 +13,9 @@ primary_sources:
 related_documents:
   - production_schedule.md
   - quality_control.md
-  - LESSONS_LEARNED.md
-  - DECISIONS.md
-  - 04_facility/workflow.md
+  - ../LESSONS_LEARNED.md
+  - ../DECISIONS.md
+  - ../04_facility/workflow.md
   - ../09_research/active_research_knowledge.md
   - shiitake_microlote_pellets_sop_v1.md
   - ../02_substrates/shiitake_pellets_microlote_receta_v1.md

@@ -14,7 +14,7 @@ related_documents:
   - pasteurization.md
   - sterilization.md
   - substrate_library.md
-  - 06_operations/quality_control.md
+  - ../06_operations/quality_control.md
 ---
 
 # Executive Summary

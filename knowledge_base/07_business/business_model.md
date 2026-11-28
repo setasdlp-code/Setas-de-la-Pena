@@ -14,7 +14,7 @@ related_documents:
   - economics.md
   - pricing.md
   - suppliers.md
-  - 06_operations/production_schedule.md
+  - ../06_operations/production_schedule.md
 ---
 
 > **Estado 2026-11-09:** las secciones 5 (Fase 1–2) y 6 (unit economics) y el KPI de precio fueron construidos sobre *P. djamor* / *P. ostreatus*, retirados del programa activo (DEC-013: *Lentinula edodes* como especie de arranque; ver `economics.md` y `pricing.md`). Se conservan solo como historial y **no deben usarse**. Rigen DEC-020 (margen mínimo 40 % sobre precio neto, solo fresco) y DEC-022 (sin formatos transformados; deshidratado entero condicionado). Los precios de Fase 3 abajo son referencias de mercado fuera de programa, no objetivos. Los precios vigentes son benchmarks de mercado en `09_research/intake/precios_competitivos_shiitake_melena_2026-11-09.md`, no precios aprobados.

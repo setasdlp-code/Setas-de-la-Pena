@@ -11,8 +11,8 @@ primary_sources:
 related_documents:
   - batch_tracking.md
   - quality_control.md
-  - 04_facility/workflow.md
-  - 07_business/economics.md
+  - ../04_facility/workflow.md
+  - ../07_business/economics.md
 ---
 
 # Architectural Context

@@ -17,7 +17,7 @@ related_documents:
   - business_model.md
   - pricing.md
   - suppliers.md
-  - 06_operations/quality_control.md
+  - ../06_operations/quality_control.md
 ---
 
 # Executive Summary

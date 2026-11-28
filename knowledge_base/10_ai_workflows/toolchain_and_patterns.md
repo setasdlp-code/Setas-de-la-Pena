@@ -9,8 +9,8 @@ primary_sources:
   - CLAUDE.md
   - Experiencia operativa del proyecto
 related_documents:
-  - 00_project/AI_AGENT_PROTOCOL.md
-  - 00_project/REPOSITORY_MAP.md
+  - ../00_project/AI_AGENT_PROTOCOL.md
+  - ../00_project/REPOSITORY_MAP.md
 ---
 
 # Executive Summary

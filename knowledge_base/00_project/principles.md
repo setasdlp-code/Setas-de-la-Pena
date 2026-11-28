@@ -11,7 +11,7 @@ primary_sources:
   - Cotter 2014
 related_documents:
   - mission.md
-  - 06_operations/quality_control.md
+  - ../06_operations/quality_control.md
 ---
 
 # Executive Summary

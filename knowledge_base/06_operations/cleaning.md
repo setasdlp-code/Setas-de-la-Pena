@@ -11,8 +11,8 @@ primary_sources:
   - Internal protocols
 related_documents:
   - quality_control.md
-  - 02_substrates/contamination.md
-  - 04_facility/fruiting.md
+  - ../02_substrates/contamination.md
+  - ../04_facility/fruiting.md
 ---
 
 # Architectural Context

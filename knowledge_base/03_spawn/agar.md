@@ -12,7 +12,7 @@ related_documents:
   - grain_spawn.md
   - lc.md
   - culture_storage.md
-  - 04_facility/laboratory.md
+  - ../04_facility/laboratory.md
   - laboratory_roadmap.md
 ---
 

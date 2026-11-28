@@ -10,8 +10,8 @@ primary_sources:
 related_documents:
   - identity.md
   - illustration_style.md
-  - 06_operations/quality_control.md
-  - 07_business/pricing.md
+  - ../06_operations/quality_control.md
+  - ../07_business/pricing.md
 ---
 
 # Executive Summary

@@ -272,3 +272,7 @@ Ver `09_research/jerky_setas_procesamiento_2026-11-05.md` (DOC-0138): síntesis 
 ## Investigación consultiva — tendencias de cultivo de shiitake, 2026-11-08
 
 Ver `09_research/tendencias_cultivo_shiitake_2026-11-08.md` (DOC-0144): diez hallazgos verificados por votación adversarial y siete afirmaciones refutadas sobre sustratos, C:N, luz, cepas, *Trichoderma* y tratamiento térmico. Fuentes R1–R12 (identificadores locales): artículos revisados por pares de 2015–2025 (Tier 1, mayormente estudio único), una propuesta SARE en curso y un registro EAFIT de 2007. Novedad para la KB: la luz azul tenue como variable de ciclo y pardeamiento (SH16). No promueve parámetros a SOP.
+
+## Auditoría de la KB e investigación de vacíos, 2026-11-28
+
+Ver `09_research/auditoria_kb_y_vacios_2026-11-28.md` (DOC-0151). Parte A: auditoría estructural (enlaces, frontmatter, vigencia y redacción) con correcciones editoriales aplicadas. Parte B: ALT04 (respiración de sustrato de *L. edodes*), ALT07 (pO₂ a 2.600 m) y normas de grado de shiitake (CQ01/CQ04). Fuentes S1–S10, identificadores locales: dos artículos Tier 1 leídos completos (PLOS ONE 2020; Mycobiology 2012), uno poscosecha 2026, normas UNECE FFV-24 y NY/T 1061-2006 (esta por OCR parcial) y fuentes unverified marcadas. No promueve parámetros a SOP.

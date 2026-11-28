@@ -19,16 +19,16 @@ primary_sources:
   - "knowledge_base/09_research/intake/shiitake_colombia_market_study_2026-08-16.md"
   - "knowledge_base/09_research/intake/colombia_commercial_viability_top_three_mushroom_species_2026-08-17.md"
 related_documents:
-  - "knowledge_base/07_business/pricing.md"
-  - "knowledge_base/07_business/economics.md"
-  - "knowledge_base/07_business/colombian_market.md"
-  - "knowledge_base/07_business/regulatory_framework.md"
-  - "knowledge_base/09_research/colombia_mushroom_market_synthesis_2026-11-03.md"
-  - "docs/research/precios-setas-colombia-2026-11.md"
-  - "knowledge_base/DECISIONS.md (DEC-020, DEC-022)"
-  - "knowledge_base/09_research/intake/shiitake_commercialization_processing_texture_flavor_2026-08-16.md"
-  - "knowledge_base/01_species/lentinula_edodes.md"
-  - "knowledge_base/01_species/hericium_erinaceus.md"
+  - "../../07_business/pricing.md"
+  - "../../07_business/economics.md"
+  - "../../07_business/colombian_market.md"
+  - "../../07_business/regulatory_framework.md"
+  - "../colombia_mushroom_market_synthesis_2026-11-03.md"
+  - "../../../docs/research/precios-setas-colombia-2026-11.md"
+  - "../../DECISIONS.md"  # DEC-020, DEC-022
+  - "shiitake_commercialization_processing_texture_flavor_2026-08-16.md"
+  - "../../01_species/lentinula_edodes.md"
+  - "../../01_species/hericium_erinaceus.md"
 ---
 
 # Precios competitivos: shiitake y melena de león

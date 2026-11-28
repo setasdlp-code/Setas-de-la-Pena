@@ -11,7 +11,7 @@ primary_sources:
   - MCP Setas knowledge base
 related_documents:
   - principles.md
-  - 01_species/pleurotus_djamor.md
+  - ../01_species/pleurotus_djamor.md
 ---
 
 # Executive Summary
