@@ -13,9 +13,7 @@ const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
       for (const slug of ['shiitake', 'melena-de-leon', 'eryngii']) {
         await page.goto(`${base}/especies/${slug}`, { waitUntil: 'networkidle' });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `${slug}: horizontal overflow at ${width}`);
-        // The lámina and its notes precede the section index visually, so the
-        // index stays after them in the DOM (focus follows reading order) and
-        // a skip link is the first stop after «Imprimir ficha».
+        // A keyboard shortcut after print moves focus to the shared reading index.
         await page.locator('#print-editorial').focus();
         await page.keyboard.press('Tab');
         const skip = await page.evaluate(() => {
@@ -37,6 +35,16 @@ const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
           assert.ok(geometry.target >= geometry.toc - 1, `${slug}: ${href} is not covered by sticky navigation at ${width}`);
           assert.ok(geometry.target < 900, `${slug}: ${href} is visible after navigation at ${width}`);
         }
+        await page.locator('.editorial-toc a[href="#preguntas"]').click();
+        await page.waitForFunction(() => document.querySelector('.editorial-toc a[aria-current="location"]')?.hash === '#preguntas');
+        await page.locator('.sheet-guide a[href="#receta"]').click();
+        assert.equal(new URL(page.url()).hash, '#receta');
+        assert.ok(await page.locator('#receta .editorial-recipe-entry').isVisible());
+        await page.goto(`${base}/especies/${slug}#historia`);
+        await page.waitForFunction(() => document.querySelector('#historia').open);
+        await page.locator('#historia summary').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#historia').evaluate(el => el.open), false);
         await page.evaluate(() => scrollTo(0, 2500));
         const toc = await page.locator('.editorial-toc').boundingBox();
         assert.ok(toc.y >= 0 && toc.y <= 12, `${slug}: section navigation remains available while reading`);

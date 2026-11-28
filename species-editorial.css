@@ -327,12 +327,6 @@ html:has(.editorial-page) { scroll-behavior:smooth }
 .editorial-page .species-sheet .nutrition-section td, .editorial-page .species-sheet .nutrition-section th:last-child { text-align:right;white-space:nowrap;padding-left:20px;font-variant-numeric:tabular-nums }
 .editorial-page .species-sheet .nutrition-context h3 { margin-bottom:20px }
 .editorial-page .species-sheet .nutrition-context p { font-size:15px }
-.editorial-page .species-sheet .questions-section .section-heading { margin-bottom:24px }
-.editorial-page .species-sheet .questions-section details { margin-top:0 }
-.editorial-page .species-sheet .question-links { display:grid }
-.editorial-page .species-sheet .question-links a { display:flex;justify-content:space-between;align-items:center;gap:24px;min-height:44px;padding-block:17px;border-bottom:1px solid var(--line);text-decoration:none;line-height:1.45 }
-.editorial-page .species-sheet .question-links a:first-child { border-top:1px solid var(--line) }
-.editorial-page .species-sheet .question-links a:hover { text-decoration:underline }
 @media(max-width:720px) {
   .editorial-page .species-sheet .cooking-changes, .editorial-page .species-sheet .nutrition-layout { grid-template-columns:1fr;gap:24px }
   .editorial-page .species-sheet .nutrition-section th, .editorial-page .species-sheet .nutrition-section td { padding-block:12px }
@@ -342,3 +336,43 @@ html:has(.editorial-page) { scroll-behavior:smooth }
   .editorial-page .species-sheet .cooking-changes article { margin-bottom:16px;break-inside:avoid }
   .editorial-page .species-sheet .nutrition-section table { margin-bottom:20px;break-inside:avoid }
 }
+
+/* A compact index stays in reach from the plate to the references. */
+@media screen {
+  .editorial-page .species-sheet .reading-index {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    overflow: visible;
+    padding-inline: 0;
+  }
+  .editorial-page .species-sheet .reading-index a {
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 2px;
+    font-size: clamp(13px, 2vw, 16px);
+    text-decoration: none;
+  }
+  .editorial-page .species-sheet .reading-index a:hover,
+  .editorial-page .species-sheet .reading-index a[aria-current] {
+    background: var(--surface);
+    box-shadow: inset 0 -3px var(--moss);
+  }
+  .editorial-page .species-sheet .reading-index a:focus-visible { outline-offset: -3px; }
+}
+.editorial-page .species-sheet .guide-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 24px 40px;
+  margin-top: 28px;
+}
+.editorial-page .species-sheet .guide-columns h3 {
+  padding-top: 14px;
+  border-top: 2px solid var(--moss);
+  font-size: 24px;
+}
+.editorial-page .guide-columns ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.editorial-page .guide-columns a { display: flex; align-items: center; min-height: 44px; font-size: 16px; }
+.editorial-page .species-sheet .species-story { padding-block: 0; }
+.editorial-page .species-sheet details summary h3 { margin: 0; }
+@media print { .editorial-page .sheet-guide { display: none; } }

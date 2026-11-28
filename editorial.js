@@ -25,6 +25,32 @@
     if (hint) hint.hidden = false;
   });
 
+  // Mark the section at the reading edge, including when arriving by a shared link.
+  const index = page.querySelector('.editorial-toc');
+  const chapters = [...index.querySelectorAll('a')].map(link => ({
+    link,
+    section: document.getElementById(link.hash.slice(1))
+  }));
+  let scheduled = false;
+  const updateChapter = () => {
+    scheduled = false;
+    const edge = Math.max(index.offsetHeight, parseFloat(getComputedStyle(chapters[0].section).scrollMarginTop)) + 1;
+    for (const { link, section } of chapters) {
+      const bounds = section.getBoundingClientRect();
+      if (bounds.top <= edge && bounds.bottom > edge) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  };
+  const scheduleChapter = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(updateChapter);
+  };
+  window.addEventListener('scroll', scheduleChapter, { passive: true });
+  window.addEventListener('resize', scheduleChapter);
+  page.addEventListener('toggle', scheduleChapter, true);
+  scheduleChapter();
+
   // Citations and older shared fragments also reach text inside closed details.
   const revealFragment = (fragment, scroll = false) => {
     let id;
