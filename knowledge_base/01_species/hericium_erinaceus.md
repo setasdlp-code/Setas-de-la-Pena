@@ -3,7 +3,7 @@ title: Hericium erinaceus — Lion's Mane / Melena de León
 document_id: DOC-0006
 category: species
 load_priority: selective
-last_reviewed: 2026-11-06
+last_reviewed: 2026-11-28
 confidence: medium
 primary_sources:
   - Friedman 2015 (paper_003)
@@ -184,7 +184,7 @@ Sin cambio en la app por baja confianza: CO₂ (1.000), BE, ciclo.
 
 > **PENDIENTE DE VERIFICAR CONTRA PDF — dos citas sospechosas.**
 > 1. «Tabi et al. 2021» (*Sci. Hortic.* 280:109915, DOI 10.1016/j.scienta.2021.109915): en los resultados de búsqueda los autores del artículo parecen ser **Atila, Tüzel, Pekşen, Cano & Fernández**, no Tabi. Se conserva el texto original de esta ficha hasta confirmar contra el PDF.
-> 2. «Atila 2019 — paper_024, *Sci. Hortic.* 254:185–194»: el investigador **no encontró** un artículo con ese título en esa revista; lo más cercano es Atila (2019), «The use of phenolic-rich agricultural wastes for *H. erinaceus* and *L. edodes* cultivation» (revista turca, vol. 56), cuyo resumen no menciona CO₂ <1.200 ppm / 18 ± 2 °C / 85–90 % HR. Candidatos al origen real: Atila 2018, *Sci. Hortic.* 238:246–254; Atila 2019, *Sci. Hortic.* 258. Hasta comprobarlo, los valores de la sección «Región de Referencia Ambiental Experimental» no deben usarse como fuente.
+> 2. ~~«Atila 2019 — paper_024, *Sci. Hortic.* 254:185–194»~~ **Resuelto el 2026-11-28.** La revista y el título estaban mal: paper_024 es Atila (2019), «The use of phenolic-rich agricultural wastes for *H. erinaceus* and *L. edodes* cultivation», *Ege Üniversitesi Ziraat Fakültesi Dergisi* 56, DOI 10.20289/zfdergi.528957 (`09_research/p0_reprocessed_sources_2026-08-13.md`; referencia corregida abajo). El resumen no menciona las condiciones ambientales, pero el texto completo sí: 18 ± 2 °C, 85–90 % HR, CO₂ <1.200 ppm y 1.000 lux durante 8 h/día para *H. erinaceus* (`09_research/p0_full_pdf_reprocessing_2026-08-13.md`, paper_024). La sección «Región de Referencia Ambiental Experimental» puede citarse como condición de estudio; no es un óptimo causal ni una alarma.
 
 # Aplicación en Tenjo
 

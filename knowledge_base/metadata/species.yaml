@@ -1,6 +1,6 @@
 # Metadata — Especies Cultivadas
 # Setas de la Peña
-# Última actualización: 2026-10-03
+# Última actualización: 2026-11-28
 #
 # TEMPERATURA DE AIRE vs TEMPERATURA DE NÚCLEO
 # ---------------------------------------------
@@ -57,11 +57,14 @@ species:
     humidity_percent: null
     fruiting_co2_ppm_max: null
     fae_per_hour: null
-    substrate_primary: masters_mix
+    # 2026-11-28: era masters_mix; la ficha toma aserrín de madera dura + salvado
+    # como referencia principal (`Sustratos candidatos`). Master's Mix queda como alternativa.
+    substrate_primary: supplemented_sawdust
+    substrate_alternatives: [masters_mix]
     substrate_incompatible: []
     be_range_percent: null
     cycle_days: null
-    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). Región experimental <1200 ppm (Atila 2019); no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
+    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). CO₂ <1200 ppm, 18 ± 2 °C y 85–90 % HR son condiciones de estudio de Atila 2019 (paper_024, verificadas en p0_full_pdf_reprocessing_2026-08-13.md), no una alarma ni un umbral universal; no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
 
   - id: lentinula_edodes
     common_name: Shiitake
