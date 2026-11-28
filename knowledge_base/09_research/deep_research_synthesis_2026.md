@@ -14,6 +14,7 @@ related_documents:
   - ../01_species/pleurotus_djamor.md
   - ../02_substrates/substrate_library.md
   - ../04_facility/fruiting.md
+status: active
 ---
 
 # Síntesis de Investigación Profunda y Frontera Biotecnológica (2026)

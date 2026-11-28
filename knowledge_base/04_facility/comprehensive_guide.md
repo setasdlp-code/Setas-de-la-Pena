@@ -3,8 +3,9 @@ title: Adecuación de Espacios para Cultivos de Setas — Guía Completa
 document_id: DOC-0121
 category: facility
 load_priority: selective
-last_reviewed: 2026-09-03
+last_reviewed: 2026-11-28
 confidence: high
+status: active
 ---
 
 # Adecuación de Espacios para Cultivos de Setas
@@ -322,7 +323,7 @@ Ejemplo: 10 kg de paja seca → 15.1 L de agua
 
 **Parámetros por Especie:**
 
-| Especie | T° Óptima | Duración | HR Ambiente |
+| Especie | T° de referencia | Duración | HR Ambiente |
 |---------|-----------|----------|-------------|
 | P. djamor | 24–28°C | 10–18 días | 70% (en bolsa) |
 | P. ostreatus | 20–24°C | 10–18 días | 70% (en bolsa) |
@@ -549,7 +550,7 @@ Para presupuesto muy limitado, un SAB optimizado (caja cerrada con puertos later
 
 - Mantener T° constante — fluctuaciones >3°C ralentizan colonización
 - No apilar bolsas muy juntas — calor metabólico crea puntos calientes
-- Separar físicamente bloques de especies con T° óptima diferente
+- Separar físicamente bloques de especies con bandas de temperatura diferentes
 - No abrir bolsas durante incubación (rompe hermetismo)
 - Medir el centro de bloques testigo: el aire puede estar en rango mientras el sustrato se sobrecalienta
 

@@ -30,6 +30,7 @@ related_documents:
   - microclima_operacion_remota_2026-11-04/informe.md
   - ../04_facility/marranera_medium_scale_design_basis.md
   - genetica_sustratos_shiitake_2026-11-04/bibliografia.md
+status: active
 ---
 
 # Executive Summary

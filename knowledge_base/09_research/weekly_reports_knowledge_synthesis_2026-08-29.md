@@ -3,7 +3,8 @@ title: Síntesis de conocimiento procedente de informes semanales
 document_id: DOC-0109
 category: research
 load_priority: selective
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 owner: Setas de la Peña
 last_reviewed: 2026-08-29

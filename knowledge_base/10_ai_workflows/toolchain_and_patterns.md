@@ -11,6 +11,7 @@ primary_sources:
 related_documents:
   - ../00_project/AI_AGENT_PROTOCOL.md
   - ../00_project/REPOSITORY_MAP.md
+status: active
 ---
 
 # Executive Summary

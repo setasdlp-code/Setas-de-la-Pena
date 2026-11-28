@@ -18,6 +18,7 @@ related_documents:
   - ../DECISIONS.md
   - shiitake_microlote_pellets_sop_v1.md
   - ../02_substrates/shiitake_pellets_microlote_receta_v1.md
+status: active
 ---
 
 # Architectural Context

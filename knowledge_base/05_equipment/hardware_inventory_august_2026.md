@@ -12,6 +12,7 @@ related_documents:
   - autoclaves.md
   - ../CURRENT_OPERATIONS.md
   - ../04_facility/master_blueprint.md
+status: active
 ---
 
 # Inventario Técnico de Hardware, Sensores y Materiales (BOM)

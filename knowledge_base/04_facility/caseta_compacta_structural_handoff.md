@@ -5,7 +5,8 @@ category: facility
 load_priority: selective
 last_reviewed: 2026-08-29
 confidence: MEDIUM
-status: aprobado por ingeniero estructural 2026-08-29 — pass/fail confirmado, cifras específicas pendientes
+status: active
+status_note: "aprobado por ingeniero estructural 2026-08-29 — pass/fail confirmado, cifras específicas pendientes"
 primary_sources:
   - caseta_compacta_build_checklist.md (DOC-0103)
   - home_rnd_lab.md (DOC-0020)

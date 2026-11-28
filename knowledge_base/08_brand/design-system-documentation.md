@@ -5,6 +5,7 @@ category: brand
 load_priority: selective
 last_reviewed: 2026-09-05
 confidence: high
+status: active
 ---
 
 # Setas de la Peña — Design System Documentation (FOS Core + FOS Editorial)

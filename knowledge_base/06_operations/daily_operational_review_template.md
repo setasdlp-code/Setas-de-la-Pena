@@ -3,7 +3,8 @@ title: Daily Operational Review Template
 document_id: TMP-001
 category: operations
 version: 1.0
-status: operational_template
+status: active
+status_note: "operational_template"
 authority: operations
 load_priority: selective
 owner: Setas de la Peña

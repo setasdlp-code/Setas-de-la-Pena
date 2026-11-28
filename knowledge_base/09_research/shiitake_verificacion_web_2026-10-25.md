@@ -3,7 +3,8 @@ title: Verificación Web de Hechos de Shiitake para el Piloto con Cepa No Identi
 document_id: DOC-0124
 category: research
 load_priority: on_request
-status: PENDIENTE DE VALIDACIÓN
+status: draft
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: low
 primary_sources: []
 related_documents:

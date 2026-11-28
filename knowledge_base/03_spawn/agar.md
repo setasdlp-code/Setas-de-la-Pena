@@ -14,6 +14,7 @@ related_documents:
   - culture_storage.md
   - ../04_facility/laboratory.md
   - laboratory_roadmap.md
+status: active
 ---
 
 # Architectural Context

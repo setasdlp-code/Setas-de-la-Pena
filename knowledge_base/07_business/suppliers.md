@@ -19,6 +19,7 @@ related_documents:
   - ../09_research/incubation_module_engineering_review_2026-08-05.md
   - ../09_research/auditoria_seleccion_inoculo_shiitake_2026-11-03.md
   - ../10_ai_workflows/OAP-0001-modular-incubation-validation.md
+status: active
 ---
 
 # Estado

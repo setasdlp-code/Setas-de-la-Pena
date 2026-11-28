@@ -21,6 +21,7 @@ related_documents:
   - ../09_research/active_research_knowledge.md
   - ../09_research/high_altitude_microclimate_shiitake_hericium_2026-08-05.md
   - ../09_research/unresolved_questions.md
+status: active
 ---
 
 # Executive Summary

@@ -5,6 +5,7 @@ category: meta
 load_priority: always
 last_updated: 2026-11-11
 last_reviewed: 2026-11-03
+status: active
 ---
 
 # CURRENT_OPERATIONS

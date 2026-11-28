@@ -19,6 +19,7 @@ related_documents:
   - home_rnd_lab.md
   - ../05_equipment/environmental_control.md
   - ../09_research/incubation_module_engineering_review_2026-08-05.md
+status: active
 ---
 
 # Executive Summary

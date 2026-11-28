@@ -3,7 +3,8 @@ title: Briefing de literatura — 2026-08-14
 document_id: DOC-0098
 category: research
 load_priority: on_request
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 primary_sources:
   - paper_019

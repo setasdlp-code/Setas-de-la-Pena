@@ -13,6 +13,7 @@ related_documents:
   - quality_control.md
   - ../02_substrates/contamination.md
   - ../04_facility/fruiting.md
+status: active
 ---
 
 # Architectural Context

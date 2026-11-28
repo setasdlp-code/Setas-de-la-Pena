@@ -15,6 +15,7 @@ related_documents:
   - hericium_erinaceus.md
   - ../02_substrates/substrate_library.md
   - ../07_business/economics.md
+status: active
 ---
 
 # Executive Summary

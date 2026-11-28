@@ -13,6 +13,7 @@ related_documents:
   - ../04_facility/fruiting.md
   - ../04_facility/home_rnd_lab.md
   - ../CURRENT_OPERATIONS.md
+status: active
 ---
 
 # Executive Summary

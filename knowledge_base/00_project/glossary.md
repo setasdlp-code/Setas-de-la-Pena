@@ -12,6 +12,7 @@ primary_sources:
 related_documents:
   - principles.md
   - ../01_species/pleurotus_djamor.md
+status: active
 ---
 
 # Executive Summary

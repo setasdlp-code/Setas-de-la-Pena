@@ -4,6 +4,7 @@ document_id: DOC-0050
 last_reviewed: 2026-07-24
 category: meta
 load_priority: selective
+status: active
 ---
 
 # LESSONS_LEARNED

@@ -2,7 +2,8 @@
 title: Environmental Control for Mushroom Morphology and Quality — Evidence Map
 document_id: RESEARCH-ENV-MORPH-2026-08-28
 category: research
-status: research_intake
+status: active
+status_note: "research_intake"
 authority: advisory_research
 load_priority: selective
 owner: Setas de la Peña

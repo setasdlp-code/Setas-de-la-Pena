@@ -3,7 +3,8 @@ title: "Precios competitivos de shiitake y melena de león (fresco, deshidratado
 document_id: PENDIENTE
 category: research
 load_priority: on_request
-status: "PENDIENTE DE VALIDACIÓN"
+status: draft
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: low
 date: 2026-11-09
 geography:

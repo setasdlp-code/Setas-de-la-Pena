@@ -2,7 +2,8 @@
 title: "Culinary and medicinal mushrooms in Colombia — research synthesis"
 document_id: DOC-0132
 category: research
-status: consultative_research
+status: active
+status_note: "consultative_research"
 authority: advisory_research
 load_priority: on_request
 owner: Setas de la Peña

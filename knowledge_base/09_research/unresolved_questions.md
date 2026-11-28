@@ -26,6 +26,7 @@ related_documents:
   - colombia_mushroom_market_synthesis_2026-11-03.md
   - factibilidad_shiitake_tenjo_evaluacion_2026-11-03.md
   - genetica_sustratos_shiitake_2026-11-04/informe.md
+status: active
 ---
 
 # Executive Summary

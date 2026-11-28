@@ -12,6 +12,7 @@ primary_sources:
 related_documents:
   - mission.md
   - ../06_operations/quality_control.md
+status: active
 ---
 
 # Executive Summary

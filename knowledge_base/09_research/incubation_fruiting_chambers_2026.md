@@ -21,6 +21,7 @@ related_documents:
   - ../05_equipment/environmental_control.md
   - research_summaries.md
   - literature_database.md
+status: active
 ---
 
 # Resumen ejecutivo

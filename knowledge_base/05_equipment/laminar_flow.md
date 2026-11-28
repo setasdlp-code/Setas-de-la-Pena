@@ -12,6 +12,7 @@ related_documents:
   - autoclaves.md
   - ../04_facility/laboratory.md
   - ../03_spawn/agar.md
+status: active
 ---
 
 # Executive Summary

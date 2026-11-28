@@ -17,6 +17,7 @@ related_documents:
   - ../09_research/high_altitude_microclimate_shiitake_hericium_2026-08-05.md
   - lentinula_edodes.md
   - ../04_facility/incubation.md
+status: active
 ---
 
 # Executive Summary

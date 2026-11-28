@@ -18,6 +18,7 @@ related_documents:
   - pricing.md
   - suppliers.md
   - ../06_operations/quality_control.md
+status: active
 ---
 
 # Executive Summary

@@ -13,6 +13,7 @@ related_documents:
   - suppliers.md
   - ../06_operations/production_schedule.md
   - ../06_operations/quality_control.md
+status: active
 ---
 
 # Estado

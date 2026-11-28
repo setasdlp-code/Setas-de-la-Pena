@@ -12,6 +12,7 @@ related_documents:
   - illustration_style.md
   - ../06_operations/quality_control.md
   - ../07_business/pricing.md
+status: active
 ---
 
 # Executive Summary

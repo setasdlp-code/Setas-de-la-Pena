@@ -2,7 +2,8 @@
 title: P0 full-PDF literature reprocessing — 2026-08-13
 document_id: DOC-0072
 category: research
-status: full_source_reprocessing
+status: active
+status_note: "full_source_reprocessing"
 load_priority: high
 last_reviewed: 2026-08-13
 confidence: high
