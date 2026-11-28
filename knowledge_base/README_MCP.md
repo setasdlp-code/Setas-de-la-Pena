@@ -3,7 +3,7 @@ title: README_MCP — Instrucciones de Recuperación para Modelos de Lenguaje
 document_id: DOC-0052
 category: project
 load_priority: always
-last_reviewed: 2026-07-24
+last_reviewed: 2026-11-28
 ---
 
 # README_MCP — Instrucciones de Recuperación para Modelos de Lenguaje
@@ -15,7 +15,7 @@ last_reviewed: 2026-07-24
 
 ## Regla Principal
 
-**Carga siempre `FARM_BRAIN.md` primero.** Contiene el estado operacional actual, restricciones críticas, bottlenecks y prioridades. Si la pregunta se puede responder con el Farm Brain, no cargues archivos adicionales.
+**Carga primero [`AGENTS.md`](./AGENTS.md)** (contrato de agentes del KB, DEC-026) y luego solo los documentos que la pregunta necesita, usando `INDEX.yaml` para ubicarlos. `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md` sirven para preguntas sobre **qué está pasando ahora**; no establecen qué es correcto ni requerido. Cuando dos documentos discrepan, manda `SETAS_DE_LA_PENA_CANON.md` §14 — este archivo no define precedencia (DEC-028).
 
 ---
 
@@ -23,9 +23,9 @@ last_reviewed: 2026-07-24
 
 ### ALWAYS LOAD
 ```
-knowledge_base/FARM_BRAIN.md
+knowledge_base/AGENTS.md
 ```
-Snapshot operacional: instalación actual, hardware, especies, restricciones críticas, bottlenecks, roadmap.
+Reglas de carga, evidencia y autoridad de edición. Para estado operacional actual, añadir `CURRENT_OPERATIONS.md` (y `FARM_BRAIN.md` para prioridades y restricciones) solo si la pregunta es sobre el estado presente.
 
 ---
 
@@ -58,15 +58,11 @@ No cargar por defecto — solo si el usuario pregunta explícitamente sobre esto
 
 ## Reglas de Uso
 
-**1. Farm Brain first.**
-Antes de buscar en documentos específicos, verifica si el Farm Brain ya responde la pregunta. La mayoría de preguntas operacionales cotidianas están ahí.
+**1. Estado actual ≠ norma.**
+`CURRENT_OPERATIONS.md` y `FARM_BRAIN.md` responden qué está pasando ahora. Qué parámetro, procedimiento o decisión rige lo establecen `DECISIONS.md` y los documentos canónicos (`01_species/`–`05_equipment/`, SOPs en `06_operations/`).
 
-**2. Prefiere documentos operacionales sobre investigación.**
-Para decisiones de cultivo, el orden de autoridad es:
-1. `FARM_BRAIN.md` (decisiones ya tomadas, estado actual)
-2. `01_species/`, `02_substrates/`, `05_equipment/` (protocolos operacionales)
-3. `09_research/` (justificación científica, solo si se necesita)
-4. `references/bibliography.md` (citas formales, solo si se piden)
+**2. Precedencia.**
+La precedencia está definida únicamente en `SETAS_DE_LA_PENA_CANON.md` §14 (autoridad normativa y estado operacional son ejes distintos). Para decisiones de cultivo, consulta `09_research/` solo como justificación y `references/bibliography.md` solo para citas formales.
 
 **3. No repitas contenido entre archivos.**
 Si `01_species/lentinula_edodes.md` referencia `02_substrates/substrate_library.md`, no cargues ambos completos — carga el más relevante para la pregunta.
@@ -76,7 +72,8 @@ Si `01_species/lentinula_edodes.md` referencia `02_substrates/substrate_library.
 
 **5. Cita siempre la fuente y nivel de confianza.**
 Al dar información técnica, indica de dónde viene:
-- `[FARM_BRAIN]` — decisión operacional tomada
+- `[DECISIONS.md DEC-###]` — decisión vigente
+- `[CURRENT_OPERATIONS]` / `[FARM_BRAIN]` — estado operacional actual
 - `[01_species/lentinula_edodes.md]` — evidencia curada para la especie prioritaria
 - `[book_007, capítulo 13]` — respaldo bibliográfico; no equivale a setpoint aprobado
 - `[estimado, ★★★☆☆]` — dato no verificado en campo
@@ -116,9 +113,13 @@ Estas restricciones aplican en TODOS los documentos y respuestas:
 
 ```
 knowledge_base/
-├── FARM_BRAIN.md          ← CARGAR SIEMPRE
+├── AGENTS.md              ← CARGAR SIEMPRE (contrato de agentes)
+├── SETAS_DE_LA_PENA_CANON.md  ← precedencia (§14)
+├── DECISIONS.md           ← decisiones vigentes
+├── CURRENT_OPERATIONS.md  ← estado operacional actual
+├── FARM_BRAIN.md          ← prioridades y restricciones actuales
 ├── README_MCP.md          ← Este archivo
-├── 00_project/            mission, principles, glossary, current_state
+├── 00_project/            mission, principles, glossary, estándares
 ├── 01_species/            djamor, erinaceus, ostreatus, edodes, lucidum
 ├── 02_substrates/         substrate_library, pasteurization, sterilization,
 │                          supplementation, contamination
@@ -140,4 +141,4 @@ knowledge_base/
 
 ---
 
-*Este archivo no se actualiza frecuentemente — es la arquitectura de la knowledge base, no el estado operacional. Para estado operacional, ver `FARM_BRAIN.md`.*
+*Este archivo no se actualiza frecuentemente — es la arquitectura de la knowledge base, no el estado operacional. Para estado operacional, ver `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md`.*

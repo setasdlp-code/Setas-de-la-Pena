@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-28
 ---
 
 # DECISIONS
@@ -933,6 +933,40 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si las entradas `PENDING REVIEW` se acumulan más de 30 días sin curar, o si un campo curado contradice al documento de origen en una auditoría, se reevalúa mover ese campo a frontmatter.
 
 **Documentos afectados:** `INDEX.yaml`, `00_project/INDEX_GENERATION_SPEC.md`, `../scripts/generate_index.py`, `../scripts/quality/run.sh`, `../scripts/quality/check_generate_index.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-028 — CANON v1.5: umbrales de éxito pendientes, estado dinámico según §14.2 y README_MCP sin precedencia propia
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** La auditoría del KB del 2026-11-28 (`../docs/audits/kb_audit_2026-11-28.md`) encontró tres contradicciones de gobierno:
+- CANON §13 fijaba EB ≥80 %, contaminación ≤10 % y grado A ≥80 %, pero `06_operations/quality_control.md` y `metadata/kpis.yaml` los declaran pendientes hasta tener evidencia piloto. Además, ningún dato de shiitake del KB alcanza EB 80 % (T2 57,6 %; Holgado 40–51 %).
+- CANON §10 guardaba el estado dinámico «exclusivamente» en `FARM_BRAIN.md`, omitiendo `CURRENT_OPERATIONS.md`, que §14.2 pone primero.
+- `README_MCP.md`, el documento que se sirve a los clientes MCP, ordenaba «cargar siempre FARM_BRAIN primero y no cargar más» y definía su propio orden de autoridad, con FARM_BRAIN en primer lugar. Eso contradice §14.2–14.3, que dicen que el estado operacional nunca prevalece sobre lo normativo y que ningún otro documento puede reformular la precedencia, y contradice el contrato de agentes de DEC-026.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Mantener los valores de §13 y aprobar los umbrales en quality_control | Metas visibles desde ya | Fija umbrales biológicos sin datos locales; EB ≥80 % no tiene respaldo para shiitake |
+| §13 remite al estado pendiente de quality_control/kpis.yaml; §10 remite a §14.2; README_MCP remite a AGENTS.md y CANON §14 | Una sola fuente por dato y sin precedencia paralela | §13 deja de mostrar cifras objetivo hasta que haya piloto |
+
+**Decisión:**
+- CANON §13: los umbrales de EB, contaminación y grado A pasan a «Pending — approved after local pilot evidence». Rige el estado de `quality_control.md` y `kpis.yaml`. Las métricas no biológicas (uptime de sensores, trazabilidad, FAE, crecimiento de conocimiento) no cambian.
+- CANON §10: el estado dinámico vive en los documentos de Estado Operacional de §14.2.
+- `README_MCP.md`: la regla de carga es `AGENTS.md` y luego lo que la pregunta necesite; se retira su lista de autoridad y remite a CANON §14.
+- CANON pasa a v1.5.
+
+**Lo que esta decisión no cambia:** el orden de §14.1/§14.2, ningún parámetro biológico ni ninguna consigna de la app.
+
+**Justificación:** CANON §14.3 (fuente única de precedencia), AGENTS.md «Evidence and authority» y CANON §18 (sin umbrales sin evidencia).
+
+**Criterio de revisión:** cuando existan al menos dos ciclos piloto trazables de shiitake, aprobar los umbrales de §13 en `quality_control.md` mediante una nueva DEC. Revisión junto con el CANON el 2026-12-29.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `README_MCP.md`, `CHANGELOG.md`.
 
 ---
 
