@@ -1,7 +1,8 @@
 ---
 title: "Reporte externo — Selección de pellets y sustratos de madera para shiitake en Colombia (2026-10-28)"
 category: research
-status: PENDIENTE DE VALIDACIÓN
+status: draft
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: low
 date: 2026-10-28
 last_reviewed: 2026-10-31

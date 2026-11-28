@@ -3,7 +3,8 @@ title: Mapa de fuentes multiespecie — ingreso 2026-08-03
 document_id: DOC-0108
 category: research
 load_priority: on_request
-status: proposed
+status: active
+status_note: "proposed"
 confidence: medium
 last_reviewed: 2026-08-06
 primary_sources:

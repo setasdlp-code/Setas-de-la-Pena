@@ -14,6 +14,7 @@ related_documents:
   - grain_spawn.md
   - culture_storage.md
   - laboratory_roadmap.md
+status: active
 ---
 
 # Architectural Context
@@ -83,7 +84,7 @@ Archived Culture (Historical or alternative strains, preserved for future use)
 ```
 1. Prepare agar slant in test tube with screw cap (slanted tube allows large surface area for growth).
 2. Sterilize at 121°C, 20 minutes; cool completely.
-3. Inoculate with clean mycelium using sterile loop; incubate at species-optimal temperature until full colonization.
+3. Inoculate with clean mycelium using sterile loop; incubate within the species' documented incubation band until full colonization.
 4. Once colonized, cover agar surface with sterile mineral oil (approximately 1 cm layer) to create anaerobic conditions.
 5. Seal screw cap; refrigerate at 4°C.
 6. Lifespan: 12–24 months; check annually for contamination or desiccation.

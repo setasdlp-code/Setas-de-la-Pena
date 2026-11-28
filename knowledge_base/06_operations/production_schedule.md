@@ -3,7 +3,7 @@ title: Cronograma de Producción
 document_id: DOC-0032
 category: operations
 load_priority: selective
-last_reviewed: 2026-07-14
+last_reviewed: 2026-11-28
 confidence: medium
 primary_sources:
   - Internal planning
@@ -11,8 +11,9 @@ primary_sources:
 related_documents:
   - batch_tracking.md
   - quality_control.md
-  - 04_facility/workflow.md
-  - 07_business/economics.md
+  - ../04_facility/workflow.md
+  - ../07_business/economics.md
+status: active
 ---
 
 # Architectural Context
@@ -94,7 +95,7 @@ Adjustments to production cadence are made based on these measurements and docum
 
 Base seca, ciclo total. Etiquetar como «referencia de literatura, no medido en la finca». Los umbrales de 1.ª cosecha son juicio del investigador (aprox. 55–65 % del total en Pleurotus, 40–50 % en shiitake/Hericium). El escalar actual de la app (40/55/70) pinta como «alerta» una Ganoderma sana (~12 %) y como «óptimo» algo que Ganoderma nunca alcanza.
 
-| Especie | Alerta (<) | Meta | Óptimo (≥) | 1.ª cosecha alerta / meta | Confianza |
+| Especie | Alerta (<) | Meta | Alto (≥) | 1.ª cosecha alerta / meta | Confianza |
 |---|---|---|---|---|---|
 | P. ostreatus (paja) | 40 | 60 | 80 | 25 / 40 | media-baja |
 | P. djamor | 30 | 50 | 70 | 20 / 30 | baja |

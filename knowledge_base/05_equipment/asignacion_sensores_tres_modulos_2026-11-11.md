@@ -5,7 +5,8 @@ category: equipment
 load_priority: selective
 last_reviewed: 2026-11-16
 confidence: medium
-status: design_not_commissioned
+status: draft
+status_note: "design_not_commissioned"
 related_documents:
   - ../metadata/equipment.yaml
   - ../DECISIONS.md

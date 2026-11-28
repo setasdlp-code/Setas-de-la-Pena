@@ -14,6 +14,7 @@ related_documents:
   - ../01_species/lentinula_edodes.md
   - ../CURRENT_OPERATIONS.md
   - ../DECISIONS.md
+status: draft
 ---
 
 # Alcance y estado

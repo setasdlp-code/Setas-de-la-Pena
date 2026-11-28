@@ -14,10 +14,11 @@ related_documents:
   - agar.md
   - lc.md
   - culture_storage.md
-  - batch_tracking.md
-  - 02_substrates/sterilization.md
+  - ../06_operations/batch_tracking.md
+  - ../02_substrates/sterilization.md
   - laboratory_roadmap.md
   - ../09_research/active_research_knowledge.md
+status: active
 ---
 
 # Architectural Context
@@ -30,7 +31,7 @@ Grain spawn is the most efficient inoculum for Pleurotus, Shiitake, and Lion's M
 
 # Spawn Sourcing Strategy
 
-## Granos Óptimos para Spawn
+## Granos de referencia para spawn
 **Consensus**
 Supported by:
 - Stamets 2000
@@ -125,7 +126,7 @@ Delaying internal grain spawn production until laboratory maturity is establishe
 6. Sterilize: 121°C, 90–120 min (small jars) or 150 min (large bags).
 7. Cool completely (minimum 2 hours; preferably overnight before inoculation).
 8. Inoculate with verified clean agar plate or Liquid Culture in SAB or Laminar Flow environment.
-9. Incubate at species-optimal temperature.
+9. Incubate within the species' documented incubation band.
 10. Complete colonization: typically 10–21 days depending on species and inoculum quality.
 11. Document batch: date, grain type, inoculum source, sterilization duration, colonization timeline, viability assessment.
 ```

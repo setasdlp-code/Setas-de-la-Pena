@@ -16,6 +16,7 @@ related_documents:
   - sterilization.md
   - contamination.md
   - ../09_research/active_research_knowledge.md
+status: active
 ---
 
 # Executive Summary

@@ -2,7 +2,8 @@
 title: Registro visual — All American 1941X
 document_id: DOC-0100
 category: equipment
-status: observed
+status: active
+status_note: "observed"
 observed_date: 2026-07-14
 location: home_rnd_lab_garage
 related_equipment_id: EQ-STER-ALLAMERICAN-001

@@ -16,6 +16,7 @@ related_documents:
   - ../06_operations/production_schedule.md
   - ../06_operations/batch_tracking.md
   - ../06_operations/quality_control.md
+status: active
 ---
 
 # Executive Summary

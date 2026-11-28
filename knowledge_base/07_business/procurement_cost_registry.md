@@ -14,6 +14,7 @@ related_documents:
   - economics.md
   - ../05_equipment/
   - ../06_operations/operational_commissioning.md
+status: active
 ---
 
 # Alcance

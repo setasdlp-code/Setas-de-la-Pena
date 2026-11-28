@@ -2660,3 +2660,16 @@ documents:
     supersedes: null
     confidence: medium
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-kb-y-vacios-2026-11-28
+    title: "Auditoría de la Knowledge Base e investigación de vacíos ALT04, ALT07 y CQ01 — 2026-11-28"
+    path: 09_research/auditoria_kb_y_vacios_2026-11-28.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [unresolved-questions, literature-index, deep-research-synthesis-2026, microclima-operacion-remota-2026-11-04, high-altitude-microclimate-shiitake-hericium, calidad-poscosecha-economia-shiitake-2026-11-04, phenotype-dictionary-v0-1, quality-control, lentinula-edodes]
+    supersedes: null
+    confidence: medium
+    status: draft

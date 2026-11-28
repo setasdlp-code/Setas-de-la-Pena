@@ -3,7 +3,8 @@ title: Briefing semanal de micología aplicada — 2026-08-28
 document_id: DOC-0102
 category: research
 load_priority: on_request
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 primary_sources: [paper_028, paper_033, paper_034, paper_035, paper_036, paper_037, paper_038, paper_039]
 related_documents: [literature_database.md, literature_index.md, ../references/bibliography.md, unresolved_questions.md]

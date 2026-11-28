@@ -14,7 +14,8 @@ related_documents:
   - pasteurization.md
   - sterilization.md
   - substrate_library.md
-  - 06_operations/quality_control.md
+  - ../06_operations/quality_control.md
+status: active
 ---
 
 # Executive Summary
@@ -92,7 +93,7 @@ Supported by:
 - Esporas en el ambiente de producción (contaminación cruzada)
 
 **Control:**
-- Temperatura incubación 20–24°C (ralentiza *Trichoderma*, óptimo para micelio de cultivo)
+- Temperatura incubación 20–24°C (ralentiza *Trichoderma*, dentro de la banda de incubación del micelio de cultivo)
 - FC correcta (<70%)
 - Pasteurización adecuada (75–82°C, 60+ min)
 - Carbonato de calcio (CaCO₃) en sustrato para elevar y amortiguar el pH (el yeso, CaSO₄, es casi neutro y no lo eleva)

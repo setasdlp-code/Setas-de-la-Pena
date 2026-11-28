@@ -14,6 +14,7 @@ related_documents:
   - substrate_library.md
   - supplementation.md
   - contamination.md
+status: active
 ---
 
 # Executive Summary
@@ -82,7 +83,7 @@ Pasteurización a 75–82°C por 1–2 horas es suficiente para paja de trigo y 
 |---|---|
 | <60°C | Insuficiente — organismos termófilos sobreviven |
 | 60–70°C | Elimina mayoría de patógenos mesófilos; riesgo bacterias termorresistentes |
-| 75–82°C ✅ | Zona óptima — elimina competidores, preserva microbiota beneficiosa |
+| 75–82°C ✅ | Banda de referencia — elimina competidores, preserva microbiota beneficiosa |
 | >90°C | Sobrepasteurización — puede destruir microbiota beneficiosa; no necesario |
 | 121°C | Esterilización (autoclave) — terreno estéril |
 

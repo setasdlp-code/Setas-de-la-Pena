@@ -5,6 +5,7 @@ category: project
 load_priority: always
 last_reviewed: 2026-11-28
 confidence: high
+status: active
 ---
 
 # Setas de la Peña — Farm Brain

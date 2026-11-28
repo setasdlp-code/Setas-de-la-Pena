@@ -1,7 +1,8 @@
 ---
 title: "Corroboración de discrepancias entre Setas OS y knowledge_base"
 category: research
-status: "PENDIENTE DE VALIDACIÓN · REVISADA"
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN · REVISADA"
 confidence: medium
 date: 2026-09-28
 last_reviewed: 2026-10-03

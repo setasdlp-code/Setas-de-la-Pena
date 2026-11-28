@@ -3,7 +3,8 @@ title: Pasada profunda de literatura — 2026-08-15
 document_id: DOC-0099
 category: research
 load_priority: on_request
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 primary_sources: [paper_029, paper_030, paper_031, paper_032]
 related_documents: [literature_database.md, literature_index.md, unresolved_questions.md]

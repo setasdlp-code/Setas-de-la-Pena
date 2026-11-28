@@ -21,6 +21,7 @@ related_documents:
   - ../05_equipment/autoclaves.md
   - ../07_business/economics.md
   - ../09_research/commissioning_validation_research.md
+status: active
 ---
 
 # Purpose

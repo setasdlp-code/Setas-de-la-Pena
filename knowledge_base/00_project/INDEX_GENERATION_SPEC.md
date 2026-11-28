@@ -9,7 +9,7 @@ load_priority: on_request
 owner: Setas de la Peña
 last_reviewed: 2026-11-19
 related_documents:
-  - SETAS_DE_LA_PENA_CANON.md
+  - ../SETAS_DE_LA_PENA_CANON.md
   - CROSS_REFERENCE_STANDARD.md
   - IDENTIFIER_STANDARD.md
   - AI_AGENT_PROTOCOL.md

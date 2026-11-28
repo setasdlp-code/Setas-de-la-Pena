@@ -14,6 +14,7 @@ related_documents:
   - ../01_species/pleurotus_djamor.md
   - ../02_substrates/substrate_library.md
   - ../04_facility/fruiting.md
+status: active
 ---
 
 # Síntesis de Investigación Profunda y Frontera Biotecnológica (2026)
@@ -159,6 +160,8 @@ Las setas frescas presentan una de las tasas respiratorias más elevadas entre l
   │ 20 °C  :  280 – 420 mg CO2/kg·h  (Vida útil: 1–2 d)     │
   └────────────────────────────────────────────────────────┘
 ```
+
+> **Nota de auditoría (2026-11-28, DOC-0151 §A2.5):** esta tabla no cita fuente. Un estudio de 2026 en shiitake a 4 °C mide 20–54 mg CO₂ kg⁻¹ h⁻¹ al día 8 de almacenamiento (control 40), por debajo de la banda de 4 °C indicada aquí. Usar la tabla y el cálculo de §5.1 solo como orden de magnitud hasta trazar la fuente.
 
 ### 5.1 Carga Térmica de Respiración ($q_{resp}$) para Cuarto Frío (2–4 °C)
 Para un stock semanal de $100\text{ kg}$ de producto fresco a $4\text{ °C}$:

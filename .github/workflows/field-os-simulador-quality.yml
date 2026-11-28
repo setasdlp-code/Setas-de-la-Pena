@@ -124,8 +124,8 @@ jobs:
               echo "## ⚠️ RELEASE STATUS: DEPLOYMENT_INCOMPLETE"
               echo ""
               echo "Todos los quality gates de código, emuladores y pruebas pasaron exitosamente,"
-              echo "pero falta la credencial \`FIREBASE_SERVICE_ACCOUNT_SDLP_OS\` para el despliegue automático."
-              echo "El commit en \`main\` no debe considerarse desplegado en producción hasta realizar el despliegue manual:"
+              echo "pero falta la credencial \`FIREBASE_SERVICE_ACCOUNT_SDLP_OS\`."
+              echo "Las reglas de Firestore se despliegan a mano (Actions → Firestore rules → Run workflow) o con:"
               echo ""
               echo '```bash'
               echo 'cd field-os-simulador/setas-os'

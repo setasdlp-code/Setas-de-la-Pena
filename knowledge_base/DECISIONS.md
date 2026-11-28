@@ -4,6 +4,7 @@ document_id: DOC-0048
 category: meta
 load_priority: selective
 last_reviewed: 2026-11-28
+status: active
 ---
 
 # DECISIONS

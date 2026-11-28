@@ -13,10 +13,11 @@ primary_sources:
   - Shi et al. 2026 (paper_026) — dinámica térmica de núcleo
 related_documents:
   - pleurotus_djamor.md
-  - 02_substrates/substrate_library.md
+  - ../02_substrates/substrate_library.md
   - ../09_research/high_altitude_microclimate_shiitake_hericium_2026-08-05.md
   - lentinula_edodes.md
   - ../04_facility/incubation.md
+status: active
 ---
 
 # Executive Summary

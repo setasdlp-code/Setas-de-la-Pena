@@ -13,6 +13,7 @@ related_documents:
   - supplementation.md
   - sterilization.md
   - ../06_operations/lote1_shiitake_especificacion_ambiental.md
+status: active
 ---
 
 # Fuente recibida — manual Monte Jongas (octubre de 2026)

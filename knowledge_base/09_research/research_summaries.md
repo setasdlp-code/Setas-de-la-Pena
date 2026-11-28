@@ -16,6 +16,7 @@ related_documents:
   - unresolved_questions.md
   - ../01_species/lentinula_edodes.md
   - genetica_sustratos_shiitake_2026-11-04/informe.md
+status: active
 ---
 
 # Alcance

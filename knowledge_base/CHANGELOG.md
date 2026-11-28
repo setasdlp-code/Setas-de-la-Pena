@@ -5,6 +5,7 @@ category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
 last_reviewed: 2026-11-28
+status: active
 ---
 
 # CHANGELOG
@@ -35,6 +36,9 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 | [KB] | `FARM_BRAIN.md`: alerta sobre el spawn de *P. djamor* a 2–4 °C; DEC-014 figura como activa; se retira la nota obsoleta del PR #15. |
 | [ARCH] | `mcp/setas_mcp.py` lee `metadata/species.yaml`, `equipment.yaml` y `consumables.yaml` en vivo, en vez de su copia embebida. Antes servía djamor como especie prioritaria (DEC-004, superada por DEC-013), llamaba «validados» a valores sin aprobar y tenía el inventario de junio. El smoke de CI verifica la especie prioritaria y los valores contra el yaml. `chatgpt_system_prompt.md` corregido igual. |
 | [ARCH] | `check_repository.py`: el chequeo de IDs de equipo lee `inventory:` (antes no iteraba nada) y avisa de 50 IDs fuera de `EQ-####`; `check_kb_sync.py` lee tablas de 3 o más columnas. |
+| [KB] | Auditoría DOC-0151 (`09_research/auditoria_kb_y_vacios_2026-11-28.md`). Correcciones editoriales: 45 rutas de `related_documents` pasan a ser relativas al documento; eliminadas dos referencias a archivos inexistentes (`block1_energy_edge_ai_2026.md`); corregidos dos enlaces mal anidados y cinco enlaces del cuerpo de `08_brand/design-system-documentation.md`; nota de fuente faltante en la tabla de respiración poscosecha de `deep_research_synthesis_2026.md`. |
+| [KB] | Investigación consultiva DOC-0151 sobre ALT04, ALT07, CQ01 y CQ04; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
+| [KB] | Correcciones de DOC-0151 §A2.6 y §A2.8: `status` añadido a 75 documentos y normalizado en 34 con el valor ya curado en `INDEX.yaml` (texto libre conservado en `status_note`); 15 reemplazos de redacción «óptimo/garantiza» en 10 documentos sin cambiar valores. Corregido el diagnóstico de `smoke_runtime.py` (fallo de entorno, no del repo). |
 
 ### 2026-11-20
 

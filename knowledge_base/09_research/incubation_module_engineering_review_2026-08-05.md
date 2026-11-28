@@ -22,6 +22,7 @@ related_documents:
   - ../07_business/suppliers.md
   - ../10_ai_workflows/OAP-0001-modular-incubation-validation.md
   - literature_index.md
+status: active
 ---
 
 # Executive Summary
