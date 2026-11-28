@@ -33,6 +33,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 | [KB] | Cambios canónicos autorizados: tasa de inoculación (`grain_spawn.md`) pasa a las tasas de las fuentes (2–7,5 %), sin valor aprobado; la esterilización del sustrato suplementado queda como regla del proyecto (DEC-013), no universal; excepción de conservación para *P. djamor* (15–18 °C) en `culture_storage.md`. |
 | [KB] | `metadata/species.yaml`: Ganoderma CO₂ máx. 2000 → 1000, HR por etapa, EB [5, 20]; `fae_per_hour` sin fuente → null (Ganoderma, *P. ostreatus*). Copia de `room-cycle-targets.js` sincronizada. |
 | [KB] | `FARM_BRAIN.md`: alerta sobre el spawn de *P. djamor* a 2–4 °C; DEC-014 figura como activa; se retira la nota obsoleta del PR #15. |
+| [ARCH] | `mcp/setas_mcp.py` lee `metadata/species.yaml`, `equipment.yaml` y `consumables.yaml` en vivo, en vez de su copia embebida. Antes servía djamor como especie prioritaria (DEC-004, superada por DEC-013), llamaba «validados» a valores sin aprobar y tenía el inventario de junio. El smoke de CI verifica la especie prioritaria y los valores contra el yaml. `chatgpt_system_prompt.md` corregido igual. |
 | [ARCH] | `check_repository.py`: el chequeo de IDs de equipo lee `inventory:` (antes no iteraba nada) y avisa de 50 IDs fuera de `EQ-####`; `check_kb_sync.py` lee tablas de 3 o más columnas. |
 
 ### 2026-11-20
