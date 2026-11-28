@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-28
 ---
 
 # CHANGELOG
@@ -23,6 +23,17 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-11-28
+
+| Tipo | Descripción |
+|---|---|
+| [ARCH] | DEC-028: CANON v1.5. §13 deja pendientes los umbrales de EB, contaminación y grado A (como `quality_control.md` y `kpis.yaml`); §10 remite el estado dinámico a §14.2; `README_MCP.md` deja de definir precedencia y carga `AGENTS.md` primero. |
+| [KB] | Auditoría del KB (`../docs/audits/kb_audit_2026-11-28.md`). Correcciones verificables: citas P0 (paper_022–025) según `p0_reprocessed_sources`; resumen de Holgado-Rojas; relación agua:paja; química del yeso frente al CaCO₃; etapa resistente de *Neurospora*; se retira la cifra sin fuente «>50 % de contaminación». |
+| [KB] | Cambios canónicos autorizados: tasa de inoculación (`grain_spawn.md`) pasa a las tasas de las fuentes (2–7,5 %), sin valor aprobado; la esterilización del sustrato suplementado queda como regla del proyecto (DEC-013), no universal; excepción de conservación para *P. djamor* (15–18 °C) en `culture_storage.md`. |
+| [KB] | `metadata/species.yaml`: Ganoderma CO₂ máx. 2000 → 1000, HR por etapa, EB [5, 20]; `fae_per_hour` sin fuente → null (Ganoderma, *P. ostreatus*). Copia de `room-cycle-targets.js` sincronizada. |
+| [KB] | `FARM_BRAIN.md`: alerta sobre el spawn de *P. djamor* a 2–4 °C; DEC-014 figura como activa; se retira la nota obsoleta del PR #15. |
+| [ARCH] | `check_repository.py`: el chequeo de IDs de equipo lee `inventory:` (antes no iteraba nada) y avisa de 50 IDs fuera de `EQ-####`; `check_kb_sync.py` lee tablas de 3 o más columnas. |
 
 ### 2026-11-20
 
