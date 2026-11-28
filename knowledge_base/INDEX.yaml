@@ -2673,3 +2673,16 @@ documents:
     supersedes: null
     confidence: medium
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: revision-estandares-00-project-2026-11-28
+    title: "Revisión de los estándares de 00_project — 2026-11-28"
+    path: 09_research/revision_estandares_00_project_2026-11-28.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [auditoria-kb-y-vacios-2026-11-28, architecture-status, roadmap, cross-reference-standard, editorial-guidelines, knowledge-architecture, identifier-standard, system-flow, canon, decisions]
+    supersedes: null
+    confidence: high
+    status: draft

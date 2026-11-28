@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | Revisión DOC-0152 de los siete estándares de `00_project/` frente a CANON v1.4 y DEC-011 a DEC-027: 27 hallazgos por documento y uno transversal de precedencia, sin editar los estándares (requieren autorización y entrada en `DECISIONS.md`). Corrige el criterio de 90 días de DOC-0151 §A2.7. |
 | [KB] | Auditoría DOC-0151 (`09_research/auditoria_kb_y_vacios_2026-11-28.md`). Correcciones editoriales: 45 rutas de `related_documents` pasan a ser relativas al documento; eliminadas dos referencias a archivos inexistentes (`block1_energy_edge_ai_2026.md`); corregidos dos enlaces mal anidados y cinco enlaces del cuerpo de `08_brand/design-system-documentation.md`; nota de fuente faltante en la tabla de respiración poscosecha de `deep_research_synthesis_2026.md`. |
 | [KB] | Investigación consultiva DOC-0151 sobre ALT04, ALT07, CQ01 y CQ04; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
 | [KB] | Correcciones de DOC-0151 §A2.6 y §A2.8: `status` añadido a 75 documentos y normalizado en 34 con el valor ya curado en `INDEX.yaml` (texto libre conservado en `status_note`); 15 reemplazos de redacción «óptimo/garantiza» en 10 documentos sin cambiar valores. Corregido el diagnóstico de `smoke_runtime.py` (fallo de entorno, no del repo). |
