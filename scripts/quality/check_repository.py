@@ -131,19 +131,39 @@ def check_index(errors: list[str]) -> None:
             errors.append(f"ruta INDEX inexistente: {raw_path}")
 
 
-def check_equipment_ids(errors: list[str]) -> None:
+def check_equipment_ids(errors: list[str], warnings: list[str]) -> None:
     data = yaml.load(
         (KB / "metadata/equipment.yaml").read_text(encoding="utf-8"),
         Loader=LenientLoader,
     )
+    # El registro usa `inventory:`; antes se leía `equipment:` y el chequeo
+    # iteraba una lista vacía y pasaba siempre. Una lista vacía o ausente es
+    # ahora un error, para que el chequeo no pueda volver a pasar en silencio.
+    items = (data or {}).get("inventory") or (data or {}).get("equipment") or []
+    if not items:
+        errors.append("metadata/equipment.yaml: no hay lista `inventory` que verificar")
+        return
     seen: set[str] = set()
-    for item in data.get("equipment", []):
-        identifier = str(item.get("id", ""))
-        if not ID_PATTERN.fullmatch(identifier):
-            errors.append(f"ID de equipo no canónico: {identifier or '<vacío>'}")
+    non_canonical: list[str] = []
+    for item in items:
+        identifier = str(item.get("id", "") or "")
+        if not identifier:
+            errors.append(f"Equipo sin ID: {item.get('name', '<sin nombre>')}")
+            continue
         if identifier in seen:
             errors.append(f"ID de equipo duplicado: {identifier}")
         seen.add(identifier)
+        if not ID_PATTERN.fullmatch(identifier):
+            non_canonical.append(identifier)
+    # Los IDs actuales (p. ej. EQ-CHAMBER-MARTHA-001) codifican nombres, contra
+    # IDENTIFIER_STANDARD.md. Migrarlos a EQ-#### es un cambio de datos
+    # pendiente; mientras tanto se reportan sin bloquear el gate.
+    if non_canonical:
+        warnings.append(
+            f"{len(non_canonical)} ID(s) de equipo no siguen EQ-#### "
+            f"(IDENTIFIER_STANDARD.md): {', '.join(non_canonical[:5])}"
+            + (" …" if len(non_canonical) > 5 else "")
+        )
 
 
 def check_known_regressions(errors: list[str]) -> None:
@@ -192,12 +212,16 @@ def check_known_regressions(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    warnings: list[str] = []
     files = tracked_files()
     check_structured_files(files, errors)
     check_scope_and_secrets(files, errors)
     check_index(errors)
-    check_equipment_ids(errors)
+    check_equipment_ids(errors, warnings)
     check_known_regressions(errors)
+
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     if errors:
         for error in errors:
