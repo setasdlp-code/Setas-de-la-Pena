@@ -3,7 +3,7 @@ title: Empaque y Presentación del Producto
 document_id: DOC-0040
 category: brand
 load_priority: on_request
-last_reviewed: 2026-11-04
+last_reviewed: 2026-11-28
 confidence: low
 primary_sources:
   - Internal records
@@ -34,7 +34,7 @@ Especificaciones provisionales para el piloto de shiitake. El empaque comercial,
 - **Etiqueta adhesiva:**
   - Nombre especie (español + latín)
   - Fecha de cosecha
-  - Número de lote (YYYY-MM-SP-###)
+  - Código de lote (`SDP-AAMMDD-ESP-Rnn`, DEC-028)
   - Condición de conservación y vida útil: completar únicamente después de validación documentada en `06_operations/quality_control.md` y revisión regulatoria
   - Contacto: WhatsApp / email
 - **Presentación:** Setas orientadas uniformemente, no apiladas por presión.
@@ -84,13 +84,12 @@ Según INVIMA para alimentos frescos:
 
 ## Sistema de Trazabilidad en Empaque
 
-**Número de lote:** `YYYY-MM-SP-###`
-- YYYY: año
-- MM: mes
-- SP: código especie (`LE` = *Lentinula edodes* para el programa inicial; otros códigos solo cuando la especie sea activada)
-- ###: número secuencial de lote
+**Código de lote:** `SDP-AAMMDD-ESP-Rnn` (DEC-028; lo genera Setas OS)
+- AAMMDD: fecha de inoculación
+- ESP: código de especie de Setas OS (`SHI` = *Lentinula edodes* para el programa inicial)
+- Rnn: número secuencial del lote
 
-**Ejemplo activo:** `2026-08-LE-003` = tercer lote de *L. edodes* de agosto de 2026
+**Ejemplo:** `SDP-261215-SHI-R03` = lote 3 de la bitácora, shiitake inoculado el 15 de diciembre de 2026
 
 Con el número de lote se puede rastrear:
 - Fecha de inoculación

@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-28
 status: active
 ---
 
@@ -934,6 +934,73 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si las entradas `PENDING REVIEW` se acumulan más de 30 días sin curar, o si un campo curado contradice al documento de origen en una auditoría, se reevalúa mover ese campo a frontmatter.
 
 **Documentos afectados:** `INDEX.yaml`, `00_project/INDEX_GENERATION_SPEC.md`, `../scripts/generate_index.py`, `../scripts/quality/run.sh`, `../scripts/quality/check_generate_index.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-028 — Código de lote: el formato que genera Setas OS, como excepción registrada
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Trazabilidad / Identificadores
+
+**Problema:** Había tres formatos de lote. `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md` y `08_brand/packaging.md` especificaban `AAAA-MM-SP-NNN` (p. ej. `2026-09-LE-001`); Setas OS genera `SDP-AAMMDD-ESP-Rnn` (`simulador-app.jsx`, `sugerirCodigoLote`) y con ese código se imprimen las etiquetas, se resuelve el QR por prefijo y se publica la trazabilidad (`public_lotes/{codigo}`); `IDENTIFIER_STANDARD.md` exige `PREFIX-XXXX` sin atributos codificados (§4.2, §11.4). El lote 1 recibirá el código que genere la app, y después la regla de no reasignación (§11.3) lo vuelve permanente. Revisión DOC-0152, hallazgo IS-2.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| `BT-NNNN` del estándar | Cumple §4 y §11.4 | Exige un contador global único entre dispositivos que trabajan sin conexión; cambia el generador, las etiquetas, el QR y la trazabilidad pública antes del lote 1; el operario pierde la lectura directa de fecha y especie |
+| Mantener `AAAA-MM-SP-NNN` de la KB | Sin cambio documental | No es lo que la app genera; obligaría a cambiar la app igualmente |
+| Adoptar `SDP-AAMMDD-ESP-Rnn` de la app como código de lote y registrarlo como excepción a §11.4 | Una sola fuente (la app) y cero cambios de código; el código ya existe en etiquetas, QR y trazabilidad pública | Codifica fecha y especie; requiere regla para corregir un atributo sin renombrar |
+
+**Decisión:** tercera opción.
+
+- **Dos capas.** El identificador del registro es el `id` interno de Setas OS (`BIT_<milisegundos>`): opaco, inmutable, nunca se muestra. El **código de lote** (`codigo`) es la etiqueta humana: `SDP-AAMMDD-ESP-Rnn`.
+  - `SDP`: prefijo fijo de Setas de la Peña.
+  - `AAMMDD`: fecha de inoculación.
+  - `ESP`: código de especie de Setas OS (`SHI` shiitake, `MEL` melena de león, `OST`/`OBL` orellana gris/blanca, `ROS` *P. djamor*, `ERY` *P. eryngii*, `REI` reishi; `EXP` si la especie no tiene código).
+  - `Rnn`: número secuencial del lote, mínimo dos dígitos.
+- **Bolsa/bloque:** `<código de lote>-Bnn` (número de bolsa dentro del lote, mínimo dos dígitos), como genera la app.
+- **Excepción a §11.4.** Fecha de inoculación y especie son hechos fijados en la inoculación. Si después se corrige alguno (fecha mal registrada, especie mal identificada), el código **no se renombra**: la corrección va al registro con fecha y motivo, igual que cualquier dato de un identificador permanente (§11.2–11.3).
+- **Unicidad.** El código debe ser único en toda la bitácora. Hoy la app calcula `Rnn` con el número de lotes del dispositivo y la fecha en UTC; ambos pueden producir duplicados (dos equipos sin conexión, borrados, inoculación después de las 19:00 en Bogotá). Corregirlo en la app antes del lote 1 es requisito de esta decisión, fuera de este cambio documental.
+
+**Lo que esta decisión no cambia:** el código de la app, el registro de prefijos de `IDENTIFIER_STANDARD.md` §5, el formato `DEC-NNN` ni otros identificadores.
+
+**Justificación:** P-02 (simplicidad) y CANON §12, Prioridad 2 (integridad de datos): un solo formato, el que el sistema ya imprime y resuelve, evita que el lote 1 nazca con dos códigos. La permanencia del identificador la garantiza el `id` interno; la del código, la regla de no renombrar.
+
+**Criterio de revisión:** si aparece un código de lote duplicado, o si la trazabilidad pública necesita un identificador que no revele fecha ni especie, se reevalúa `BT-NNNN`.
+
+**Documentos afectados:** `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md`, `08_brand/packaging.md`, `LESSONS_LEARNED.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/ROADMAP.md`, `INDEX.yaml`, `CHANGELOG.md`.
+
+---
+
+## DEC-029 — CANON v1.5: los dos `AGENTS.md` entran en la precedencia; estado de arquitectura al día
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** CANON §14.1 pone en el nivel 2 a `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md`, por encima de `DECISIONS.md`, y no menciona `AGENTS.md` ni `knowledge_base/AGENTS.md`. DEC-026 hizo de esos dos `AGENTS.md` las reglas operativas de agentes y subordinó a ellos los otros dos documentos, pero declaró que no cambiaba el CANON. Un agente que siga §14.1 al pie de la letra aplica el orden contrario a DEC-026. Además, `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` describen `INDEX.yaml` como solo esquema, cuando DEC-027 lo dejó poblado, generado en sitio y verificado en CI. Revisión DOC-0152, §3 y hallazgos AS-1 a AS-3, RM-1, RM-2 y XR-1.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Añadir los dos `AGENTS.md` al nivel 2 de §14.1, primeros, y marcar los dos documentos de referencia | Cambio mínimo en el CANON; resuelve la contradicción ya | El CANON sigue listando la membresía de niveles |
+| Mover la membresía de niveles a `REPOSITORY_MAP.md` (deuda de `ROADMAP.md`) | Menos cambios futuros al CANON | Cambio estructural mayor; conviene evaluarlo en la revisión del 2026-12-29, no antes |
+
+**Decisión:** primera opción.
+
+- CANON pasa a v1.5. En §14.1 nivel 2, `AGENTS.md` (raíz) y `knowledge_base/AGENTS.md` encabezan la lista; `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` quedan marcados como material de referencia subordinado a ellos (DEC-026). Nada más cambia en el CANON.
+- `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` §4 y §6 se corrigen para reflejar DEC-024, DEC-026 y DEC-027.
+
+**Lo que esta decisión no cambia:** el orden de los niveles, el resto de §14, los principios ni ningún parámetro. La revisión programada del CANON del 2026-12-29 sigue en pie y puede retomar la segunda opción.
+
+**Justificación:** CANON §14.3 hace de §14 la única fuente de precedencia; si contradice una decisión vigente, la fuente única deja de serlo. §21 admite la revisión porque el texto está en conflicto con la realidad del proyecto.
+
+**Criterio de revisión:** revisión del CANON del 2026-12-29; o si un tercer archivo de reglas de agentes entra al repositorio.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/SYSTEM_MAP.md`, `CHANGELOG.md`.
 
 ---
 

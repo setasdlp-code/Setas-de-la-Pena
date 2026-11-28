@@ -114,7 +114,11 @@ CANON §14.1 pone en el nivel 2 a `EDITORIAL_GUIDELINES.md`, `SYSTEM_FLOW.md`, `
 
 Propuesta para la revisión del 2026-12-29: añadir los dos `AGENTS.md` a CANON §14.1 nivel 2 por encima de los documentos de referencia, o mover la membresía de niveles a `REPOSITORY_MAP.md` como ya propone ROADMAP («CANON §14.1 tier-membership decoupling»).
 
-## 4. Prioridad propuesta
+## 4. Aplicado el 2026-11-28
+
+Con autorización del propietario: IS-2 por DEC-028, y §3, AS-1 a AS-3, RM-1, RM-2 y XR-1 por DEC-029 (CANON v1.5). RM-4 queda cerrado en su parte de lotes. Siguen abiertos AS-4, AS-5, RM-3, RM-5 (en revisión del CANON), RM-6, XR-2, XR-3, EG-1 a EG-5, KA-1, KA-2, IS-1, IS-3, SF-1 y SF-2.
+
+## 5. Prioridad propuesta (original)
 
 1. **Antes del lote 1:** IS-2 (formato de ID de lote). Es el único hallazgo que se vuelve irreversible con datos reales.
 2. **Revisión del CANON (2026-12-29):** §3 (precedencia), AS-1 a AS-3, RM-1, RM-2 y XR-1. Son correcciones de hechos verificables contra DEC-026/DEC-027.

@@ -1035,7 +1035,7 @@ documents:
     category: operations
     canonical: true
     topics: [batch-traceability, lot-numbering, learning-units]
-    keywords: [lot ID, batch log, 2026-07-LE-001, traceability]
+    keywords: [lot ID, batch log, SDP-AAMMDD-ESP-Rnn, traceability]
     related_documents: [production-schedule, quality-control, lessons-learned, decisions, workflow, shiitake-microlote-pellets-sop-v1]
     depends_on: [canon]
     implemented_by: []

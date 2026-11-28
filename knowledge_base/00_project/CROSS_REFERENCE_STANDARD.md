@@ -2,12 +2,12 @@
 title: Cross-Reference Standard
 document_id: XREF-001
 category: editorial
-version: 1.0
+version: 1.1
 status: canonical
 authority: editorial
 load_priority: on_request
 owner: Setas de la Peña
-last_reviewed: 2026-07-09
+last_reviewed: 2026-11-28
 ---
 
 # Cross-Reference Standard
@@ -48,13 +48,12 @@ A reference must always name the **file**, not just a concept ("see the substrat
 
 ## 4. Relationship Between In-Body References and `INDEX.yaml`
 
-Once `INDEX.yaml` is populated beyond the schema-and-examples stage delivered in Phase 2, the following rule applies:
+`INDEX.yaml` is populated and maintained as a hybrid artifact (DEC-027). The following rules apply:
 
 - Every in-body reference of the form described in §3 above **should** have a corresponding entry in the referencing document's `INDEX.yaml` `related_documents` (symmetric) or `depends_on` (asymmetric — this document's claims depend on the referenced one) field.
 - The reverse is not required: `INDEX.yaml` may carry relationships (e.g., `implemented_by`, `supersedes`) that have no natural in-body prose form. `INDEX.yaml` is permitted to know more structure than the prose states explicitly.
 - `INDEX.yaml` is a **mirror**, never a source. If an in-body reference and an `INDEX.yaml` entry disagree about a relationship, the in-body reference governs, and `INDEX.yaml` is corrected — the same non-authority discipline that governs `SYSTEM_MAP.md` (§0 of that document) applies here to relationship data specifically.
-
-This rule is prescriptive for future population work; it does not retroactively require auditing the ~70 existing documents now. That audit is future work (see `ROADMAP.md`, "Full `INDEX.yaml` population").
+- A document's `related_documents` frontmatter is the source for its `INDEX.yaml` `related_documents` field: `scripts/generate_index.py` resolves each path and writes the target's catalog ID. A path that does not resolve is reported and omitted. `scripts/quality/run.sh` runs `generate_index.py --check` in CI, so a new or moved document that is not indexed fails the gate.
 
 ---
 
@@ -82,7 +81,7 @@ For a human editor or an AI agent in Documentation Edit Mode, before adding or m
 
 - It does not require rewriting any existing document. No file is touched by the introduction of this standard beyond the single pointer added to `EDITORIAL_GUIDELINES.md` §5.4.
 - It does not introduce a new precedence order — §2 above reuses CANON §14.1 exactly as written.
-- It does not mandate immediate `INDEX.yaml` population — §4 is prescriptive for future work, not a retroactive audit requirement.
+- It does not define the catalog schema or the generator's behavior — those belong to `INDEX.yaml` and `INDEX_GENERATION_SPEC.md` (DEC-027).
 - It does not apply to Operational State documents (`CURRENT_OPERATIONS.md`, `FARM_BRAIN.md`, batch records) in the same way — those describe current reality and may reference canonical documents, but are not themselves eligible to be a concept's "canonical home," per CANON §14.2 and §14.3.
 
 ---

@@ -4,8 +4,8 @@ document_id: CANON-001
 authority: highest
 category: architecture
 load_priority: always
-version: 1.4
-last_reviewed: 2026-11-13
+version: 1.5
+last_reviewed: 2026-11-28
 status: canonical
 supersedes: null
 superseded_by: null
@@ -13,7 +13,7 @@ superseded_by: null
 
 # SETAS DE LA PEÑA — CANON
 
-## Architectural Reference Document — v1.4
+## Architectural Reference Document — v1.5
 
 ---
 
@@ -289,9 +289,10 @@ When two documents contain conflicting information, precedence is resolved in th
 
 1. `SETAS_DE_LA_PENA_CANON.md` (this document)
 2. Governance Standards
-   - `EDITORIAL_GUIDELINES.md`
+   - `AGENTS.md` (repository root) and `knowledge_base/AGENTS.md` — operating rules for agents; they prevail over the reference documents below (DEC-026, DEC-029)
+   - `EDITORIAL_GUIDELINES.md` — reference material, subordinate to the two `AGENTS.md` files
    - `SYSTEM_FLOW.md`
-   - `AI_AGENT_PROTOCOL.md`
+   - `AI_AGENT_PROTOCOL.md` — reference material, subordinate to the two `AGENTS.md` files
    - `KNOWLEDGE_ARCHITECTURE.md`
    - `IDENTIFIER_STANDARD.md`
    - `REPOSITORY_MAP.md`
@@ -500,9 +501,9 @@ A proposed revision to this document must demonstrate that an existing principle
 
 ---
 
-*Document version: 1.4*
-*Effective date: 2026-11-13*
+*Document version: 1.5*
+*Effective date: 2026-11-28*
 *Next scheduled review: 2026-12-29*
 *Authority: Chief Knowledge Architect — Setas de la Peña*
-*Supersedes: v1.3*
+*Supersedes: v1.4*
 *This document may only be revised through the decision process defined in Section 16.*

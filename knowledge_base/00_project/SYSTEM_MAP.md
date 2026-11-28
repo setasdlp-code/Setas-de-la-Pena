@@ -7,7 +7,7 @@ status: canonical
 authority: navigation
 load_priority: on_request
 owner: Setas de la Peña
-last_reviewed: 2026-09-03
+last_reviewed: 2026-11-28
 ---
 
 # System Map
@@ -76,7 +76,7 @@ knowledge_base/
 | Folder / Document | Category | Stability | Normative Authority Tier (CANON §14.1) |
 |---|---|---|---|
 | `SETAS_DE_LA_PENA_CANON.md` | Architectural | Canonical | 1 — CANON |
-| `EDITORIAL_GUIDELINES.md`, `SYSTEM_FLOW.md`, `AI_AGENT_PROTOCOL.md`, `KNOWLEDGE_ARCHITECTURE.md`, `IDENTIFIER_STANDARD.md`, `REPOSITORY_MAP.md`, `README_MCP.md` | Governance | Canonical | 2 — Governance Standards |
+| `AGENTS.md` (repo root), `knowledge_base/AGENTS.md`; then `EDITORIAL_GUIDELINES.md` and `AI_AGENT_PROTOCOL.md` (reference, subordinate to the two `AGENTS.md`), `SYSTEM_FLOW.md`, `KNOWLEDGE_ARCHITECTURE.md`, `IDENTIFIER_STANDARD.md`, `REPOSITORY_MAP.md`, `README_MCP.md` | Governance | Canonical | 2 — Governance Standards |
 | `DECISIONS.md` | Meta | Living | 3 — Decisions |
 | `01_species/`, `02_substrates/`, `03_spawn/`, `04_facility/`, `05_equipment/` | Knowledge Domain | Stable | 4 — Canonical Knowledge |
 | `06_operations/`, `10_ai_workflows/` | Operational / Workflow | Stable | 5 — SOPs and Workflows |

@@ -2,12 +2,12 @@
 title: Architecture Status
 document_id: ARCH-STATUS-001
 category: architecture
-version: 1.1
+version: 1.2
 status: canonical
 authority: governance
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-07-09
+last_reviewed: 2026-11-28
 ---
 
 # Architecture Status
@@ -28,7 +28,7 @@ This document records the maturity state of the Setas de la Peña Knowledge Syst
 | Operational Knowledge | Active Development |
 | Research | Continuous Development |
 | AI Workflow Library | Operational |
-| AI Retrieval Layer | Schema-Stage (Phase 2 — see `ROADMAP.md`) |
+| AI Retrieval Layer | Operational — hybrid `INDEX.yaml` catalog, generator and CI check (DEC-027) |
 
 ---
 
@@ -38,15 +38,18 @@ This document records the maturity state of the Setas de la Peña Knowledge Syst
 |---|---|---|---|
 | REPOSITORY_MAP | Canonical index of all repository components and navigation | Stable | Structural |
 | SETAS_DE_LA_PENA_CANON | Foundational principles governing cultivation and decision-making | Stable | Canonical |
-| EDITORIAL_GUIDELINES | Standards for document creation, formatting, and voice | Stable | Editorial |
+| AGENTS.md (repo root) | Operating contract for every coding agent | Stable | Agent Behavior (DEC-026) |
+| knowledge_base/AGENTS.md | Knowledge Base reading and editing rules for agents | Stable | Agent Behavior (DEC-026) |
+| EDITORIAL_GUIDELINES | Standards for document creation, formatting, and voice | Stable | Reference — subordinate to the two `AGENTS.md` (DEC-026) |
 | SYSTEM_FLOW | Describes information flow across knowledge domains and tools | Stable | Structural |
-| AI_AGENT_PROTOCOL | Defines agent behavior, document loading rules, response standards, and AI-native retrieval (§23, Phase 2) | Stable | Agent Behavior |
+| AI_AGENT_PROTOCOL | Agent behavior, document loading rules, response standards, and AI-native retrieval (§23, Phase 2) | Stable | Reference — subordinate to the two `AGENTS.md` (DEC-026) |
 | IDENTIFIER_STANDARD | Document ID conventions and versioning rules | Stable | Governance |
 | AI Workflow Library | Reusable prompt and workflow templates for cultivation operations | Operational | Workflow |
 | SYSTEM_MAP | Single-page architectural synthesis; no independent authority (Phase 2) | Stable | Navigation |
 | ROADMAP | Trajectory, maturity trend, and technical debt ledger (Phase 2) | Stable | Governance |
 | CROSS_REFERENCE_STANDARD | Canonical-home determination and reference syntax (Phase 2) | Stable | Editorial |
-| INDEX.yaml | Machine-readable document catalog — schema and representative examples only (Phase 2) | Schema-Stage | Data Catalog |
+| INDEX.yaml | Machine-readable document catalog: fields from frontmatter kept in sync by `scripts/generate_index.py`, judgment fields curated; `--check` in CI (DEC-027) | Operational | Data Catalog |
+| INDEX_GENERATION_SPEC | Specification of the `INDEX.yaml` generator (v1.2, DEC-027) | Stable | Data Catalog |
 
 ---
 
@@ -62,7 +65,7 @@ This document records the maturity state of the Setas de la Peña Knowledge Syst
 | Operational Knowledge | Growing |
 | Research | Growing |
 | Automation | Future Expansion |
-| AI Retrieval Layer | Schema-Stage — full catalog population is future work, see `ROADMAP.md` |
+| AI Retrieval Layer | Operational — catalog populated and verified in CI (DEC-027) |
 
 Operational Knowledge and Research are excluded from fixed percentages because they expand continuously through cultivation activity.
 
