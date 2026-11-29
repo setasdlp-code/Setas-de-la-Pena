@@ -324,7 +324,84 @@
     const previous = Array.isArray(bolsa && bolsa.lecturasSuperficie) ? bolsa.lecturasSuperficie : [];
     return { ok: true, reading, lecturasSuperficie: [...previous, reading].slice(-SURFACE_READING_LIMIT) };
   };
-  const api = { appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  // ── Código de lote (DEC-028) ──────────────────────────────────────────────
+  // `SDP-AAMMDD-ESP-Rnn`. Es la clave de `public_lotes/{codigo}` y lo que
+  // resuelve el QR, así que tiene que ser único en toda la bitácora y nunca se
+  // renombra. Reglas:
+  //   · AAMMDD = fecha de inoculación en America/Bogota (UTC−5 fijo: Colombia
+  //     no tiene horario de verano). Con `toISOString()` una inoculación
+  //     después de las 19:00 quedaba con la fecha del día siguiente.
+  //   · Rnn = secuencia global de la bitácora: max(Rnn conocidos)+1, contando
+  //     también los códigos de lotes borrados (`retiredCodes`). Con
+  //     `lotes.length+1` un borrado devolvía un código ya usado.
+  //   · Dos equipos sin conexión pueden calcular el mismo Rnn: no hay contador
+  //     compartido sin red. Eso se detecta al sincronizar
+  //     (`findDuplicateLotCodes`): conserva el código el lote creado primero
+  //     (createdAt, luego id) y los demás quedan marcados como duplicados.
+  const BOGOTA_OFFSET_MS = -5 * 3600 * 1000;
+  const LOT_CODE_RE = /^SDP-(\d{6})-([A-Z]{3})-R(\d{2,})$/;
+  const normalizeLotCode = codigo => String(codigo == null ? '' : codigo).trim().toUpperCase();
+  // 'AAAA-MM-DD' de una fecha de calendario (se devuelve tal cual) o de un
+  // instante (Date, ms, ISO con hora), convertido a la fecha civil de Bogotá.
+  const bogotaDate = input => {
+    if (typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.trim())) return input.trim();
+    const ms = input instanceof Date ? input.getTime() : (typeof input === 'number' ? input : Date.parse(input));
+    if (!Number.isFinite(ms)) return null;
+    return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 10);
+  };
+  const parseLotCode = codigo => {
+    const m = LOT_CODE_RE.exec(normalizeLotCode(codigo));
+    return m ? { fecha: m[1], especie: m[2], seq: Number(m[3]) } : null;
+  };
+  const isLiveLot = l => l && !l.deleted;
+  const knownCodes = (lots = [], retiredCodes = []) => [
+    ...(Array.isArray(lots) ? lots : []).filter(isLiveLot).map(l => l.codigo),
+    ...(Array.isArray(retiredCodes) ? retiredCodes : []),
+  ];
+  const nextLotSeq = (lots, retiredCodes) =>
+    knownCodes(lots, retiredCodes).reduce((max, c) => { const p = parseLotCode(c); return p && p.seq > max ? p.seq : max; }, 0) + 1;
+  const suggestLotCode = ({ speciesCode, fechaInoculacion, now = Date.now(), lots = [], retiredCodes = [] } = {}) => {
+    const fecha = bogotaDate(fechaInoculacion) || bogotaDate(now);
+    const esp = /^[A-Z]{3}$/.test(String(speciesCode || '')) ? speciesCode : 'EXP';
+    return `SDP-${fecha.replace(/-/g, '').slice(2)}-${esp}-R${String(nextLotSeq(lots, retiredCodes)).padStart(2, '0')}`;
+  };
+  // Conflicto de un código contra la bitácora: otro lote vivo que ya lo usa, o
+  // un lote borrado que lo usó (sus etiquetas impresas siguen en circulación).
+  const lotCodeConflict = (codigo, lots = [], { excludeId = null, retiredCodes = [] } = {}) => {
+    const c = normalizeLotCode(codigo);
+    if (!c) return null;
+    const lote = (Array.isArray(lots) ? lots : []).find(l => isLiveLot(l) && l.id !== excludeId && normalizeLotCode(l.codigo) === c);
+    if (lote) return { kind: 'lote', lote };
+    if ((Array.isArray(retiredCodes) ? retiredCodes : []).some(r => normalizeLotCode(r) === c)) return { kind: 'retirado' };
+    return null;
+  };
+  const lotCodeConflictMessage = (codigo, conflict) => !conflict ? '' : conflict.kind === 'retirado'
+    ? `El código ${codigo} perteneció a un lote eliminado y no se reutiliza (DEC-028). Usar el código sugerido.`
+    : `El código ${codigo} ya pertenece a otro lote de la bitácora (DEC-028). Usar el código sugerido.`;
+  const createdOrder = (a, b) => {
+    const ta = Date.parse(a.createdAt), tb = Date.parse(b.createdAt);
+    const fa = Number.isFinite(ta), fb = Number.isFinite(tb);
+    if (fa && fb && ta !== tb) return ta - tb;
+    if (fa !== fb) return fa ? -1 : 1;
+    return String(a.id).localeCompare(String(b.id));
+  };
+  // Grupos de lotes vivos que comparten código. `keeper` conserva el código y
+  // la ficha pública; `duplicates` son los que hay que resolver.
+  const findDuplicateLotCodes = (lots = []) => {
+    const groups = new Map();
+    for (const l of (Array.isArray(lots) ? lots : []).filter(isLiveLot)) {
+      const c = normalizeLotCode(l.codigo);
+      if (!c) continue;
+      if (!groups.has(c)) groups.set(c, []);
+      groups.get(c).push(l);
+    }
+    return [...groups.entries()].filter(([, g]) => g.length > 1).map(([codigo, g]) => {
+      const sorted = [...g].sort(createdOrder);
+      return { codigo, keeper: sorted[0], duplicates: sorted.slice(1) };
+    });
+  };
+
+  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();
