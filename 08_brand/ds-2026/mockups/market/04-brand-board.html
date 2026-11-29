@@ -12,11 +12,12 @@
     .deck-header h1 { margin: 0; font: var(--t-heading-02); color: var(--brand-primary); }
     .deck-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
     .deck-panel { min-width: 0; padding: var(--space-3); background: var(--surface-panel); display: flex; flex-direction: column; gap: var(--space-2); }
-    .deck-cover { grid-column: span 2; min-height: 320px; justify-content: space-between; background: var(--brand-primary); color: var(--text-inverse); }
-    .deck-wordmark { font: var(--t-display-01); font-weight: var(--weight-bold); letter-spacing: var(--tracking-display); margin: 0; }
+    .deck-cover { grid-column: span 2; min-height: 320px; justify-content: space-between; }
+    .deck-wordmark { display: block; width: min(100%, 420px); height: auto; }
+    .deck-header-firma { display: block; width: 140px; height: auto; }
+    .deck-firma-small { display: block; width: 110px; height: auto; margin-inline: auto; }
     .deck-panel h2 { font: var(--t-label); letter-spacing: var(--tracking-label); text-transform: uppercase; margin: 0; color: var(--brand-accent-text); }
-    .deck-cover h2, .deck-cover .t-small { color: var(--text-inverse); }
-    .deck-panel p { margin: 0; }
+        .deck-panel p { margin: 0; }
     .deck-specimens { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; margin: auto 0; }
     .deck-specimens figure { flex: 1; min-width: 120px; margin: 0; }
     .deck-specimens img { height: 144px; max-width: 100%; object-fit: contain; }
@@ -36,20 +37,20 @@
     .deck-type { display: grid; gap: var(--space-2); }
     .deck-essence { font: var(--t-heading-01); color: var(--brand-primary); }
     .deck-footer { margin-top: var(--space-3); border-top: var(--rule-hairline); padding-top: var(--space-2); }
-    @media (max-width: 900px) { body { padding: var(--space-2); } .deck-container { padding: var(--space-2); } .deck-grid { grid-template-columns: 1fr; } .deck-cover { grid-column: auto; } .deck-wordmark { font-size: var(--size-display-02); } }
+    @media (max-width: 900px) { body { padding: var(--space-2); } .deck-container { padding: var(--space-2); } .deck-grid { grid-template-columns: 1fr; } .deck-cover { grid-column: auto; } .deck-wordmark { width: min(100%, 300px); } }
   </style>
 </head>
 <body data-mode="archive" data-content-status="illustrative">
   <main class="stage stage--col">
     <div class="deck-container">
       <header class="deck-header">
-        <div><h1>Setas de la Peña</h1><div class="t-label">DS-2026 · Criterio · Sistema de marca</div></div>
+        <div><h1><img class="deck-header-firma" src="../../brand-kit/assets/firma-setas-de-la-pena-original.png" alt="Setas de la Peña" width="140" height="72"></h1><div class="t-label">DS-2026 · Criterio · Sistema de marca</div></div>
         <div class="t-micro">Tenjo · Cundinamarca · Colombia</div>
       </header>
       <div class="deck-grid">
         <section class="deck-panel deck-cover">
           <h2>01 / Firma principal</h2>
-          <p class="deck-wordmark">Setas<br>de la Peña</p>
+          <img class="deck-wordmark" src="../../brand-kit/assets/firma-setas-de-la-pena-original.png" alt="Setas de la Peña" width="420" height="217">
           <p class="t-small">Del micelio a la mesa. Hongos para cocinar con criterio.</p>
         </section>
         <section class="deck-panel">
@@ -61,13 +62,13 @@
           <p class="t-micro">Ilustración de especie · no registro de lote</p>
         </section>
         <section class="deck-panel">
-          <h2>03 / Firma compacta</h2>
+          <h2>03 / Firma en etiqueta</h2>
           <div class="deck-package"><div class="deck-package-inner">
-            <div class="deck-signature">Setas de la Peña</div>
+            <img class="deck-firma-small" src="../../brand-kit/assets/firma-setas-de-la-pena-original.png" alt="Setas de la Peña" width="110" height="57">
             <div class="t-small">Shiitake</div><div class="deck-latin">Lentinula edodes</div>
             <div class="t-micro">Lote ilustrativo · SHI-01</div>
           </div></div>
-          <p class="t-small">La misma firma, en una línea para superficies pequeñas.</p>
+          <p class="t-small">La firma original, reducida. Las variantes compactas, horizontales e inversas no están definidas.</p>
         </section>
         <section class="deck-panel">
           <h2>04 / Tipos y pigmentos</h2>
@@ -91,7 +92,7 @@
           <p class="t-micro">Tenjo · Cundinamarca</p>
         </section>
       </div>
-      <footer class="deck-footer t-small">Firma Gaya en caja mixta · datos en Mono · acciones en Sans · pigmentos de tokens canónicos.</footer>
+      <footer class="deck-footer t-small">Firma original · titulares en Gaya · datos en Mono · acciones en Sans · pigmentos de tokens canónicos.</footer>
     </div>
   </main>
 </body>
