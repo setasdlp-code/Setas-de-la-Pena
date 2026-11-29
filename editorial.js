@@ -34,8 +34,8 @@
   let scheduled = false;
   const updateChapter = () => {
     scheduled = false;
-    const edge = Math.max(index.offsetHeight, parseFloat(getComputedStyle(chapters[0].section).scrollMarginTop)) + 1;
     for (const { link, section } of chapters) {
+      const edge = Math.max(index.offsetHeight, parseFloat(getComputedStyle(section).scrollMarginTop)) + 1;
       const bounds = section.getBoundingClientRect();
       if (bounds.top <= edge && bounds.bottom > edge) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
