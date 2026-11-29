@@ -1,0 +1,66 @@
+name: Publicar web en Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  public-web:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: cloudflare-pages-production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias del exportador
+        run: |
+          python -m pip install -r scripts/requirements-public-website.txt
+          npm ci --prefix field-os-simulador/setas-os
+          field-os-simulador/setas-os/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Exportar y comprobar la web pública
+        run: |
+          export SETAS_EXPORT_AUDIT_DIR="$RUNNER_TEMP/web"
+          export SETAS_EXPORT_DIR="$SETAS_EXPORT_AUDIT_DIR/public"
+          CHROMIUM_EXECUTABLE_PATH=$(node -p "require('./field-os-simulador/setas-os/node_modules/@playwright/test').chromium.executablePath()")
+          export CHROMIUM_EXECUTABLE_PATH
+          python scripts/export_public_website.py --output "$SETAS_EXPORT_DIR"
+          python scripts/serve_public_website.py --directory "$SETAS_EXPORT_DIR" --port 4188 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 10 --retry-connrefused http://127.0.0.1:4188/home -o /dev/null
+          node scripts/quality/check_public_export.cjs
+          node scripts/quality/check_public_delivery.cjs
+
+      - name: Publicar en setas-de-la-pena
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Falta configurar CLOUDFLARE_ACCOUNT_ID en GitHub Actions}"
+          : "${CLOUDFLARE_API_TOKEN:?Falta configurar CLOUDFLARE_API_TOKEN en GitHub Actions}"
+          npx --yes wrangler@4.83.0 pages deploy "$RUNNER_TEMP/web/public" \
+            --project-name=setas-de-la-pena --branch=main --commit-hash="$GITHUB_SHA"
+
+      - name: Verificar los archivos en producción
+        run: |
+          python scripts/quality/check_public_live.py \
+            --artifact "$RUNNER_TEMP/web/public" --report "$RUNNER_TEMP/web/live.json"
