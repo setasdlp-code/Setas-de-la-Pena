@@ -18125,7 +18125,7 @@ interval:
               if (window.SetasAI && typeof window.SetasAI.suggestFormulationAdjustments === 'function') {
                 const res = await window.SetasAI.suggestFormulationAdjustments({
                   currentRecipe: recipe,
-                  analysis: { cn: an?.cn, n: an?.n, be: blendedEB || an?.be, cost: realCostPerKg || an?.cost, risk: an?.trichoderma ? 'critico' : 'normal' },
+                  analysis: { cn: an?.cn, n: an?.avgN, be: blendedEB || an?.eb, cost: realCostPerKg || an?.cost, risk: an?.trichoderma ? 'critico' : 'normal' },
                   targetKey: sKey,
                   anomalyOrGoal: aiFormGoal,
                   speciesName: sp?.name || sKey,
@@ -18170,7 +18170,7 @@ interval:
 
                 <div style={{padding:'10px 12px',background:'var(--paper-1)',borderRadius:'var(--sim-radius-sm)',border:'1px solid var(--border-hairline)',marginBottom:12}}>
                   <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                    <b>Estado actual:</b> {sp?.name || sKey} · C:N {an?.cn?.toFixed(1) || '--'} · N {an?.n?.toFixed(2) || '--'}% · EB {((blendedEB || an?.be) || 0).toFixed(0)}%
+                    <b>Estado actual:</b> {sp?.name || sKey} · C:N {an?.cn?.toFixed(1) || '--'} · N {an?.avgN?.toFixed(2) || '--'}% · EB {((blendedEB || an?.eb) || 0).toFixed(0)}%
                   </div>
                   <label style={{display:'block',fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-0)',fontWeight:600,marginTop:8,marginBottom:4}}>
                     ¿Cuál es el objetivo o problema observacional en la granja? (opcional)
