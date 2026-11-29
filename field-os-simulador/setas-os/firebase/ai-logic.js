@@ -275,14 +275,16 @@ export function buildDiagnosisPrompt(context = {}) {
 /**
  * Inicializa los servicios de Firebase AI Logic y expone la API unificada.
  * @param {object} [firebaseApp] Instancia de Firebase App
+ * @param {object} [aiSdk] Módulo del SDK de Firebase AI (vendor/firebase/firebase-ai.js).
+ *   Sin él no hay modelo y cada función responde que la IA no está disponible.
  * @returns {object} API de SetasAI
  */
-export function initSetasAI(firebaseApp) {
+export function initSetasAI(firebaseApp, aiSdk) {
   let aiService = null;
   let defaultModel = null;
 
   try {
-    const fbAI = typeof window !== 'undefined' ? (window.firebase?.ai || window.SetasFirebase?.ai) : null;
+    const fbAI = aiSdk;
     if (fbAI && firebaseApp && typeof fbAI.getAI === 'function') {
       aiService = fbAI.getAI(firebaseApp, { backend: new fbAI.GoogleAIBackend() });
       defaultModel = fbAI.getGenerativeModel(aiService, {
@@ -466,12 +468,4 @@ export function initSetasAI(firebaseApp) {
   return SetasAI;
 }
 
-if (typeof window !== 'undefined') {
-  if (window.SetasFirebase?.app) {
-    initSetasAI(window.SetasFirebase.app);
-  } else {
-    window.addEventListener('setas-firebase-ready', () => {
-      initSetasAI(window.SetasFirebase?.app);
-    });
-  }
-}
+// Lo inicializa firebase-init.js con el SDK, después de confirmar la sesión.
