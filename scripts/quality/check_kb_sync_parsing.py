@@ -200,6 +200,18 @@ def check_ostreatus_air_and_core_rows_resolve(m) -> None:
         )
 
 
+def check_three_column_rows_are_read(m) -> None:
+    """A row with a trailing status column still yields its value cell."""
+    block = (
+        "| Variable | Evidencia disponible | Estado |\n"
+        "|---|---|---|\n"
+        "| Temperatura | 22–30°C en paper_007 | Rango de literatura |\n"
+    )
+    values = m.row_values(block, r"^Temperatura$")
+    if values != ["22–30°C en paper_007"]:
+        raise AssertionError(f"3-column row not read as label|value: {values!r}")
+
+
 def main() -> int:
     m = load_checker()
     for check in (
@@ -212,6 +224,7 @@ def main() -> int:
         check_yield_per_block_stays_unsourced,
         check_latex_ranges_are_read_as_ranges,
         check_documented_extractions_are_compared,
+        check_three_column_rows_are_read,
     ):
         check(m)
     print("check_kb_sync parsing: OK")

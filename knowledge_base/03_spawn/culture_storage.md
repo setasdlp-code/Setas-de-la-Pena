@@ -55,6 +55,8 @@ Archived Culture (Historical or alternative strains, preserved for future use)
 
 ## Refrigerator Storage (4°C)
 
+> **Exception — warm-tropical species.** *Pleurotus djamor* is not stored at 4 °C. Its culture storage reference is 3–4 months at 15–18 °C (guide_002, see `../01_species/pleurotus_djamor.md`, «Cultivo madre y spawn»). Refrigeration at 2–4 °C is outside that reference and its effect on viability is unverified for the project's material; verify viability before any use.
+
 ### Agar Plates (Working & Archive Cultures)
 
 ```

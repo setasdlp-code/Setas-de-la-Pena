@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-28
 status: active
 ---
 
@@ -934,6 +934,78 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si las entradas `PENDING REVIEW` se acumulan más de 30 días sin curar, o si un campo curado contradice al documento de origen en una auditoría, se reevalúa mover ese campo a frontmatter.
 
 **Documentos afectados:** `INDEX.yaml`, `00_project/INDEX_GENERATION_SPEC.md`, `../scripts/generate_index.py`, `../scripts/quality/run.sh`, `../scripts/quality/check_generate_index.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-028 — CANON v1.5: umbrales de éxito pendientes, estado dinámico según §14.2 y README_MCP sin precedencia propia
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** La auditoría del KB del 2026-11-28 (`../docs/audits/kb_audit_2026-11-28.md`) encontró tres contradicciones de gobierno:
+- CANON §13 fijaba EB ≥80 %, contaminación ≤10 % y grado A ≥80 %, pero `06_operations/quality_control.md` y `metadata/kpis.yaml` los declaran pendientes hasta tener evidencia piloto. Además, ningún dato de shiitake del KB alcanza EB 80 % (T2 57,6 %; Holgado 40–51 %).
+- CANON §10 guardaba el estado dinámico «exclusivamente» en `FARM_BRAIN.md`, omitiendo `CURRENT_OPERATIONS.md`, que §14.2 pone primero.
+- `README_MCP.md`, el documento que se sirve a los clientes MCP, ordenaba «cargar siempre FARM_BRAIN primero y no cargar más» y definía su propio orden de autoridad, con FARM_BRAIN en primer lugar. Eso contradice §14.2–14.3, que dicen que el estado operacional nunca prevalece sobre lo normativo y que ningún otro documento puede reformular la precedencia, y contradice el contrato de agentes de DEC-026.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Mantener los valores de §13 y aprobar los umbrales en quality_control | Metas visibles desde ya | Fija umbrales biológicos sin datos locales; EB ≥80 % no tiene respaldo para shiitake |
+| §13 remite al estado pendiente de quality_control/kpis.yaml; §10 remite a §14.2; README_MCP remite a AGENTS.md y CANON §14 | Una sola fuente por dato y sin precedencia paralela | §13 deja de mostrar cifras objetivo hasta que haya piloto |
+
+**Decisión:**
+- CANON §13: los umbrales de EB, contaminación y grado A pasan a «Pending — approved after local pilot evidence». Rige el estado de `quality_control.md` y `kpis.yaml`. Las métricas no biológicas (uptime de sensores, trazabilidad, FAE, crecimiento de conocimiento) no cambian.
+- CANON §10: el estado dinámico vive en los documentos de Estado Operacional de §14.2.
+- `README_MCP.md`: la regla de carga es `AGENTS.md` y luego lo que la pregunta necesite; se retira su lista de autoridad y remite a CANON §14.
+- CANON pasa a v1.5.
+
+**Lo que esta decisión no cambia:** el orden de §14.1/§14.2, ningún parámetro biológico ni ninguna consigna de la app.
+
+**Justificación:** CANON §14.3 (fuente única de precedencia), AGENTS.md «Evidence and authority» y CANON §18 (sin umbrales sin evidencia).
+
+**Criterio de revisión:** cuando existan al menos dos ciclos piloto trazables de shiitake, aprobar los umbrales de §13 en `quality_control.md` mediante una nueva DEC. Revisión junto con el CANON el 2026-12-29.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `README_MCP.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-029 — Migración única de los IDs de equipo a ENV-/SNS-/EQ-####
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Identificadores
+
+**Problema:** Los 50 IDs de `metadata/equipment.yaml` (p. ej. `EQ-CHAMBER-MARTHA-001`, `EQ-SENSOR-SCD30-OWNER-20261111`) codifican nombres y fechas, contra `IDENTIFIER_STANDARD.md` §4.2 y §11.4, y usan EQ para cámaras y sensores, que según §5.4 llevan ENV y SNS. El chequeo de `check_repository.py` que debía detectarlo no iteraba nada. El mismo estándar declara los IDs inmutables (§11.2), así que cualquier salida exige una decisión.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Conservar los IDs actuales como legado y exigir el formato solo a equipos nuevos | No cambia ninguna referencia | El registro queda con dos formatos para siempre; el chequeo necesita una lista de excepciones |
+| Migración única con `legacy_id` y los prefijos de §5.4 | Registro conforme antes de producción; el ID anterior queda trazable | Excepción puntual a §11.2; hay que actualizar las referencias vivas |
+| Migración única, todo con prefijo EQ | Más simple | No sigue el registro de prefijos §5.4 |
+
+**Decisión:** migración única con `legacy_id` (elegida por Sebastián el 2026-11-28), con estas reglas:
+- Cámaras y carpas pasan a `ENV-####`, sensores a `SNS-####` y el resto del equipo a `EQ-####`.
+- Se conservan los números que versiones anteriores del repo ya habían citado para el mismo objeto: CLOUDLAB 844 → ENV-0001, Martha → ENV-0002, T7 → EQ-0001, H05 → EQ-0002, H4 → EQ-0003, ESP32 → EQ-0005, TICONN → EQ-0008, SHT3x → SNS-0001, SCD30 → SNS-0003, Inkbird → SNS-0005.
+- Los números citados antes para otras unidades no se reasignan: EQ-0004, 0006, 0007 y 0009, y SNS-0002, 0004 y 0006.
+- El resto se numera en el orden del registro.
+- El ID anterior queda en `legacy_id`.
+- Se actualizan las referencias vivas: `hardware-design.json`, el apéndice de registro de telemetría, el registro visual del autoclave y la asignación de sensores.
+- Los registros históricos (CHANGELOG, especificaciones fechadas, manifiesto de ilustraciones, informe de auditoría) conservan el ID anterior.
+- `check_repository.py` pasa a bloquear IDs fuera de `PREFIX-####`, `legacy_id` duplicados y `legacy_id` reutilizados como ID vigente.
+
+**Condición verificada:** según Sebastián, ningún ID está impreso en etiquetas, QR ni registros fuera del repo; hay 0 lotes de producción.
+
+**Lo que esta decisión no cambia:** el resto de §11 de `IDENTIFIER_STANDARD.md`, los IDs `EXC-` y `REC-` del registro (fuera de alcance) ni ningún dato de equipo distinto del ID.
+
+**Justificación:** P-04 (trazabilidad) e `IDENTIFIER_STANDARD.md` §4. Migrar antes de producción cuesta lo mínimo; después, cada lote, etiqueta y gemelo digital dependería de IDs no conformes.
+
+**Criterio de revisión:** si aparece una etiqueta o un registro externo con un ID anterior, se resuelve por `legacy_id`; no se reabre la migración.
+
+**Documentos afectados:** `metadata/equipment.yaml`, `00_project/IDENTIFIER_STANDARD.md` (v1.2, §11.2.1), `05_equipment/visual_records/autoclave_all_american_1941x_2026-07-14.md`, `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-design.json`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-registry-appendix.md`, `../scripts/quality/check_repository.py`, `CHANGELOG.md`.
 
 ---
 

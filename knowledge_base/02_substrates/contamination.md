@@ -39,7 +39,7 @@ Supported by:
 - La mayoría de contaminaciones son prevenibles: FC correcta, temperatura controlada, proceso limpio.
 - Un lote contaminado = dato para mejorar protocolo; no solo pérdida.
 - Nunca abrir bolsas contaminadas dentro de la sala de producción.
-- **Shiitake (L. edodes) es poco antagónico:** libera muchos azúcares y produce pocos antibióticos, por lo que si los competidores no se eliminan totalmente, no coloniza. Por eso exige esterilización (no pasteurización) y asepsia estricta — más sensible que Pleurotus (Cenicafé; Zadrazil).
+- **Shiitake (L. edodes) es poco antagónico:** libera muchos azúcares y produce pocos antibióticos, por lo que si los competidores no se eliminan totalmente, no coloniza. Por eso el proyecto lo procesa con esterilización y asepsia estricta (DEC-013) — más sensible que Pleurotus (Cenicafé; Zadrazil). Hay estudios con sustrato pasteurizado (ver `sterilization.md`), así que no es un requisito universal.
 
 # Technical Details
 
@@ -96,12 +96,12 @@ Supported by:
 - Temperatura incubación 20–24°C (ralentiza *Trichoderma*, dentro de la banda de incubación del micelio de cultivo)
 - FC correcta (<70%)
 - Pasteurización adecuada (75–82°C, 60+ min)
-- Yeso en sustrato (eleva pH a 6–7)
+- Carbonato de calcio (CaCO₃) en sustrato para elevar y amortiguar el pH (el yeso, CaSO₄, es casi neutro y no lo eleva)
 - HEPA filter en área de inoculación
 
 ## Neurospora crassa — El Más Peligroso
 
-*Neurospora crassa* (pink bread mold) es el contaminante más difícil de controlar porque sus esporas asexuales (conidias) son extremadamente resistentes y se dispersan con mínima perturbación del aire.
+*Neurospora crassa* (pink bread mold) es el contaminante más difícil de controlar porque produce enormes cantidades de conidias que se dispersan con mínima perturbación del aire, y sus ascosporas sobreviven tratamientos térmicos que eliminan otros contaminantes. (Corregido el 2026-11-28: atribuía la resistencia a las conidias; la etapa resistente al calor es la ascospora.)
 
 **Características:**
 - Color: naranja/rosa brillante, textura polvorienta

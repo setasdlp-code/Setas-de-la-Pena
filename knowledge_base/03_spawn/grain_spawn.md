@@ -88,7 +88,7 @@ Delaying internal grain spawn production until laboratory maturity is establishe
 # Core Principles
 
 - Grain spawn is mixed with main substrate; never applied to surface only.
-- Inoculation rate typically 10–20% by dry weight; higher rate accelerates colonization (reduced contamination window).
+- Inoculation rate: no project value is approved. The sources in this KB report 2–7.5% (see «Inoculation Rate» below); state wet or dry basis for every figure.
 - Spawn viability and purity directly determine production success; sourcing discipline is critical quality control measure.
 - Every spawn batch should be traceable to documented source strain and carrier inoculum.
 - **Interacción Cepa × Formulación del Spawn (Gaitán-Hernández et al. 2014 — paper_023; ARK-006):** La formulación de la matriz del inóculo (tipo de grano, aditivos proteicos o preadaptación a lignocelulosa) y la identidad genética de la cepa interactúan fuertemente. Una formulación de spawn enriquecida puede acelerar drásticamente una cepa mientras que apenas impacta a otra. Nunca asumir generalizaciones universales sobre matrices de spawn sin registrar la cepa específica en `batch_tracking.md`.
@@ -142,9 +142,18 @@ Delaying internal grain spawn production until laboratory maturity is establishe
 
 ## Inoculation Rate (Usage Proportion)
 
-- **Pleurotus spp.:** 10–20% by dry substrate weight.
-- **Shiitake / Lion's Mane:** 15–20% by dry substrate weight.
-- Higher proportion = faster colonization = shorter contamination window = lower contamination risk.
+**Approved project value:** none (`metadata/substrates.yaml` → `spawn_ratio.approved_percent: null`). Rates reported by the sources already cited in this KB:
+
+| Source | Species / process | Rate | Basis |
+|---|---|---|---|
+| Rocha et al. 2025 (paper_022) | *L. edodes*, autoclaved sawdust blocks | 2% | Not stated in the KB summary — confirm |
+| Atila 2019 (paper_024) | *H. erinaceus*, *L. edodes*, autoclaved oak sawdust | 3% grain spawn | Not stated — confirm |
+| Gaitán-Hernández et al. 2014 (paper_023) | *L. edodes*, pasteurized wheat straw | 5% w/w | Wet substrate (2 kg wet bags) |
+| Rodríguez Valencia & Jaramillo López 2005 (paper_006) | *L. edodes* | 3.6–7.5% | Confirm |
+| guide_002 | *P. djamor* | 3% wet ≈ 10% dry | Both stated (`01_species/pleurotus_djamor.md`) |
+
+- A higher rate can shorten colonization, but no source in this KB quantifies its effect on contamination for the project's process; treat it as a hypothesis to test, not a rule.
+- Corrected 2026-11-28: this section previously gave 10–20% (Pleurotus) and 15–20% dry (shiitake / lion's mane) without a source — 3–5× above every rate the KB's own sources report.
 - Rate selection depends on: species biology, target colonization timeline, contamination pressure in production environment.
 
 ## Spawn Traceability
@@ -221,7 +230,7 @@ See batch_tracking.md for production batch documentation.
 # References
 
 - SETAS_DE_LA_PENA_CANON.md, Sections 5–6 (Laboratory Philosophy, Production Philosophy)
-- Gaitán-Hernández, R., Cortés-Pérez, L. A., & Mata, G. (2014). Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by using supplemented spawn. *Annals of Forest Science*, 71(8), 917–927. [paper_023]
+- Gaitán-Hernández, R., Cortés & Mata, G. (2014). Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by use of supplemented spawn. *Brazilian Journal of Microbiology*, 45(2), 467–474. https://doi.org/10.1590/S1517-83822014000200013 [paper_023]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Annals of Forest Science* 71(8)) no corresponde al DOI registrado.
 - laboratory_roadmap.md
 - batch_tracking.md
 - Stamets, P. (2000). *Growing Gourmet and Medicinal Mushrooms*. Ten Speed Press. pp. 115–148.
