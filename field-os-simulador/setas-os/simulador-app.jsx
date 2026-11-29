@@ -7738,7 +7738,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                             {criticalStockItems.length > 4 && <button type="button" className="stock-alert-toggle" aria-expanded={stockAlertsExpanded} onClick={()=>setStockAlertsExpanded(v=>!v)}>{stockAlertsExpanded?'Ocultar alertas':'Ver las '+(criticalStockItems.length-4)+' alertas restantes'}</button>}
                           </div>
                         )}
-                        <div style={{textAlign:'center',padding:'32px 20px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--border-soft)',border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>
+                        <div className="os-empty">
                           Sin inventario.
                           <div><button className="inv-btn inv-btn-pri" style={{marginTop:12}} onClick={()=>setInvTab('compra')}>Registrar primera compra →</button></div>
                         </div>
@@ -11696,9 +11696,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   {/* Tareas del día (checklist de turno) */}
                   <div>
                     {tasksHoy.length === 0 ? (
-                      <div style={{textAlign:'center',padding:'16px',color:'var(--ink-2)',fontFamily:'var(--font-sans)',fontSize:'var(--text-xs)',border:'1px dashed var(--line-0)',borderRadius:0,display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+                      <div className="os-empty">
                         <span>Sin tareas registradas para hoy.</span>
-                        <button type="button" onClick={()=>setShowQrSheet(true)} style={{minHeight:48,padding:'8px 14px',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-0)',background:'var(--paper-1)',border:'1px solid var(--line-0)',borderRadius:0,cursor:'pointer'}}>
+                        <button type="button" className="os-btn-sec os-btn-field" onClick={()=>setShowQrSheet(true)}>
                           Registrar observación
                         </button>
                       </div>
@@ -11754,7 +11754,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       </span>;
                     })()}
                     <button type="button" data-testid="open-day-close" onClick={()=>{setDayCloseNote(null);setShowDayClose(true);}}
-                      style={{cursor:'pointer',minHeight:40,padding:'0 16px',background:'var(--paper-0)',color:'var(--ink-0)',border:'1px solid var(--line-0)',borderRadius:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)'}}>
+                      className="os-btn-sec">
                       Cerrar jornada
                     </button>
                   </div>
