@@ -136,14 +136,34 @@ def check_equipment_ids(errors: list[str]) -> None:
         (KB / "metadata/equipment.yaml").read_text(encoding="utf-8"),
         Loader=LenientLoader,
     )
-    seen: set[str] = set()
-    for item in data.get("equipment", []):
-        identifier = str(item.get("id", ""))
+    # El registro usa `inventory:`. Hasta 2026-11-28 este chequeo leía
+    # `equipment:`, iteraba una lista vacía y pasaba siempre; una lista vacía o
+    # ausente es ahora un error para que no vuelva a pasar en silencio.
+    items = (data or {}).get("inventory") or []
+    if not items:
+        errors.append("metadata/equipment.yaml: no hay lista `inventory` que verificar")
+        return
+    ids: set[str] = set()
+    legacy: set[str] = set()
+    for item in items:
+        identifier = str(item.get("id", "") or "")
+        if not identifier:
+            errors.append(f"Equipo sin ID: {item.get('name', '<sin nombre>')}")
+            continue
+        # IDENTIFIER_STANDARD.md §4: PREFIX-#### sin nombres ni fechas. Los IDs
+        # anteriores a DEC-029 se conservan en `legacy_id` (no son IDs vigentes).
         if not ID_PATTERN.fullmatch(identifier):
-            errors.append(f"ID de equipo no canónico: {identifier or '<vacío>'}")
-        if identifier in seen:
+            errors.append(f"ID de equipo no canónico: {identifier}")
+        if identifier in ids:
             errors.append(f"ID de equipo duplicado: {identifier}")
-        seen.add(identifier)
+        ids.add(identifier)
+        old = item.get("legacy_id")
+        if old:
+            if old in legacy:
+                errors.append(f"legacy_id de equipo duplicado: {old}")
+            legacy.add(str(old))
+    for old in sorted(legacy & ids):
+        errors.append(f"legacy_id reutilizado como ID vigente: {old}")
 
 
 def check_known_regressions(errors: list[str]) -> None:
@@ -192,12 +212,16 @@ def check_known_regressions(errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    warnings: list[str] = []
     files = tracked_files()
     check_structured_files(files, errors)
     check_scope_and_secrets(files, errors)
     check_index(errors)
     check_equipment_ids(errors)
     check_known_regressions(errors)
+
+    for warning in warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     if errors:
         for error in errors:
