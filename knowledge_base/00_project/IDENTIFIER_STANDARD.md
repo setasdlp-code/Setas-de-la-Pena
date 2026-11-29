@@ -2,12 +2,12 @@
 title: Identifier Standard
 document_id: STD-001
 category: project
-version: 1.1
+version: 1.2
 status: canonical
 authority: technical_standard
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-07-07
+last_reviewed: 2026-11-28
 ---
 
 # Identifier Standard
@@ -281,6 +281,14 @@ Once assigned, an identifier is permanent. It survives:
 ### 11.2 Immutability
 
 An identifier is never modified, corrected, abbreviated, or reformatted after assignment. This applies regardless of typographic errors in the prefix, errors in sequencing, or later changes to naming conventions.
+
+### 11.2.1 Single pre-production migration (DEC-029)
+
+The 50 equipment-registry identifiers created before this standard was enforced (for example `EQ-CHAMBER-MARTHA-001`) encoded names and dates, against §4.2 and §11.4. On 2026-11-28, before any production lot and with no identifier printed on labels or held outside the repository, they were reissued once as `ENV-####` (chambers and tents), `SNS-####` (sensors) and `EQ-####` (other equipment). This is the only exception to §11.2.
+
+- The earlier identifier is kept in the record's `legacy_id` field and is never reissued (§11.3). Historical records that cite it (changelog entries, dated specifications) are preserved (§11.5) and resolve through `legacy_id`.
+- Numbers already cited for the same objects in earlier repository versions were kept. Numbers previously cited for other units are not reassigned: `EQ-0004`, `EQ-0006`, `EQ-0007`, `EQ-0009`, `SNS-0002`, `SNS-0004` and `SNS-0006`.
+- From this date `scripts/quality/check_repository.py` rejects any equipment identifier that does not match `PREFIX-####`.
 
 ### 11.3 Non-Reassignment
 

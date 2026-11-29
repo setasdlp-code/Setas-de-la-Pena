@@ -6,7 +6,7 @@ status: active
 status_note: "observed"
 observed_date: 2026-07-14
 location: home_rnd_lab_garage
-related_equipment_id: EQ-STER-ALLAMERICAN-001
+related_equipment_id: EQ-0041
 confidence: high
 related_documents:
   - ../autoclaves.md

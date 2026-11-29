@@ -971,6 +971,44 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 ---
 
+## DEC-029 — Migración única de los IDs de equipo a ENV-/SNS-/EQ-####
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Identificadores
+
+**Problema:** Los 50 IDs de `metadata/equipment.yaml` (p. ej. `EQ-CHAMBER-MARTHA-001`, `EQ-SENSOR-SCD30-OWNER-20261111`) codifican nombres y fechas, contra `IDENTIFIER_STANDARD.md` §4.2 y §11.4, y usan EQ para cámaras y sensores, que según §5.4 llevan ENV y SNS. El chequeo de `check_repository.py` que debía detectarlo no iteraba nada. El mismo estándar declara los IDs inmutables (§11.2), así que cualquier salida exige una decisión.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Conservar los IDs actuales como legado y exigir el formato solo a equipos nuevos | No cambia ninguna referencia | El registro queda con dos formatos para siempre; el chequeo necesita una lista de excepciones |
+| Migración única con `legacy_id` y los prefijos de §5.4 | Registro conforme antes de producción; el ID anterior queda trazable | Excepción puntual a §11.2; hay que actualizar las referencias vivas |
+| Migración única, todo con prefijo EQ | Más simple | No sigue el registro de prefijos §5.4 |
+
+**Decisión:** migración única con `legacy_id` (elegida por Sebastián el 2026-11-28), con estas reglas:
+- Cámaras y carpas pasan a `ENV-####`, sensores a `SNS-####` y el resto del equipo a `EQ-####`.
+- Se conservan los números que versiones anteriores del repo ya habían citado para el mismo objeto: CLOUDLAB 844 → ENV-0001, Martha → ENV-0002, T7 → EQ-0001, H05 → EQ-0002, H4 → EQ-0003, ESP32 → EQ-0005, TICONN → EQ-0008, SHT3x → SNS-0001, SCD30 → SNS-0003, Inkbird → SNS-0005.
+- Los números citados antes para otras unidades no se reasignan: EQ-0004, 0006, 0007 y 0009, y SNS-0002, 0004 y 0006.
+- El resto se numera en el orden del registro.
+- El ID anterior queda en `legacy_id`.
+- Se actualizan las referencias vivas: `hardware-design.json`, el apéndice de registro de telemetría, el registro visual del autoclave y la asignación de sensores.
+- Los registros históricos (CHANGELOG, especificaciones fechadas, manifiesto de ilustraciones, informe de auditoría) conservan el ID anterior.
+- `check_repository.py` pasa a bloquear IDs fuera de `PREFIX-####`, `legacy_id` duplicados y `legacy_id` reutilizados como ID vigente.
+
+**Condición verificada:** según Sebastián, ningún ID está impreso en etiquetas, QR ni registros fuera del repo; hay 0 lotes de producción.
+
+**Lo que esta decisión no cambia:** el resto de §11 de `IDENTIFIER_STANDARD.md`, los IDs `EXC-` y `REC-` del registro (fuera de alcance) ni ningún dato de equipo distinto del ID.
+
+**Justificación:** P-04 (trazabilidad) e `IDENTIFIER_STANDARD.md` §4. Migrar antes de producción cuesta lo mínimo; después, cada lote, etiqueta y gemelo digital dependería de IDs no conformes.
+
+**Criterio de revisión:** si aparece una etiqueta o un registro externo con un ID anterior, se resuelve por `legacy_id`; no se reabre la migración.
+
+**Documentos afectados:** `metadata/equipment.yaml`, `00_project/IDENTIFIER_STANDARD.md` (v1.2, §11.2.1), `05_equipment/visual_records/autoclave_all_american_1941x_2026-07-14.md`, `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-design.json`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-registry-appendix.md`, `../scripts/quality/check_repository.py`, `CHANGELOG.md`.
+
+---
+
 ## Plantilla para nuevas decisiones
 
 ```markdown

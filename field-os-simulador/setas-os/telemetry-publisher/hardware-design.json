@@ -4,11 +4,11 @@
   "source": "knowledge_base/metadata/equipment.yaml",
   "topology": {
     "homeAssistant": {
-      "equipmentId": "EQ-HUB-RPI4-001",
+      "equipmentId": "EQ-0013",
       "status": "retain_existing_assignment"
     },
     "publisher": {
-      "equipmentId": "EQ-SBC-RPI-ZERO2W-001",
+      "equipmentId": "EQ-0012",
       "status": "proposed_linux_gateway_not_installed",
       "runtime": "Node.js 22, HTTPS, approved Application Default Credentials"
     }
@@ -20,15 +20,15 @@
       "profile": "esphome-martha.yaml",
       "allocations": [
         [
-          "EQ-MCU-ESP32-001",
+          "EQ-0005",
           1
         ],
         [
-          "EQ-SENSOR-SHT3X-001",
+          "SNS-0001",
           1
         ],
         [
-          "EQ-ENCLOSURE-TICONN-IP67-001",
+          "EQ-0008",
           1
         ]
       ]
@@ -39,19 +39,19 @@
       "profile": "esphome-cloudlab.yaml",
       "allocations": [
         [
-          "EQ-MCU-ESP32-001",
+          "EQ-0005",
           1
         ],
         [
-          "EQ-SENSOR-SHT3X-001",
+          "SNS-0001",
           1
         ],
         [
-          "EQ-SENSOR-MHZ19C-001",
+          "SNS-0009",
           1
         ],
         [
-          "EQ-ENCLOSURE-TICONN-IP67-001",
+          "EQ-0008",
           1
         ]
       ]
@@ -62,11 +62,11 @@
       "profile": "esphome-incubacion.yaml",
       "allocations": [
         [
-          "EQ-MCU-ESP32-001",
+          "EQ-0005",
           1
         ],
         [
-          "EQ-SENSOR-SHT45-BREAKOUT-001",
+          "SNS-0008",
           1
         ]
       ],
@@ -78,17 +78,17 @@
   ],
   "referenceOnly": [
     [
-      "EQ-SENSOR-INKBIRD-TH2-001",
+      "SNS-0005",
       2
     ],
     [
-      "EQ-SENSOR-SHT45-KLANATA-001",
+      "SNS-0007",
       1
     ]
   ],
   "unallocatedSensors": [
     [
-      "EQ-SENSOR-SHT45-BREAKOUT-001",
+      "SNS-0008",
       1
     ]
   ],

@@ -38,7 +38,7 @@ related_documents:
 | Inkbird IBS-TH2 Plus | 2 | Registrados como referencia BLE, sin nueva inspección |
 | DS18B20 | No confirmados | Documentados en firmware/protocolo como necesarios; no inferir compra o disponibilidad |
 
-La exclusión histórica **EXC-SCD30-AMAZON-001** corresponde a un pedido no entregado; mantenerla como historial de compra. Las dos unidades SCD30 declaradas hoy figuran en el inventario con un registro independiente `EQ-SENSOR-SCD30-OWNER-20261111`. Verificar físicamente ambas antes de cambiar el estado a «on_hand verificado».
+La exclusión histórica **EXC-SCD30-AMAZON-001** corresponde a un pedido no entregado; mantenerla como historial de compra. Las dos unidades SCD30 declaradas hoy figuran en el inventario con un registro independiente `SNS-0003`. Verificar físicamente ambas antes de cambiar el estado a «on_hand verificado».
 
 ## Reserva por módulo (sin alterar DEC-002)
 

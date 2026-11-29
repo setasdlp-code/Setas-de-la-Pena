@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [ARCH] | DEC-029: los 50 IDs de equipo se migran una sola vez a `ENV-`/`SNS-`/`EQ-####` y el anterior queda en `legacy_id`. Se actualizan `hardware-design.json`, el apéndice de telemetría y dos fichas de `05_equipment/`. `IDENTIFIER_STANDARD.md` pasa a v1.2 (§11.2.1). `check_repository.py` bloquea IDs no canónicos. |
 | [ARCH] | DEC-028: CANON v1.5. §13 deja pendientes los umbrales de EB, contaminación y grado A (como `quality_control.md` y `kpis.yaml`); §10 remite el estado dinámico a §14.2; `README_MCP.md` deja de definir precedencia y carga `AGENTS.md` primero. |
 | [KB] | Auditoría del KB (`../docs/audits/kb_audit_2026-11-28.md`). Correcciones verificables: citas P0 (paper_022–025) según `p0_reprocessed_sources`; resumen de Holgado-Rojas; relación agua:paja; química del yeso frente al CaCO₃; etapa resistente de *Neurospora*; se retira la cifra sin fuente «>50 % de contaminación». |
 | [KB] | Cambios canónicos autorizados: tasa de inoculación (`grain_spawn.md`) pasa a las tasas de las fuentes (2–7,5 %), sin valor aprobado; la esterilización del sustrato suplementado queda como regla del proyecto (DEC-013), no universal; excepción de conservación para *P. djamor* (15–18 °C) en `culture_storage.md`. |

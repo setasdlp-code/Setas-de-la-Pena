@@ -131,39 +131,39 @@ def check_index(errors: list[str]) -> None:
             errors.append(f"ruta INDEX inexistente: {raw_path}")
 
 
-def check_equipment_ids(errors: list[str], warnings: list[str]) -> None:
+def check_equipment_ids(errors: list[str]) -> None:
     data = yaml.load(
         (KB / "metadata/equipment.yaml").read_text(encoding="utf-8"),
         Loader=LenientLoader,
     )
-    # El registro usa `inventory:`; antes se leía `equipment:` y el chequeo
-    # iteraba una lista vacía y pasaba siempre. Una lista vacía o ausente es
-    # ahora un error, para que el chequeo no pueda volver a pasar en silencio.
-    items = (data or {}).get("inventory") or (data or {}).get("equipment") or []
+    # El registro usa `inventory:`. Hasta 2026-11-28 este chequeo leía
+    # `equipment:`, iteraba una lista vacía y pasaba siempre; una lista vacía o
+    # ausente es ahora un error para que no vuelva a pasar en silencio.
+    items = (data or {}).get("inventory") or []
     if not items:
         errors.append("metadata/equipment.yaml: no hay lista `inventory` que verificar")
         return
-    seen: set[str] = set()
-    non_canonical: list[str] = []
+    ids: set[str] = set()
+    legacy: set[str] = set()
     for item in items:
         identifier = str(item.get("id", "") or "")
         if not identifier:
             errors.append(f"Equipo sin ID: {item.get('name', '<sin nombre>')}")
             continue
-        if identifier in seen:
-            errors.append(f"ID de equipo duplicado: {identifier}")
-        seen.add(identifier)
+        # IDENTIFIER_STANDARD.md §4: PREFIX-#### sin nombres ni fechas. Los IDs
+        # anteriores a DEC-029 se conservan en `legacy_id` (no son IDs vigentes).
         if not ID_PATTERN.fullmatch(identifier):
-            non_canonical.append(identifier)
-    # Los IDs actuales (p. ej. EQ-CHAMBER-MARTHA-001) codifican nombres, contra
-    # IDENTIFIER_STANDARD.md. Migrarlos a EQ-#### es un cambio de datos
-    # pendiente; mientras tanto se reportan sin bloquear el gate.
-    if non_canonical:
-        warnings.append(
-            f"{len(non_canonical)} ID(s) de equipo no siguen EQ-#### "
-            f"(IDENTIFIER_STANDARD.md): {', '.join(non_canonical[:5])}"
-            + (" …" if len(non_canonical) > 5 else "")
-        )
+            errors.append(f"ID de equipo no canónico: {identifier}")
+        if identifier in ids:
+            errors.append(f"ID de equipo duplicado: {identifier}")
+        ids.add(identifier)
+        old = item.get("legacy_id")
+        if old:
+            if old in legacy:
+                errors.append(f"legacy_id de equipo duplicado: {old}")
+            legacy.add(str(old))
+    for old in sorted(legacy & ids):
+        errors.append(f"legacy_id reutilizado como ID vigente: {old}")
 
 
 def check_known_regressions(errors: list[str]) -> None:
@@ -217,7 +217,7 @@ def main() -> int:
     check_structured_files(files, errors)
     check_scope_and_secrets(files, errors)
     check_index(errors)
-    check_equipment_ids(errors, warnings)
+    check_equipment_ids(errors)
     check_known_regressions(errors)
 
     for warning in warnings:
