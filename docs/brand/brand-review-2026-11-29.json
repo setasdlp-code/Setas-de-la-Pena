@@ -1,0 +1,185 @@
+{
+  "reference_id": "docs/brand-guidelines.md v1.2 + DS-2026 tokens + voz v2.6 · main 1aa4bf40",
+  "artifacts": [
+    {
+      "id": "A1",
+      "name": "firma-setas-de-la-pena-original.png",
+      "type": "logo"
+    },
+    {
+      "id": "A2",
+      "name": "assets/social/setas-de-la-pena.png",
+      "type": "social image"
+    },
+    {
+      "id": "A3",
+      "name": "08_brand/ds-2026/brand-kit/index.html",
+      "type": "brand manual"
+    },
+    {
+      "id": "A4",
+      "name": "08_brand/ds-2026/mockups/market/*.html (15)",
+      "type": "mockups"
+    },
+    {
+      "id": "A5",
+      "name": "08_brand/ds-2026/mockups/out/*.png",
+      "type": "mockup renders"
+    },
+    {
+      "id": "A6",
+      "name": "Setas-de-la-Pena-Presentacion-Socios-v1.pptx",
+      "type": "deck"
+    },
+    {
+      "id": "A7",
+      "name": "outputs/fichas-lineas/fichas-lineas-setas.pdf (3 pp.)",
+      "type": "print sheet"
+    }
+  ],
+  "checks": [
+    {
+      "id": "C1",
+      "rule": "Firma original intacta (§4)",
+      "status": "passed",
+      "evidence": "A1 directo; A2, A3, A7"
+    },
+    {
+      "id": "C2",
+      "rule": "Firma original en piezas de referencia (§4, 31 oct)",
+      "status": "failed",
+      "evidence": "A4: 0/13 usan el PNG; 04 rotula Gaya como 'Firma principal'; A6 sin firma · reparado 29 nov en A4/A5; A6 sigue abierto"
+    },
+    {
+      "id": "C3",
+      "rule": "Jerarquía frase/descriptor/territorio (§1)",
+      "status": "passed",
+      "evidence": "A2, A3, A4/17"
+    },
+    {
+      "id": "C4",
+      "rule": "Color por tokens (§5)",
+      "status": "failed",
+      "evidence": "A6 #5A3725 #8C4026 #F2E8D6; resto pasa"
+    },
+    {
+      "id": "C5",
+      "rule": "Gaya + IBM Plex (§5)",
+      "status": "failed",
+      "evidence": "A6 Open Sans; resto pasa"
+    },
+    {
+      "id": "C6",
+      "rule": "Voz sin tuteo ni premium/gourmet (§3)",
+      "status": "failed",
+      "evidence": "A4 'Conoce'/'Mira' x13; A6 gourmet/premium"
+    },
+    {
+      "id": "C7",
+      "rule": "Sin estado de producto inventado (§1, AGENTS §1)",
+      "status": "failed",
+      "evidence": "A6 'Primeros clientes B2B confirmados', kg/sem, precio; A7 p.2 'Setas de la finca y sal marina · nada más'"
+    },
+    {
+      "id": "C8",
+      "rule": "Rotulado de ilustraciones (§6)",
+      "status": "passed",
+      "evidence": "A2, A3, A4, A7"
+    },
+    {
+      "id": "C9",
+      "rule": "Composición sobria (§6)",
+      "status": "passed",
+      "evidence": "A2, A3, A4/01, A4/17, A7"
+    },
+    {
+      "id": "C10",
+      "rule": "Licencia Gaya antes de imprimir/distribuir (§5)",
+      "status": "untested",
+      "evidence": "SOURCES.md: en trámite; condición bloqueante conocida"
+    },
+    {
+      "id": "C11",
+      "rule": "Sitio público re-render, render de A6, impresión física, ramas sin commitear",
+      "status": "untested",
+      "evidence": "Fuera de esta pasada"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "artifact": "A6",
+      "summary": "Deck de julio con clientes B2B, cifras, gourmet/premium, 2.592 msnm, Open Sans y colores fuera de token",
+      "repair": "Marcar histórico o archivar; no enviar",
+      "status": "open"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "artifact": "A4/A5",
+      "summary": "Maquetas de mercado usan Gaya/SVG de exploración como firma; tablero 04 los llama firma principal",
+      "repair": "Sustituir por PNG original; rerender out/",
+      "status": "fixed"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "artifact": "A4 05-13",
+      "summary": "Tuteo: 'Conoce las demás setas', 'Mira de cerca'",
+      "repair": "Infinitivo",
+      "status": "fixed"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "artifact": "A4 05-13",
+      "summary": "Fichas sin capa culinaria frente a secuencia §3",
+      "repair": "Añadir nota de cocina con fuente; si pasan a registro, reestructurar a gramática §6",
+      "status": "open"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "artifact": "A4 01",
+      "summary": "Notas de sabor sin fuente",
+      "repair": "Atribuir fuente",
+      "status": "fixed"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "artifact": "A4 06",
+      "summary": "'2.600 metros' sin 'unos'",
+      "repair": "'unos 2.600 metros'",
+      "status": "fixed"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "artifact": "A3",
+      "summary": "Manual 1.1 frente a guía 1.2",
+      "repair": "Subir edición o anotar",
+      "status": "open"
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "artifact": "A7 p.2",
+      "summary": "Afirma ingredientes 'de la finca' y sabor intenso sin lote",
+      "repair": "Redactar como propuesta y regenerar PDF",
+      "status": "open"
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "artifact": "A4 03-traceability",
+      "summary": "Certificado, lote, fecha, sustrato, C:N y garantía inventados",
+      "repair": "Campos en blanco con estado del dato",
+      "status": "fixed"
+    }
+  ],
+  "result": "fail",
+  "acceptance": "pending",
+  "user_acceptance_evidence": ""
+}

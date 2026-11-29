@@ -27,8 +27,9 @@ a { color: inherit; }
 
 /* Cabecera */
 .top { border-bottom: 1px solid var(--ink); }
-.top .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding-block: 1.1rem; }
-.brand { font: 600 1.5rem/1 var(--serif); text-decoration: none; }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-block: 1.1rem; }
+.brand { display: block; text-decoration: none; }
+.brand img { display: block; width: 120px; height: auto; }
 .top nav { display: flex; gap: 1.5rem; font-size: .9375rem; }
 .top nav a { text-decoration: none; padding-block: .25rem; border-bottom: 1px solid transparent; }
 .top nav a:hover { border-color: currentColor; }
