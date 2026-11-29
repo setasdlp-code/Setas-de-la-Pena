@@ -63,8 +63,8 @@
     ganoderma_lucidum: {
       fruiting_temp_c: [27, 32],
       incubation_temp_c: [25, 32],
-      humidity_percent: [30, 90],
-      fruiting_co2_ppm_max: 2000,
+      humidity_percent: null,
+      fruiting_co2_ppm_max: 1000,
     },
   });
 

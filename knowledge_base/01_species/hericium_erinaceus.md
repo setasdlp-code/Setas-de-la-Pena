@@ -3,7 +3,7 @@ title: Hericium erinaceus — Lion's Mane / Melena de León
 document_id: DOC-0006
 category: species
 load_priority: selective
-last_reviewed: 2026-11-06
+last_reviewed: 2026-11-28
 confidence: medium
 primary_sources:
   - Friedman 2015 (paper_003)
@@ -184,7 +184,7 @@ Sin cambio en la app por baja confianza: CO₂ (1.000), BE, ciclo.
 
 > **PENDIENTE DE VERIFICAR CONTRA PDF — dos citas sospechosas.**
 > 1. «Tabi et al. 2021» (*Sci. Hortic.* 280:109915, DOI 10.1016/j.scienta.2021.109915): en los resultados de búsqueda los autores del artículo parecen ser **Atila, Tüzel, Pekşen, Cano & Fernández**, no Tabi. Se conserva el texto original de esta ficha hasta confirmar contra el PDF.
-> 2. «Atila 2019 — paper_024, *Sci. Hortic.* 254:185–194»: el investigador **no encontró** un artículo con ese título en esa revista; lo más cercano es Atila (2019), «The use of phenolic-rich agricultural wastes for *H. erinaceus* and *L. edodes* cultivation» (revista turca, vol. 56), cuyo resumen no menciona CO₂ <1.200 ppm / 18 ± 2 °C / 85–90 % HR. Candidatos al origen real: Atila 2018, *Sci. Hortic.* 238:246–254; Atila 2019, *Sci. Hortic.* 258. Hasta comprobarlo, los valores de la sección «Región de Referencia Ambiental Experimental» no deben usarse como fuente.
+> 2. ~~«Atila 2019 — paper_024, *Sci. Hortic.* 254:185–194»~~ **Resuelto el 2026-11-28.** La revista y el título estaban mal: paper_024 es Atila (2019), «The use of phenolic-rich agricultural wastes for *H. erinaceus* and *L. edodes* cultivation», *Ege Üniversitesi Ziraat Fakültesi Dergisi* 56, DOI 10.20289/zfdergi.528957 (`09_research/p0_reprocessed_sources_2026-08-13.md`; referencia corregida abajo). El resumen no menciona las condiciones ambientales, pero el texto completo sí: 18 ± 2 °C, 85–90 % HR, CO₂ <1.200 ppm y 1.000 lux durante 8 h/día para *H. erinaceus* (`09_research/p0_full_pdf_reprocessing_2026-08-13.md`, paper_024). La sección «Región de Referencia Ambiental Experimental» puede citarse como condición de estudio; no es un óptimo causal ni una alarma.
 
 # Aplicación en Tenjo
 
@@ -255,7 +255,7 @@ Solo después de obtener un primer ciclo estable. Comparar bandas definidas por 
 - ¿Qué vida útil real se alcanza a 4–5°C con el empaque y transporte disponibles?
 - ¿Qué requisitos vigentes de INVIMA aplican a producto fresco, polvo, extracto y claims?
 
-- Atila, F. (2019). Cultivation of *Hericium erinaceus* and *Lentinula edodes* on agro-industrial wastes and effect of environmental factors on yield and morphology. *Scientia Horticulturae*, 254, 185–194. [paper_024]
+- Atila, F. (2019). The use of phenolic-rich agricultural wastes for *Hericium erinaceus* and *Lentinula edodes* cultivation. *Ege Üniversitesi Ziraat Fakültesi Dergisi*, 56. https://doi.org/10.20289/zfdergi.528957 [paper_024]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Scientia Horticulturae* 254) no corresponde al DOI registrado.
 - Friedman, M. (2015). Chemistry, Nutrition, and Health-Promoting Properties of *Hericium erinaceus*. *Journal of Agricultural and Food Chemistry*, 63(32), 7108–7123. https://doi.org/10.1021/acs.jafc.5b02914
 - Mori, K. et al. (2009). Improving effects of Yamabushitake on mild cognitive impairment: a double-blind placebo-controlled clinical trial. *Phytotherapy Research*, 23(3), 367–372. https://doi.org/10.1002/ptr.2634
 - Tabi, A. N. M. et al. (2021). The effect of different fruiting temperatures on the yield and nutritional parameters of some wild and hybrid *Hericium* isolates. *Scientia Horticulturae*, 280, 109915. https://doi.org/10.1016/j.scienta.2021.109915

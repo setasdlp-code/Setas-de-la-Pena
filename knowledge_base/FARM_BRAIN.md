@@ -3,7 +3,7 @@ title: Farm Brain — Setas de la Peña
 document_id: DOC-0049
 category: project
 load_priority: always
-last_reviewed: 2026-11-03
+last_reviewed: 2026-11-28
 confidence: high
 status: active
 ---
@@ -25,7 +25,7 @@ status: active
 
 **Especie prioritaria:** *Lentinula edodes* (shiitake) — Fase 1.
 **Estado de producción:** Preproducción; 0 lotes activos según el último registro disponible. El primer lote depende de spawn viable y trazable (cepa no identificada permitida solo en lote 1 por DEC-019), formulación definida y ciclo de autoclave comisionado y validado. Los cinco requisitos de la [matriz Go / No-Go del 1941X y shiitake](06_operations/operational_commissioning.md#matriz-de-demostración-go--no-go--1941x-y-shiitake) permanecen pendientes de demostración; detalle y siguiente dependencia en `CURRENT_OPERATIONS.md`. Se añade la matriz dentro de C2 para reunir evidencia y evitar duplicar criterios en los resúmenes.
-**Material biológico en stock:** ~2.0 kg P. djamor, ~2.0 kg H. erinaceus, ~2.0 kg P. ostreatus (spawn en refrigeración 2–4 °C para caracterización y pruebas auxiliares de cámara).
+**Material biológico en stock:** ~2.0 kg P. djamor, ~2.0 kg H. erinaceus, ~2.0 kg P. ostreatus (spawn en refrigeración 2–4 °C para caracterización y pruebas auxiliares de cámara). ⚠️ *P. djamor* a 2–4 °C está fuera de su referencia de conservación (15–18 °C, guide_002 — `01_species/pleurotus_djamor.md`); verificar viabilidad antes de usarlo y trasladarlo a 15–18 °C si sigue en stock (hallazgo de auditoría 2026-11-28; estado físico no reverificado).
 **Sustrato inicial candidato:** Serrín de madera dura (roble) suplementado; receta final pendiente de validación térmica. Esterilización obligatoria.
 **Capacidad actual validada:** 0 kg/mes. No proyectar capacidad comercial hasta completar los primeros ciclos documentados.
 
@@ -82,8 +82,6 @@ status: active
 4. **Spawn de shiitake:** proveedor, cepa y clase térmica sin confirmar.
 5. **Autoclave:** puesta en marcha y validación de ciclo pendientes.
 6. **Formulación inicial:** pendiente de seleccionar una receta y ejecutar lote piloto.
-
-**Estado documental del PR #15:** colisión resuelta reservando `DEC-014` para el PR #8 y usando `DEC-015` para incubación. La rama fue verificada contra `main` en `e2bb4f5`, sin divergencia pendiente al momento de la revisión.
 
 ---
 
@@ -162,11 +160,11 @@ Ver criterios completos en `04_facility/incubation.md`, ejecución en `10_ai_wor
 | Jun 2026 | ESP32 + ESPHome seleccionados como arquitectura modular de control |
 | Jun 2026 | Lectura integrada del H05 descartada como sensor de control |
 | Jul 2026 | *L. edodes* establecido como especie prioritaria de arranque |
-| Jul 2026 | DEC-014 reservado para laboratorio limpio de Bogotá en el PR #8 |
+| Jul 2026 | DEC-014 (activa): laboratorio limpio de Bogotá en la terraza |
 | Jul 2026 | DEC-015 autoriza únicamente tres prototipos de incubación y su calificación |
 | Ago 2026 | Estra identificada como candidato mecánico para muestra, sin aprobación sanitaria/térmica |
 
 ---
 
 *Actualizar cuando cambien: equipos, especies activas, blockers, prioridades, gates o decisiones mayores.*
-*Última actualización: 2026-08-05.*
+*Última actualización: 2026-11-28.*
