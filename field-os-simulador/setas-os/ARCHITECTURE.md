@@ -245,6 +245,16 @@ Varios equipos escriben a la vez. Bitácora y Bodega se leen en vivo de Firestor
 
 Pruebas: `device-sync.test.js` (convergencia con dos equipos y un servidor simulado) y `e2e/multi-device-sync.browser.cjs` (la app real en dos contextos de navegador).
 
+### Código de lote entre equipos (DEC-028)
+
+El código `SDP-AAMMDD-ESP-Rnn` es la clave de `public_lotes/{codigo}` y lo que resuelve el QR: tiene que ser único en la bitácora y no se renombra. El `id` interno (`BIT_<ms>`) sigue siendo la identidad del registro. Lógica pura en `bitacora-model.js` (`suggestLotCode`, `lotCodeConflict`, `findDuplicateLotCodes`), probada en `lot-code.test.js`.
+
+- **AAMMDD** = fecha de inoculación en America/Bogota (UTC−5 fijo; Colombia no tiene horario de verano). Si el formulario ya trae `fechaInoculacion`, se usa esa; si no, la fecha de Bogotá de ahora. Mientras el operador no edite el código sugerido, cambiar la fecha lo recalcula.
+- **Rnn** = max(Rnn de los lotes vivos y de los códigos retirados)+1, secuencia global (no por fecha ni especie). Al borrar un lote su código pasa a `sdp_bit_codigos_retirados` y no se reutiliza (las etiquetas impresas siguen circulando). El reinicio de piloto vacía esa lista.
+- **Al guardar** (Bitácora, Formulador y Producción) se rechaza un código que ya tenga otro lote vivo o que esté retirado, y se ofrece el siguiente.
+- **Sin conexión, varios equipos.** Sin red no hay contador compartido, así que dos equipos pueden calcular el mismo Rnn. No se cambia el formato para evitarlo (DEC-028 lo fija); se detecta al sincronizar: cuando llega el lote del otro equipo, `findDuplicateLotCodes` conserva el código para el lote creado primero (`createdAt`, luego `id`). Los demás quedan marcados: aviso en la Bitácora, `SetasLotCodeGuard` impide que `publicarLote` los publique, la ficha pública del lote que conserva el código se vuelve a publicar (deshace una sobrescritura hecha mientras el otro equipo estaba sin red) y borrar el duplicado no borra esa ficha. Resolver el duplicado es decisión de Dirección. Regla operativa para evitarlo: crear lotes desde un solo equipo, o con conexión.
+- Límite conocido: la lista de códigos retirados es local del equipo que borró el lote, y `firestore.rules` no impide que otro lote sobrescriba `public_lotes/{codigo}`; la protección es del cliente.
+
 ## 5b. Automatización de los nodos de control: Setas OS solo lee
 
 El control de cada sala vive en el firmware del nodo (DEC-001, `esphome/CONTRATO_NODOS.md`); Setas OS no tiene ruta de escritura hacia un relé ni hacia un nodo y no se le añade ningún botón de forzado. Lo que sí muestra, sin pantallas ni pestañas nuevas:
