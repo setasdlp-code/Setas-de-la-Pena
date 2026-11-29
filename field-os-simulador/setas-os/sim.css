@@ -1925,7 +1925,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 
 
 .sim-root .p-radio.on{border-color:var(--coral-500);background:var(--coral-500);box-shadow:inset 0 0 0 3px var(--paper-50);}
-.sim-root .spp-card{transition:background var(--duration-standard) var(--ease),border-color var(--duration-standard) var(--ease),transform var(--duration-standard) var(--ease);border-radius:var(--os-radius,8px)!important;border:1px solid var(--fm-line,var(--border-soft))!important;box-shadow:none!important;contain:paint;isolation:isolate;overflow:hidden;}
+.sim-root .spp-card{transition:background var(--duration-standard) var(--ease),border-color var(--duration-standard) var(--ease),transform var(--duration-standard) var(--ease);--os-r:var(--os-radius,8px);border-radius:var(--os-radius,8px)!important;border:1px solid var(--fm-line,var(--border-soft))!important;box-shadow:none!important;contain:paint;isolation:isolate;overflow:hidden;}
 .sim-root .spp-card:hover{box-shadow:none!important;border-color:var(--border-soft)!important;transform:translateY(-1px);}
 .sim-root .spp-card.on{background:var(--surface-selected)!important;border:2px solid var(--accent-olive)!important;box-shadow:none!important;transform:translateY(-1px);position:relative;}
 .sim-root .spp-card.on::after{content:'✓';position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:0;background:var(--accent-olive);color:var(--text-on-dark);font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;justify-content:center;z-index:var(--z-raised);box-shadow:none;}
@@ -5805,7 +5805,8 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root table,
 .sim-root th,
 .sim-root td {
-  border-radius: 0 !important;
+  /* 0 salvo que la capa del sitio público abra --os-r (no se hereda). */
+  border-radius: var(--os-r, 0) !important;
 }
 
 .sim-root .panel,
@@ -6568,9 +6569,9 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
     bottom: 0;
     z-index: var(--z-rail, 90);
     background: var(--paper-0);
-    border-top: 1px solid var(--border-strong);
-    padding: 4px 2px calc(6px + env(safe-area-inset-bottom));
-    gap: 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink-900) 11%, transparent);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 2px;
   }
   .rail-mobile-btn {
     flex: 1 1 0;
@@ -6586,6 +6587,8 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
     cursor: pointer;
     color: var(--ink-2);
     padding: 6px 2px;
+    --os-r: 8px;
+    border-radius: 8px;
     touch-action: manipulation;
   }
   .rail-mobile-btn svg {
@@ -6594,11 +6597,11 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
     flex-shrink: 0;
   }
   .rail-mobile-btn span {
-    font-family: var(--font-mono);
-    font-size: var(--size-label, 11px);
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
   }
   .rail-mobile-btn:hover {
     color: var(--ink-1);
@@ -6607,20 +6610,25 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
     color: var(--ink-0);
     background: var(--paper-2);
   }
+  .rail-mobile-btn.on span {
+    font-weight: 600;
+  }
   .rail-mobile-btn:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: -2px;
   }
   .rail-mobile-btn--scan {
-    /* Ancho según su etiqueta: con 60px fijos «ESCANEAR» se salía del botón. */
+    /* Ancho según su etiqueta: con 60px fijos «Escanear» se salía del botón. */
     flex: 0 0 auto;
-    min-width: 60px;
-    padding: 6px 8px;
+    min-width: 64px;
+    padding: 6px 12px;
     min-height: 60px;
     margin-top: -14px;
     background: var(--ink-0);
     color: var(--paper-0);
     border: 2px solid var(--paper-0);
+    --os-r: 12px;
+    border-radius: 12px;
   }
   .rail-mobile-btn--scan svg {
     width: 24px;
@@ -6631,27 +6639,32 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
     background: var(--accent-olive);
   }
   .mobile-more-flyout {
-    display: flex;
     position: fixed;
     left: 0;
     right: 0;
     bottom: calc(58px + env(safe-area-inset-bottom));
     z-index: var(--z-rail, 90);
     background: var(--paper-0);
-    border-top: 1px solid var(--border-strong);
-    flex-direction: column;
-    padding: var(--space-1);
+    border-top: 1px solid color-mix(in srgb, var(--ink-900) 11%, transparent);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 6px;
   }
   .rail-flyout-item {
     min-height: 48px;
     display: flex;
     align-items: center;
-    padding: var(--space-1) var(--space-2);
+    padding: 0 var(--space-2);
     background: none;
     border: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    text-transform: uppercase;
+    --os-r: 8px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ink-1);
     cursor: pointer;
     text-align: left;
@@ -7505,38 +7518,41 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
      estado y de categoría.
    --fm-line (filete de tarjeta) es el mismo para toda la app.
    ════════════════════════════════════════════════════════════════════════ */
+/* Radio que el reset FOS v3 (border-radius:var(--os-r,0)!important) deja
+   abrir por clase. No se hereda: un panel redondeado no redondea su tabla. */
+@property --os-r{syntax:'<length>';inherits:false;initial-value:0px}
 .sim-root{--fm-line:color-mix(in srgb, var(--ink-900) 11%, transparent);--os-radius:8px;--os-radius-ctl:6px}
 
 /* Títulos */
-.sim-root :is(h1,h2){font-weight:500;letter-spacing:-.02em}
+.sim-root :is(h1,h2,.page-title-h){font-weight:500;letter-spacing:-.02em}
 
 /* Tarjetas y paneles */
 .sim-root :is(.panel,.dbox,.bwrap,.schsum,.species-bridge,.production-readiness,.prototype-panel,.recetario-sect,
   .climate-module-card,.climate-kpi-card,.climate-chart-panel,.climate-overview,.climate-actuators-panel,.climate-cycle-banner,
   .ops-metrics-table-wrap,.ops-metrics-stats,.tcard,.readiness-grid,.dash-card,
   .form-species-context,.best-bodega,.sim-live-dashboard,.active-recipe-workspace-head,.form-unified-review,
-  .form-production-command,.form-review-check){border-radius:var(--os-radius)}
+  .form-production-command,.form-review-check){--os-r:var(--os-radius);border-radius:var(--os-radius)}
 .sim-root :is(.panel,.dbox,.schsum,.species-bridge,.production-readiness,.prototype-panel,
   .climate-module-card,.climate-kpi-card,.climate-chart-panel,.climate-overview,.climate-actuators-panel,
   .ops-metrics-table-wrap,.tcard){border-color:var(--fm-line);box-shadow:none}
 
 /* Estados vacíos: tarjeta tranquila, no recuadro punteado */
 .sim-root :is(.rec-empty,.climate-empty,.ops-metrics-empty,.server-climate-alerts-empty,.ingredient-empty-action,.lnote,.tproc){
-  border:1px solid var(--fm-line);border-radius:var(--os-radius);background:var(--paper-50)}
+  border:1px solid var(--fm-line);--os-r:var(--os-radius);border-radius:var(--os-radius);background:var(--paper-50)}
 
 /* Acciones: Plex Sans, sin mayúsculas forzadas, esquinas suaves */
 .sim-root :is(.inv-btn,.btn,.tog,.sbtn,.bridge-cambiar,.btn-launch-prod,.cat,.sdp-btn,.rec-empty-action,.recetario-act,.spp-cta,.opt-load){
-  font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--text-base);border-radius:var(--os-radius-ctl)}
+  font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--text-base);--os-r:var(--os-radius-ctl);border-radius:var(--os-radius-ctl)}
 .sim-root :is(.inv-btn-sec,.btn:not(.pri),.tog:not(.on),.bridge-cambiar){border-color:var(--border-soft)}
 /* Pestañas: texto con subrayado, sin mayúsculas */
 .sim-root :is(.inv-subtab,.ops-metrics-tab){font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-size:var(--text-base);font-weight:500;border-radius:0}
 
 /* Piezas compartidas para lo que antes era estilo inline */
-.sim-root .os-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-6,10px);padding:var(--sp-14,28px) var(--sp-10,20px);border:1px solid var(--fm-line);border-radius:var(--os-radius);background:var(--paper-50);color:var(--ink-600);font:var(--text-base)/1.5 var(--font-sans);text-align:center}
-.sim-root .os-btn-sec{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3,6px);min-height:44px;padding:0 var(--sp-8,16px);border:1px solid var(--border-soft);border-radius:var(--os-radius-ctl);background:var(--paper-50);color:var(--ink-900);font:600 var(--text-base)/1.2 var(--font-sans);cursor:pointer}
+.sim-root .os-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-6,10px);padding:var(--sp-14,28px) var(--sp-10,20px);border:1px solid var(--fm-line);--os-r:var(--os-radius);border-radius:var(--os-radius);background:var(--paper-50);color:var(--ink-600);font:var(--text-base)/1.5 var(--font-sans);text-align:center}
+.sim-root .os-btn-sec{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3,6px);min-height:44px;padding:0 var(--sp-8,16px);border:1px solid var(--border-soft);--os-r:var(--os-radius-ctl);border-radius:var(--os-radius-ctl);background:var(--paper-50);color:var(--ink-900);font:600 var(--text-base)/1.2 var(--font-sans);cursor:pointer}
 .sim-root .os-btn-field{min-height:48px}
 .sim-root .os-btn-sec:hover{background:var(--paper-100)}
 .sim-root .os-btn-sec:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
 /* Acciones rápidas de Hoy y botones primarios con esquinas del sistema */
-.sim-root .home-quick-actions-strip .home-quick-action{border-color:var(--fm-line);border-radius:var(--os-radius);font-family:var(--font-sans)}
-.sim-root .inv-btn.inv-btn-pri,.sim-root .btn.pri{border-radius:var(--os-radius-ctl)}
+.sim-root .home-quick-actions-strip .home-quick-action{border-color:var(--fm-line);--os-r:var(--os-radius);border-radius:var(--os-radius);font-family:var(--font-sans)}
+.sim-root .inv-btn.inv-btn-pri,.sim-root .btn.pri{--os-r:var(--os-radius-ctl);border-radius:var(--os-radius-ctl)}

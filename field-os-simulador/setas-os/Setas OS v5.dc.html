@@ -128,7 +128,7 @@
   @keyframes fos-toast-undo { 0%{opacity:0;transform:translateY(8px);} 6%{opacity:1;transform:translateY(0);} 92%{opacity:1;transform:translateY(0);} 100%{opacity:0;} }
 
   .app-shell { display:flex; min-height:100vh; background:var(--paper-1); font-family:var(--font-sans); }
-  .app-shell h1, h1 { font-family:var(--font-editorial, var(--font-serif, 'Gaya Patched', 'Gaya', Georgia, serif)) !important; font-weight:700 !important; }
+  .app-shell h1, h1 { font-family:var(--font-editorial, var(--font-serif, 'Gaya Patched', 'Gaya', Georgia, serif)) !important; font-weight:500 !important; }
   .app-shell button,
   .app-shell input,
   .app-shell select,
@@ -136,7 +136,8 @@
   .app-shell .rail-btn,
   .app-shell .rail-flyout-item,
   .app-shell .workspace-more-item {
-    border-radius:0 !important;
+    /* 0 salvo que sim.css abra --os-r para esa clase (no se hereda). */
+    border-radius:var(--os-r, 0) !important;
     box-shadow:none !important;
   }
   .app-rail { position:fixed; z-index:var(--z-rail); background:var(--paper-0); display:flex; transition:transform .28s cubic-bezier(.32,.72,.36,1); }
@@ -230,29 +231,37 @@
     .app-shell .sim-root .species-bridge { bottom:calc(62px + env(safe-area-inset-bottom)) !important; }
     .app-rail-mobile {
       display:flex; position:fixed; left:0; right:0; bottom:0; z-index:var(--z-rail);
-      background:var(--paper-0); border-top:1px solid var(--border-strong);
-      padding:4px 2px calc(6px + env(safe-area-inset-bottom)); gap:0;
+      background:var(--paper-0); border-top:1px solid color-mix(in srgb, var(--ink-900) 11%, transparent);
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom)); gap:2px;
     }
     .rail-mobile-btn {
       flex:1 1 0; min-width:0; min-height:48px; display:flex; flex-direction:column;
       align-items:center; justify-content:center; gap:3px; background:none; border:none;
-      cursor:pointer; color:var(--ink-2); padding:6px 2px; touch-action:manipulation;
+      cursor:pointer; color:var(--ink-2); padding:6px 2px; --os-r:8px; border-radius:8px; touch-action:manipulation;
     }
     .rail-mobile-btn svg { width:21px; height:21px; flex-shrink:0; }
-    .rail-mobile-btn span { font-family:var(--font-mono); font-size:var(--size-label, 11px); font-weight:600; letter-spacing:0.1em; text-transform:uppercase; }
+    .rail-mobile-btn span { font-family:var(--font-sans); font-size:var(--text-sm); font-weight:500; letter-spacing:0; text-transform:none; }
     .rail-mobile-btn:hover { color:var(--ink-1); }
     .rail-mobile-btn.on { color:var(--ink-0); background:var(--paper-2); }
+    .rail-mobile-btn.on span { font-weight:600; }
     .rail-mobile-btn:focus-visible { outline:2px solid var(--focus-ring); outline-offset:-2px; }
     /* Escanear es la acción central persistente (arquitectura §3 "captura
        global"): más grande que las demás, pero sin tapar contenido ni
        desplazar el layout — solo se eleva 12px sobre la línea del rail. */
     .rail-mobile-btn--scan {
-      flex:0 0 auto; min-width:60px; padding:6px 8px; min-height:60px; margin-top:-14px;
-      background:var(--ink-0); color:var(--paper-0); border:2px solid var(--paper-0);
+      flex:0 0 auto; min-width:64px; padding:6px 12px; min-height:60px; margin-top:-14px;
+      background:var(--ink-0); color:var(--paper-0); border:2px solid var(--paper-0); --os-r:12px; border-radius:12px;
     }
     .rail-mobile-btn--scan svg { width:24px; height:24px; }
     .rail-mobile-btn--scan:hover, .rail-mobile-btn--scan:active { background:var(--accent-olive); }
-    .mobile-more-flyout { display:flex; }
+    /* Panel «Más»: rejilla de dos columnas sobre el rail, con el filete suave del
+       sitio público en vez del recuadro de tinta del flyout de escritorio. */
+    .mobile-more-flyout { display:grid; grid-template-columns:1fr 1fr; gap:2px; position:fixed; left:0; right:0; top:auto;
+      bottom:calc(62px + env(safe-area-inset-bottom)); width:auto; margin:0; padding:6px; border:0;
+      border-top:1px solid color-mix(in srgb, var(--ink-900) 11%, transparent); animation:none; }
+    .mobile-more-flyout .rail-flyout-item { flex-direction:row; justify-content:flex-start; text-align:left; min-height:48px;
+      padding:0 16px; --os-r:8px; font-family:var(--font-sans); font-size:var(--text-base); font-weight:500; color:var(--ink-1); }
+    .mobile-more-flyout .rail-flyout-item.on::before { display:none; }
     .workspace-subnav { top:0; min-height:44px; padding:0 10px; }
     /* Auth gate owns the sign-out control. Reserve a real row for it while
        authenticated so the fixed control never covers workspace tabs. */
