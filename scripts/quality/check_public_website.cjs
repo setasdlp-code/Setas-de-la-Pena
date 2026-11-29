@@ -207,7 +207,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.menu-toggle').evaluate(el => el === document.activeElement), true);
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
-    assert.equal(await page.locator('.origin-story > p').last().innerText(), 'Hongos para cocinar con criterio.');
+    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Setas de origen cultivadas bajo la sombra de la montaña sagrada de Juaica.');
     await page.locator('.menu-toggle').click();
     await page.locator('#primary-nav a[href="/setas"]').click();
     await page.waitForURL('**/setas');
@@ -790,7 +790,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     await visit(techniquesPage, 'cultivo');
     assert.equal(await techniquesPage.locator('#primary-nav a[aria-current="page"]').textContent(), 'Cultivo');
     assert.equal(await techniquesPage.locator('#sistema .cultivation-story').count(), 1);
-    assert.equal(await techniquesPage.locator('#sistema h2').textContent(), 'Tecnología al servicio del cultivo.');
+    assert.equal(await techniquesPage.locator('#sistema h2').textContent(), 'Qué observamos en el cultivo');
     assert.equal(await techniquesPage.locator('#sistema h3, #sistema article').count(), 0);
     assert.equal(await techniquesPage.locator('#sistema .cultivation-ensemble img').count(), 7);
     assert.match(await techniquesPage.locator('#sistema .cultivation-status').textContent(), /Estamos en preproducción/);
