@@ -2,7 +2,8 @@
 title: Cámaras de incubación y fructificación — estado del conocimiento 2026
 document_id: DOC-0101
 category: research
-status: active_research
+status: active
+status_note: "active_research"
 authority: advisory_research
 load_priority: on_request
 last_reviewed: 2026-08-23

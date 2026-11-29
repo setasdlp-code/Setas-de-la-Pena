@@ -11,6 +11,7 @@ related_documents:
   - ../09_research/facility_adaptation_literature_2026-08-03.md
   - ../09_research/literature_index.md
   - ../04_facility/marranera_medium_scale_design_basis.md
+status: active
 ---
 
 # Alcance

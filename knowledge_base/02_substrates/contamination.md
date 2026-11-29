@@ -3,7 +3,7 @@ title: Contaminación — Identificación y Control
 document_id: DOC-0010
 category: substrates
 load_priority: selective
-last_reviewed: 2026-07-04
+last_reviewed: 2026-11-28
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -14,7 +14,8 @@ related_documents:
   - pasteurization.md
   - sterilization.md
   - substrate_library.md
-  - 06_operations/quality_control.md
+  - ../06_operations/quality_control.md
+status: active
 ---
 
 # Executive Summary
@@ -92,7 +93,7 @@ Supported by:
 - Esporas en el ambiente de producción (contaminación cruzada)
 
 **Control:**
-- Temperatura incubación 20–24°C (ralentiza *Trichoderma*, óptimo para micelio de cultivo)
+- Temperatura incubación 20–24°C (ralentiza *Trichoderma*, dentro de la banda de incubación del micelio de cultivo)
 - FC correcta (<70%)
 - Pasteurización adecuada (75–82°C, 60+ min)
 - Yeso en sustrato (eleva pH a 6–7)

@@ -20,6 +20,7 @@ related_documents:
   - ../06_operations/batch_tracking.md
   - ../02_substrates/sterilization.md
   - ../05_equipment/autoclaves.md
+status: active
 ---
 
 # Purpose

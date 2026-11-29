@@ -2,7 +2,8 @@
 title: Active Research Knowledge Registry
 document_id: DOC-0067
 category: research
-status: active_research_registry
+status: active
+status_note: "active_research_registry"
 authority: advisory_research
 load_priority: selective
 owner: Setas de la Peña

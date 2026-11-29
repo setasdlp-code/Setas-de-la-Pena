@@ -10,7 +10,8 @@ primary_sources:
 related_documents:
   - principles.md
   - current_state.md
-  - 07_business/economics.md
+  - ../07_business/economics.md
+status: active
 ---
 
 # Executive Summary

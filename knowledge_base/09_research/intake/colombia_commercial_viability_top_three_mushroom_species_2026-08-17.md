@@ -1,7 +1,8 @@
 ---
 title: "Selección de tres especies/cepas con mayor viabilidad comercial en Colombia"
 category: research
-status: "PENDIENTE DE VALIDACIÓN"
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 date: 2026-08-17
 geography:

@@ -22,6 +22,7 @@ related_documents:
   - ../09_research/commissioning_validation_research.md
   - shiitake_pellets_microlote_receta_v1.md
   - ../06_operations/shiitake_microlote_pellets_sop_v1.md
+status: active
 ---
 
 # Executive Summary

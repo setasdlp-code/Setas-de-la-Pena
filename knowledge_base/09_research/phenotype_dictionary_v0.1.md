@@ -2,7 +2,8 @@
 title: Phenotype Dictionary v0.1
 document_id: PHENOTYPE-DICTIONARY-001
 category: research
-status: experimental_schema
+status: active
+status_note: "experimental_schema"
 authority: advisory_research
 owner: Setas de la Peña
 last_reviewed: 2026-11-17

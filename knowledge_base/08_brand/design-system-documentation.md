@@ -5,6 +5,7 @@ category: brand
 load_priority: selective
 last_reviewed: 2026-09-05
 confidence: high
+status: active
 ---
 
 # Setas de la Peña — Design System Documentation (FOS Core + FOS Editorial)
@@ -15,7 +16,7 @@ FOS opera bajo una **arquitectura bimodal integrada**:
 1. **FOS Core (Capa Operativa de Campo):** Software de producción (Setas OS), formularios de captura táctil, telemetría ambiental, tablas de sustratos y cuadernos de laboratorio. Alta densidad, cero sombras, contraste estricto y bordes de 1px de tinta cálida.
 2. **FOS Editorial (Capa de Marca, Cliente y Gastronomía):** Publicaciones de terroir, dossiers para chefs de alta cocina, pasaportes digitales de trazabilidad, empaques táctiles en cartón kraft FSC y monografías botánicas. Fusión entre el grabado científico del siglo XIX (herencia de la expedición de Mutis y los tratados micológicos de Giacomo Bresadola) y la tipografía suiza.
 
-Fuente canónica: [`08_brand/field-os-identity/`](08_brand/field-os-identity) y [`docs/brand/DESIGN_SYSTEM_CANONICAL.md`](docs/brand/DESIGN_SYSTEM_CANONICAL.md).
+Fuente canónica: [`08_brand/field-os-identity/`](../../08_brand/field-os-identity) y [`docs/brand/DESIGN_SYSTEM_CANONICAL.md`](../../docs/brand/DESIGN_SYSTEM_CANONICAL.md).
 
 ---
 
@@ -156,7 +157,7 @@ En piezas impresas y empaques para alta cocina, la ausencia de ornamentos digita
 
 ## 5. Componentes Normativos y Extensión FOS Editorial
 
-Clases CSS en [`08_brand/field-os-identity/tokens/components.css`](08_brand/field-os-identity/tokens/components.css) y [`08_brand/ds-2026/components/editorial.css`](08_brand/ds-2026/components/editorial.css).
+Clases CSS en [`08_brand/field-os-identity/tokens/components.css`](../../08_brand/field-os-identity/tokens/components.css) y [`08_brand/ds-2026/components/editorial.css`](../../08_brand/ds-2026/components/editorial.css).
 
 ### 5.1. Componentes FOS Core (Operación)
 
@@ -211,5 +212,5 @@ SISTEMA VISUAL OBLIGATORIO (FOS v3.0 Editorial):
 ---
 
 **Document version**: v3.0 — FOS Core + FOS Editorial · 2026
-**Fuente canónica**: [`08_brand/field-os-identity/`](08_brand/field-os-identity) y [`docs/brand/DESIGN_SYSTEM_CANONICAL.md`](docs/brand/DESIGN_SYSTEM_CANONICAL.md)
+**Fuente canónica**: [`08_brand/field-os-identity/`](../../08_brand/field-os-identity) y [`docs/brand/DESIGN_SYSTEM_CANONICAL.md`](../../docs/brand/DESIGN_SYSTEM_CANONICAL.md)
 **Status**: Living.

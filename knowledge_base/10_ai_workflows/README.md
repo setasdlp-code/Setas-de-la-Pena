@@ -4,6 +4,7 @@ document_id: DOC-0110
 category: operations
 load_priority: on_request
 last_reviewed: 2026-07-07
+status: active
 ---
 
 # AI Workflow Library — Setas de la Peña Knowledge System

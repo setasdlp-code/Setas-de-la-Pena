@@ -1,7 +1,8 @@
 ---
 title: Shiitake — investigación Japón y China
 category: research
-status: PENDIENTE DE VALIDACIÓN
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 species: Lentinula edodes
 scope: [cepas, inducción, madurez, bloque, poscosecha]

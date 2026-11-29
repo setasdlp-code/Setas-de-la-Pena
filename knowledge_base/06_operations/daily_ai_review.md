@@ -3,7 +3,8 @@ title: Daily AI Review
 document_id: TMP-002
 category: operations
 version: 1.0
-status: operational_template
+status: active
+status_note: "operational_template"
 authority: ai_operations
 load_priority: selective
 owner: Setas de la Peña

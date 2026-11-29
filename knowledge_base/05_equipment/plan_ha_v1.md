@@ -5,6 +5,7 @@ category: equipment
 load_priority: selective
 last_reviewed: 2026-09-03
 confidence: high
+status: active
 ---
 
 # Plan de Automatización — Home Assistant

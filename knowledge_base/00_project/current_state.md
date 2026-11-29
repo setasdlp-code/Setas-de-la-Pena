@@ -12,9 +12,9 @@ primary_sources:
   - Amazon order history
 related_documents:
   - mission.md
-  - 05_equipment/environmental_control.md
-  - 04_facility/master_blueprint.md
-  - 09_research/unresolved_questions.md
+  - ../05_equipment/environmental_control.md
+  - ../04_facility/master_blueprint.md
+  - ../09_research/unresolved_questions.md
 ---
 
 # Estado del documento

@@ -11,6 +11,7 @@ related_documents:
   - ../09_research/literature_database.md
   - ../09_research/literature_index.md
   - ../09_research/literature_audit_2026-07-23.md
+status: active
 ---
 
 # Executive Summary

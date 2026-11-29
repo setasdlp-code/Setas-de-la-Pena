@@ -1,7 +1,8 @@
 ---
 title: "Estudio de mercado del shiitake en Colombia: panorama comercial para Setas de la Peña"
 category: research
-status: "PENDIENTE DE VALIDACIÓN"
+status: active
+status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
 date: 2026-08-16
 geography:
