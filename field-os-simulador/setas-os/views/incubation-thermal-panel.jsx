@@ -91,11 +91,15 @@ function IncubationThermalPanel({ records, error, onSave }) {
   };
   const units = React.useMemo(() => SetasThermalMapping.unitSummary(records), [records]);
   const maps = records.filter((r) => r.kind === 'map').map((r) => ({ record: r, evaluation: SetasThermalMapping.reevaluate(records, r) }));
+  const [open, setOpen] = useCommissioningPanel('incubation-thermal');
   return <section id="incubation-thermal" className="production-readiness no-print" aria-labelledby="tm-title" data-testid="incubation-thermal">
     <header className="readiness-header"><div><span className="readiness-kicker">Commissioning · incubación modular</span><h2 id="tm-title">Mapa térmico de incubación</h2>
-      <p>Offsets de sondas por co-ubicación y uniformidad base–centro–tope con datos de datalogger</p></div></header>
-    <p className="readiness-boundary">Criterio provisional: ΔT ≤ {tmFmt(SetasThermalMapping.CRITERIA.maxDeltaC, 1)} °C en ≥ {SetasThermalMapping.CRITERIA.minFraction * 100} % de los intervalos tras estabilización (OAP-0001). Es un gate de uniformidad del prototipo pendiente de validación de campo, no un setpoint de cultivo. Cumplir vacío y carga simulada no autoriza la compra en volumen: faltan el ciclo biológico y los demás gates.</p>
+      <p>Offsets de sondas por co-ubicación y uniformidad base–centro–tope con datos de datalogger</p></div>
+      <div className="commissioning-actions"><CommissioningToggle open={open} onToggle={setOpen} controls="tm-body" /></div></header>
+    {units.length > 0 && <p className="commissioning-status" data-testid="tm-status">{units.length} unidad(es) · {records.filter((r) => r.kind === 'map').length} ensayo(s) de uniformidad</p>}
     {error && <p role="alert">{error} No se puede registrar nada nuevo hasta recuperar estos datos.</p>}
+    <div id="tm-body" className="commissioning-body" hidden={!open}>
+    <p className="readiness-boundary">Criterio provisional: ΔT ≤ {tmFmt(SetasThermalMapping.CRITERIA.maxDeltaC, 1)} °C en ≥ {SetasThermalMapping.CRITERIA.minFraction * 100} % de los intervalos tras estabilización (OAP-0001). Es un gate de uniformidad del prototipo pendiente de validación de campo, no un setpoint de cultivo. Cumplir vacío y carga simulada no autoriza la compra en volumen: faltan el ciclo biológico y los demás gates.</p>
     <label className="aq-actor">Responsable de los registros<input value={actor} onChange={(e) => { setActor(e.target.value); try { sessionStorage.setItem('sdp_aq_actor', e.target.value); } catch {} }} autoComplete="name" /></label>
     {message && <p role="status">{message}</p>}
     {units.length > 0 && <div className="readiness-grid">{units.map((u) => <article key={u.unitId} className={`readiness-card is-${TM_TONE[u.status] || 'unknown'}`} data-testid={`tm-unit-${u.unitId}`}>
@@ -114,5 +118,6 @@ function IncubationThermalPanel({ records, error, onSave }) {
     <details><summary>Registrar comparación de sondas (offsets)</summary><TMOffsetsForm key={'o' + records.length} records={records} submit={submit} /></details>
     <details><summary>Registrar ensayo de uniformidad</summary><TMMapForm key={'m' + records.length} records={records} submit={submit} /></details>
     <p className="readiness-boundary">Registros inmutables: se guardan en este equipo, se sincronizan con los demás cuando hay sesión y señal, y se incluyen en el respaldo de ensayos.</p>
+    </div>
   </section>;
 }

@@ -296,7 +296,27 @@ function AQRunDetails({ evaluation, run, protocol, submit }) {
   </details>;
 }
 
+// Paneles de puesta en marcha (autoclave, mapa térmico): se usan pocas veces y
+// ocupaban la mayor parte de Preparar mezcla. El encabezado y el estado quedan
+// visibles; el cuerpo se pliega, cerrado por defecto y recordado en la sesión.
+// Otra superficie lo abre con el evento 'setas-open-panel' (detail = id).
+function useCommissioningPanel(id) {
+  const key = 'sdp_panel_open_' + id;
+  const [open, setOpen] = React.useState(() => { try { return sessionStorage.getItem(key) === '1'; } catch { return false; } });
+  const set = (v) => { setOpen(v); try { sessionStorage.setItem(key, v ? '1' : '0'); } catch {} };
+  React.useEffect(() => {
+    const onOpen = (e) => { if (e.detail === id) set(true); };
+    window.addEventListener('setas-open-panel', onOpen);
+    return () => window.removeEventListener('setas-open-panel', onOpen);
+  }, []);
+  return [open, set];
+}
+function CommissioningToggle({ open, onToggle, controls }) {
+  return <button type="button" className="inv-btn inv-btn-sec commissioning-toggle" aria-expanded={open} aria-controls={controls} onClick={() => onToggle(!open)}>{open ? 'Ocultar registros' : 'Mostrar registros'}</button>;
+}
+
 function AutoclaveQualificationPanel({ events, error, onAppend, nowMs, plannedLoad }) {
+  const [open, setOpen] = useCommissioningPanel('autoclave-qualification');
   const summary = React.useMemo(() => SetasAutoclaveQualification.summarize(events, nowMs), [events, nowMs]);
   const [actor, setActor] = React.useState(() => { try { return sessionStorage.getItem('sdp_aq_actor') || ''; } catch { return ''; } });
   const [message, setMessage] = React.useState('');
@@ -320,13 +340,14 @@ function AutoclaveQualificationPanel({ events, error, onAppend, nowMs, plannedLo
   return <section id="autoclave-qualification" className="production-readiness no-print" aria-labelledby="aq-title" data-testid="autoclave-qualification" tabIndex={-1}>
     <header className="readiness-header"><div><span className="readiness-kicker">Commissioning · matriz Go / No-Go</span><h2 id="aq-title">Calificación del autoclave</h2>
       <p>All American 1941X · corridas PQ-1 con datos de datalogger y compuertas G1–G5</p></div>
-      <button type="button" className="inv-btn inv-btn-sec" onClick={exportJournal}>Exportar registro</button></header>
+      <div className="commissioning-actions"><button type="button" className="inv-btn inv-btn-sec" onClick={exportJournal}>Exportar registro</button><CommissioningToggle open={open} onToggle={setOpen} controls="aq-body" /></div></header>
     <div className={`readiness-summary is-${releasable ? 'verified' : 'unknown'}`} role="status" aria-live="polite" aria-atomic="true" data-testid="aq-summary">
       <strong>{releasable ? `Ciclo calificado para ${qualified.map((c) => c.id).join(', ')} · no autoriza producción comercial` : `No-Go · siguiente compuerta: ${next ? `${next.id} ${next.label}` : 'serie PQ-1 conforme'}`}</strong>
       <span>{gates.filter((g) => g.status === 'cerrado').length} de {gates.length} compuertas cerradas · {protocols.filter((p) => p.approval).length} protocolo(s) aprobado(s) · {Object.keys(state.runs).length} corrida(s)</span>
     </div>
-    <p className="readiness-boundary">La app evalúa los datos medidos contra el protocolo aprobado; no aprueba ciclos. Los umbrales precargados son la propuesta del propietario (2026-11-03), no parámetros validados. El simulador de autoclave del Perito es un modelo y nunca cuenta como corrida.</p>
     {error && <p role="alert">{error} No se puede registrar nada nuevo hasta recuperar estos datos.</p>}
+    <div id="aq-body" className="commissioning-body" hidden={!open}>
+    <p className="readiness-boundary">La app evalúa los datos medidos contra el protocolo aprobado; no aprueba ciclos. Los umbrales precargados son la propuesta del propietario (2026-11-03), no parámetros validados. El simulador de autoclave del Perito es un modelo y nunca cuenta como corrida.</p>
     <label className="aq-actor">Responsable de los registros<input value={actor} onChange={(e) => setActorValue(e.target.value)} autoComplete="name" /></label>
     {message && <p role="status">{message}</p>}
 
@@ -381,5 +402,6 @@ function AutoclaveQualificationPanel({ events, error, onAppend, nowMs, plannedLo
     </article>; })}
     <details><summary>Nuevo estudio PQ-2</summary><AQStudyForm configurations={configurations} submit={submit} /></details>
     <p className="readiness-boundary">Registro sólo-anexar: se guarda en este equipo, se sincroniza con los demás cuando hay sesión y señal, y se incluye en el respaldo de ensayos. «Exportar registro» genera el JSON para el servicio técnico.</p>
+    </div>
   </section>;
 }
