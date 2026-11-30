@@ -22,3 +22,8 @@ GitHub: PR nuevo; sin issue. Stop when: fichas ilustradas comprobadas, PR listo 
 
 Verificación: fichas fuente y exportadas, 15 disposiciones y seis recorridos por ejecución, sin errores de navegador; exportación, 84 comprobaciones sin errores. Las tres figuras móviles se revisaron visualmente.
 Entrega del paquete: 60 comprobaciones sin errores; diff --check correcto. Paquete completo de 352 archivos.
+
+
+## Cambio del 30 nov 2026 · melena de león
+
+En la tarjeta principal de «Del mundo micelar», la ilustración generada con IA se sustituye por un grabado histórico: Tsukioka Kōgyo, *Kani Yamabushi*, serie *Nōgaku zue* (1898), Art Institute of Chicago, n.º 1939.2258.49, Frederick W. Gookin Collection. El museo lo marca como dominio público y publica la imagen con CC0 (API `api.artic.edu/api/v1/artworks/154961`, consultada el 30 nov 2026). Copia en `assets/species-stories/melena-de-leon-kani-yamabushi.webp` (1686 × 1135, IIIF del museo). El yamabushi de la derecha lleva la banda con pompones que explica el nombre *yamabushitake*. `melena-de-leon.png` se conserva en el repositorio, sin uso en la ficha.
