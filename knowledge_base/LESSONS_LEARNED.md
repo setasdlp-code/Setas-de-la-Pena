@@ -1,7 +1,7 @@
 ---
 title: Lecciones Aprendidas — Setas de la Peña
 document_id: DOC-0050
-last_reviewed: 2026-07-24
+last_reviewed: 2026-11-28
 category: meta
 load_priority: selective
 status: active
@@ -52,7 +52,7 @@ El operador habría ajustado hacia abajo creyendo que la HR era suficiente. El s
 ### L-NNN — [CATEGORIA] — Título breve y descriptivo
 
 **Fecha:** YYYY-MM
-**Lote asociado:** YYYY-MM-SP-NNN o N/A
+**Lote asociado:** SDP-AAMMDD-ESP-Rnn (DEC-030) o N/A
 **Descubierto por:** Método de detección (inspección visual, sensor, comparación, etc.)
 
 **Qué pasó:**

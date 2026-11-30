@@ -324,7 +324,7 @@
     const previous = Array.isArray(bolsa && bolsa.lecturasSuperficie) ? bolsa.lecturasSuperficie : [];
     return { ok: true, reading, lecturasSuperficie: [...previous, reading].slice(-SURFACE_READING_LIMIT) };
   };
-  // ── Código de lote (DEC-028) ──────────────────────────────────────────────
+  // ── Código de lote (DEC-030) ──────────────────────────────────────────────
   // `SDP-AAMMDD-ESP-Rnn`. Es la clave de `public_lotes/{codigo}` y lo que
   // resuelve el QR, así que tiene que ser único en toda la bitácora y nunca se
   // renombra. Reglas:
@@ -376,8 +376,8 @@
     return null;
   };
   const lotCodeConflictMessage = (codigo, conflict) => !conflict ? '' : conflict.kind === 'retirado'
-    ? `El código ${codigo} perteneció a un lote eliminado y no se reutiliza (DEC-028). Usar el código sugerido.`
-    : `El código ${codigo} ya pertenece a otro lote de la bitácora (DEC-028). Usar el código sugerido.`;
+    ? `El código ${codigo} perteneció a un lote eliminado y no se reutiliza (DEC-030). Usar el código sugerido.`
+    : `El código ${codigo} ya pertenece a otro lote de la bitácora (DEC-030). Usar el código sugerido.`;
   const createdOrder = (a, b) => {
     const ta = Date.parse(a.createdAt), tb = Date.parse(b.createdAt);
     const fa = Number.isFinite(ta), fb = Number.isFinite(tb);
