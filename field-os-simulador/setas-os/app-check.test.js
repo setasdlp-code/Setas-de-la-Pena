@@ -57,3 +57,25 @@ test('el SDK de App Check vendorizado no carga código desde gstatic', () => {
   const src = fs.readFileSync(path.join(__dirname, 'vendor', 'firebase', 'firebase-app-check.js'), 'utf8');
   assert.ok(!src.includes('gstatic.com'));
 });
+
+test('en localhost usa el token de depuración registrado de localStorage (CI)', () => {
+  const store = { getItem: (k) => (k === 'sdp_appcheck_debug_token' ? ' token-ci-registrado ' : null) };
+  const g = {};
+  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: '127.0.0.1', globalObj: g, storage: store });
+  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, 'token-ci-registrado');
+});
+
+test('fuera de localhost ignora el token de localStorage', () => {
+  const store = { getItem: () => 'token-ci-registrado' };
+  const g = {};
+  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: 'setas-os.pages.dev', globalObj: g, storage: store });
+  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, undefined);
+});
+
+test('sin token guardado, o si localStorage falla, vuelve a true', () => {
+  for (const store of [null, { getItem: () => '' }, { getItem: () => { throw new Error('bloqueado'); } }]) {
+    const g = {};
+    startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: 'localhost', globalObj: g, storage: store });
+    assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, true);
+  }
+});

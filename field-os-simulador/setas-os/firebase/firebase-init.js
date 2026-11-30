@@ -49,6 +49,7 @@ startAppCheck(app, firebaseAppCheck, {
   siteKey: appCheckSiteKey,
   hostname: location.hostname,
   globalObj: self,
+  storage: (() => { try { return localStorage; } catch { return null; } })(),
 });
 
 // Gemini vía Firebase AI Logic. Requiere tener AI Logic (Gemini Developer API)

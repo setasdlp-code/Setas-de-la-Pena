@@ -46,6 +46,14 @@ module.exports = async (config) => {
   try {
     browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
     const page = await browser.newPage();
+    // Token de depuración de App Check registrado en Firebase para CI. Va a
+    // localStorage antes de cargar la app; storageState lo guarda y así llega a
+    // todos los specs. Sin él, el SDK genera un token nuevo no registrado y el
+    // login puede quedar colgado si App Check está exigido.
+    const appCheckDebugToken = process.env.E2E_APPCHECK_DEBUG_TOKEN;
+    if (appCheckDebugToken) {
+      await page.addInitScript(([key, token]) => { try { localStorage.setItem(key, token); } catch {} }, ['sdp_appcheck_debug_token', appCheckDebugToken]);
+    }
 
     stage = 'cargar acceso';
     await page.goto(`${baseURL}/Setas%20OS%20v5.dc.html`);
