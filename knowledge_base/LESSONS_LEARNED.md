@@ -52,7 +52,7 @@ El operador habría ajustado hacia abajo creyendo que la HR era suficiente. El s
 ### L-NNN — [CATEGORIA] — Título breve y descriptivo
 
 **Fecha:** YYYY-MM
-**Lote asociado:** SDP-AAMMDD-ESP-Rnn (DEC-028) o N/A
+**Lote asociado:** SDP-AAMMDD-ESP-Rnn (DEC-030) o N/A
 **Descubierto por:** Método de detección (inspección visual, sensor, comparación, etc.)
 
 **Qué pasó:**

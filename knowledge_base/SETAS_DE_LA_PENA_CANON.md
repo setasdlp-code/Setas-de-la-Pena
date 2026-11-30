@@ -4,7 +4,7 @@ document_id: CANON-001
 authority: highest
 category: architecture
 load_priority: always
-version: 1.5
+version: 1.6
 last_reviewed: 2026-11-28
 status: canonical
 supersedes: null
@@ -13,7 +13,7 @@ superseded_by: null
 
 # SETAS DE LA PEÑA — CANON
 
-## Architectural Reference Document — v1.5
+## Architectural Reference Document — v1.6
 
 ---
 
@@ -204,7 +204,7 @@ Knowledge in this project is classified into three stability categories:
 
 **Operational knowledge** — Current equipment configuration, active SOPs, production schedules, batch logs. Changes as the project evolves. Stored in `05_equipment/`, `06_operations/`, and `FARM_BRAIN.md`.
 
-**Dynamic knowledge** — Current priorities, active bottlenecks, pending decisions, this week's tasks. Changes weekly or faster. Stored exclusively in `FARM_BRAIN.md` and batch logs.
+**Dynamic knowledge** — Current priorities, active bottlenecks, pending decisions, this week's tasks. Changes weekly or faster. Stored exclusively in the Operational State documents of Section 14.2 (`CURRENT_OPERATIONS.md`, `FARM_BRAIN.md`, batch logs).
 
 These three categories must not be mixed within a single document. A document that conflates stable biological parameters with dynamic operational priorities creates maintenance liability.
 
@@ -263,9 +263,9 @@ The following metrics define operational success. They are evaluated per product
 
 | Metric | Definition | Threshold | Document |
 |---|---|---|---|
-| Biological Efficiency (BE) | Fresh yield / dry substrate weight × 100 | ≥80% | `06_operations/quality_control.md` |
-| Contamination Rate | Contaminated blocks / total blocks × 100 | ≤10% | `06_operations/quality_control.md` |
-| Grade A Yield | Grade A product / total fresh yield × 100 | ≥80% | `06_operations/quality_control.md` |
+| Biological Efficiency (BE) | Fresh yield / dry substrate weight × 100 | Pending — approved after local pilot evidence | `06_operations/quality_control.md` |
+| Contamination Rate | Contaminated blocks / total blocks × 100 | Pending — approved after local pilot evidence | `06_operations/quality_control.md` |
+| Grade A Yield | Grade A product / total fresh yield × 100 | Pending — approved after local pilot evidence | `06_operations/quality_control.md` |
 | Sensor Uptime | Hours with valid sensor readings / total hours | ≥95% | `05_equipment/environmental_control.md` |
 | Lot Traceability | Lots with complete records / total lots | 100% | `06_operations/batch_tracking.md` |
 | FAE Compliance | Hours within target FAE range / total fruiting hours | ≥90% | `05_equipment/environmental_control.md` |
@@ -273,7 +273,7 @@ The following metrics define operational success. They are evaluated per product
 
 Knowledge Growth is tracked because accumulated operational knowledge is a strategic asset. A production cycle that yields mushrooms but produces no validated, documented learning represents an irreversible opportunity cost. The cumulative knowledge base determines the project's capacity to diagnose future problems, train future operators, and expand into new species or processes without starting from zero.
 
-Metrics below threshold for two consecutive cycles trigger a root-cause analysis. Root-cause analysis results are documented in the batch log and, if the finding has systemic implications, in the relevant SOP.
+Biological thresholds are not fixed in this document: until local pilot cycles support a value, `06_operations/quality_control.md` and `metadata/kpis.yaml` record them as pending, and that is the governing state. Metrics below an approved threshold for two consecutive cycles trigger a root-cause analysis. Root-cause analysis results are documented in the batch log and, if the finding has systemic implications, in the relevant SOP.
 
 ---
 
@@ -289,7 +289,7 @@ When two documents contain conflicting information, precedence is resolved in th
 
 1. `SETAS_DE_LA_PENA_CANON.md` (this document)
 2. Governance Standards
-   - `AGENTS.md` (repository root) and `knowledge_base/AGENTS.md` — operating rules for agents; they prevail over the reference documents below (DEC-026, DEC-029)
+   - `AGENTS.md` (repository root) and `knowledge_base/AGENTS.md` — operating rules for agents; they prevail over the reference documents below (DEC-026, DEC-031)
    - `EDITORIAL_GUIDELINES.md` — reference material, subordinate to the two `AGENTS.md` files
    - `SYSTEM_FLOW.md`
    - `AI_AGENT_PROTOCOL.md` — reference material, subordinate to the two `AGENTS.md` files
@@ -501,9 +501,9 @@ A proposed revision to this document must demonstrate that an existing principle
 
 ---
 
-*Document version: 1.5*
+*Document version: 1.6*
 *Effective date: 2026-11-28*
 *Next scheduled review: 2026-12-29*
 *Authority: Chief Knowledge Architect — Setas de la Peña*
-*Supersedes: v1.4*
+*Supersedes: v1.5*
 *This document may only be revised through the decision process defined in Section 16.*

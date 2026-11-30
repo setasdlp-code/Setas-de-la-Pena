@@ -124,93 +124,25 @@ test.describe('desktop navigation contract', () => {
     await expect(selectedContextTab(page)).not.toContainText('Recetario');
   });
 
-  test('Formular keeps species and live recipe evaluation visible before advanced tools', async ({ page }) => {
+  test('Formular opens on the active species inside the shell', async ({ page }) => {
+    // Solo la parte que depende del shell autenticado. El recorrido completo
+    // (evaluación en vivo, alta desde Catálogo, revisión unificada) vive en
+    // e2e/formular-fresh-workspace.browser.cjs, sin red: esta cuenta E2E es
+    // compartida y sincroniza su Bodega real, así que un test que edite la
+    // receta aquí depende de lo que otras corridas dejaron en ella.
     await openApp(page, () => localStorage.setItem('sim_preselect_spp', 'p_ostreatus_gris'));
     await workspaceButton(page, 'formular').click();
     await contextTab(page, 'Formular').click();
+    await expectWorkspace(page, 'formular', 'Formular');
 
     const species = page.locator('.form-species-context');
-    const liveSummary = page.locator('.sim-live-dashboard');
-    const recipe = page.locator('#bl-receta');
-    const evaluation = page.locator('#recipe-live-evaluation');
-    const summary = page.locator('#bl-receta-summary');
-    const ingredients = page.locator('#bl-ingredientes');
-    const review = page.locator('#formulator-review');
-    const command = page.locator('.form-production-command');
-
     await expect(species).toBeVisible();
     await expect(species).toContainText('Orellana Gris');
-    // Before any ingredient is added, the sticky bar is the single "Receta activa" home —
-    // it stays visible (no longer disappears) and shows the empty-state prompt.
-    await expect(liveSummary).toBeVisible();
-    await expect(recipe).toBeVisible();
-    await expect(recipe).toContainText('Sin ingredientes aún');
-    // La evaluación en vivo vive dentro de "Medidores y comparación del modelo",
-    // un <details> cerrado por defecto en el panel unificado de revisión.
-    const gauges = page.getByTestId('form-review-gauges');
-    await expect(evaluation).toBeHidden();
-    await gauges.locator('summary').click();
-    await expect(evaluation).toBeVisible();
-    await expect(evaluation).toContainText('Evaluación en vivo');
-    // The score/gauges/batch summary panel only renders once a recipe exists.
-    await expect(summary).toBeHidden();
-    // Perito y las herramientas avanzadas ya no tienen cabecera propia: viven en el panel unificado.
-    await expect(review).toContainText('Revisión y preparación');
-
+    await expect(page.locator('#formulator-review')).toContainText('Revisión y preparación');
+    // expectDesktopWorkspace mide la evaluación en vivo: abrir su <details>.
+    await page.getByTestId('form-review-gauges').locator('summary').click();
+    await expect(page.locator('#recipe-live-evaluation')).toBeVisible();
     await expectDesktopWorkspace(page);
-
-    // A fresh workspace has no physical inventory. Recipe exploration must
-    // explicitly use the catalog instead of relying on seeded Bodega stock.
-    const origin = (await page.getByRole('group', { name: 'Origen de ingredientes', exact: true }).isVisible())
-      ? page.getByRole('group', { name: 'Origen de ingredientes', exact: true })
-      : page.getByRole('group', { name: 'Origen de ingredientes en la receta activa', exact: true });
-    const catalogBtn = origin.getByRole('button', { name: 'Catálogo', exact: true });
-    await catalogBtn.click();
-    await expect(catalogBtn).toHaveAttribute('aria-pressed', 'true');
-    // Exercise native keyboard activation here. Gate 4 covers the pointer path.
-    // Send the key to the verified focus instead of using a locator action:
-    // locator actions also wait for frame navigation signals. Completion here
-    // is the recipe update below, with the current page URL preserved.
-    const recipeUrl = page.url();
-    const addIngredient = page.getByRole('button', { name: 'Agregar Paja de trigo a la receta', exact: true });
-    await addIngredient.focus();
-    await expect(addIngredient).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(liveSummary).toBeVisible();
-    await expect(liveSummary).toContainText('Paja de trigo');
-    // Editing lives in the recipe summary — the panel below has no row list.
-    await expect(recipe).toContainText('Paja de trigo');
-    await expect(recipe.locator('.rec-pct-input')).toHaveValue('10');
-    await expect(addIngredient).toHaveCount(0);
-    await expect(page).toHaveURL(recipeUrl);
-    await expect(summary).toBeVisible();
-    await expect(summary).not.toContainText('Paja de trigo');
-    await expect(command).toBeVisible();
-
-    // The score/gauges panel and RecipeGauges now live together in the unified review panel.
-    if (!(await gauges.evaluate(el => el.open))) await gauges.locator('summary').click();
-    await expect(evaluation).toBeVisible();
-    await expect(page.locator('#formulator-review #recipe-live-evaluation')).toHaveCount(1);
-    await expect(page.locator('#formulator-review #bl-receta-summary')).toHaveCount(1);
-
-    await page.locator('main.app-main').evaluate(el => { el.scrollTop = el.scrollHeight / 2; });
-    const sticky = await page.evaluate(() => {
-      const rect = sel => document.querySelector(sel).getBoundingClientRect();
-      const live = document.querySelector('.sim-live-dashboard');
-      const species = document.querySelector('.form-species-context');
-      const command = rect('.form-production-command');
-      return {
-        commandTop:command.top,
-        commandBottom:command.bottom,
-        viewport:window.innerHeight,
-        livePosition:getComputedStyle(live).position,
-        speciesPosition:getComputedStyle(species).position,
-      };
-    });
-    expect(sticky.commandTop).toBeGreaterThanOrEqual(0);
-    expect(sticky.commandBottom).toBeLessThan(sticky.viewport);
-    expect(sticky.livePosition).toBe('relative');
-    expect(sticky.speciesPosition).toBe('relative');
   });
 
   test('ingredient groups use the bounded desktop sidebar and collapse independently', async ({ page }) => {

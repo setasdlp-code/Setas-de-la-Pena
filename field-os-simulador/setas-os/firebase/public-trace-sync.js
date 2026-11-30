@@ -46,6 +46,14 @@ export async function publicarLote(lote, { cosechas = [], bolsas = [] } = {}) {
     return { ok: false, codigo: null, reason: 'missing_code' };
   }
 
+  // DEC-030: `public_lotes/{codigo}` usa el código como clave. Si la app marcó
+  // este lote como duplicado (otro lote, creado antes, tiene el mismo código
+  // — p. ej. dos equipos sin conexión), publicarlo pisaría la ficha del otro.
+  const guard = (typeof window !== 'undefined') ? window.SetasLotCodeGuard : null;
+  if (typeof guard === 'function' && guard(lote) === false) {
+    return { ok: false, codigo: lote.codigo, reason: 'duplicate_code' };
+  }
+
   const dtoBuilder = (typeof window !== 'undefined' && window.SetasPublicTraceDTO)
     ? window.SetasPublicTraceDTO
     : null;

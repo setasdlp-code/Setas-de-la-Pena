@@ -1,6 +1,6 @@
 # Metadata — Especies Cultivadas
 # Setas de la Peña
-# Última actualización: 2026-10-03
+# Última actualización: 2026-11-28
 #
 # TEMPERATURA DE AIRE vs TEMPERATURA DE NÚCLEO
 # ---------------------------------------------
@@ -57,11 +57,14 @@ species:
     humidity_percent: null
     fruiting_co2_ppm_max: null
     fae_per_hour: null
-    substrate_primary: masters_mix
+    # 2026-11-28: era masters_mix; la ficha toma aserrín de madera dura + salvado
+    # como referencia principal (`Sustratos candidatos`). Master's Mix queda como alternativa.
+    substrate_primary: supplemented_sawdust
+    substrate_alternatives: [masters_mix]
     substrate_incompatible: []
     be_range_percent: null
     cycle_days: null
-    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). Región experimental <1200 ppm (Atila 2019); no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
+    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). CO₂ <1200 ppm, 18 ± 2 °C y 85–90 % HR son condiciones de estudio de Atila 2019 (paper_024, verificadas en p0_full_pdf_reprocessing_2026-08-13.md), no una alarma ni un umbral universal; no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
 
   - id: lentinula_edodes
     common_name: Shiitake
@@ -108,7 +111,7 @@ species:
     incubation_core_measurement: required_witness_block_per_lot
     humidity_percent: [85, 95]
     fruiting_co2_ppm_max: 1000
-    fae_per_hour: [5, 8]
+    fae_per_hour: null  # 2026-11-28: [5, 8] sin fuente; la ficha prohíbe ACH genéricas sin caudal medido
     substrate_primary: wheat_straw
     substrate_incompatible: []
     be_range_percent: [70, 100]
@@ -128,15 +131,20 @@ species:
     substrate_ph: [4.2, 5.3]
     primordia_temp_c: 30
     primordia_humidity_percent: 90
-    humidity_percent: [30, 90]
+    # 2026-11-28: [30, 90] fundía tres etapas (ficha: >90 / 70–80 / 30–40) en una
+    # banda sin sentido operativo; la HR se registra por etapa.
+    humidity_percent: null
+    humidity_cap_formation_percent: [70, 80]
+    humidity_maturation_percent: [30, 40]
     co2_ppm_cap_trigger: 350
-    fruiting_co2_ppm_max: 2000
-    fae_per_hour: [4, 6]
+    # 2026-11-28: era 2000, contra la ficha (<1000 ppm para sombrero; >1500 induce antler).
+    fruiting_co2_ppm_max: 1000
+    fae_per_hour: null  # [4, 6] sin fuente en la ficha
     light_lux: [50, 450]
     substrate_primary: supplemented_sawdust
     substrate_alternatives: [coffee_substrate_ganoderma_t12]
     substrate_incompatible: []
-    be_range_percent: [13, 40]
+    be_range_percent: [5, 20]  # ficha, tabla por fase; el techo de 40 no tenía respaldo
     cycle_days: [90, 180]
     requires_active_heating_tenjo: true
     status_notes: "Solo mercado medicinal. Fase 3. Fruiting óptimo 27–32°C; requiere calefacción activa en Tenjo según la literatura curada. Nota nomenclatural: verificar G. lingzhi/G. lucidum antes de etiquetar."

@@ -937,7 +937,79 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 ---
 
-## DEC-028 — Código de lote: el formato que genera Setas OS, como excepción registrada
+## DEC-028 — CANON v1.5: umbrales de éxito pendientes, estado dinámico según §14.2 y README_MCP sin precedencia propia
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** La auditoría del KB del 2026-11-28 (`../docs/audits/kb_audit_2026-11-28.md`) encontró tres contradicciones de gobierno:
+- CANON §13 fijaba EB ≥80 %, contaminación ≤10 % y grado A ≥80 %, pero `06_operations/quality_control.md` y `metadata/kpis.yaml` los declaran pendientes hasta tener evidencia piloto. Además, ningún dato de shiitake del KB alcanza EB 80 % (T2 57,6 %; Holgado 40–51 %).
+- CANON §10 guardaba el estado dinámico «exclusivamente» en `FARM_BRAIN.md`, omitiendo `CURRENT_OPERATIONS.md`, que §14.2 pone primero.
+- `README_MCP.md`, el documento que se sirve a los clientes MCP, ordenaba «cargar siempre FARM_BRAIN primero y no cargar más» y definía su propio orden de autoridad, con FARM_BRAIN en primer lugar. Eso contradice §14.2–14.3, que dicen que el estado operacional nunca prevalece sobre lo normativo y que ningún otro documento puede reformular la precedencia, y contradice el contrato de agentes de DEC-026.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Mantener los valores de §13 y aprobar los umbrales en quality_control | Metas visibles desde ya | Fija umbrales biológicos sin datos locales; EB ≥80 % no tiene respaldo para shiitake |
+| §13 remite al estado pendiente de quality_control/kpis.yaml; §10 remite a §14.2; README_MCP remite a AGENTS.md y CANON §14 | Una sola fuente por dato y sin precedencia paralela | §13 deja de mostrar cifras objetivo hasta que haya piloto |
+
+**Decisión:**
+- CANON §13: los umbrales de EB, contaminación y grado A pasan a «Pending — approved after local pilot evidence». Rige el estado de `quality_control.md` y `kpis.yaml`. Las métricas no biológicas (uptime de sensores, trazabilidad, FAE, crecimiento de conocimiento) no cambian.
+- CANON §10: el estado dinámico vive en los documentos de Estado Operacional de §14.2.
+- `README_MCP.md`: la regla de carga es `AGENTS.md` y luego lo que la pregunta necesite; se retira su lista de autoridad y remite a CANON §14.
+- CANON pasa a v1.5.
+
+**Lo que esta decisión no cambia:** el orden de §14.1/§14.2, ningún parámetro biológico ni ninguna consigna de la app.
+
+**Justificación:** CANON §14.3 (fuente única de precedencia), AGENTS.md «Evidence and authority» y CANON §18 (sin umbrales sin evidencia).
+
+**Criterio de revisión:** cuando existan al menos dos ciclos piloto trazables de shiitake, aprobar los umbrales de §13 en `quality_control.md` mediante una nueva DEC. Revisión junto con el CANON el 2026-12-29.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `README_MCP.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-029 — Migración única de los IDs de equipo a ENV-/SNS-/EQ-####
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Identificadores
+
+**Problema:** Los 50 IDs de `metadata/equipment.yaml` (p. ej. `EQ-CHAMBER-MARTHA-001`, `EQ-SENSOR-SCD30-OWNER-20261111`) codifican nombres y fechas, contra `IDENTIFIER_STANDARD.md` §4.2 y §11.4, y usan EQ para cámaras y sensores, que según §5.4 llevan ENV y SNS. El chequeo de `check_repository.py` que debía detectarlo no iteraba nada. El mismo estándar declara los IDs inmutables (§11.2), así que cualquier salida exige una decisión.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Conservar los IDs actuales como legado y exigir el formato solo a equipos nuevos | No cambia ninguna referencia | El registro queda con dos formatos para siempre; el chequeo necesita una lista de excepciones |
+| Migración única con `legacy_id` y los prefijos de §5.4 | Registro conforme antes de producción; el ID anterior queda trazable | Excepción puntual a §11.2; hay que actualizar las referencias vivas |
+| Migración única, todo con prefijo EQ | Más simple | No sigue el registro de prefijos §5.4 |
+
+**Decisión:** migración única con `legacy_id` (elegida por Sebastián el 2026-11-28), con estas reglas:
+- Cámaras y carpas pasan a `ENV-####`, sensores a `SNS-####` y el resto del equipo a `EQ-####`.
+- Se conservan los números que versiones anteriores del repo ya habían citado para el mismo objeto: CLOUDLAB 844 → ENV-0001, Martha → ENV-0002, T7 → EQ-0001, H05 → EQ-0002, H4 → EQ-0003, ESP32 → EQ-0005, TICONN → EQ-0008, SHT3x → SNS-0001, SCD30 → SNS-0003, Inkbird → SNS-0005.
+- Los números citados antes para otras unidades no se reasignan: EQ-0004, 0006, 0007 y 0009, y SNS-0002, 0004 y 0006.
+- El resto se numera en el orden del registro.
+- El ID anterior queda en `legacy_id`.
+- Se actualizan las referencias vivas: `hardware-design.json`, el apéndice de registro de telemetría, el registro visual del autoclave y la asignación de sensores.
+- Los registros históricos (CHANGELOG, especificaciones fechadas, manifiesto de ilustraciones, informe de auditoría) conservan el ID anterior.
+- `check_repository.py` pasa a bloquear IDs fuera de `PREFIX-####`, `legacy_id` duplicados y `legacy_id` reutilizados como ID vigente.
+
+**Condición verificada:** según Sebastián, ningún ID está impreso en etiquetas, QR ni registros fuera del repo; hay 0 lotes de producción.
+
+**Lo que esta decisión no cambia:** el resto de §11 de `IDENTIFIER_STANDARD.md`, los IDs `EXC-` y `REC-` del registro (fuera de alcance) ni ningún dato de equipo distinto del ID.
+
+**Justificación:** P-04 (trazabilidad) e `IDENTIFIER_STANDARD.md` §4. Migrar antes de producción cuesta lo mínimo; después, cada lote, etiqueta y gemelo digital dependería de IDs no conformes.
+
+**Criterio de revisión:** si aparece una etiqueta o un registro externo con un ID anterior, se resuelve por `legacy_id`; no se reabre la migración.
+
+**Documentos afectados:** `metadata/equipment.yaml`, `00_project/IDENTIFIER_STANDARD.md` (v1.2, §11.2.1), `05_equipment/visual_records/autoclave_all_american_1941x_2026-07-14.md`, `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-design.json`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-registry-appendix.md`, `../scripts/quality/check_repository.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-030 — Código de lote: el formato que genera Setas OS, como excepción registrada
 
 **Fecha:** 2026-11-28
 **Estado:** Activa
@@ -951,7 +1023,7 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 |---|---|---|
 | `BT-NNNN` del estándar | Cumple §4 y §11.4 | Exige un contador global único entre dispositivos que trabajan sin conexión; cambia el generador, las etiquetas, el QR y la trazabilidad pública antes del lote 1; el operario pierde la lectura directa de fecha y especie |
 | Mantener `AAAA-MM-SP-NNN` de la KB | Sin cambio documental | No es lo que la app genera; obligaría a cambiar la app igualmente |
-| Adoptar `SDP-AAMMDD-ESP-Rnn` de la app como código de lote y registrarlo como excepción a §11.4 | Una sola fuente (la app) y cero cambios de código; el código ya existe en etiquetas, QR y trazabilidad pública | Codifica fecha y especie; requiere regla para corregir un atributo sin renombrar |
+| Adoptar `SDP-AAMMDD-ESP-Rnn` de la app como código de lote y registrarlo como excepción a §11.4 | Una sola fuente (la app) sin cambiar el formato; el código ya existe en etiquetas, QR y trazabilidad pública | Codifica fecha y especie; requiere regla para corregir un atributo sin renombrar |
 
 **Decisión:** tercera opción.
 
@@ -962,19 +1034,19 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
   - `Rnn`: número secuencial del lote, mínimo dos dígitos.
 - **Bolsa/bloque:** `<código de lote>-Bnn` (número de bolsa dentro del lote, mínimo dos dígitos), como genera la app.
 - **Excepción a §11.4.** Fecha de inoculación y especie son hechos fijados en la inoculación. Si después se corrige alguno (fecha mal registrada, especie mal identificada), el código **no se renombra**: la corrección va al registro con fecha y motivo, igual que cualquier dato de un identificador permanente (§11.2–11.3).
-- **Unicidad.** El código debe ser único en toda la bitácora. Hoy la app calcula `Rnn` con el número de lotes del dispositivo y la fecha en UTC; ambos pueden producir duplicados (dos equipos sin conexión, borrados, inoculación después de las 19:00 en Bogotá). Corregirlo en la app antes del lote 1 es requisito de esta decisión, fuera de este cambio documental.
+- **Unicidad.** El código es único en toda la bitácora. `AAMMDD` es la fecha de inoculación en America/Bogota; `Rnn` es el máximo de los lotes vivos y de los códigos retirados más uno; el código de un lote borrado se retira y no se reutiliza; al guardar se rechaza un código ya usado o retirado. Dos equipos sin conexión pueden calcular el mismo `Rnn`: el duplicado se detecta al sincronizar, conserva el código el lote creado primero y resolver el resto es decisión de Dirección. Implementado en Setas OS (`field-os-simulador/setas-os/ARCHITECTURE.md`, «Código de lote entre equipos»; `bitacora-model.js`, `lot-code.test.js`). Regla operativa: crear lotes desde un solo equipo o con conexión.
 
-**Lo que esta decisión no cambia:** el código de la app, el registro de prefijos de `IDENTIFIER_STANDARD.md` §5, el formato `DEC-NNN` ni otros identificadores.
+**Lo que esta decisión no cambia:** el registro de prefijos de `IDENTIFIER_STANDARD.md` §5, el formato `DEC-NNN` ni otros identificadores.
 
 **Justificación:** P-02 (simplicidad) y CANON §12, Prioridad 2 (integridad de datos): un solo formato, el que el sistema ya imprime y resuelve, evita que el lote 1 nazca con dos códigos. La permanencia del identificador la garantiza el `id` interno; la del código, la regla de no renombrar.
 
 **Criterio de revisión:** si aparece un código de lote duplicado, o si la trazabilidad pública necesita un identificador que no revele fecha ni especie, se reevalúa `BT-NNNN`.
 
-**Documentos afectados:** `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md`, `08_brand/packaging.md`, `LESSONS_LEARNED.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/ROADMAP.md`, `INDEX.yaml`, `CHANGELOG.md`.
+**Documentos afectados:** `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md`, `08_brand/packaging.md`, `LESSONS_LEARNED.md`, `00_project/IDENTIFIER_STANDARD.md`, `../field-os-simulador/setas-os/` (comentarios y mensajes que citaban DEC-028), `00_project/ROADMAP.md`, `INDEX.yaml`, `CHANGELOG.md`.
 
 ---
 
-## DEC-029 — CANON v1.5: los dos `AGENTS.md` entran en la precedencia; estado de arquitectura al día
+## DEC-031 — CANON v1.6: los dos `AGENTS.md` entran en la precedencia; estado de arquitectura al día
 
 **Fecha:** 2026-11-28
 **Estado:** Activa
@@ -991,10 +1063,10 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 **Decisión:** primera opción.
 
-- CANON pasa a v1.5. En §14.1 nivel 2, `AGENTS.md` (raíz) y `knowledge_base/AGENTS.md` encabezan la lista; `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` quedan marcados como material de referencia subordinado a ellos (DEC-026). Nada más cambia en el CANON.
-- `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` §4 y §6 se corrigen para reflejar DEC-024, DEC-026 y DEC-027.
+- CANON pasa a v1.6. En §14.1 nivel 2, `AGENTS.md` (raíz) y `knowledge_base/AGENTS.md` encabezan la lista; `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` quedan marcados como material de referencia subordinado a ellos (DEC-026). Nada más cambia en el CANON.
+- `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` §4 y §6 se corrigen para reflejar DEC-024, DEC-026, DEC-027 y DEC-029.
 
-**Lo que esta decisión no cambia:** el orden de los niveles, el resto de §14, los principios ni ningún parámetro. La revisión programada del CANON del 2026-12-29 sigue en pie y puede retomar la segunda opción.
+**Lo que esta decisión no cambia:** el orden de los niveles, el resto de §14, los principios, ningún parámetro ni lo que DEC-028 cambió en la v1.5. La revisión programada del CANON del 2026-12-29 sigue en pie y puede retomar la segunda opción.
 
 **Justificación:** CANON §14.3 hace de §14 la única fuente de precedencia; si contradice una decisión vigente, la fuente única deja de serlo. §21 admite la revisión porque el texto está en conflicto con la realidad del proyecto.
 

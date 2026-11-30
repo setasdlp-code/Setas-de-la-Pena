@@ -135,7 +135,11 @@ def extract_candidates(text: str) -> list[Candidate]:
 # ---------------------------------------------------------------------------
 
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$", re.MULTILINE)
-ROW_RE = re.compile(r"^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*$", re.MULTILINE)
+# Label = first cell, value = second cell. Tables with extra columns (e.g.
+# djamor's "Variable | Evidencia disponible | Estado") used to be invisible:
+# the old pattern required the row to end after the second cell, so those
+# points fell to "(no source found)" although the KB documents the value.
+ROW_RE = re.compile(r"^\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|[^\n]*$", re.MULTILINE)
 
 
 def section_blocks(text: str, title_pattern: str) -> str:

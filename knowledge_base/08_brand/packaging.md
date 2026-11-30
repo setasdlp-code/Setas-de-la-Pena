@@ -34,7 +34,7 @@ Especificaciones provisionales para el piloto de shiitake. El empaque comercial,
 - **Etiqueta adhesiva:**
   - Nombre especie (español + latín)
   - Fecha de cosecha
-  - Código de lote (`SDP-AAMMDD-ESP-Rnn`, DEC-028)
+  - Código de lote (`SDP-AAMMDD-ESP-Rnn`, DEC-030)
   - Condición de conservación y vida útil: completar únicamente después de validación documentada en `06_operations/quality_control.md` y revisión regulatoria
   - Contacto: WhatsApp / email
 - **Presentación:** Setas orientadas uniformemente, no apiladas por presión.
@@ -84,7 +84,7 @@ Según INVIMA para alimentos frescos:
 
 ## Sistema de Trazabilidad en Empaque
 
-**Código de lote:** `SDP-AAMMDD-ESP-Rnn` (DEC-028; lo genera Setas OS)
+**Código de lote:** `SDP-AAMMDD-ESP-Rnn` (DEC-030; lo genera Setas OS)
 - AAMMDD: fecha de inoculación
 - ESP: código de especie de Setas OS (`SHI` = *Lentinula edodes* para el programa inicial)
 - Rnn: número secuencial del lote

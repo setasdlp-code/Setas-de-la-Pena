@@ -1774,6 +1774,34 @@ const BandGauge=({label,unit,min,max,ideal,value,reference,scaleMin,scaleMax,col
   );
 };
 
+// Banda compacta para la barra en vivo del Formulador: valor, rango óptimo de
+// la especie y posición, legibles de un vistazo sin bajar hasta bl-perito.
+// Solo dos estados (dentro / fuera, con dirección): no introduce umbrales
+// agronómicos nuevos, usa los mismos min/max que BandGauge y el Perito.
+const LiveRangeBand=({label,unit='',value,min,max,ideal,scaleMin,scaleMax,digits=1})=>{
+  const has=typeof value==='number'&&Number.isFinite(value)&&value>0&&min!=null&&max!=null;
+  const pos=v=>Math.max(0,Math.min(100,((v-scaleMin)/(scaleMax-scaleMin))*100));
+  const state=!has?'none':value<min?'low':value>max?'high':'ok';
+  const stateLabel={ok:'En rango',low:'Bajo',high:'Alto',none:'—'}[state];
+  const fmtN=v=>Number(v).toFixed(digits); // mismo formato que BandGauge y los límites del catálogo
+  return (
+    <div className={`live-range is-${state}`} role="group"
+      aria-label={has?`${label} ${fmtN(value)}${unit}, rango ${min}–${max}${unit}${ideal!=null?`, ideal ${ideal}${unit}`:''}: ${stateLabel}`:`${label} sin dato`}>
+      <div className="live-range-head">
+        <span className="live-range-label">{label}</span>
+        <b className="live-range-val">{has?`${fmtN(value)}${unit}`:'—'}</b>
+        <span className="live-range-state">{stateLabel}</span>
+      </div>
+      <div className="live-range-track" aria-hidden="true">
+        {min!=null&&max!=null&&<span className="live-range-band" style={{left:`${pos(min)}%`,width:`${pos(max)-pos(min)}%`}}/>}
+        {ideal!=null&&<span className="live-range-ideal" style={{left:`${pos(ideal)}%`}}/>}
+        {has&&<span className="live-range-dot" style={{left:`${pos(value)}%`}}/>}
+      </div>
+      <span className="live-range-limits" aria-hidden="true">{min}–{max}{unit}</span>
+    </div>
+  );
+};
+
 // Mezcla el EB teórico de an.eb con el EB real promedio de lotes históricos
 // de la misma especie (historicalEBFor), ponderado por cuántos lotes reales
 // hay (historical.weight, hasta 70%). Antes esta fórmula solo vivía inline
@@ -4302,7 +4330,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const [prodBags,setProdBags]=[numBags,setNumBags];
   const [prodKg,setProdKg]=[kgBag,setKgBag];
   const [prodH,setProdH]=[hObj,setHObj];
-  const [prodDate,setProdDate]=useCaptureDraft('prodDate',(()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})());
+  const [prodDate,setProdDate]=useCaptureDraft('prodDate',SetasBitacora.bogotaDate(Date.now()));
   const [prodScaleG,setProdScaleG]=useCaptureDraft('prodScaleG',0.1); // resolución de báscula en gramos (0.1 g = 100 mg)
   const [prodMoist,setProdMoist]=useCaptureDraft('prodMoist',{});    // override de humedad real por insumo {id: %} para el lote del día
   const [prodLoteNum,setProdLoteNum]=useCaptureDraft('prodLoteNum','');  // número de lote imprimible
@@ -5748,6 +5776,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const peritoEvaluate=useMemo(()=>createRecipeEvaluator({sKey,ings:effectiveINGS,resolveSpp:resolvePeritoSpp,stockIds,blendEB:a=>blendEBWithHistory(a,histStats),analyzeFn:analyze}),[sKey,effectiveINGS,resolvePeritoSpp,stockIds,histStats]);
   const substrateClassInfo=useMemo(()=>SetasSpeciesTargetsApi.describeSubstrateClass?SetasSpeciesTargetsApi.describeSubstrateClass({speciesId:sKey,recipe,ings:effectiveINGS,legacySpp:SPP}):null,[sKey,recipe,effectiveINGS]);
   const opt=useMemo(()=>generateOptimizer(an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate),[an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate]);
+  // Códigos de lotes borrados (DEC-030): no se reutilizan porque sus
+  // etiquetas impresas siguen en circulación. Ver sugerirCodigoLote.
+  const LOT_CODES_RETIRED_KEY='sdp_bit_codigos_retirados';
+  const readRetiredLotCodes=()=>{try{const v=JSON.parse(localStorage.getItem(LOT_CODES_RETIRED_KEY)||'[]');return Array.isArray(v)?v.filter(c=>typeof c==='string'):[];}catch(e){return [];}};
+  const conflictoCodigoLote=(codigo,lots=bitLotes)=>SetasBitacora.lotCodeConflict(codigo,lots,{retiredCodes:readRetiredLotCodes()});
   const productionReadinessInput=useMemo(()=>{
     const bag=BAG_TYPES.find(b=>b.id===prodBagType);
     let plan=null,stockCheck=null;
@@ -5763,7 +5796,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       model:an?{criticals:(opt?.items||[]).filter(i=>i.priority==='critical').length}:null,
       treatment:tr?{col:tr.col,temp:tr.temp,time:tr.time}:null,
       plan,stockCheck,reservations:invReservas,inventoryLoaded:peritoInventoryLoaded,inventoryLots:invLotes,containerId:prodBagType,containerStockId:bag?.stockId,
-      roomId:selectedClimateRoom,roomState,telemetry:liveTelemetry.roomLive(selectedClimateRoom),lotCode:prodLoteNum,plannedDate:prodDate,lotCodeAlreadyUsed:bitLotes.some(l=>String(l.codigo||'').trim()===String(prodLoteNum||'').trim()&&!!prodLoteNum)};
+      roomId:selectedClimateRoom,roomState,telemetry:liveTelemetry.roomLive(selectedClimateRoom),lotCode:prodLoteNum,plannedDate:prodDate,lotCodeAlreadyUsed:!!conflictoCodigoLote(prodLoteNum)};
   },[sKey,sp,hasPickedSpecies,preparation,preparationResult.error,prodIngs,invLotes,invReservas,prodBagType,an,opt,tr,peritoInventoryLoaded,bitLotesLoaded,metricsLoadError,bitLotes,bitBolsas,roomEvents,selectedClimateRoom,liveTelemetry.snapshot,cycleClock,prodLoteNum,prodDate,autoclaveQual.events]);
   const productionReadiness=useMemo(()=>SetasProductionReadiness.assessProductionReadiness(productionReadinessInput,productionEvidence.records),[productionReadinessInput,productionEvidence.records]);
   const saveProductionEvidence=form=>{
@@ -5942,7 +5975,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const onMorph=tgt=>{setMorphTargetRecipe(tgt);openBuilderSubTab('generador',{mode:'morphing'});};
     const renderItems=list=>{const keys=peritoItemKeys(list);return list.map((item,i)=><PeritoItem key={keys[i]} item={item} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
     return(
-      <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{background:hasPer?sm.bg:'var(--paper-50)',border:`1.5px solid ${hasPer?sm.border:'var(--border-soft)'}`,marginBottom:12,transition:'background .3s,border-color .3s'}}>
+      <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{'--perito-state':hasPer?sm.border:'var(--border-soft)',marginBottom:12}}>
         {compositionComparison&&<aside className="os-provenance-notice" data-testid="weber-composition" aria-label="Estimación de Weber Hickory">
           <h3>Weber Hickory · estimación provisional</h3>
           <p>Mezcla declarada: 40% hickory / 60% roble. Perfil de trabajo: C ≈49,8%, N ≈0,18%, C:N ≈276. Confianza baja; no medido en estos pellets.</p>
@@ -5977,7 +6010,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
 
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:4,flexShrink:0}}>
-                        {(criticals.length>0||warnings.length>0)&&<button onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'var(--coral-500)',color:'var(--paper-0)',border:'none',borderRadius:'var(--sim-r-sm)',cursor:'pointer',whiteSpace:'nowrap',display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="sparkles" size={11} color="var(--paper-0)" /> Auto-mejorar</button>}
+                        {(criticals.length>0||warnings.length>0)&&<button onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
                         {recipeHistory.length>0&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                           <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13C5.5 7 12 4 18 7a9 9 0 010 10"/></svg>
                           Deshacer ({recipeHistory.length})
@@ -6119,11 +6152,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                         {criticals.length===0&&warnings.length===0&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'rgba(74,107,74,.1)',border:'1px solid rgba(74,107,74,.2)',borderRadius:3,color:'var(--status-ok)'}}>Todos los parámetros en rango</span>}
                         {!isMassBalanced(an)&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'color-mix(in srgb, var(--status-error) 10%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 25%, transparent)',borderRadius:3,color:'var(--status-error)',fontWeight:700,display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="var(--status-error)" /> Total {an.tot.toFixed(1)}%</span>}
                       </div>
-                      {(criticals.length>0||warnings.length>0)&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:sm.badge,padding:'6px 10px',background:'rgba(0,0,0,.04)',borderLeft:`2px solid ${sm.border}`,marginBottom:8,lineHeight:1.4}}><b id="perito-recommendations">Aplicar una sugerencia a la vez</b> — cada cambio recalcula. <b>Auto-mejorar</b> lo automatiza.</div>}
-            {criticals.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--status-error)',padding:'5px 10px',background:'color-mix(in srgb, var(--status-error) 7%, transparent)',borderBottom:'1px solid color-mix(in srgb, var(--status-error) 20%, transparent)'}}>Críticos ({criticals.length})</div>{renderItems(criticals)}</div>}
-            {warnings.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',padding:'5px 10px',background:'rgba(160,120,40,.07)',borderBottom:'1px solid rgba(160,120,40,.2)'}}>Mejoras ({warnings.length})</div>{renderItems(warnings)}</div>}
-            {tips.length>0&&<details open={!phoneCompact} style={{marginBottom:6}}><summary className="summary-tap" style={{fontFamily:'var(--font-sans)',fontWeight:600,fontSize:"var(--text-sm)",padding:'5px 10px',background:'rgba(74,107,74,.05)',borderBottom:'1px solid rgba(74,107,74,.15)',cursor:'pointer',listStyle:'none',alignItems:'center',display:'flex',justifyContent:'space-between'}}><span>Opcionales ({tips.length})</span><span style={{fontSize:"var(--text-xs)"}}>▾</span></summary>{renderItems(tips)}</details>}
-            {infos.map((item,i)=><div key={i} style={{display:'flex',gap:8,padding:'7px 12px',background:'rgba(74,90,58,.06)',borderTop:'1px solid rgba(74,90,58,.12)',alignItems:'flex-start',marginTop:4}}><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',flexShrink:0}}>{item.icon}</span><div><span style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,color:'var(--ink-700)',marginRight:6}}>{item.label}</span><span style={{fontSize:"var(--text-sm)",color:'var(--ink-500)',fontFamily:'var(--font-mono)'}}>{item.action}</span></div></div>)}
+                      {(criticals.length>0||warnings.length>0)&&<div className="perito-apply-hint"><b id="perito-recommendations">Aplicar una sugerencia a la vez</b> — cada cambio recalcula. <b>Auto-mejorar</b> lo automatiza.</div>}
+            {criticals.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--status-error)',padding:'5px 0',background:'transparent',borderBottom:'1px solid color-mix(in srgb, var(--status-error) 20%, transparent)'}}>Críticos ({criticals.length})</div>{renderItems(criticals)}</div>}
+            {warnings.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))'}}>Mejoras ({warnings.length})</div>{renderItems(warnings)}</div>}
+            {tips.length>0&&<details open={!phoneCompact} style={{marginBottom:6}}><summary className="summary-tap" style={{fontFamily:'var(--font-sans)',fontWeight:600,fontSize:"var(--text-sm)",padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))',cursor:'pointer',listStyle:'none',alignItems:'center',display:'flex',justifyContent:'space-between'}}><span>Opcionales ({tips.length})</span><span style={{fontSize:"var(--text-xs)"}}>▾</span></summary>{renderItems(tips)}</details>}
+            {infos.map((item,i)=><div key={i} style={{display:'flex',gap:8,padding:'7px 0',background:'transparent',borderTop:'1px solid var(--fm-line,var(--border-hairline))',alignItems:'flex-start',marginTop:4}}><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',flexShrink:0}}>{item.icon}</span><div><span style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,color:'var(--ink-700)',marginRight:6}}>{item.label}</span><span style={{fontSize:"var(--text-sm)",color:'var(--ink-500)',fontFamily:'var(--font-mono)'}}>{item.action}</span></div></div>)}
           </>
         )}
 
@@ -6292,6 +6325,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const{preview,plan,loteNum,fecha}=loteBatchConfirm;
     let consumoRegistrado=false;
     try{
+      // DEC-030: también se rechaza el código de un lote borrado (planBatch
+      // solo ve los vivos).
+      {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(loteNum,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(loteNum).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,fecha,lotesDurables));}
       const now=Date.now();
       const form={codigo:loteNum,especie:SPP[sKey]?.name||sKey,especieCientifico:SPP[sKey]?.scientific||'',cepa:'',strainId:'',spawnLotId:'',fechaMezcla:fecha,fechaInoculacion:fecha,numBolsas:parseInt(prodBags)||1,pesoHumedo:prodKg||1.5,humedad:prodH||an?.moistureTarget||65,sala:selectedClimateRoom||'martha_01',operador:'Operario Granja Tenjo',notas:'Hoja de producción'};
       // El lote NACE planificado y sus insumos quedan reservados, no
@@ -6359,29 +6395,60 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // ejecutar) — un solo lugar para no repetir el mapa de especie→código ni
   // dejar que una de las tres se desactualice sola.
   const SPP_CODE={p_ostreatus_gris:'OST',p_ostreatus_blanco:'OBL',p_djamor_rosa:'ROS',p_eryngii:'ERY',shiitake:'SHI',lions_mane:'MEL',reishi:'REI',enoki:'ENO',nameko:'NAM'};
-  const sugerirCodigoLote=(key)=>{
-    const today=new Date().toISOString().split('T')[0];
-    const sppCode=SPP_CODE[key]||'EXP';const dc=today.replace(/-/g,'').slice(2);
-    const cnt=bitLotes.length+1;
-    return `SDP-${dc}-${sppCode}-R${String(cnt).padStart(2,'0')}`;
-  };
+  // DEC-030: AAMMDD es la fecha de inoculación en Bogotá y Rnn es
+  // max(Rnn de la bitácora, incluidos los códigos de lotes borrados)+1 — ver
+  // suggestLotCode en bitacora-model.js. Los códigos borrados se guardan en
+  // LOT_CODES_RETIRED_KEY: sus etiquetas impresas siguen en circulación y el
+  // QR no puede pasar a resolver a otro lote.
+  const sugerirCodigoLote=(key,fechaInoculacion,lots=bitLotes)=>SetasBitacora.suggestLotCode({speciesCode:SPP_CODE[key],fechaInoculacion,now:Date.now(),lots,retiredCodes:readRetiredLotCodes()});
   // Precarga el N.º de lote del Formulador con la sugerencia — sin esto el
   // campo se queda vacío hasta que el operador escribe algo a mano, con
   // riesgo de que invente un formato distinto al SDP-{fecha}-{especie}-R{n}
   // que usan Bitácora y Producción. Solo autocompleta mientras el campo
   // sigue vacío: si el operador ya escribió algo (o lo borró a propósito),
   // un cambio de especie no se lo pisa.
+  // La última sugerencia escrita en el campo: si el operador no la tocó, un
+  // cambio de fecha de inóculo o de especie la recalcula (AAMMDD sigue a la
+  // fecha de inoculación); si la editó, no se pisa.
+  const lastProdLoteSuggestion=useRef(null);
+  const sugerirProdLoteNum=()=>{const c=sugerirCodigoLote(sKey,prodDate);lastProdLoteSuggestion.current=c;setProdLoteNum(c);};
   useEffect(()=>{
-    if(!sessionStorage.getItem('setas_capture_v1:prodLoteNum') && sKey) setProdLoteNum(sugerirCodigoLote(sKey));
-  },[sKey]);
+    if(!sKey) return;
+    const untouched=prodLoteNum&&prodLoteNum===lastProdLoteSuggestion.current;
+    if(untouched||!sessionStorage.getItem('setas_capture_v1:prodLoteNum')) sugerirProdLoteNum();
+  },[sKey,prodDate]);
   // Tras un "Ejecutar Lote" exitoso: nueva sugerencia con el mismo generador,
   // calculada cuando bitLotes ya incluye el lote recién creado.
   const refrescarCodigoTrasEjecutar=useRef(false);
   useEffect(()=>{
     if(!refrescarCodigoTrasEjecutar.current) return;
     refrescarCodigoTrasEjecutar.current=false;
-    if(sKey) setProdLoteNum(sugerirCodigoLote(sKey));
+    if(sKey) sugerirProdLoteNum();
   },[bitLotes]);
+  // Duplicados de código tras sincronizar (DEC-030). Dos equipos sin conexión
+  // pueden calcular el mismo Rnn; al llegar el lote del otro equipo se detecta
+  // aquí. Conserva el código el lote creado primero; los demás no se publican
+  // (SetasLotCodeGuard en public-trace-sync.js), la ficha pública del que lo
+  // conserva se vuelve a publicar para deshacer cualquier sobrescritura, y la
+  // Bitácora muestra el aviso hasta que Dirección resuelva el duplicado.
+  const lotCodeDuplicates=React.useMemo(()=>SetasBitacora.findDuplicateLotCodes(bitLotes),[bitLotes]);
+  const lotCodeDuplicatesRef=useRef(lotCodeDuplicates);
+  lotCodeDuplicatesRef.current=lotCodeDuplicates;
+  useEffect(()=>{
+    window.SetasLotCodeGuard=lote=>!lotCodeDuplicatesRef.current.some(d=>d.duplicates.some(x=>x.id===lote?.id));
+    return()=>{if(window.SetasLotCodeGuard) delete window.SetasLotCodeGuard;};
+  },[]);
+  const lotCodeDuplicatesSeen=useRef('');
+  useEffect(()=>{
+    const firma=lotCodeDuplicates.map(d=>d.codigo+':'+d.duplicates.map(x=>x.id).join(',')).join('|');
+    if(firma===lotCodeDuplicatesSeen.current) return;
+    lotCodeDuplicatesSeen.current=firma;
+    if(!firma) return;
+    lotCodeDuplicates.forEach(d=>{
+      window.SetasPublicTraceDB?.publicarLote(d.keeper,{cosechas:bitCosechas.filter(c=>c.loteId===d.keeper.id),bolsas:bitBolsas.filter(b=>b.loteId===d.keeper.id)}).catch(e=>console.warn('No se republicó la ficha pública del lote:',e));
+    });
+    setNoticeDlg({title:'Código de lote duplicado',msg:'Al sincronizar aparecieron lotes con el mismo código: '+lotCodeDuplicates.map(d=>d.codigo).join(', ')+'. Conserva el código el lote creado primero; los demás no se publican en la trazabilidad pública. No imprimir etiquetas de esos lotes y avisar a Dirección.'});
+  },[lotCodeDuplicates]);
   const buildBitNuevoForm=()=>{
     const sp=effectiveSPP[sKey];const tr=an?calcTreatment(an, sKey, effectiveSPP):null;
     const today=new Date().toISOString().split('T')[0];
@@ -6504,9 +6571,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setNoticeDlg({ title: 'Receta no lista', msg: productionBlockMsg || 'Balancea la receta al 100% antes de lanzar producción.' });
       return;
     }
-    const today = new Date().toISOString().split('T')[0];
+    const today = SetasBitacora.bogotaDate(Date.now());
     const sp = effectiveSPP[sKey];
-    const codigo = sugerirCodigoLote(sKey);
+    const codigo = sugerirCodigoLote(sKey, today);
 
     const nb=preparation.target.bags,kb=preparation.target.kgPerBag;
     const humedadLote=preparation.target.moisturePct;
@@ -6588,6 +6655,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const f = prodLaunchForm;
     let consumoRegistrado = false;
     try {
+      // DEC-030: también se rechaza el código de un lote borrado (planBatch
+      // solo ve los vivos).
+      {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(f.codigo,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(f.codigo).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,f.fechaInoculacion,lotesDurables));}
       const now = Date.now();
       // Mismo criterio que el otro camino: planificar reserva, preparar descuenta.
       const { lote, bolsas } = SetasLaunchPlanApi.buildLoteRecords({ form: f, plan: f.plan, analysis: an, predictionSnapshot:captureCompositionPrediction(), forecastSnapshot:captureForecastSnapshot(), treatmentName: tr?.name, recipe, sKey, recipeName: saveName, score: opt ? opt.score : 0, now, estado: 'planificado', objetivo: 'Planificado desde Producción' });
@@ -6757,6 +6827,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   const crearBitLote=(form)=>{
+    // DEC-030: el código es clave de public_lotes/{codigo}; uno repetido
+    // pisaría la ficha pública de otro lote. Se relee la bitácora durable.
+    let lotesActuales=bitLotes;try{lotesActuales=SetasPrototype.read(localStorage,'sdp_bit_lotes');}catch(e){}
+    const conflicto=conflictoCodigoLote(form.codigo,lotesActuales);
+    if(conflicto){setCaptureSaveError(SetasBitacora.lotCodeConflictMessage(String(form.codigo).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,form.fechaInoculacion,lotesActuales)+'.');return null;}
     const lote={...form,id:'BIT_'+Date.now(),createdAt:new Date().toISOString()};
     const nb=Number(form.numBolsas);const ts=Date.now();
     const bolsas=Array.from({length:nb},(_,i)=>({id:'BOLSA_'+ts+'_'+i,loteId:lote.id,codigo:`${lote.codigo}-B${String(i+1).padStart(2,'0')}`,num:i+1,estado:null,col25:null,col50:null,col100:null,pesoInicial:form.pesoHumedo,fechaDescarte:null,motivoDescarte:'',observaciones:'',foto:null}));
@@ -6956,6 +7031,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       nextQueue=syncQueueApi.enqueue(nextQueue,syncQueueApi.createOperation({type:'eliminarLoteCascade',key:'lote:'+loteId,args:[loteId,bolsaIds,cosechaIds]}));
       SetasPrototype.persist(localStorage,[['sdp_bit_lotes',nextLotes],['sdp_bit_bolsas',nextBolsas],['sdp_bit_cosechas',nextCosechas],['sdp_inv_reservas',nextReservas],['sdp_sync_queue',nextQueue]]);
     }catch(e){reportLocalWriteFailure('sdp_bit_lotes');bitQuotaWarn();return Promise.resolve(false);}
+    // DEC-030: el código del lote borrado queda retirado — sus etiquetas ya
+    // impresas no pueden pasar a resolver a un lote nuevo con el mismo código.
+    if(lote?.codigo){const retirados=readRetiredLotCodes();if(!retirados.includes(lote.codigo)){try{writeLocal(LOT_CODES_RETIRED_KEY,JSON.stringify([...retirados,lote.codigo]));}catch(e){}}}
     setBitLotes(nextLotes);setBitBolsas(nextBolsas);bitBolsasEditRef.current=nextBolsas;
     setBitCosechas(nextCosechas);setInvReservas(nextReservas);syncQueueRef.current=nextQueue;setSyncQueue(nextQueue);
     if(bagPhotoStoreRef.current&&bagPhotoStoreRef.current.available&&bolsaIds.length){
@@ -6969,7 +7047,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
     // esto, el QR de una etiqueta ya impresa seguía resolviendo al lote
     // borrado indefinidamente. deleteDoc del lote no borra su subcolección
     // "cosechas" sola, por eso cada cosecha se borra explícitamente aquí.
-    if(lote?.codigo&&window.SetasPublicTraceDB){
+    // DEC-030: si otro lote vivo comparte el código (duplicado tras
+    // sincronizar), la ficha pública es la suya y no se borra.
+    const codigoCompartido=lote?.codigo&&nextLotes.some(l=>!l.deleted&&SetasBitacora.normalizeLotCode(l.codigo)===SetasBitacora.normalizeLotCode(lote.codigo));
+    if(lote?.codigo&&!codigoCompartido&&window.SetasPublicTraceDB){
       cosechaIds.forEach(cid=>{
         publicCleanup.push(Promise.resolve(window.SetasPublicTraceDB.eliminarCosecha(lote.codigo,cid)).catch(err=>console.warn('No se pudo quitar una cosecha de la ficha pública:',err)));
       });
@@ -6991,6 +7072,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       if(await purgeBitLote(entry.loteId)===false) throw Error('El reinicio se detuvo porque un lote no se pudo guardar. Revisar los datos antes de reintentar.');
     }
     writeLocal('sdp_bit_tasks','[]');
+    // El reinicio de piloto borra los lotes de prueba: la numeración real
+    // empieza en R01.
+    try{localStorage.removeItem(LOT_CODES_RETIRED_KEY);}catch(e){}
     writeLocal(SetasPrototype.PILOT_RESET_MARKER,new Date().toISOString());
     setBitTasks([]);
     // Deja que React aplique los cambios encolados (cola de sync, reservas)
@@ -7710,7 +7794,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                             {criticalStockItems.length > 4 && <button type="button" className="stock-alert-toggle" aria-expanded={stockAlertsExpanded} onClick={()=>setStockAlertsExpanded(v=>!v)}>{stockAlertsExpanded?'Ocultar alertas':'Ver las '+(criticalStockItems.length-4)+' alertas restantes'}</button>}
                           </div>
                         )}
-                        <div style={{textAlign:'center',padding:'32px 20px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--border-soft)',border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>
+                        <div className="os-empty">
                           Sin inventario.
                           <div><button className="inv-btn inv-btn-pri" style={{marginTop:12}} onClick={()=>setInvTab('compra')}>Registrar primera compra →</button></div>
                         </div>
@@ -11012,6 +11096,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     <button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri">+ Nueva prueba</button>
                   </div>
                 </div>
+                {lotCodeDuplicates.length>0&&(<div role="alert" data-testid="lot-code-duplicates" style={{marginBottom:16,padding:'10px 12px',border:'1px solid var(--status-error)',borderRadius:'var(--r-md)',color:'var(--ink-900)'}}><strong>Código de lote duplicado (DEC-030).</strong> {lotCodeDuplicates.map(d=>`${d.codigo}: lo conserva el lote creado primero; ${d.duplicates.length} lote(s) más no se publican`).join(' · ')}. No imprimir etiquetas de esos lotes; avisar a Dirección.</div>)}
                 {bitLotes.length>0&&(()=>{const allStats=bitLotes.map(lt=>({lt,s:calcLoteStats(lt.id)}));const wd=allStats.filter(x=>x.s&&x.s.totalFresco>0);const avgBE=wd.length?wd.reduce((s,x)=>s+(x.s.be||0),0)/wd.length:null;const beWorst=beWorstOf(wd.map(x=>({speciesKey:beSpeciesKeyOf(x.lt),be:x.s.be})));const ws=allStats.filter(x=>x.s);const avgCont=ws.length?ws.reduce((s,x)=>s+(x.s.contPct||0),0)/ws.length:null;const totalKg=allStats.reduce((s,x)=>s+(x.s?.totalFresco||0),0);return(<div className="inv-stat-row" style={{marginBottom:16}}><div className="inv-stat"><div className="inv-stat-val">{bitLotes.length}</div><div className="inv-stat-lbl">Lotes</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:BE_STATUS_COLOR[beWorst?.status]||'inherit'}} title={beWorst?`${BE_LIT_NOTE} Peor especie: ${beWorst.speciesKey?beWorst.speciesKey.replace('_',' ').replace(/^./,c=>c.toUpperCase()):'sin meta propia'} (${beWorst.be.toFixed(0)} %).`:undefined}>{avgBE!=null?avgBE.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">BE media</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:avgCont!=null?contamColor(avgCont):'inherit'}}>{avgCont!=null?avgCont.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">Contam. media</div></div><div className="inv-stat"><div className="inv-stat-val">{totalKg.toFixed(2)} kg</div><div className="inv-stat-lbl">Cosechado</div></div></div>);})()} 
                 {bitLotes.length===0&&(<div style={{textAlign:'center',padding:'48px 20px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-base)",border:'1px dashed var(--border-soft)',borderRadius:'var(--r-md)'}}>Sin lotes experimentales registrados.<br/><button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri" style={{marginTop:14}}>+ Crear primer lote</button></div>)}
                 {bitLotes.length>0&&bitDashView==='grid'&&(
@@ -11362,7 +11447,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         </div>
       </header>
 
-      <div className="wrap">
+      <div className="wrap" data-view={tab}>
         {localWriteFailure&&<div role="alert" data-testid="local-save-error" className="panel" style={{borderColor:'var(--coral-700)',color:'var(--coral-700)',position:'sticky',top:0,zIndex:'var(--z-sticky-header)'}}>
           <strong>No se pudo guardar en este dispositivo.</strong> Algunos cambios pueden estar solo en pantalla y perderse al recargar. Mantener la app abierta, descargar un respaldo desde Datos y liberar espacio o habilitar el almacenamiento antes de reintentar.
         </div>}
@@ -11668,9 +11753,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   {/* Tareas del día (checklist de turno) */}
                   <div>
                     {tasksHoy.length === 0 ? (
-                      <div style={{textAlign:'center',padding:'16px',color:'var(--ink-2)',fontFamily:'var(--font-sans)',fontSize:'var(--text-xs)',border:'1px dashed var(--line-0)',borderRadius:0,display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+                      <div className="os-empty">
                         <span>Sin tareas registradas para hoy.</span>
-                        <button type="button" onClick={()=>setShowQrSheet(true)} style={{minHeight:48,padding:'8px 14px',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-0)',background:'var(--paper-1)',border:'1px solid var(--line-0)',borderRadius:0,cursor:'pointer'}}>
+                        <button type="button" className="os-btn-sec os-btn-field" onClick={()=>setShowQrSheet(true)}>
                           Registrar observación
                         </button>
                       </div>
@@ -11726,7 +11811,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       </span>;
                     })()}
                     <button type="button" data-testid="open-day-close" onClick={()=>{setDayCloseNote(null);setShowDayClose(true);}}
-                      style={{cursor:'pointer',minHeight:40,padding:'0 16px',background:'var(--paper-0)',color:'var(--ink-0)',border:'1px solid var(--line-0)',borderRadius:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)'}}>
+                      className="os-btn-sec">
                       Cerrar jornada
                     </button>
                   </div>
@@ -12748,9 +12833,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     </div>
 
                     <div className="live-dash-context" aria-label="Indicadores de composición y costo de catálogo">
-                      <span>C:N <b>{an?.cn>0?an.cn.toFixed(1):'—'}:1</b> / {sp?.cn_optimal?.min}–{sp?.cn_optimal?.max}</span>
-                      <span>N <b>{an?.avgN!=null?an.avgN.toFixed(2):'—'}%</b></span>
-                      <span>Catálogo <b>${an?.cost!=null?Math.round(an.cost).toLocaleString('es-CO'):'—'}</b>/kg seco</span>
+                      <LiveRangeBand label="C:N" value={an?.cn} min={sp?.cn_optimal?.min} max={sp?.cn_optimal?.max} ideal={sp?.cn_optimal?.ideal} scaleMin={10} scaleMax={90} digits={1}/>
+                      <LiveRangeBand label="N" unit="%" value={an?.avgN} min={sp?.n_optimal?.min} max={sp?.n_optimal?.max} ideal={sp?.n_optimal?.ideal} scaleMin={0} scaleMax={3.5} digits={2}/>
+                      <LiveRangeBand label="pH" value={an?.avgPh} min={sp?.ph_optimal?.min} max={sp?.ph_optimal?.max} scaleMin={4} scaleMax={9} digits={1}/>
+                      <span className="live-dash-cost">Catálogo <b>${an?.cost!=null?Math.round(an.cost).toLocaleString('es-CO'):'—'}</b>/kg seco</span>
                     </div>
 
                     {/* Región viva para lectores de pantalla: anuncia cambios de estado
@@ -12783,8 +12869,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   {(
                     <div className="live-dash-tray" id="bl-receta" hidden={!showLiveChips}>
                       {/* Sub-navegación rápida */}
-                      <div className="live-dash-secondary-nav" style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:6,marginBottom:6,flexWrap:'wrap'}}>
-                        <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>
+                      <div className="live-dash-secondary-nav">
+                        <div className="live-dash-jumps">
                           {[
                             {id:'bl-ingredientes',l:'Insumos',icon:IconSprout},
                             {id:'bl-receta',l:'Receta',icon:IconRecipe},
@@ -12796,13 +12882,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                             return (
                               <button
                                 key={s.id}
-                                onClick={()=>{const target=document.getElementById(s.id);if(target?.tagName==='DETAILS')target.open=true;target?.scrollIntoView({behavior:'smooth',block:'start'});}}
-                                style={{
-                                  fontFamily:'var(--font-body)',fontSize:'11px',fontWeight:700,
-                                  textTransform:'uppercase',padding:'3px 6px',background:'var(--paper-0)',
-                                  color:'var(--ink-700)',border:'1px solid var(--border-soft)',
-                                  borderRadius:'var(--r-xs)',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:4
-                                }}>
+                                type="button"
+                                className="live-dash-jump"
+                                onClick={()=>{const target=document.getElementById(s.id);if(target?.tagName==='DETAILS')target.open=true;target?.scrollIntoView({behavior:'smooth',block:'start'});}}>
                                 <IconComp size={11} color="var(--ink-600)" />
                                 <span>{s.l}</span>
                               </button>
@@ -13374,16 +13456,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
           )}
             {recipe.length>0&&<div className="panel panel-accent" id="bl-receta-summary">
               {/* ── HEADER EDITORIAL ── */}
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:14,paddingBottom:10,borderBottom:'1px solid rgba(26,20,16,.12)'}}>
-                <div style={{display:'flex',alignItems:'baseline',gap:8}}>
-                  <span style={{fontFamily:'var(--font-display)',fontStyle:'italic',fontSize:20,color:'var(--ink-900)',lineHeight:1}}>Lote y guardado</span>
-                  <span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)',fontWeight:400}}>({recipe.length})</span>
+              <div className="form-section-head">
+                <div>
+                  <h2 className="form-section-title">Lote y guardado</h2>
+                  <span className="form-section-count">({recipe.length})</span>
                 </div>
               </div>
               {recipe.length>0&&(
                 <div className="bwrap" id="bl-batch">
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:13}}>
-                    <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>Batch</div>
+                    <h3 className="form-subsection-title">Batch</h3>
                     <button className={`tog${showBatch?' on':''}`} aria-pressed={showBatch} onClick={()=>setShowBatch(!showBatch)}>{showBatch?'Ocultar':'Calcular'}</button>
                   </div>
                   <div className="bgrid bgrid-batch">
@@ -15023,7 +15105,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </div>
               <div className="inv-row inv-row-2" style={{marginBottom:12}}>
                 <div><label className="inv-label" htmlFor="bit-fecha-mezcla">Fecha mezcla</label><input id="bit-fecha-mezcla" aria-invalid={!!captureErrors["bit-fecha-mezcla"]} aria-describedby={captureErrors["bit-fecha-mezcla"]?"bit-fecha-mezcla-error":undefined} onBlur={()=>validateCaptureField("bit-fecha-mezcla")} name="fechaMezcla" type="date" className="inv-input" value={bitNuevoForm.fechaMezcla||''} onChange={e=>setBitNuevoForm(p=>({...p,fechaMezcla:e.target.value}))}/>{captureErrorNode("bit-fecha-mezcla")}</div>
-                <div><label className="inv-label" htmlFor="bit-fecha-inoculacion">Fecha inoculación</label><input id="bit-fecha-inoculacion" aria-invalid={!!captureErrors["bit-fecha-inoculacion"]} aria-describedby={captureErrors["bit-fecha-inoculacion"]?"bit-fecha-inoculacion-error":undefined} onBlur={()=>validateCaptureField("bit-fecha-inoculacion")} name="fechaInoculacion" type="date" className="inv-input" value={bitNuevoForm.fechaInoculacion||''} onChange={e=>setBitNuevoForm(p=>({...p,fechaInoculacion:e.target.value}))}/>{captureErrorNode("bit-fecha-inoculacion")}</div>
+                <div><label className="inv-label" htmlFor="bit-fecha-inoculacion">Fecha inoculación</label><input id="bit-fecha-inoculacion" aria-invalid={!!captureErrors["bit-fecha-inoculacion"]} aria-describedby={captureErrors["bit-fecha-inoculacion"]?"bit-fecha-inoculacion-error":undefined} onBlur={()=>validateCaptureField("bit-fecha-inoculacion")} name="fechaInoculacion" type="date" className="inv-input" value={bitNuevoForm.fechaInoculacion||''} onChange={e=>{const v=e.target.value;setBitNuevoForm(p=>({...p,fechaInoculacion:v,codigo:p.codigo===sugerirCodigoLote(sKey,p.fechaInoculacion)?sugerirCodigoLote(sKey,v):p.codigo}));}}/>{captureErrorNode("bit-fecha-inoculacion")}</div>
               </div>
               <div className="inv-row inv-row-4" style={{marginBottom:12}}>
                 <div><label className="inv-label" htmlFor="bit-bags"># Bolsas</label><input id="bit-bags" aria-invalid={!!captureErrors["bit-bags"]} aria-describedby={captureErrors["bit-bags"]?"bit-bags-error":undefined} onBlur={()=>validateCaptureField("bit-bags")} name="bagCount" type="number" className="inv-input" min={1} value={bitNuevoForm.numBolsas??''} onChange={e=>setBitNuevoForm(p=>({...p,numBolsas:e.target.value}))}/>{captureErrorNode("bit-bags")}</div>
@@ -18043,7 +18125,7 @@ interval:
               if (window.SetasAI && typeof window.SetasAI.suggestFormulationAdjustments === 'function') {
                 const res = await window.SetasAI.suggestFormulationAdjustments({
                   currentRecipe: recipe,
-                  analysis: { cn: an?.cn, n: an?.n, be: blendedEB || an?.be, cost: realCostPerKg || an?.cost, risk: an?.trichoderma ? 'critico' : 'normal' },
+                  analysis: { cn: an?.cn, n: an?.avgN, be: blendedEB || an?.eb, cost: realCostPerKg || an?.cost, risk: an?.trichoderma ? 'critico' : 'normal' },
                   targetKey: sKey,
                   anomalyOrGoal: aiFormGoal,
                   speciesName: sp?.name || sKey,
@@ -18088,7 +18170,7 @@ interval:
 
                 <div style={{padding:'10px 12px',background:'var(--paper-1)',borderRadius:'var(--sim-radius-sm)',border:'1px solid var(--border-hairline)',marginBottom:12}}>
                   <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                    <b>Estado actual:</b> {sp?.name || sKey} · C:N {an?.cn?.toFixed(1) || '--'} · N {an?.n?.toFixed(2) || '--'}% · EB {((blendedEB || an?.be) || 0).toFixed(0)}%
+                    <b>Estado actual:</b> {sp?.name || sKey} · C:N {an?.cn?.toFixed(1) || '--'} · N {an?.avgN?.toFixed(2) || '--'}% · EB {((blendedEB || an?.eb) || 0).toFixed(0)}%
                   </div>
                   <label style={{display:'block',fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-0)',fontWeight:600,marginTop:8,marginBottom:4}}>
                     ¿Cuál es el objetivo o problema observacional en la granja? (opcional)

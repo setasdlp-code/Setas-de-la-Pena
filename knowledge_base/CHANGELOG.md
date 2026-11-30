@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-11-19
+last_reviewed: 2026-11-28
 status: active
 ---
 
@@ -29,9 +29,19 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
-| [DECISION] | DEC-028: el código de lote es el que genera Setas OS, `SDP-AAMMDD-ESP-Rnn` (bolsa `-Bnn`), registrado como excepción en `IDENTIFIER_STANDARD.md` §11.8 (v1.2). Actualizados `batch_tracking.md`, `operational_commissioning.md`, `packaging.md`, `LESSONS_LEARNED.md` e `INDEX.yaml`. Requisito pendiente: unicidad del número secuencial y fecha en hora de Bogotá en la app. |
-| [ARCH] | DEC-029: CANON v1.5 añade `AGENTS.md` y `knowledge_base/AGENTS.md` al nivel 2 de §14.1 y marca `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` como referencia. `ARCHITECTURE_STATUS.md` v1.2, `ROADMAP.md` v1.1 y `CROSS_REFERENCE_STANDARD.md` v1.1 reflejan DEC-024/026/027; `SYSTEM_MAP.md` y `REPOSITORY_MAP.md` sin desfase. |
+| [DECISION] | DEC-030: el código de lote es el que genera Setas OS, `SDP-AAMMDD-ESP-Rnn` (bolsa `-Bnn`), registrado como excepción en `IDENTIFIER_STANDARD.md` §11.8 (v1.3). Actualizados `batch_tracking.md`, `operational_commissioning.md`, `packaging.md`, `LESSONS_LEARNED.md` e `INDEX.yaml`. Unicidad y fecha de Bogotá ya implementadas en Setas OS; sus referencias a «DEC-028» pasan a DEC-030. |
+| [ARCH] | DEC-031: CANON v1.6 añade `AGENTS.md` y `knowledge_base/AGENTS.md` al nivel 2 de §14.1 y marca `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` como referencia. `ARCHITECTURE_STATUS.md` v1.2, `ROADMAP.md` v1.1 y `CROSS_REFERENCE_STANDARD.md` v1.1 reflejan DEC-024/026/027/029; `SYSTEM_MAP.md` y `REPOSITORY_MAP.md` sin desfase. |
 | [KB] | Revisión DOC-0152 de los siete estándares de `00_project/` frente a CANON v1.4 y DEC-011 a DEC-027: 27 hallazgos por documento y uno transversal de precedencia, sin editar los estándares (requieren autorización y entrada en `DECISIONS.md`). Corrige el criterio de 90 días de DOC-0151 §A2.7. |
+| [ARCH] | DEC-029: los 50 IDs de equipo se migran una sola vez a `ENV-`/`SNS-`/`EQ-####` y el anterior queda en `legacy_id`. Se actualizan `hardware-design.json`, el apéndice de telemetría y dos fichas de `05_equipment/`. `IDENTIFIER_STANDARD.md` pasa a v1.2 (§11.2.1). `check_repository.py` bloquea IDs no canónicos. |
+| [ARCH] | DEC-028: CANON v1.5. §13 deja pendientes los umbrales de EB, contaminación y grado A (como `quality_control.md` y `kpis.yaml`); §10 remite el estado dinámico a §14.2; `README_MCP.md` deja de definir precedencia y carga `AGENTS.md` primero. |
+| [KB] | Auditoría del KB (`../docs/audits/kb_audit_2026-11-28.md`). Correcciones verificables: citas P0 (paper_022–025) según `p0_reprocessed_sources`; resumen de Holgado-Rojas; relación agua:paja; química del yeso frente al CaCO₃; etapa resistente de *Neurospora*; se retira la cifra sin fuente «>50 % de contaminación». |
+| [KB] | Cambios canónicos autorizados: tasa de inoculación (`grain_spawn.md`) pasa a las tasas de las fuentes (2–7,5 %), sin valor aprobado; la esterilización del sustrato suplementado queda como regla del proyecto (DEC-013), no universal; excepción de conservación para *P. djamor* (15–18 °C) en `culture_storage.md`. |
+| [KB] | `metadata/species.yaml`: Ganoderma CO₂ máx. 2000 → 1000, HR por etapa, EB [5, 20]; `fae_per_hour` sin fuente → null (Ganoderma, *P. ostreatus*). Copia de `room-cycle-targets.js` sincronizada. |
+| [KB] | `FARM_BRAIN.md`: alerta sobre el spawn de *P. djamor* a 2–4 °C; DEC-014 figura como activa; se retira la nota obsoleta del PR #15. |
+| [KB] | *H. erinaceus*: `species.yaml` toma `supplemented_sawdust` como sustrato principal, con `masters_mix` como alternativa, igual que la ficha. La nota CO₂ <1200 ppm queda como condición de estudio de Atila 2019, verificada en el texto completo. En la ficha se cierra el aviso de cita no verificada de paper_024. |
+| [ARCH] | `mcp/setas_bridge_mcp.py`: `append_changelog` y `append_farm_brain_note` ya no escriben en el KB. Ahora registran propuestas en `mcp/inbox/propuestas_kb.md`, que se incorporan por PR revisado (`AGENTS.md`). Antes cualquier agente podía escribir directamente, sin revisión. El smoke de CI verifica que no tocan `CHANGELOG.md` ni `FARM_BRAIN.md`. |
+| [ARCH] | `mcp/setas_mcp.py` lee `metadata/species.yaml`, `equipment.yaml` y `consumables.yaml` en vivo, en vez de su copia embebida. Antes servía djamor como especie prioritaria (DEC-004, superada por DEC-013), llamaba «validados» a valores sin aprobar y tenía el inventario de junio. El smoke de CI verifica la especie prioritaria y los valores contra el yaml. `chatgpt_system_prompt.md` corregido igual. |
+| [ARCH] | `check_repository.py`: el chequeo de IDs de equipo lee `inventory:` (antes no iteraba nada) y avisa de 50 IDs fuera de `EQ-####`; `check_kb_sync.py` lee tablas de 3 o más columnas. |
 | [KB] | Auditoría DOC-0151 (`09_research/auditoria_kb_y_vacios_2026-11-28.md`). Correcciones editoriales: 45 rutas de `related_documents` pasan a ser relativas al documento; eliminadas dos referencias a archivos inexistentes (`block1_energy_edge_ai_2026.md`); corregidos dos enlaces mal anidados y cinco enlaces del cuerpo de `08_brand/design-system-documentation.md`; nota de fuente faltante en la tabla de respiración poscosecha de `deep_research_synthesis_2026.md`. |
 | [KB] | Investigación consultiva DOC-0151 sobre ALT04, ALT07, CQ01 y CQ04; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
 | [KB] | Correcciones de DOC-0151 §A2.6 y §A2.8: `status` añadido a 75 documentos y normalizado en 34 con el valor ya curado en `INDEX.yaml` (texto libre conservado en `status_note`); 15 reemplazos de redacción «óptimo/garantiza» en 10 documentos sin cambiar valores. Corregido el diagnóstico de `smoke_runtime.py` (fallo de entorno, no del repo). |

@@ -116,7 +116,7 @@ Propuesta para la revisión del 2026-12-29: añadir los dos `AGENTS.md` a CANON 
 
 ## 4. Aplicado el 2026-11-28
 
-Con autorización del propietario: IS-2 por DEC-028, y §3, AS-1 a AS-3, RM-1, RM-2 y XR-1 por DEC-029 (CANON v1.5). RM-4 queda cerrado en su parte de lotes. Siguen abiertos AS-4, AS-5, RM-3, RM-5 (en revisión del CANON), RM-6, XR-2, XR-3, EG-1 a EG-5, KA-1, KA-2, IS-1, IS-3, SF-1 y SF-2.
+Con autorización del propietario: IS-2 por DEC-030, y §3, AS-1 a AS-3, RM-1, RM-2 y XR-1 por DEC-031 (CANON v1.6). RM-3 lo cerró en paralelo DEC-028 (`README_MCP.md` sin precedencia propia). RM-4 queda cerrado en su parte de lotes. Siguen abiertos AS-4, AS-5, RM-3, RM-5 (en revisión del CANON), RM-6, XR-2, XR-3, EG-1 a EG-5, KA-1, KA-2, IS-1, IS-3, SF-1 y SF-2.
 
 ## 5. Prioridad propuesta (original)
 

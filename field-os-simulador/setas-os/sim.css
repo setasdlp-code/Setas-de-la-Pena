@@ -1925,8 +1925,8 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 
 
 .sim-root .p-radio.on{border-color:var(--coral-500);background:var(--coral-500);box-shadow:inset 0 0 0 3px var(--paper-50);}
-.sim-root .spp-card{transition:background var(--duration-standard) var(--ease),border-color var(--duration-standard) var(--ease),transform var(--duration-standard) var(--ease);border-radius:0!important;border:1px solid var(--border-soft)!important;box-shadow:none!important;contain:paint;isolation:isolate;}
-.sim-root .spp-card:hover{box-shadow:none!important;border-color:var(--border-strong)!important;transform:translateY(-1px);}
+.sim-root .spp-card{transition:background var(--duration-standard) var(--ease),border-color var(--duration-standard) var(--ease),transform var(--duration-standard) var(--ease);border-radius:var(--os-radius,8px)!important;border:1px solid var(--fm-line,var(--border-soft))!important;box-shadow:none!important;contain:paint;isolation:isolate;overflow:hidden;}
+.sim-root .spp-card:hover{box-shadow:none!important;border-color:var(--border-soft)!important;transform:translateY(-1px);}
 .sim-root .spp-card.on{background:var(--surface-selected)!important;border:2px solid var(--accent-olive)!important;box-shadow:none!important;transform:translateY(-1px);position:relative;}
 .sim-root .spp-card.on::after{content:'✓';position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:0;background:var(--accent-olive);color:var(--text-on-dark);font-size:var(--text-sm);font-weight:700;display:flex;align-items:center;justify-content:center;z-index:var(--z-raised);box-shadow:none;}
 /* Scientific name — smaller italic, warm grey for editorial contrast */
@@ -7074,6 +7074,25 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .live-dash-context{display:flex;gap:12px;flex-wrap:wrap;font:var(--text-xs)/1.5 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--ink-700)}
 .sim-root .live-dash-bar{flex-wrap:wrap}
 .sim-root .live-dash-context b{color:var(--ink-900)}
+/* Bandas de rango en la barra en vivo (LiveRangeBand) */
+.sim-root .live-dash-context{align-items:center;gap:8px 16px}
+.sim-root .live-dash-cost{white-space:nowrap}
+.sim-root .live-range-limits{white-space:nowrap}
+@media(min-width:901px){.sim-root .live-dash-context{flex-wrap:nowrap}}
+.sim-root .live-range{display:grid;gap:3px;min-width:112px;flex:0 1 132px}
+.sim-root .live-range-head{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.sim-root .live-range-label{color:var(--ink-600)}
+.sim-root .live-range-val{font-family:var(--font-num);font-variant-numeric:tabular-nums;color:var(--ink-900)}
+.sim-root .live-range-state{margin-left:auto;font:700 var(--text-2xs)/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;border-radius:999px;color:var(--ink-600);background:var(--paper-200)}
+.sim-root .live-range.is-ok .live-range-state{color:var(--moss-700);background:color-mix(in srgb, var(--moss-700) 12%, transparent)}
+.sim-root .live-range.is-low .live-range-state,.sim-root .live-range.is-high .live-range-state{color:var(--brand-accent-text);background:color-mix(in srgb, var(--brand-accent-text) 12%, transparent)}
+.sim-root .live-range-track{position:relative;height:4px;border-radius:2px;background:var(--paper-300)}
+.sim-root .live-range-band{position:absolute;top:0;bottom:0;border-radius:2px;background:color-mix(in srgb, var(--moss-700) 45%, transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--moss-700) 35%, transparent)}
+.sim-root .live-range-dot{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ink-900);box-shadow:0 0 0 2px var(--paper-0);transition:left var(--duration-data) var(--ease)}
+.sim-root .live-range-ideal{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--moss-700)}
+.sim-root .live-range.is-low .live-range-dot,.sim-root .live-range.is-high .live-range-dot{background:var(--brand-accent-text)}
+.sim-root .live-range-limits{font-size:var(--text-2xs);color:var(--ink-500)}
+@media (prefers-reduced-motion: reduce){.sim-root .live-range-dot{transition:none}}
 @media(min-width:901px){
  .sim-root .rec-row{padding:3px 8px;gap:4px}
  .sim-root .mix-step-btn,.sim-root .mix-lock-btn,.sim-root .mix-remove-btn{min-width:32px;min-height:32px;padding:3px}
@@ -7104,7 +7123,11 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 @media(max-width:560px){
  .sim-root .live-dash-tray{display:flex;flex-direction:column}
  .sim-root .live-dash-tray > .live-dash-secondary-nav{order:4;position:static}
- .sim-root .live-dash-context{display:none}
+ .sim-root .live-dash-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .sim-root .live-range{min-width:0}
+ .sim-root .live-range-head{flex-wrap:wrap;row-gap:3px}
+ .sim-root .live-range-state{margin-left:0}
+ .sim-root .live-range-limits,.sim-root .live-dash-cost{display:none}
  .sim-root .page-title-bar{padding-top:8px;padding-bottom:8px}
  .sim-root .form-species-context.has-recipe .form-species-picker{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:6px}
 }
@@ -7378,3 +7401,142 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 @media(max-width:600px){
  .sim-root .catalog-hdr{flex-direction:column;align-items:flex-start;gap:var(--sp-5)}
 }
+
+/* ═══ Formulador · capa minimalista ═══════════════════════════════════════
+   Acotada a .wrap[data-view="formular"]. Quita cromo (barras de acento,
+   bordes oscuros, rellenos, botones que compiten) sin tocar layout ni texto.
+   Se mantienen: bordes de controles a --border-soft (≥3:1, WCAG 1.4.11),
+   colores de categoría y un solo CTA relleno por sección.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Tarjetas: sin barra de acento, borde tenue, fondo de tarjeta plano */
+.sim-root [data-view="formular"] .form-species-context,
+.sim-root [data-view="formular"] .best-bodega,
+.sim-root [data-view="formular"] .sim-live-dashboard,
+.sim-root [data-view="formular"] .active-recipe-workspace-head,
+.sim-root [data-view="formular"] #bl-ingredientes,
+.sim-root [data-view="formular"] .form-unified-review,
+.sim-root [data-view="formular"] .form-method-details,
+.sim-root [data-view="formular"] .recipe-edit-options,
+.sim-root [data-view="formular"] .perito-deep-details,
+.sim-root [data-view="formular"] .review-details,
+.sim-root [data-view="formular"] .form-support-details,
+.sim-root [data-view="formular"] .bodega-bar,
+.sim-root [data-view="formular"] .ingredient-options{border:1px solid var(--fm-line);box-shadow:none}
+.sim-root [data-view="formular"] .form-species-context,
+.sim-root [data-view="formular"] .sim-live-dashboard,
+.sim-root [data-view="formular"] .active-recipe-workspace-head,
+.sim-root [data-view="formular"] .form-unified-review{background:var(--paper-50)}
+.sim-root [data-view="formular"] .live-dash-bar{border-bottom-color:var(--fm-line)}
+.sim-root [data-view="formular"] .bwrap{border-color:var(--fm-line)}
+
+/* Ruta de producción: el estado queda como filete fino, no como bloque */
+.sim-root [data-view="formular"] .form-production-command{border:1px solid var(--fm-line);border-left:2px solid currentColor;background:var(--paper-50)}
+.sim-root [data-view="formular"] .form-production-command.is-balance,
+.sim-root [data-view="formular"] .form-production-command.is-review{border-left-color:var(--brand-accent-text)}
+.sim-root [data-view="formular"] .form-production-command.is-produce{border-left-color:var(--moss-700)}
+.sim-root [data-view="formular"] .formular-coform-toggle{border:0;background:none}
+
+/* Modos Receta / Escenarios / Comparar: pestañas subrayadas */
+.sim-root [data-view="formular"] .formular-mode-nav{background:none;border:0;border-bottom:1px solid var(--fm-line);padding:0;gap:0}
+.sim-root [data-view="formular"] .formular-mode-btn{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;margin-bottom:-1px;color:var(--ink-600)}
+.sim-root [data-view="formular"] .formular-mode-btn:hover{color:var(--ink-900);background:none}
+.sim-root [data-view="formular"] .formular-mode-btn.is-active{color:var(--ink-900);border-bottom-color:var(--ink-900);background:none}
+
+/* Filas de la receta: sin filete de color; pasos agrupados en un solo control */
+.sim-root [data-view="formular"] .rec-row,
+.sim-root [data-view="formular"] .rec-row.is-adjustable{border-left:0;border-bottom:1px solid var(--fm-line)}
+.sim-root [data-view="formular"] .mix-steppers{gap:0}
+.sim-root [data-view="formular"] .mix-step-btn,
+.sim-root [data-view="formular"] .mix-number-wrap{border-radius:0;border-color:var(--border-soft);background:var(--paper-50)}
+.sim-root [data-view="formular"] .mix-steppers > * + *{border-left-width:0}
+.sim-root [data-view="formular"] .mix-steppers > :first-child{border-radius:var(--sim-radius-sm) 0 0 var(--sim-radius-sm)}
+.sim-root [data-view="formular"] .mix-steppers > :last-child{border-radius:0 var(--sim-radius-sm) var(--sim-radius-sm) 0}
+.sim-root [data-view="formular"] .tbar{border-left-width:2px}
+
+/* Revisión: tarjetas de chequeo con filete de estado fino */
+.sim-root [data-view="formular"] .form-review-check{border:1px solid var(--fm-line);border-left-width:2px}
+.sim-root [data-view="formular"] .form-review-check.is-blocked{border-left-color:var(--brand-accent-text)}
+.sim-root [data-view="formular"] .form-review-check.is-verified{border-left-color:var(--moss-700)}
+.sim-root [data-view="formular"] .form-review-check.is-unknown{border-left-color:var(--fm-line)}
+.sim-root [data-view="formular"] .form-review-check button{border-color:var(--border-soft);background:var(--paper-50)}
+
+/* Perito: sin relleno de estado; el estado va en el filete superior */
+.sim-root [data-view="formular"] #bl-perito{background:var(--paper-50);border:1px solid var(--fm-line);border-top:2px solid var(--perito-state,var(--border-soft))}
+/* Ajustes sugeridos: secundarios; el CTA relleno de la sección es Balancear */
+.sim-root [data-view="formular"] .pi-apply{background:none;color:var(--ink-900);border:1px solid var(--border-soft)}
+.sim-root [data-view="formular"] .pi-apply:hover{background:var(--paper-100);opacity:1}
+
+/* Encabezado de sección sin cursiva display suelta */
+.sim-root .form-section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--sp-6,14px);padding-bottom:var(--sp-4,10px);border-bottom:1px solid var(--fm-line,var(--border-hairline))}
+.sim-root .form-section-head > div{display:flex;align-items:baseline;gap:var(--sp-4,8px)}
+.sim-root .form-section-title{margin:0;font:600 var(--text-lg)/1.2 var(--font-display);color:var(--ink-900)}
+.sim-root .form-section-count{font:var(--text-sm) var(--font-mono);color:var(--ink-500)}
+
+/* ── Formulador · segunda pasada ── */
+/* Saltos de sección de la barra en vivo: enlaces sobrios, sin caja */
+.sim-root .live-dash-secondary-nav{justify-content:space-between;align-items:center;gap:var(--sp-3,6px);margin-bottom:var(--sp-3,6px);flex-wrap:wrap}
+.sim-root .live-dash-jumps{display:flex;gap:var(--sp-2,4px);flex-wrap:wrap}
+.sim-root .live-dash-jump{display:inline-flex;align-items:center;gap:var(--sp-2,4px);min-height:32px;padding:4px 8px;border:0;border-radius:var(--sim-radius-sm);background:none;color:var(--ink-700);font:600 var(--text-xs)/1 var(--font-body);cursor:pointer}
+.sim-root .live-dash-jump:hover{background:var(--paper-100);color:var(--ink-900)}
+.sim-root .live-dash-jump:focus-visible{outline:2px solid var(--focus-ring);outline-offset:1px}
+.sim-root [data-view="formular"] .live-dash-pill{background:var(--paper-50);border-color:var(--fm-line)}
+.sim-root [data-view="formular"] .live-dash-btn{border-color:var(--border-soft);background:var(--paper-50)}
+
+/* Perito: un solo CTA relleno (siguiente paso); Auto-mejorar es secundario */
+.sim-root .perito-secondary-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--border-soft);border-radius:var(--sim-r-sm,0);background:var(--paper-50);color:var(--ink-900);font:700 var(--text-xs)/1.2 var(--font-body);white-space:nowrap;cursor:pointer}
+.sim-root .perito-secondary-btn:hover:not(:disabled){background:var(--paper-100)}
+.sim-root .perito-secondary-btn:disabled{opacity:var(--opacity-disabled,.5);cursor:not-allowed}
+.sim-root .perito-apply-hint{margin-bottom:8px;padding:6px 0;font:var(--text-xs)/1.4 var(--font-mono);color:var(--ink-600);border-bottom:1px solid var(--fm-line,var(--border-hairline))}
+
+/* Módulo Batch: encabezado normal, sin cursiva ni eyebrow de color */
+.sim-root .form-subsection-title{margin:0;font:600 var(--text-base)/1.2 var(--font-body);color:var(--ink-900)}
+.sim-root [data-view="formular"] .panel-accent{border-color:var(--fm-line)}
+
+/* ═══ Setas OS · tratamiento del sitio público ═══════════════════════════
+   Mismo DS-2026 que setas-de-la-pena.pages.dev; aquí se adopta su
+   tratamiento (perfil culinary/archive) sin romper los contratos del perfil
+   field/control (PROFILES.md):
+   - Tarjetas: filete tenue, radio 8px, superficie de panel, sin sombra.
+   - Títulos Gaya 500 con tracking ceñido; acciones en IBM Plex Sans sin
+     mayúsculas forzadas. Mono queda para cifras, lotes y rótulos.
+   - Se conservan: objetivos táctiles (min-height de cada componente),
+     bordes de controles a --border-soft (≥3:1, WCAG 1.4.11) y colores de
+     estado y de categoría.
+   --fm-line (filete de tarjeta) es el mismo para toda la app.
+   ════════════════════════════════════════════════════════════════════════ */
+.sim-root{--fm-line:color-mix(in srgb, var(--ink-900) 11%, transparent);--os-radius:8px;--os-radius-ctl:6px}
+
+/* Títulos */
+.sim-root :is(h1,h2){font-weight:500;letter-spacing:-.02em}
+
+/* Tarjetas y paneles */
+.sim-root :is(.panel,.dbox,.bwrap,.schsum,.species-bridge,.production-readiness,.prototype-panel,.recetario-sect,
+  .climate-module-card,.climate-kpi-card,.climate-chart-panel,.climate-overview,.climate-actuators-panel,.climate-cycle-banner,
+  .ops-metrics-table-wrap,.ops-metrics-stats,.tcard,.readiness-grid,.dash-card,
+  .form-species-context,.best-bodega,.sim-live-dashboard,.active-recipe-workspace-head,.form-unified-review,
+  .form-production-command,.form-review-check){border-radius:var(--os-radius)}
+.sim-root :is(.panel,.dbox,.schsum,.species-bridge,.production-readiness,.prototype-panel,
+  .climate-module-card,.climate-kpi-card,.climate-chart-panel,.climate-overview,.climate-actuators-panel,
+  .ops-metrics-table-wrap,.tcard){border-color:var(--fm-line);box-shadow:none}
+
+/* Estados vacíos: tarjeta tranquila, no recuadro punteado */
+.sim-root :is(.rec-empty,.climate-empty,.ops-metrics-empty,.server-climate-alerts-empty,.ingredient-empty-action,.lnote,.tproc){
+  border:1px solid var(--fm-line);border-radius:var(--os-radius);background:var(--paper-50)}
+
+/* Acciones: Plex Sans, sin mayúsculas forzadas, esquinas suaves */
+.sim-root :is(.inv-btn,.btn,.tog,.sbtn,.bridge-cambiar,.btn-launch-prod,.cat,.sdp-btn,.rec-empty-action,.recetario-act,.spp-cta,.opt-load){
+  font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--text-base);border-radius:var(--os-radius-ctl)}
+.sim-root :is(.inv-btn-sec,.btn:not(.pri),.tog:not(.on),.bridge-cambiar){border-color:var(--border-soft)}
+/* Pestañas: texto con subrayado, sin mayúsculas */
+.sim-root :is(.inv-subtab,.ops-metrics-tab){font-family:var(--font-sans);text-transform:none;letter-spacing:0;font-size:var(--text-base);font-weight:500;border-radius:0}
+
+/* Piezas compartidas para lo que antes era estilo inline */
+.sim-root .os-empty{display:flex;flex-direction:column;align-items:center;gap:var(--sp-6,10px);padding:var(--sp-14,28px) var(--sp-10,20px);border:1px solid var(--fm-line);border-radius:var(--os-radius);background:var(--paper-50);color:var(--ink-600);font:var(--text-base)/1.5 var(--font-sans);text-align:center}
+.sim-root .os-btn-sec{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-3,6px);min-height:44px;padding:0 var(--sp-8,16px);border:1px solid var(--border-soft);border-radius:var(--os-radius-ctl);background:var(--paper-50);color:var(--ink-900);font:600 var(--text-base)/1.2 var(--font-sans);cursor:pointer}
+.sim-root .os-btn-field{min-height:48px}
+.sim-root .os-btn-sec:hover{background:var(--paper-100)}
+.sim-root .os-btn-sec:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+/* Acciones rápidas de Hoy y botones primarios con esquinas del sistema */
+.sim-root .home-quick-actions-strip .home-quick-action{border-color:var(--fm-line);border-radius:var(--os-radius);font-family:var(--font-sans)}
+.sim-root .inv-btn.inv-btn-pri,.sim-root .btn.pri{border-radius:var(--os-radius-ctl)}

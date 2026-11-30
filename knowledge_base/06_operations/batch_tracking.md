@@ -42,7 +42,7 @@ Traceability system for batches from inoculation through sale or disposal. Enabl
 
 ## Sistema de Numeración de Lotes
 
-Rige DEC-028. El código lo genera Setas OS; no se escribe a mano.
+Rige DEC-030. El código lo genera Setas OS; no se escribe a mano.
 
 ```
 Formato: SDP-[AAMMDD]-[ESP]-R[nn]

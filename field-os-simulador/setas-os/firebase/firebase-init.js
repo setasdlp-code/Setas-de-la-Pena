@@ -17,6 +17,10 @@ import {
   signOut,
 } from "./firebase-auth-bootstrap.js";
 import { initSetasAI } from "./ai-logic.js";
+import * as firebaseAI from "../vendor/firebase/firebase-ai.js";
+import * as firebaseAppCheck from "../vendor/firebase/firebase-app-check.js";
+import { startAppCheck } from "./app-check.js";
+import { appCheckSiteKey } from "./firebase-config.js";
 import { pushClimateReading, subscribeToLiveClimate } from "./telemetria-sync.js";
 
 // Caché local persistente (IndexedDB): las escrituras hechas sin señal quedan
@@ -40,9 +44,16 @@ const db = initializeFirestore(app, {
   }),
 });
 
-// ai-logic.js puede inicializar SetasAI al detectar el bootstrap de Auth. No
-// se duplica el evento ni el objeto global si ya ocurrió durante su evaluación.
-const ai = window.SetasAI || initSetasAI(app);
+// App Check antes de la IA: el proyecto lo exige en Firebase AI Logic.
+startAppCheck(app, firebaseAppCheck, {
+  siteKey: appCheckSiteKey,
+  hostname: location.hostname,
+  globalObj: self,
+});
+
+// Gemini vía Firebase AI Logic. Requiere tener AI Logic (Gemini Developer API)
+// activado en la consola de Firebase del proyecto.
+const ai = initSetasAI(app, firebaseAI);
 
 Object.assign(window.SetasFirebase, {
   app,

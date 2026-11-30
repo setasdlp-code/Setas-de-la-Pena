@@ -3,7 +3,7 @@ title: Suplementación de Sustratos
 document_id: DOC-0014
 category: substrates
 load_priority: selective
-last_reviewed: 2026-09-03
+last_reviewed: 2026-11-28
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -31,13 +31,13 @@ Supported by:
 - Cotter 2014
 - Zied 2017
 
-Sustratos con >20% de suplementos nitrogenados (salvado, harina de soya) pasteurizados (no esterilizados) presentan tasas de contaminación >50% con bacterias y Trichoderma.
-**Strength of evidence:** ★★★★★
-**Conflicting evidence:** Ninguno. La correlación suplementación-contaminación está bien documentada.
+La suplementación nitrogenada aumenta la presión de bacterias y *Trichoderma*, y el riesgo crece cuando el sustrato suplementado se pasteuriza en vez de esterilizarse. Ninguna fuente de este KB cuantifica una tasa de contaminación para un nivel de suplementación dado (la cifra anterior, «>50 % de contaminación con >20 % de suplemento», no tenía fuente y se retiró el 2026-11-28).
+**Strength of evidence:** dirección del efecto respaldada por las guías citadas; magnitud no cuantificada.
+**Conflicting evidence:** hay estudios de *L. edodes* en sustratos pasteurizados (Xiong et al. 2019; Levanon et al. 1993; Gaitán-Hernández et al. 2014 — paper_023, paja pasteurizada a 65 °C/1 h). Ver `sterilization.md`, «Pasteurización como alternativa condicionada».
 
 # Core Principles
-- Suplementación >10% → esterilización obligatoria (no pasteurización).
-- El yeso (CaCO₃/CaSO₄) es el único suplemento que no aumenta significativamente el riesgo.
+- Regla del proyecto (DEC-013): el sustrato suplementado de shiitake se esteriliza a 121 °C. Es una elección conservadora del proyecto, no un umbral universal de suplementación (`sterilization.md`).
+- Los aditivos de calcio (yeso CaSO₄ y carbonato CaCO₃) a dosis de 0,5–2 % son los únicos aditivos de la tabla que no aportan nitrógeno ni carbono fácilmente disponible.
 - Para producción en Tenjo fase inicial: minimizar suplementación hasta tener autoclave.
 
 # Technical Details
@@ -49,15 +49,15 @@ Sustratos con >20% de suplementos nitrogenados (salvado, harina de soya) pasteur
 | Salvado de trigo/arroz | Fuente N y carbono disponible | 10–20% | Alto — requiere esterilización |
 | Harina de soya (desgrasada) | Fuente N de alta calidad | 5–15% | Muy alto — esterilización estricta |
 | Cascarilla de avena (oat hulls) | Carbono + estructura | 30–50% | Moderado (lignocelulosa) |
-| Yeso (CaSO₄ · 2H₂O) | pH buffer, estructura | 1–2% | Bajo — compatible con pasteurización |
-| Carbonato de calcio (CaCO₃) | pH buffer | 0.5–1% | Muy bajo |
+| Yeso (CaSO₄ · 2H₂O) | Calcio y azufre, estructura (casi neutro: no eleva el pH) | 1–2% | Bajo — compatible con pasteurización |
+| Carbonato de calcio (CaCO₃) | Buffer alcalino: eleva y amortigua el pH | 0.5–1% | Muy bajo |
 
 ## Niveles de Suplementación y Tratamiento Térmico
 
 | Nivel | Suplementación típica | Tratamiento térmico | BE Referencia Literatura | Riesgo microbiológico |
 |---|---|---|---|---|
 | Sin suplementar | 0% | Pasteurización suficiente (Pleurotus) | 50–70% | Bajo |
-| Bajo | 5–10% yeso / cascarilla | Pasteurización suficiente | 60–80% | Bajo–Medio |
+| Bajo | 1–2% yeso + cascarilla de baja carga de nitrógeno | Pasteurización suficiente | 60–80% | Bajo–Medio |
 | Moderado | 10–20% salvado de trigo/arroz | **Esterilización obligatoria (121 °C)** | 70–100% | Alto si no se esteriliza |
 | Alto (Master's Mix / Enriquecido) | 20–50% cascarilla soya / salvados | **Esterilización estricta (121 °C)** | 80–120% | Crítico — esterilización validada |
 
@@ -67,12 +67,12 @@ Sustratos con >20% de suplementos nitrogenados (salvado, harina de soya) pasteur
 
 La relación C:N es un metadato de control indispensable, pero **no es una variable de optimización aislada**:
 - La respuesta fúngica depende primordialmente de la química molecular del suplemento (fuente de nitrógeno proteico, aminoácidos libres, lignina residual, presencia de polifenoles y taninos).
-- Atila (2019) evidenció que formulaciones con C:N similar producen resultados biológicos diametralmente opuestos: suplementos agroindustriales ricos en compuestos fenólicos inhibidores (ej. orujo de nuez verde) deprimen drásticamente el crecimiento y causan aborto en *L. edodes* y *H. erinaceus*, mientras que residuos como orujo de uva estimulan vigorosamente el rendimiento.
+- Atila (2019) evidenció que formulaciones con C:N similar producen resultados biológicos diametralmente opuestos: suplementos agroindustriales ricos en compuestos fenólicos inhibidores (ej. orujo de nuez verde) deprimen el crecimiento: al 20 % la cáscara verde de nuez no permitió producción de *L. edodes* y rindió poco en *H. erinaceus*, mientras que residuos como orujo de uva estimulan vigorosamente el rendimiento.
 - Todo residuo o suplemento agroindustrial regional (salvados, afrecho cervecero, subproductos de café) debe evaluarse por su química específica, digestibilidad enzimática y toxicidad fúngica antes de aprobarse en receta de lote.
 
 ## Compuestos Minerales — El Buffer de Yeso y Carbonato
-- **Yeso ($CaSO_4 \cdot 2H_2O$):** 1–2% del peso seco. Actúa como buffer mineral de pH (manteniendo 6,0–6,8), acondiciona la estructura física y evita compactación.
-- **Carbonato de Calcio ($CaCO_3$):** 0,5–1% del peso seco. Buffer alcalino contra acumulación ácida por metabolitos.
+- **Yeso ($CaSO_4 \cdot 2H_2O$):** 1–2% del peso seco. Aporta Ca²⁺ y sulfato, acondiciona la estructura física y evita compactación. Es una sal casi neutra: no eleva el pH de forma apreciable. (Corregido el 2026-11-28: decía que mantenía el pH en 6,0–6,8.)
+- **Carbonato de Calcio ($CaCO_3$):** 0,5–1% del peso seco. Buffer alcalino contra acumulación ácida por metabolitos; es el aditivo que eleva el pH.
 - **Mínimo funcional de Calcio:** Añadir $\ge 0,6\%$ de $CaCO_3$ o $CaSO_4$ estabiliza la producción aportando iones $Ca^{2+}$ que estimulan el crecimiento hifal (Cenicafé, paper_006).
 
 ## Especificación para Tenjo — Fase 1 (Alineación con DEC-013)
@@ -84,7 +84,7 @@ Bajo la vigencia de **DEC-013**, la especie de arranque es *Lentinula edodes* (s
 4. **Pleurotus en paja pasteurizada:** Permanece como línea secundaria futura documentada; no constituye el sistema de partida de Fase 1.
 
 # Best Practices
-- Suplementación nitrogenada >10% exige ineludiblemente esterilización en autoclave a 121 °C.
+- En este proyecto, el sustrato suplementado se esteriliza en autoclave a 121 °C (DEC-013) con un ciclo validado; pasteurizar sustrato suplementado es una hipótesis de proceso separada (`sterilization.md`).
 - Medir y registrar la humedad inicial por pérdida de peso en horno antes y después de mezclar.
 - Documentar porcentaje de suplementación, base seca y lote de materia prima en la ficha del lote (`batch_tracking.md`).
 - Verificar ausencia de contaminantes químicos o antifúngicos en maderas y salvados.
@@ -102,7 +102,7 @@ Bajo la vigencia de **DEC-013**, la especie de arranque es *Lentinula edodes* (s
 - ¿Respuesta de la cepa local de shiitake a sustitución parcial de salvado con afrecho de cervecería seco?
 
 # References
-- Atila, F. (2019). Cultivation of *Hericium erinaceus* and *Lentinula edodes* on agro-industrial wastes and effect of environmental factors on yield and morphology. *Scientia Horticulturae*, 254, 185–194. [paper_024]
+- Atila, F. (2019). The use of phenolic-rich agricultural wastes for *Hericium erinaceus* and *Lentinula edodes* cultivation. *Ege Üniversitesi Ziraat Fakültesi Dergisi*, 56. https://doi.org/10.20289/zfdergi.528957 [paper_024]. Corregida el 2026-11-28 (corrección verificable): identidad según `09_research/p0_reprocessed_sources_2026-08-13.md`; la cita anterior (*Scientia Horticulturae* 254) no corresponde al DOI registrado.
 - Cotter, T. (2014). *Organic Mushroom Farming and Mycoremediation*. Chelsea Green.
 - Rodríguez Valencia, N. & Jaramillo López, C. (2005). *Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera*. Cenicafé/FNC, Chinchiná, Caldas. [paper_006]
 - Stamets, P. (2000). *Growing Gourmet and Medicinal Mushrooms*. Ten Speed Press. pp. 61–70.
