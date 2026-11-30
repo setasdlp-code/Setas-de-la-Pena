@@ -18,9 +18,6 @@ import {
 } from "./firebase-auth-bootstrap.js";
 import { initSetasAI } from "./ai-logic.js";
 import * as firebaseAI from "../vendor/firebase/firebase-ai.js";
-import * as firebaseAppCheck from "../vendor/firebase/firebase-app-check.js";
-import { startAppCheck } from "./app-check.js";
-import { appCheckSiteKey } from "./firebase-config.js";
 import { pushClimateReading, subscribeToLiveClimate } from "./telemetria-sync.js";
 
 // Caché local persistente (IndexedDB): las escrituras hechas sin señal quedan
@@ -44,13 +41,8 @@ const db = initializeFirestore(app, {
   }),
 });
 
-// App Check antes de la IA: el proyecto lo exige en Firebase AI Logic.
-startAppCheck(app, firebaseAppCheck, {
-  siteKey: appCheckSiteKey,
-  hostname: location.hostname,
-  globalObj: self,
-  storage: (() => { try { return localStorage; } catch { return null; } })(),
-});
+// App Check ya está iniciado en firebase-auth-bootstrap.js (antes de Auth y,
+// por tanto, antes de la IA, que lo exige en Firebase AI Logic).
 
 // Gemini vía Firebase AI Logic. Requiere tener AI Logic (Gemini Developer API)
 // activado en la consola de Firebase del proyecto.
