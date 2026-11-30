@@ -1,7 +1,6 @@
 /* Species sheet v2 (spec 2026-11-29): plate of uses, cooking, species stories, folded reference.
    Scoped to .sheet-v2 so sheets still on the previous layout are untouched. */
-.editorial-page .sheet-v2 .reading-index { justify-content:space-between }
-.editorial-page .sheet-v2 .reading-index a { white-space:nowrap }
+@media screen { .editorial-page .sheet-v2 .reading-index { grid-template-columns:repeat(4,minmax(0,1fr)) } .editorial-page .sheet-v2 .reading-index a { text-align:center } }
 .editorial-page .sheet-v2 .v2-hero { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;padding-block:28px 44px }
 .editorial-page .sheet-v2 .v2-plate figcaption { margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted) }
 .editorial-page .sheet-v2 .v2-plate-frame { position:relative;aspect-ratio:1122/1402;max-height:720px;margin-inline:auto }
@@ -91,7 +90,6 @@
   .editorial-page .sheet-v2 .plate-uses { margin-top:0 }
   .editorial-page .sheet-v2 .v2-heading, .editorial-page .sheet-v2 .v2-technique { grid-template-columns:1fr;gap:24px }
   .editorial-page .sheet-v2 .v2-section { padding-block:32px }
-  .editorial-page .sheet-v2 .reading-index { justify-content:flex-start }
   .editorial-page .sheet-v2 .micelar-cards { grid-template-columns:1fr }
   .editorial-page .sheet-v2 .micelar-cards>.is-main { grid-template-columns:1fr;gap:0 }
   .editorial-page .sheet-v2 .micelar-cards>.is-main>div { padding:20px 24px 24px }
