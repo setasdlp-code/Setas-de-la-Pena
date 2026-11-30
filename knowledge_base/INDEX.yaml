@@ -2686,3 +2686,16 @@ documents:
     supersedes: null
     confidence: high
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: preparacion-revision-canon-2026-12-29
+    title: "Preparación de la revisión del CANON — 2026-12-29"
+    path: 09_research/preparacion_revision_canon_2026-12-29.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [canon, decisions, revision-estandares-00-project-2026-11-28, auditoria-kb-y-vacios-2026-11-28, roadmap, knowledge-architecture, master-blueprint, current-operations]
+    supersedes: null
+    confidence: high
+    status: draft

@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | DOC-0155: preparación de la revisión del CANON del 2026-12-29 (agenda A1–A8, desviaciones §16.1 activas, criterios de DEC-024 y DEC-026, datos a reunir). No cambia el CANON. Corregidas tres citas de DEC-025 como vigente en `SYSTEM_FLOW.md`, `KNOWLEDGE_ARCHITECTURE.md` y `ARCHITECTURE_STATUS.md` (sigue en estado propuesta). |
 | [ARCH] | DEC-032: hallazgos pendientes de DOC-0152. El Sistema 2 de evidencia operativa es Setas OS (no se crea `operations/`); 34 `document_id` heredados registrados en `IDENTIFIER_STANDARD.md` §5.6 (v1.4) y prefijos `ARK`, `OAP`, `TMP`; `DEC-NNN` y `ARK-NNN` como excepciones de tres dígitos; `DOC-0153` y `DOC-0154` asignados a los dos documentos sin identificador. `ARCHITECTURE_STATUS.md` v1.3 sin porcentajes de madurez y con precedentes; `ROADMAP.md` v1.2; `CROSS_REFERENCE_STANDARD.md` v1.2 (enlaces Markdown relativos al documento, sin `[[...]]`); `EDITORIAL_GUIDELINES.md` v1.4 (`status` y `confidence` obligatorios, registro estructural en `CHANGELOG.md`, clases de cambio de `knowledge_base/AGENTS.md`, sin «BE <80 %»); `KNOWLEDGE_ARCHITECTURE.md` v1.2; `SYSTEM_FLOW.md` v1.2 (Setas OS y Home Assistant en el flujo; spawn adquirido como origen). |
 
 ### 2026-11-28
