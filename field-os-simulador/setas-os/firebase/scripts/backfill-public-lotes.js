@@ -131,6 +131,8 @@ async function main() {
 
     for (const cosechaDoc of cosechasSnap.docs) {
       const cosecha = cosechaDoc.data();
+      // Cosecha borrada en la app (lápida, ADR-0009): no entra en la ficha.
+      if (cosecha.deleted === true) continue;
       const cosechaSaneada = { ...sanearCosecha(cosecha), ownerKey, syncedAt: FieldValue.serverTimestamp() };
       if (!dryRun) {
         await db.collection('public_lotes').doc(lote.codigo)
