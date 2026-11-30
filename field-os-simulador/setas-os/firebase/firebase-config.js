@@ -22,4 +22,4 @@ export const firebaseConfig = {
 // Site key de reCAPTCHA Enterprise para App Check (pública, no es secreta).
 // Firebase Console → sdlp-os → App Check → Apps → app web → reCAPTCHA Enterprise.
 // Sin ella, Gemini (Firebase AI Logic) rechaza las peticiones con 401.
-export const appCheckSiteKey = "6Lf1gzguAAAAAH-x_t1s3D75wLrPzvUmL7-d7J5H";
+export const appCheckSiteKey = "6Lf1gzguAAAAAG5V4PJouY6f8E5uLWFIM65Sp8E8";
