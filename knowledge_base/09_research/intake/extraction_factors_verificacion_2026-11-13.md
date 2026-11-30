@@ -1,7 +1,7 @@
 ---
 title: "Verificación bibliográfica de extraction-factors.json (Hericium y Ganoderma)"
 category: research
-document_id: pendiente
+document_id: DOC-0154
 status: draft
 status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: low

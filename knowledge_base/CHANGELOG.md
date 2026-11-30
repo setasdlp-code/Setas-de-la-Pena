@@ -25,6 +25,12 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-11-30
+
+| Tipo | Descripción |
+|---|---|
+| [ARCH] | DEC-032: hallazgos pendientes de DOC-0152. El Sistema 2 de evidencia operativa es Setas OS (no se crea `operations/`); 34 `document_id` heredados registrados en `IDENTIFIER_STANDARD.md` §5.6 (v1.4) y prefijos `ARK`, `OAP`, `TMP`; `DEC-NNN` y `ARK-NNN` como excepciones de tres dígitos; `DOC-0153` y `DOC-0154` asignados a los dos documentos sin identificador. `ARCHITECTURE_STATUS.md` v1.3 sin porcentajes de madurez y con precedentes; `ROADMAP.md` v1.2; `CROSS_REFERENCE_STANDARD.md` v1.2 (enlaces Markdown relativos al documento, sin `[[...]]`); `EDITORIAL_GUIDELINES.md` v1.4 (`status` y `confidence` obligatorios, registro estructural en `CHANGELOG.md`, clases de cambio de `knowledge_base/AGENTS.md`, sin «BE <80 %»); `KNOWLEDGE_ARCHITECTURE.md` v1.2; `SYSTEM_FLOW.md` v1.2 (Setas OS y Home Assistant en el flujo; spawn adquirido como origen). |
+
 ### 2026-11-28
 
 | Tipo | Descripción |

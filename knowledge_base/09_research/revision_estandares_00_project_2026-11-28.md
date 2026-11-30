@@ -3,7 +3,7 @@ title: "Revisión de los estándares de 00_project — 2026-11-28"
 document_id: DOC-0152
 category: research
 load_priority: on_request
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 status: draft
 authority: advisory_research
 confidence: high
@@ -116,7 +116,9 @@ Propuesta para la revisión del 2026-12-29: añadir los dos `AGENTS.md` a CANON 
 
 ## 4. Aplicado el 2026-11-28
 
-Con autorización del propietario: IS-2 por DEC-030, y §3, AS-1 a AS-3, RM-1, RM-2 y XR-1 por DEC-031 (CANON v1.6). RM-3 lo cerró en paralelo DEC-028 (`README_MCP.md` sin precedencia propia). RM-4 queda cerrado en su parte de lotes. Siguen abiertos AS-4, AS-5, RM-3, RM-5 (en revisión del CANON), RM-6, XR-2, XR-3, EG-1 a EG-5, KA-1, KA-2, IS-1, IS-3, SF-1 y SF-2.
+Con autorización del propietario: IS-2 por DEC-030, y §3, AS-1 a AS-3, RM-1, RM-2 y XR-1 por DEC-031 (CANON v1.6). RM-3 lo cerró en paralelo DEC-028 (`README_MCP.md` sin precedencia propia). RM-4 queda cerrado en su parte de lotes.
+
+2026-11-30, con autorización del propietario: AS-4, AS-5, RM-5, RM-6, XR-2, XR-3, EG-1 a EG-5, KA-1, KA-2, IS-1, IS-3, SF-1 y SF-2 por DEC-032. RM-4 queda cerrado entero (formato `DEC-NNN` registrado como excepción). No queda ningún hallazgo abierto de este informe; la redacción de CANON §14.2 punto 3 sobre registros de lote y el desacople de la membresía de niveles de §14.1 pasan a la revisión del CANON del 2026-12-29.
 
 ## 5. Prioridad propuesta (original)
 

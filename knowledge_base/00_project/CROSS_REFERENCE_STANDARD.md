@@ -2,12 +2,12 @@
 title: Cross-Reference Standard
 document_id: XREF-001
 category: editorial
-version: 1.1
+version: 1.2
 status: canonical
 authority: editorial
 load_priority: on_request
 owner: Setas de la Peña
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Cross-Reference Standard
@@ -37,10 +37,13 @@ Two clarifying rules:
 
 ## 3. Reference Syntax
 
-Two forms are permitted, matching `EDITORIAL_GUIDELINES.md` §5.4 exactly — this document does not introduce a third:
+Two forms are permitted (DEC-032):
 
+- **Markdown link:** `[text](relative/path.md)` or `` [`path.md`](relative/path.md) ``, with the path relative to the document that contains the link. This is the dominant form in the Knowledge Base and the one link checkers can verify.
 - **Inline document reference:** `` See `02_substrates/substrate_library.md` `` — a plain-text pointer using the exact filename, in backticks, optionally with a section number (`` see CANON §14 ``, `` `06_operations/quality_control.md` §Acceptance Thresholds ``). This is the form already used throughout the repository (CANON §14.3, `AI_AGENT_PROTOCOL.md` §6, `SYSTEM_MAP.md`) and is the **preferred** form going forward, because it survives a plain-text or non-wiki-aware reader.
-- **Wiki-style reference:** `[[document_name]]` — reserved for future tooling that can resolve it (e.g., a rendered documentation site). Not currently used anywhere in this repository; do not introduce it without first confirming a renderer exists that resolves it, since an unresolved `[[...]]` reference is worse than a plain-text one — it looks like a broken feature rather than a plain sentence.
+Wiki-style `[[document_name]]` references are not used: no renderer in this repository resolves them, and an unresolved one looks like a broken feature.
+
+**Path base.** Paths in `related_documents` frontmatter and in Markdown links are relative to the document that contains them (`../06_operations/batch_tracking.md` from a species file). `scripts/generate_index.py` also accepts paths written from `knowledge_base/`, for older documents; new references do not use that form.
 
 A reference must always name the **file**, not just a concept ("see the substrate library" is insufficient; "see `02_substrates/substrate_library.md`" is required). This is what makes a reference machine-verifiable and what allows `INDEX.yaml`'s `related_documents`/`depends_on` fields to be checked against the prose that generated them.
 

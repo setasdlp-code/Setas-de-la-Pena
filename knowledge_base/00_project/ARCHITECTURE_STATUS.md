@@ -2,12 +2,12 @@
 title: Architecture Status
 document_id: ARCH-STATUS-001
 category: architecture
-version: 1.2
+version: 1.3
 status: canonical
 authority: governance
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 ---
 
 # Architecture Status
@@ -55,19 +55,19 @@ This document records the maturity state of the Setas de la Peña Knowledge Syst
 
 ## Repository Maturity
 
-| Area | Maturity |
-|---|---|
-| Architecture | 100% |
-| Governance | 100% |
-| Navigation | 100% |
-| Agent Behavior | 100% |
-| Knowledge Domains | 95% |
-| Operational Knowledge | Growing |
-| Research | Growing |
-| Automation | Future Expansion |
-| AI Retrieval Layer | Operational — catalog populated and verified in CI (DEC-027) |
+| Area | State (2026-11-30) | Evidence |
+|---|---|---|
+| Architecture | Stable; revised by decision when reality diverged | DEC-024, DEC-028, DEC-031, DEC-032 |
+| Governance | Consolidated in the two `AGENTS.md` files | DEC-026, DEC-031 |
+| Navigation | `REPOSITORY_MAP.md`, `SYSTEM_MAP.md`, `INDEX.yaml` | Audits DOC-0151 and DOC-0152 |
+| Agent Behavior | Operating rules in the two `AGENTS.md` files | DEC-026 |
+| Knowledge Domains | Parameters sourced; most not yet validated in Tenjo | `09_research/unresolved_questions.md` |
+| Operational Knowledge | Growing; primary evidence lives in Setas OS | DEC-032 |
+| Research | Growing | `09_research/literature_index.md` |
+| Automation | ESP32/ESPHome + Home Assistant; Setas OS reads only | DEC-001, DEC-025 |
+| AI Retrieval Layer | Operational — catalog populated and verified in CI | DEC-027 |
 
-Operational Knowledge and Research are excluded from fixed percentages because they expand continuously through cultivation activity.
+No area carries a percentage: maturity is not measured, and an unmeasured percentage is the kind of claim the evidence rules forbid (DEC-032).
 
 ---
 
@@ -122,7 +122,16 @@ Architecture should only be modified when one of the following conditions is met
 
 In all other cases, the existing architecture should be preserved.
 
-**Applied precedent:** Phase 2 (2026-07-09) was authorized under Criterion #3 — no machine-readable document catalog or unified AI retrieval specification existed in any form. See `DECISIONS.md`, DEC-010, for the formal authorization and its explicit scope.
+**Applied precedents:**
+
+| Decision | Criterion | Change |
+|---|---|---|
+| DEC-010 (2026-07-09) | #3 | Phase 2: machine-readable catalog and retrieval specification |
+| DEC-011 → DEC-027 | #1 | `INDEX.yaml` as a hybrid, CI-verified artifact |
+| DEC-024 | #2 | CANON v1.4: sequence rules as defaults with documented deviation |
+| DEC-026, DEC-031 | #2 | Agent rules consolidated in the two `AGENTS.md` files; CANON v1.6 precedence |
+| DEC-028 | #1 | CANON v1.5: biological thresholds pending |
+| DEC-032 | #1 | System 2 is Setas OS; legacy identifiers registered |
 
 ---
 

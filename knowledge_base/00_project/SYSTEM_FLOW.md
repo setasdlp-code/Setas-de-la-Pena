@@ -2,12 +2,12 @@
 title: System Flow
 document_id: SYS-001
 category: architecture
-version: 1.1
+version: 1.2
 status: canonical
 authority: architectural
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-07-09
+last_reviewed: 2026-11-30
 ---
 
 # System Flow
@@ -172,9 +172,9 @@ This flow is the practical implementation of CANON §18 (Continuous Improvement)
 Information is distinct from knowledge. Information is raw signal; knowledge is validated, structured, and transferable. This section describes how signal is generated, aggregated, and refined into knowledge.
 
 ```
-   Sensors ──────────┐
-   Operators ────────┤
-   Laboratory ───────┼──► Batch Tracking ──► Quality Control ──► Current Operations
+   Sensors ──► ESPHome / Home Assistant ──┐
+   Operators ─────────────────────────────┤
+   Laboratory ────────────────────────────┼──► Setas OS (Batch Tracking) ──► Quality Control ──► Current Operations
                      │                                                  │
                      │                                                  ▼
                      │                                           Lessons Learned
@@ -186,7 +186,8 @@ Information is distinct from knowledge. Information is raw signal; knowledge is 
 - **Sensors** generate continuous environmental data (temperature, humidity, CO₂), logged per CANON §7. Sensor validity is a precondition; disqualified or biased sensors produce information that is operationally invalid.
 - **Operators** generate observational data: morphology, anomalies, manual readings, interventions.
 - **Laboratory** generates culture-state data: viability, contamination, transfer history.
-- **Batch Tracking** binds all of the above to a lot identifier, producing a coherent per-batch record.
+- **ESPHome / Home Assistant** run the environmental control loop on the node firmware and publish telemetry; Setas OS reads it and never actuates (DEC-001, DEC-025).
+- **Batch Tracking** binds all of the above to a lot code (`SDP-AAMMDD-ESP-Rnn`, DEC-030), producing a coherent per-batch record. The record lives in Setas OS, which is System 2 (DEC-032); `06_operations/batch_tracking.md` defines what it must contain.
 - **Quality Control** converts batch records into pass/fail and grade outcomes against thresholds.
 - **Current Operations** (`CURRENT_OPERATIONS.md`) holds the detailed live operational state.
 - **Lessons Learned** captures validated operational insight from the cycle.
@@ -248,6 +249,8 @@ Harvest
    ↓
 Customer batch
 ```
+
+When spawn is purchased instead of produced in-house, the chain starts at **acquired spawn (supplier, supplier lot, strain if declared)** and the steps above it are outside the project's records. An undeclared strain is an accepted traceability break, recorded as such in the batch record (DEC-019, DEC-021); it does not exempt the downstream chain.
 
 Every production batch must remain traceable to its biological origin. The lot identifier assigned at inoculation (CANON §6) carries forward through harvest, packaging, and distribution; the culture lineage carries backward through grain, plate, and master culture to the original tissue. Lot Traceability is a 100% threshold metric (CANON §13). The authoritative traceability procedure resides in `06_operations/batch_tracking.md`. This architecture is what allows a defect observed at the customer batch to be attributed to a specific culture, grain generation, or production decision.
 

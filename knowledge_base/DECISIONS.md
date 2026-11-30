@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 status: active
 ---
 
@@ -1073,6 +1073,42 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** revisión del CANON del 2026-12-29; o si un tercer archivo de reglas de agentes entra al repositorio.
 
 **Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/SYSTEM_MAP.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-032 — Hallazgos pendientes de la revisión de `00_project/` (DOC-0152)
+
+**Fecha:** 2026-11-30
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza / Identificadores
+
+**Problema:** La revisión DOC-0152 dejó abiertos 19 hallazgos después de DEC-030 y DEC-031. Los de más peso: el Sistema 2 de evidencia operativa figuraba como una carpeta `operations/` «por instanciar», cuando Setas OS ya guarda lotes, bolsas, cosechas y telemetría; `IDENTIFIER_STANDARD.md` §11.6 declaraba inválidos 34 `document_id` en uso y dos documentos no tenían ninguno; `DEC-NNN` contradecía el formato de cuatro dígitos; las reglas de referencias y de frontmatter se contradecían entre `EDITORIAL_GUIDELINES.md`, `CROSS_REFERENCE_STANDARD.md` y el esquema de `INDEX.yaml`.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Renumerar los `document_id` y las decisiones al formato del estándar | Un solo formato | Viola la permanencia (§11.2) y rompe referencias en commits, PR y documentos |
+| Registrar lo existente como heredado y exigir el formato desde ahora | Cumple §11.2–11.3; no rompe nada | El registro arrastra formatos heredados |
+| Mantener `operations/` como plan | Sin cambio | Describe un sistema que no existe y omite el que sí |
+| Declarar Setas OS como Sistema 2 | Describe la realidad | Ata la arquitectura a una aplicación; las fotos solo quedan en el dispositivo |
+
+**Decisión:**
+
+- **Sistema 2 = Setas OS.** La evidencia operativa primaria (lotes, bolsas, cosechas, inventario, eventos de cultivo) vive en la bitácora de Setas OS, sincronizada en Firestore (`field-os-simulador/setas-os/firebase/bitacora-sync.js`, ADR-0009), y la telemetría en `telemetria_salas` vía Home Assistant/ESPHome (DEC-001). No se crea una carpeta `operations/`. Las fotos de bolsa no se respaldan en la nube: un registro que dependa de una foto debe exportarla. `KNOWLEDGE_ARCHITECTURE.md`, `SYSTEM_FLOW.md` y `ROADMAP.md` lo reflejan. La redacción de CANON §14.2 punto 3 («Batch records (`06_operations/batch_tracking.md` entries)») se ajusta en la revisión del CANON del 2026-12-29.
+- **Identificadores de documento.** Los 34 `document_id` anteriores a esta decisión que no siguen `DOC-####` quedan registrados como heredados en `IDENTIFIER_STANDARD.md` §5.6: válidos, permanentes, sin reasignar. Todo documento nuevo usa `DOC-####`. Los dos documentos sin identificador («pendiente») reciben `DOC-0153` y `DOC-0154`. Se registran los prefijos `ARK` (entrada de conocimiento de investigación activa), `OAP` (protocolo operativo de IA) y `TMP` (plantilla operativa).
+- **`DEC-NNN`.** Las decisiones conservan tres dígitos; queda como excepción registrada en §11.8.
+- **Referencias.** Las rutas de `related_documents` y de los enlaces Markdown son relativas al documento que las contiene; se admiten enlaces `[texto](ruta)` además de la referencia en backticks; se retira `[[...]]`.
+- **`EDITORIAL_GUIDELINES.md`:** `status` y `confidence` pasan a obligatorios como en el esquema de `INDEX.yaml`; los cambios estructurales se registran en `CHANGELOG.md`, no en `FARM_BRAIN.md`; las clases de cambio remiten a `knowledge_base/AGENTS.md`; el disparador de revisión de SOP deja de usar «BE <80 %» y remite a los umbrales aprobados (CANON §13, DEC-028).
+- **`ARCHITECTURE_STATUS.md`:** los porcentajes de madurez se sustituyen por estado y evidencia; se listan los precedentes de cambio arquitectónico.
+
+**Lo que esta decisión no cambia:** ningún `document_id` ni número de decisión existente, el CANON, ni ningún parámetro o código de Setas OS.
+
+**Justificación:** P-02 (simplicidad) y P-04 (documentación como infraestructura). Un estándar que invalida lo que el repositorio usa a diario deja de regir; registrar lo heredado conserva la permanencia sin romper referencias. Describir el Sistema 2 que existe evita que un agente busque evidencia en una carpeta vacía.
+
+**Criterio de revisión:** si la evidencia operativa sale de Setas OS (otra base de datos, exportación periódica al repositorio), o si aparece un `document_id` nuevo fuera de `DOC-####`.
+
+**Documentos afectados:** `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/EDITORIAL_GUIDELINES.md`, `00_project/KNOWLEDGE_ARCHITECTURE.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/SYSTEM_FLOW.md`, `09_research/intake/precios_competitivos_shiitake_melena_2026-11-09.md`, `09_research/intake/extraction_factors_verificacion_2026-11-13.md`, `09_research/revision_estandares_00_project_2026-11-28.md`, `CHANGELOG.md`.
 
 ---
 
