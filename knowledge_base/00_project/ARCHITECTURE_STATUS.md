@@ -64,7 +64,7 @@ This document records the maturity state of the Setas de la Peña Knowledge Syst
 | Knowledge Domains | Parameters sourced; most not yet validated in Tenjo | `09_research/unresolved_questions.md` |
 | Operational Knowledge | Growing; primary evidence lives in Setas OS | DEC-032 |
 | Research | Growing | `09_research/literature_index.md` |
-| Automation | ESP32/ESPHome + Home Assistant; Setas OS reads only | DEC-001, DEC-025 |
+| Automation | ESP32/ESPHome + Home Assistant; Setas OS reads only | DEC-001; `field-os-simulador/setas-os/ARCHITECTURE.md` §5b |
 | AI Retrieval Layer | Operational — catalog populated and verified in CI | DEC-027 |
 
 No area carries a percentage: maturity is not measured, and an unmeasured percentage is the kind of claim the evidence rules forbid (DEC-032).

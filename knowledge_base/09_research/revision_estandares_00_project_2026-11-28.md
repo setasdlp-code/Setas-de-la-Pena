@@ -104,7 +104,7 @@ El aviso DEC-026 al inicio ya subordina este documento a los `AGENTS.md`; los ha
 
 | # | Hallazgo | Evidencia | Propuesta |
 |---|---|---|---|
-| SF-1 | §7 (flujo de información) no incluye Setas OS ni Home Assistant/ESPHome, que hoy capturan lotes, inventario, eventos y telemetría. | DEC-001, DEC-025, `SETAS_OS_CANONICAL.md`. | Añadir ambos nodos entre «Sensors/Operators» y «Batch Tracking». |
+| SF-1 | §7 (flujo de información) no incluye Setas OS ni Home Assistant/ESPHome, que hoy capturan lotes, inventario, eventos y telemetría. | DEC-001 (DEC-025 sigue propuesta), `SETAS_OS_CANONICAL.md`. | Añadir ambos nodos entre «Sensors/Operators» y «Batch Tracking». |
 | SF-2 | §9 parte de «Original tissue → Master culture»; el lote 1 usa spawn comercial de cepa no identificada. | DEC-019, DEC-021. | Admitir como origen «spawn adquirido (proveedor, lote)» y marcarlo como ruptura de trazabilidad aceptada. |
 | SF-3 | Las referencias a CANON (§6, §7, §12, §13, §15, §16, §19) siguen resolviendo en v1.4. | CANON v1.4. | Sin cambios. |
 

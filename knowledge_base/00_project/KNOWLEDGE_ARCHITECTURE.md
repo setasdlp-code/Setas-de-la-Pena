@@ -155,7 +155,7 @@ Primary operational evidence lives where it is captured:
 | Evidence | Where | Notes |
 |---|---|---|
 | Lots, bags, harvests (weight by grade), inventory, cultivation events | Setas OS log, synced to Firestore (`field-os-simulador/setas-os/firebase/bitacora-sync.js`, ADR-0009) | Lot code per DEC-030; deletions leave a tombstone |
-| Environmental telemetry | ESPHome nodes → Home Assistant → `telemetria_salas` (DEC-001, DEC-025) | Setas OS reads only |
+| Environmental telemetry | ESPHome nodes → Home Assistant → `telemetria_salas` (DEC-001) | Setas OS reads only |
 | Bag photographs | The device that took them | Not backed up to the cloud; a record that depends on a photo must export it |
 | Daily reviews, AI review logs | Templates `06_operations/daily_operational_review_template.md` (TMP-001) and `daily_ai_review.md` (TMP-002) | Instances are operational records, not Knowledge Base documents |
 | Live tactical state | `CURRENT_OPERATIONS.md` | Operational State, CANON §14.2 |

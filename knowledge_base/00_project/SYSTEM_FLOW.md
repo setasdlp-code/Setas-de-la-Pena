@@ -186,7 +186,7 @@ Information is distinct from knowledge. Information is raw signal; knowledge is 
 - **Sensors** generate continuous environmental data (temperature, humidity, CO₂), logged per CANON §7. Sensor validity is a precondition; disqualified or biased sensors produce information that is operationally invalid.
 - **Operators** generate observational data: morphology, anomalies, manual readings, interventions.
 - **Laboratory** generates culture-state data: viability, contamination, transfer history.
-- **ESPHome / Home Assistant** run the environmental control loop on the node firmware and publish telemetry; Setas OS reads it and never actuates (DEC-001, DEC-025).
+- **ESPHome / Home Assistant** run the environmental control loop on the node firmware and publish telemetry; Setas OS reads it and never actuates (DEC-001; `field-os-simulador/setas-os/ARCHITECTURE.md` §5b).
 - **Batch Tracking** binds all of the above to a lot code (`SDP-AAMMDD-ESP-Rnn`, DEC-030), producing a coherent per-batch record. The record lives in Setas OS, which is System 2 (DEC-032); `06_operations/batch_tracking.md` defines what it must contain.
 - **Quality Control** converts batch records into pass/fail and grade outcomes against thresholds.
 - **Current Operations** (`CURRENT_OPERATIONS.md`) holds the detailed live operational state.
