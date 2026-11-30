@@ -89,6 +89,10 @@ Se conservan como IDs en el elemento más cercano de la nueva estructura: `#coci
 1. Melena de león completa, incluidos los recursos y la prueba actualizada. Se publica en la rama y se revisa con Sebastián.
 2. Con su visto bueno, shiitake y eryngii siguiendo el mismo patrón.
 
+## Cambio pedido por Sebastián en la implementación (30 nov)
+
+«Del mundo micelar» va **antes** de «En la sartén», justo después de la cabecera. La barra queda: titular de la especie · Cocina · Guardar · Fuentes. Esto se aparta del orden de la guía §3 (sabor y textura → preparación) por decisión expresa; la cabecera sigue dando sabor, textura, mejor uso y los usos de la lámina.
+
 ## Decisiones tomadas tras la revisión del documento (propuesta de Claude)
 
 Revisables por Sebastián:

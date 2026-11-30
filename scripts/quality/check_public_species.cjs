@@ -53,7 +53,8 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
           assert.equal(await page.locator('.plate-call[data-part="dientes"]').evaluate(n => n.classList.contains('is-active')), true);
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
-          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#cocina', '#conservacion', '#identidad', '#fuentes']);
+          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);
+          assert.ok(await page.evaluate(() => document.querySelector('#identidad').compareDocumentPosition(document.querySelector('#cocina')) & Node.DOCUMENT_POSITION_FOLLOWING), 'species stories come before the kitchen');
         } else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
 
         for (const index of redesigned.has(slug) ? [] : [0, 1, 2]) {

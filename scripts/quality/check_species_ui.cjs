@@ -27,7 +27,7 @@ const redesigned = new Set(['melena-de-leon']);
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(() => document.activeElement.matches('.editorial-toc')), true, `${slug}: skip link moves focus to section navigation`);
         await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), '#cocina', `${slug}: section navigation comes first for keyboard users`);
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), redesigned.has(slug) ? '#identidad' : '#cocina', `${slug}: section navigation comes first for keyboard users`);
         const links = page.locator('.editorial-toc a');
         for (const link of await links.all()) {
           const href = await link.getAttribute('href');
