@@ -190,6 +190,48 @@ describe('firestore.rules · public_lotes', function () {
       deleteDoc(doc(syncSvc.firestore(), 'public_lotes/SDP-260904-SHI-R01')),
     );
   });
+
+  // DEC-028: dos lotes con el mismo código (dos equipos sin conexión) no se
+  // pisan la ficha pública. ownerKey = public-trace-dto.computeOwnerKey(id).
+  describe('ownerKey (dueño de la ficha)', () => {
+    const OWNER_A = 'a'.repeat(32);
+    const OWNER_B = 'b'.repeat(32);
+    const RUTA = 'public_lotes/SDP-260904-SHI-R01';
+    const sync = () => testEnv.authenticatedContext('sync_bot', { sync_service: true }).firestore();
+
+    it('el dueño actualiza su ficha; otro lote con el mismo código no la pisa', async () => {
+      await assertSucceeds(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_A }));
+      await assertSucceeds(setDoc(doc(sync(), RUTA), { ...loteValido, estado: 'fructificacion', ownerKey: OWNER_A }, { merge: true }));
+      await assertFails(setDoc(doc(sync(), RUTA), { ...loteValido, especie: 'Otro', ownerKey: OWNER_B }, { merge: true }));
+      await assertFails(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_B }));
+    });
+
+    it('una escritura completa sin ownerKey no borra al dueño', async () => {
+      await assertSucceeds(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_A }));
+      await assertFails(setDoc(doc(sync(), RUTA), loteValido));
+    });
+
+    it('rechaza un ownerKey con formato inválido', async () => {
+      await assertFails(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: 'BIT_1765832400000' }));
+      await assertFails(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: 42 }));
+    });
+
+    it('una ficha anterior sin ownerKey la reclama la primera escritura con dueño', async () => {
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), RUTA), loteValido);
+      });
+      await assertSucceeds(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_A }, { merge: true }));
+      await assertFails(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_B }, { merge: true }));
+    });
+
+    it('la cosecha tiene que llevar el ownerKey del lote dueño', async () => {
+      await assertSucceeds(setDoc(doc(sync(), RUTA), { ...loteValido, ownerKey: OWNER_A }));
+      await assertSucceeds(setDoc(doc(sync(), `${RUTA}/cosechas/COS_A`), { ...cosechaValida, ownerKey: OWNER_A }));
+      await assertFails(setDoc(doc(sync(), `${RUTA}/cosechas/COS_B`), { ...cosechaValida, ownerKey: OWNER_B }));
+      await assertFails(setDoc(doc(sync(), `${RUTA}/cosechas/COS_C`), cosechaValida));
+      await assertFails(setDoc(doc(sync(), `${RUTA}/cosechas/COS_A`), { ...cosechaValida, pesoFresco: 1, ownerKey: OWNER_B }, { merge: true }));
+    });
+  });
 });
 
 describe('firestore.rules · eventos_cultivo', function () {
