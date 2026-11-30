@@ -20,9 +20,10 @@ function setup(t, env, fail = false) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const state = path.join(dir, 'state.json');
   fs.writeFileSync(state, 'stale prior authenticated state');
-  const calls = { launched: 0, closed: 0, snapshots:0, persistenceWaits:0 };
+  const calls = { launched: 0, closed: 0, snapshots:0, persistenceWaits:0, initScripts:[] };
   const authenticatedState={origins:[{origin:'http://local.test',indexedDB:[{name:'firebaseLocalStorageDb',stores:[{name:'firebaseLocalStorage',records:[{key:'auth',value:{fbase_key:'firebase:authUser:synthetic',value:{uid:'test-uid'}}}]}]}]}]};
   const page = {
+    addInitScript: async (fn, arg) => { calls.initScripts.push(arg); },
     goto: async () => { if (fail) throw Error('sensitive mocked browser error'); },
     locator: () => ({ waitFor: async () => {}, fill: async () => {}, click: async () => {} }),
     evaluate: async () => {
@@ -42,7 +43,7 @@ function setup(t, env, fail = false) {
     return { newPage: async () => page, close: async () => { calls.closed++; } };
   } };
   const policy = load('auth-policy.cjs', env);
-  const run = load('global-setup.js', env, { '@playwright/test': { chromium }, './auth-storage.cjs':require('./e2e/auth-storage.cjs'), './auth-policy.cjs': policy });
+  const run = load('global-setup.js', env, { '@playwright/test': { chromium }, './auth-storage.cjs':require('./e2e/auth-storage.cjs'), './auth-policy.cjs': policy, './app-check-debug.cjs': load('app-check-debug.cjs', env) });
   return { run: () => run({ projects: [{ use: { baseURL: 'http://local.test', storageState: state } }] }), state, calls };
 }
 
@@ -77,6 +78,26 @@ test('provided credentials with a failed login fail both optional and release ru
     assert.equal(fs.existsSync(s.state), false);
     assert.equal(s.calls.closed, 1);
   }
+});
+
+test('APP_CHECK_DEBUG_TOKEN is set before the app loads and never appears in a failure message', async t => {
+  const ok = { E2E_REQUIRE_AUTH: 'true', E2E_TEST_EMAIL: 'fake@example.invalid', E2E_TEST_PASSWORD: 'fake-only', APP_CHECK_DEBUG_TOKEN: 'secret-debug-token' };
+  const s = setup(t, ok);
+  await s.run();
+  assert.deepEqual(s.calls.initScripts, ['secret-debug-token']);
+
+  const failing = { ...ok };
+  const f = setup(t, failing, true);
+  await assert.rejects(f.run, error => {
+    assert.doesNotMatch(error.message, /secret-debug-token/);
+    assert.doesNotMatch(error.message, /APP_CHECK_DEBUG_TOKEN/, 'with a token configured the hint is not shown');
+    return true;
+  });
+
+  const noToken = { E2E_REQUIRE_AUTH: 'true', E2E_TEST_EMAIL: 'fake@example.invalid', E2E_TEST_PASSWORD: 'fake-only' };
+  const n = setup(t, noToken, true);
+  await assert.rejects(n.run, /Sin APP_CHECK_DEBUG_TOKEN/);
+  assert.deepEqual(n.calls.initScripts, []);
 });
 
 test('successful login resets an inherited skip flag and saves IndexedDB auth state', async t => {

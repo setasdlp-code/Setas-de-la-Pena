@@ -1,5 +1,6 @@
 'use strict';
 const { skipIfAuthUnavailable } = require('./auth-policy.cjs');
+const { applyAppCheckDebugToken } = require('./app-check-debug.cjs');
 
 const { test, expect } = require('@playwright/test');
 const { expectDesktopWorkspace, expectDesktopIngredientScroll } = require('./formulator-layout-contract.cjs');
@@ -8,6 +9,7 @@ const APP = '/Setas%20OS%20v5.dc.html';
 
 async function openApp(page, init = null) {
   skipIfAuthUnavailable(test);
+  await applyAppCheckDebugToken(page);
   if (init) await page.addInitScript(init);
   await page.goto(APP);
   // No usar waitForLoadState('networkidle') aquí: Firebase Auth/Firestore

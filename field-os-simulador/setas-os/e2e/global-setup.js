@@ -4,6 +4,7 @@ const path = require('node:path');
 const { chromium } = require('@playwright/test');
 const { savePersistedAuthState } = require('./auth-storage.cjs');
 const { requiresAuth } = require('./auth-policy.cjs');
+const { applyAppCheckDebugToken, appCheckDebugToken } = require('./app-check-debug.cjs');
 
 // Inicia sesión una sola vez contra el Firebase real del proyecto (sdlp-os)
 // con una cuenta de prueba, y guarda la sesión resultante para que todos los
@@ -46,6 +47,10 @@ module.exports = async (config) => {
   try {
     browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
     const page = await browser.newPage();
+    // Antes de cargar la app: en 127.0.0.1 App Check corre en modo depuración
+    // y necesita un token registrado (APP_CHECK_DEBUG_TOKEN) para que Firebase
+    // acepte las peticiones. Ver e2e/app-check-debug.cjs.
+    await applyAppCheckDebugToken(page);
 
     stage = 'cargar acceso';
     await page.goto(`${baseURL}/Setas%20OS%20v5.dc.html`);
@@ -68,7 +73,10 @@ module.exports = async (config) => {
     // El error de Playwright puede incluir el contenido de campos de login.
     // Only the known stage and error class: raw errors may contain credentials.
     const errorType = error?.name === 'TimeoutError' ? 'TimeoutError' : 'Error';
-    throw new Error(`No se pudo completar Firebase Auth durante globalSetup: ${stage} (${errorType}). Las pruebas autenticadas no se ejecutaron; la validación ha fallado.`);
+    // Sin token de App Check registrado, un login que no termina es la causa
+    // más probable: se dice, sin imprimir el token si lo hay.
+    const appCheckHint = appCheckDebugToken() ? '' : ' Sin APP_CHECK_DEBUG_TOKEN: si App Check se exige para Auth/Firestore, registra un token de depuración y guárdalo como secret (ver e2e/app-check-debug.cjs).';
+    throw new Error(`No se pudo completar Firebase Auth durante globalSetup: ${stage} (${errorType}). Las pruebas autenticadas no se ejecutaron; la validación ha fallado.${appCheckHint}`);
   } finally {
     if (browser) await browser.close();
   }

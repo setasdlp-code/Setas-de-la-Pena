@@ -9,6 +9,11 @@
 // - En localhost activa el modo depuración: el SDK imprime un token en la
 //   consola del navegador, que hay que registrar una vez en Firebase Console →
 //   App Check → Apps → (app web) → Administrar tokens de depuración.
+// - Si antes de cargar la app ya hay un token de depuración en texto
+//   (`self.FIREBASE_APPCHECK_DEBUG_TOKEN = '<token>'`), se conserva: es el
+//   token registrado que inyectan los E2E del CI (`e2e/app-check-debug.cjs`).
+//   Con `true` el SDK inventaría uno nuevo, sin registrar, en cada corrida.
+//   Fuera de localhost se borra: producción nunca usa modo depuración.
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
@@ -30,9 +35,14 @@ export function startAppCheck(app, sdk, { siteKey, hostname, globalObj } = {}) {
     console.warn('[Setas App Check] Falta appCheckSiteKey en firebase-config.js: la IA (Gemini) será rechazada.');
     return null;
   }
-  if (isLocalHost(hostname) && globalObj) {
-    // true → el SDK genera un token de depuración y lo muestra en la consola.
-    globalObj.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+  if (globalObj) {
+    const preset = globalObj.FIREBASE_APPCHECK_DEBUG_TOKEN;
+    if (!isLocalHost(hostname)) {
+      delete globalObj.FIREBASE_APPCHECK_DEBUG_TOKEN;
+    } else if (!(typeof preset === 'string' && preset.trim())) {
+      // true → el SDK genera un token de depuración y lo muestra en la consola.
+      globalObj.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    }
   }
   return sdk.initializeAppCheck(app, {
     provider: new sdk.ReCaptchaEnterpriseProvider(siteKey),

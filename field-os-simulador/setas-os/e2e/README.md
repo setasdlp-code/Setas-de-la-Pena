@@ -27,6 +27,25 @@ pruebas autenticadas. Si se proporcionan credenciales, un login fallido siempre
 falla la ejecución. Para reproducir la política de release usa
 `E2E_REQUIRE_AUTH=true npm run test:e2e`. No guardar credenciales en el repositorio.
 
+### App Check
+
+Los E2E cargan la app en `127.0.0.1`, donde `firebase/app-check.js` activa el
+modo depuración de App Check. Sin un token registrado, el SDK inventa uno en
+cada corrida, Firebase lo rechaza y, si App Check se exige para Auth o
+Firestore, el login del `globalSetup` no termina («esperar sesión y runtime
+(TimeoutError)»).
+
+1. Firebase Console → App Check → Apps → (app web) → Administrar tokens de
+   depuración → Agregar token. Copiar el valor.
+2. Guardarlo como secret `APP_CHECK_DEBUG_TOKEN` del repositorio (CI) o en
+   `.env` (local; ver `env.example`).
+
+`e2e/app-check-debug.cjs` lo fija en `self.FIREBASE_APPCHECK_DEBUG_TOKEN`
+antes de cargar la app (en `globalSetup` y en `openApp`), y `app-check.js`
+conserva un token en texto en vez de pedir uno nuevo. Fuera de localhost la
+app borra cualquier token de depuración. El token no se imprime ni entra en
+los mensajes de error.
+
 `npm run test:browser` ejecuta `run-browser-tests.cjs`: corre todos los `e2e/*.browser.cjs`, no se detiene en el primer fallo y lista al final los que fallaron. Un script nuevo con ese sufijo entra solo. Para correr un subconjunto: `node run-browser-tests.cjs perito room`.
 
 `npm run test:browser` incluye una regresión offline independiente de Firebase:
