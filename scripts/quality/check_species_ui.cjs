@@ -4,6 +4,8 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require(path.resolve(__dirname, '../../field-os-simulador/setas-os/node_modules/@playwright/test'));
 const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
+// Fichas con la estructura de la spec 2026-11-29: sin índice de la ficha y con #historia como tarjeta visible.
+const redesigned = new Set(['melena-de-leon']);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
   let checked = 0;
@@ -35,16 +37,25 @@ const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
           assert.ok(geometry.target >= geometry.toc - 1, `${slug}: ${href} is not covered by sticky navigation at ${width}`);
           assert.ok(geometry.target < 900, `${slug}: ${href} is visible after navigation at ${width}`);
         }
-        await page.locator('.editorial-toc a[href="#preguntas"]').click();
-        await page.waitForFunction(() => document.querySelector('.editorial-toc a[aria-current="location"]')?.hash === '#preguntas');
-        await page.locator('.sheet-guide a[href="#receta"]').click();
-        assert.equal(new URL(page.url()).hash, '#receta');
-        assert.ok(await page.locator('#receta .editorial-recipe-entry').isVisible());
-        await page.goto(`${base}/especies/${slug}#historia`);
-        await page.waitForFunction(() => document.querySelector('#historia').open);
-        await page.locator('#historia summary').focus();
-        await page.keyboard.press('Enter');
-        assert.equal(await page.locator('#historia').evaluate(el => el.open), false);
+        if (redesigned.has(slug)) {
+          assert.equal(await page.locator('#preguntas').count(), 1);
+          await page.goto(`${base}/especies/${slug}#receta`);
+          assert.ok(await page.locator('#receta .editorial-recipe-entry').isVisible());
+          await page.goto(`${base}/especies/${slug}#historia`);
+          assert.ok(await page.locator('#historia').isVisible(), `${slug}: #historia is a visible card`);
+          assert.equal(await page.locator('#historia').evaluate(el => el.tagName), 'ARTICLE', `${slug}: #historia is not folded`);
+        } else {
+          await page.locator('.editorial-toc a[href="#preguntas"]').click();
+          await page.waitForFunction(() => document.querySelector('.editorial-toc a[aria-current="location"]')?.hash === '#preguntas');
+          await page.locator('.sheet-guide a[href="#receta"]').click();
+          assert.equal(new URL(page.url()).hash, '#receta');
+          assert.ok(await page.locator('#receta .editorial-recipe-entry').isVisible());
+          await page.goto(`${base}/especies/${slug}#historia`);
+          await page.waitForFunction(() => document.querySelector('#historia').open);
+          await page.locator('#historia summary').focus();
+          await page.keyboard.press('Enter');
+          assert.equal(await page.locator('#historia').evaluate(el => el.open), false);
+        }
         await page.evaluate(() => scrollTo(0, 2500));
         const toc = await page.locator('.editorial-toc').boundingBox();
         assert.ok(toc.y >= 0 && toc.y <= 12, `${slug}: section navigation remains available while reading`);
