@@ -11,6 +11,8 @@ const base = (process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187/').re
 const out = process.env.SETAS_SPECIES_AUDIT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'setas-species-'));
 fs.mkdirSync(out, { recursive: true });
 const species = ['shiitake', 'melena-de-leon', 'eryngii'];
+// Fichas con la estructura de la spec 2026-11-29 (lámina de usos, cocina, mundo micelar).
+const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 const report = { base, layouts: [], checks: [], browserErrors: [] };
 
 (async () => {
@@ -36,9 +38,28 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         localLinks.forEach(id => assert.ok(ids.includes(id), `${slug}: missing #${id}`));
         assert.equal(await page.locator('h1').count(), 1);
         assert.equal(await page.locator('.editorial-other').count(), 2);
-        assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
+        if (redesigned.has(slug)) {
+          assert.equal(await page.locator('.sheet-v2').count(), 1);
+          assert.equal(await page.locator('[data-point], .sheet-guide, .cuts').count(), 0, 'old plate, index and cut diagrams removed');
+          assert.equal(await page.locator('.plate-call').count(), 3);
+          assert.equal(await page.locator('.plate-tag').count(), 3);
+          assert.equal(await page.locator('#cortes .plate-use').count(), 3);
+          for (const target of await page.locator('.plate-call, .plate-tag').all()) {
+            const box = await target.boundingBox();
+            assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
+          }
+          const call = page.locator('.plate-call').nth(1);
+          const part = await call.getAttribute('data-part');
+          await call.click();
+          assert.equal(await page.locator(`#uso-${part}`).evaluate(n => n.classList.contains('is-active')), true, 'callout highlights its row');
+          assert.equal(await call.evaluate(n => n.classList.contains('is-active')), true);
+          assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
+          assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
+          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);
+          assert.ok(await page.evaluate(() => document.querySelector('#identidad').compareDocumentPosition(document.querySelector('#cocina')) & Node.DOCUMENT_POSITION_FOLLOWING), 'species stories come before the kitchen');
+        } else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
 
-        for (const index of [0, 1, 2]) {
+        for (const index of redesigned.has(slug) ? [] : [0, 1, 2]) {
           const point = page.locator('.editorial-plate [data-point]').nth(index);
           await point.focus();
           await page.keyboard.press('Enter');
@@ -71,7 +92,9 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
         assert.equal(await page.locator('details:not([open])').count(), 0);
         await page.emulateMedia({ media: 'print' });
-        assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 3, 'paper contains every plate note');
+        if (redesigned.has(slug)) assert.ok(await page.locator('#cortes .plate-use').first().isVisible(), 'paper contains the plate uses');
+        if (redesigned.has(slug)) assert.equal(await page.locator('.plate-tag:visible').count(), await page.locator('.plate-key:visible').count() ? 3 : 0, 'printed legend numbers exist on the printed plate');
+        else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 3, 'paper contains every plate note');
         assert.ok(await page.locator('#fuentes ol').isVisible());
         assert.equal(await page.locator('.editorial-utility').isVisible(), false);
         await page.emulateMedia({ media: 'screen' });
@@ -80,7 +103,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         assert.deepEqual(await page.locator('[data-plate-note]').evaluateAll(nodes => nodes.map(node => node.hidden)), previousPlate);
         report.layouts.push({ slug, width, result: 'passed' });
       }
-      for (const fragment of ['identidad', 'vida', 'curiosidades', 'fuente-1', 'fuentes-title', 'explore-title']) {
+      for (const fragment of ['identidad', 'vida', 'curiosidades', 'fuente-1', 'fuentes-title', 'explore-title', ...(redesigned.has(slug) ? ['historia', 'cortes'] : [])]) {
         await page.goto(base + `especies/${slug}#${fragment}`, { waitUntil: 'networkidle' });
         assert.ok(await page.locator(`#${fragment}`).isVisible(), `${slug} old #${fragment}`);
         await page.waitForFunction(id => document.getElementById(id).getBoundingClientRect().top >= document.querySelector('.editorial-toc').getBoundingClientRect().bottom - 1, fragment);
@@ -98,13 +121,16 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
     const staticPage = await staticContext.newPage();
     for (const slug of species) {
       await staticPage.goto(base + `especies/${slug}`, { waitUntil: 'networkidle' });
-      assert.equal(await staticPage.locator('.editorial-plate [data-plate-note]:visible').count(), 3);
-      assert.equal(await staticPage.locator('[data-point]:visible').count(), 0);
+      if (redesigned.has(slug)) assert.equal(await staticPage.locator('#cortes .plate-use:visible').count(), 3);
+      else {
+        assert.equal(await staticPage.locator('.editorial-plate [data-plate-note]:visible').count(), 3);
+        assert.equal(await staticPage.locator('[data-point]:visible').count(), 0);
+      }
       assert.equal(await staticPage.locator('#print-editorial').isVisible(), false);
       assert.equal(await staticPage.locator('details:not([open])').count(), 0, 'full reference text starts open without JS');
       await staticPage.emulateMedia({ media: 'print' });
       assert.ok(await staticPage.locator('#fuentes ol').isVisible());
-      assert.ok(await staticPage.locator('.taxonomy dd').first().isVisible());
+      assert.ok(await staticPage.locator(redesigned.has(slug) ? '#taxonomia dd' : '.taxonomy dd').first().isVisible());
       // «Lo que se investiga» vive en /mundo-micelar (decisión del 8 nov; revisión de marca 23 nov, n.º 7).
       assert.equal(await staticPage.locator('.research-section, #investigacion').count(), 0);
       assert.ok(await staticPage.locator('#fuentes a[href="/mundo-micelar#investigacion"]').isVisible());

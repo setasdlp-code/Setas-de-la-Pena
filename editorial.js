@@ -25,6 +25,23 @@
     if (hint) hint.hidden = false;
   });
 
+  // Sheet v2: a plate label and its row of uses highlight each other. Nothing is hidden.
+  const linkPlateParts = sheet => {
+    const parts = [...sheet.querySelectorAll('[data-part]')];
+    if (!parts.length) return;
+    // A click or focus pins the part; hovering previews another and leaving returns to the pinned one.
+    let pinned = '';
+    const mark = part => parts.forEach(node => node.classList.toggle('is-active', node.dataset.part === part));
+    const pin = part => { pinned = part; mark(part); };
+    parts.forEach(node => {
+      node.addEventListener('click', () => pin(node.dataset.part));
+      node.addEventListener('focus', () => pin(node.dataset.part));
+      node.addEventListener('mouseenter', () => mark(node.dataset.part));
+      node.addEventListener('mouseleave', () => mark(pinned));
+    });
+  };
+  page.querySelectorAll('.sheet-v2').forEach(linkPlateParts);
+
   // Mark the section at the reading edge, including when arriving by a shared link.
   const index = page.querySelector('.editorial-toc');
   const chapters = [...index.querySelectorAll('a')].map(link => ({
