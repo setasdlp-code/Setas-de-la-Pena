@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [DECISION] | DEC-025 revisada con las mejoras M1–M8 de DOC-0156: un controlador por cámara, registro de actuaciones (CSV semanal verificado o señal independiente en el ESP32), respaldo manual escrito para el cuidador, cuenta a nombre del propietario y cambios registrados, pruebas de banco con criterios de aceptación y revisión a 60 días con fecha. Nota recíproca en DEC-006. Sigue en estado propuesta. |
 | [KB] | `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md`: 0 lotes, confirmado por el propietario; comisionamiento del All American 1941X declarado completo por el propietario, con los registros de G1–G5 pendientes de incorporar. La restricción de producir bloques suplementados sigue vigente hasta adjuntarlos. |
 | [KB] | DOC-0156: auditoría de DEC-025 (Controller 69 Pro). Choca con CANON §7 (registro de actuaciones) y §17 (respaldo manual), y no fija la segunda unidad; propone las mejoras M1–M8. DEC-025 sigue en estado propuesta. |
 | [KB] | DOC-0157: texto propuesto de CANON v1.7 (C1–C10), registro de estándares de gobierno en `REPOSITORY_MAP.md` y `canonical` en el vocabulario de `status`, para la revisión del 2026-12-29. No se aplica antes. |

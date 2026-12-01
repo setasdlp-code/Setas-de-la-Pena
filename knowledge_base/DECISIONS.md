@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 status: active
 ---
 
@@ -161,6 +161,8 @@ Registro estructurado de decisiones operacionales, de ingeniería y de negocio q
 
 **Documentos afectados:** `FARM_BRAIN.md`, `05_equipment/environmental_control.md`
 
+
+**Nota (2026-12-01):** DEC-025, en estado propuesta, enmendaría esta decisión de forma provisional si se aprueba: el H4 se gobernaría con un Controller 69 Pro y su nivel lo fijaría el operario a la vista del CO₂ medido por el ESP32. Mientras DEC-025 no se apruebe, esta decisión rige sin cambios.
 ---
 
 ## DEC-007 — Convención de Registro de Fuentes: Esquema Único (no SRC-)
@@ -808,10 +810,10 @@ Las lecturas de infrarrojo son comparativas (bolsa contra aire, bolsa contra bol
 ## DEC-025 — Controlador comercial UIS (AC Infinity Controller 69 Pro) para H4 y T7 de fructificación; el ESP32 sigue como única fuente de datos
 
 **Fecha:** 2026-11-19
-**Estado:** Propuesta — pendiente de aprobación del propietario
+**Estado:** Propuesta — pendiente de aprobación del propietario (texto revisado el 2026-12-01 con las mejoras M1–M8 de DOC-0156)
 **Área:** Automatización / Equipos
 
-**Problema:** El firmware de banco de CLOUDLAB 844 (`cloudlab_esp32.yaml`) no controla el CloudForge T7 ni el Cloudline H4: la KB prohíbe inferir su interfaz eléctrica y ambos siguen bloqueados por comisionamiento (caudal del H4; calibración de HR en rango alto y protección frente al agua para el T7). El propietario va a comprar un controlador de AC Infinity y la familia ofrece modelos de clases distintas: el nombre o el número no indican cuál es «más avanzado». Hay que decidir cuál, para qué equipos y qué papel conserva el ESP32 frente a DEC-001 y DEC-006.
+**Problema:** El firmware de banco de CLOUDLAB 844 (`cloudlab_esp32.yaml`) no controla el CloudForge T7 ni el Cloudline H4: la KB prohíbe inferir su interfaz eléctrica y ambos siguen bloqueados por comisionamiento (caudal del H4; calibración de HR en rango alto y protección frente al agua para el T7). El propietario reporta **dos Controller 69 Pro** en su poder (DOC-0150, 2026-11-26), pendientes de identificación física (modelo y número de serie) y de prueba. Hay que decidir si se usan, para qué equipos y qué papel conserva el ESP32 frente a DEC-001 y DEC-006, sin romper CANON §7 (toda acción automatizada deja registro) ni §17 (respaldo manual de cada actuador crítico), que no admiten desviación por §16.1.
 
 **Lo leído en los manuales y fichas oficiales (acinfinity.com, leído el 2026-11-19):**
 
@@ -826,7 +828,7 @@ Las lecturas de infrarrojo son comparativas (bolsa contra aire, bolsa contra bol
 
 La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las cámaras de fructificación de Setas de la Peña operan entre 85 y 95 % RH.
 
-**No verificado en las fuentes:** comportamiento del T7 y del H4 al volver la energía cuando los gobierna un controlador UIS; si el 69 Pro conserva la programación sin WiFi (lo afirma la ficha del AI+, no la del 69); precisión de la sonda de T y HR; si el modo de IA ofrece cultivo de hongos; precio de cada modelo en Colombia. No hay API local en ninguno: la única vía remota es la nube de AC Infinity y la app, y las integraciones de Home Assistant de la comunidad se apoyan en esa nube (no son una fuente oficial).
+**Documentado después (DOC-0150):** el FAQ del fabricante indica que el CTR69P conserva sus ajustes tras un corte de energía (manual CLOUDWAY, p. 70); la app declara exportación CSV de datos y un historial de disparadores. **No verificado en las fuentes:** comportamiento del T7 y del H4 al volver la energía cuando los gobierna un controlador UIS; si el 69 Pro ejecuta su programa sin WiFi durante horas; si el CSV exportado incluye el nivel o estado de cada puerto; qué hace el T7 al desconectar el cable UIS; precisión de la sonda de T y HR; si el modo de IA ofrece cultivo de hongos; precio de cada modelo en Colombia. No hay API local en ninguno: la única vía remota es la nube de AC Infinity y la app, y las integraciones de Home Assistant de la comunidad se apoyan en esa nube (no son una fuente oficial).
 
 **Alternativas evaluadas:**
 
@@ -844,6 +846,13 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 - **ESP32:** sigue siendo la única fuente de datos hacia Setas OS y la referencia independiente de T, HR y CO₂. Setas OS solo lee: no hay camino de escritura hacia el controlador. La sala figura «sin datos del nodo» para lo que gobierne el controlador comercial.
 - **Sonda del controlador:** no es referencia de control hasta compararla con el SHT3x y el Inkbird en el mismo aire. Criterio de aceptación del sesgo: el de DEC-003 (menor que ±5 %).
 - **CO₂:** no se usa el sensor AC-COS3 dentro de la cámara. El CO₂ lo mide el ESP32; el nivel del H4 se ajusta por decisión del operario a la vista del CO₂ medido, hasta que exista un lazo validado. Esto es una **modificación provisional de DEC-006**: el ciclo inicial de ventilación del H4 sale de la especificación del lote y no se hereda de otra especie ni se fija desde esta decisión.
+- **Un controlador por cámara (M4).** El 69 Pro de CLOUDLAB 844 gobierna solo equipos de esa carpa. El segundo queda en reserva hasta una decisión aparte; si se asigna a Martha, gobierna solo equipos de Martha. Ningún controlador mezcla equipos de dos cámaras (CANON §7 y §17).
+- **Registro de actuaciones (M1, CANON §7).** Antes de que el controlador gobierne un equipo con bloques dentro debe cumplirse una de estas vías:
+  - (a) exportar del 69 Pro el CSV y el historial al menos una vez por semana y anexarlos al registro del lote, después de verificar en banco que el CSV contiene el nivel o estado de cada puerto con fecha y hora;
+  - (b) que el ESP32 registre una señal independiente de la actuación (consumo eléctrico del H4 o del T7, o el efecto medido en caudal o HR), con fecha y hora.
+  Si ninguna es posible, el H4 y el T7 siguen en manual (opción A).
+- **Respaldo manual (M2, CANON §17).** Procedimiento escrito para el cuidador, probado en banco con la sala vacía, por equipo: desconectar el cable UIS; dejar el H4 en su control propio (según su manual conserva el último nivel) y el T7 en sus ajustes de a bordo (verificar en banco que los recupera); nivel o ajuste manual de referencia de la ficha del lote; avisar al propietario. Se guarda en `05_equipment/environmental_control.md`.
+- **Cuenta y cambios (M7).** La cuenta de AC Infinity va a nombre del propietario; el cuidador accede como usuario invitado si la app lo permite. Todo cambio de programa se anota en el registro del lote con fecha, puerto, valor anterior y valor nuevo (CANON P-04).
 - **Controller 79:** no se compra para esta función. Queda como opción separada para cargas de calefacción por toma, que se decide aparte.
 - **Controller AI+ con CO₂:** se reevalúa solo si AC Infinity documenta compensación de altitud y un rango de humedad del sensor que cubra la fructificación, o si se valida en banco con el ESP32 como referencia.
 
@@ -854,20 +863,22 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 - Las protecciones físicas independientes (diferencial, termostato de corte, fusible) y la revisión eléctrica previa siguen siendo obligatorias; la programación del controlador no es el único medio de cortar la energía.
 - No aprueba consignas, bandas ni niveles de ventilación o de niebla.
 
-**Riesgo aceptado (si se aprueba):** la actuación del H4 y del T7 queda en un sistema cerrado que Setas OS no audita ni registra por sí mismo; una falla del controlador, de la app o del WiFi (solo 2,4 GHz) no genera alarma en Setas OS. Se mitiga con el ESP32 como medición independiente y con la alarma de CO₂ y de HR fuera de banda que ya existe en Hoy.
+**Riesgo aceptado (si se aprueba):** el controlador es un sistema cerrado: Setas OS no lo audita en tiempo real, y una falla del controlador, de la app o del WiFi (solo 2,4 GHz) no genera alarma propia en Setas OS. Se mitiga con el ESP32 como medición independiente, con la alarma de CO₂ y de HR fuera de banda que ya existe en Hoy, con el registro de actuaciones de M1 y con el respaldo manual de M2. No se acepta actuación sin registro: eso lo prohíbe CANON §7.
 
 **Pruebas de banco previas a la instalación:**
 
-1. H4 y T7 gobernados por el controlador: estado de cada uno tras cortar y devolver la energía, con la sala vacía.
-2. Sonda del controlador frente a SHT3x e Inkbird en el mismo aire: sesgo de T y de HR.
-3. Alcance del WiFi de 2,4 GHz en el sitio y comportamiento sin internet.
-4. Caudal del H4 por nivel (ya era un requisito).
+1. **Corte de energía.** H4 y T7 gobernados por el controlador, sala vacía, tres repeticiones. Acepta si, al volver la energía, el H4 vuelve a su nivel programado y el T7 a su estado programado o a apagado; nunca a máximo sin consigna.
+2. **Sonda.** Sonda del controlador frente a SHT3x e Inkbird en el mismo aire. Acepta si el sesgo de HR es menor de ±5 % (DEC-003) y el de T está dentro de la tolerancia que fije la ficha del lote.
+3. **Sin conexión.** WiFi desconectado durante 24 h. Acepta si el controlador conserva y ejecuta su programa y el registro se recupera al reconectar. Medir además el alcance del WiFi de 2,4 GHz en el sitio.
+4. **Caudal** del H4 por nivel (ya era un requisito).
+5. **Registro (M1).** Exportar el CSV tras las pruebas 1–3. Acepta la vía (a) si cada cambio de nivel o estado de puerto aparece con fecha y hora; si no, se implementa la vía (b) o los equipos siguen en manual.
+6. **Respaldo manual (M2).** El cuidador ejecuta el procedimiento escrito sin ayuda remota. Acepta si cada equipo queda en el estado de referencia en menos de 10 minutos.
 
 **Justificación:** P-02 (simplicidad) y §16 del CANON. El 69 Pro es el único controlador evaluado que gobierna el H4 y el T7 con equipos que el fabricante declara compatibles, sin inventar una interfaz que la KB prohíbe inferir. El CO₂ es el criterio biológico de DEC-006, y el único sensor de CO₂ de ese fabricante opera por debajo de la humedad de una cámara de fructificación; por eso el CO₂ queda en el ESP32 y la ventilación por CO₂ queda como decisión del operario y no como lazo automático.
 
-**Criterio de revisión:** si el sesgo de la sonda supera ±5 %, si el H4 o el T7 no retoman un estado seguro tras una falla de energía, si el controlador no conserva su programación sin WiFi, o si el controlador falla más de una vez por mes (criterio de DEC-006); revisión a los 60 días de comisionar.
+**Criterio de revisión:** si el sesgo de la sonda supera ±5 %, si el H4 o el T7 no retoman un estado seguro tras una falla de energía, si el controlador no conserva su programación sin WiFi, si falta una semana de registro de actuaciones, o si el controlador falla más de una vez por mes (criterio de DEC-006). Revisión obligatoria 60 días después del comisionamiento (M6): la fecha de comisionamiento se anota en `CURRENT_OPERATIONS.md` y en `metadata/equipment.yaml`, y el vencimiento en `09_research/unresolved_questions.md` (I10).
 
-**Documentos afectados:** `DECISIONS.md` (DEC-006, enmienda provisional), `05_equipment/environmental_control.md`, `05_equipment/plan_ha_v1.md`, `FARM_BRAIN.md`, `metadata/equipment.yaml` (registrar el controlador al recibirlo, con la evidencia que corresponda).
+**Documentos afectados:** `DECISIONS.md` (DEC-006, enmienda provisional), `05_equipment/environmental_control.md` (respaldo manual), `05_equipment/plan_ha_v1.md`, `FARM_BRAIN.md`, `CURRENT_OPERATIONS.md`, `09_research/unresolved_questions.md` (I10), `metadata/equipment.yaml` (registrar las dos unidades con modelo y número de serie al identificarlas). Auditoría: DOC-0156.
 
 ---
 

@@ -20,6 +20,8 @@ related_documents:
 
 # Auditoría de DEC-025 — Controller 69 Pro para H4 y T7
 
+> **Aplicado el 2026-12-01:** por pedido del propietario, las mejoras M1–M8 se incorporaron al texto de DEC-025. La nota de M5 se añadió a DEC-006 y la de M6 a I10. DEC-025 sigue en estado propuesta hasta su aprobación.
+
 ## 1. Veredicto
 
 La elección técnica (opción C, Controller 69 Pro, CO₂ medido por el ESP32 y ventilación decidida por el operario) es coherente con las fuentes citadas y con DEC-001, DEC-003 y DEC-006. La decisión **no está lista para aprobarse tal como está redactada**, por tres motivos:
