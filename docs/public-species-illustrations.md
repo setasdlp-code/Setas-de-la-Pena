@@ -32,3 +32,8 @@ En la tarjeta principal de «Del mundo micelar», la ilustración generada con I
 ## Lámina completa de melena de león (30 nov 2026)
 
 `assets/species-plates/melena-de-leon.webp` (1122 × 1402) y `melena-de-leon-600.webp` se convierten, sin retocar el dibujo, de `outputs/imagenes-alpha/melena-de-leon-alpha.png`, la lámina del proyecto ya presente en el repositorio (añadida en `03c567c`). Es la misma lámina de la que salen los recortes de 350 px de `08_brand/ds-2026/assets/img/species/`. Su origen y licencia no figuran en el repositorio: hay que confirmarlo antes de publicar la ficha fuera del equipo.
+
+
+## Eryngii: lámina de Dumée (1 dic 2026)
+
+En la tarjeta principal de «Del mundo micelar», la ilustración generada con IA (`eryngii.png`, que se conserva sin uso) se sustituye por la lámina 30, «Racines du chardon Roland · Pleurote de l'Eryngium — Pleurotus Eryngii», de Paul Dumée, *Nouvel atlas de poche des champignons comestibles et vénéneux*, vol. 1, París, Léon Lhomme, 1912. Fuente: escaneo de Internet Archive `nouvelatlasdepoc01dume` (PDF, p. 78), marcado `possible-copyright-status: NOT_IN_COPYRIGHT`; la copia de Wikimedia Commons (Pl. 30, BHL3894972) lleva la Public Domain Mark 1.0. Dumée murió en 1930; Project Gutenberg atribuye las láminas a Aimé Bessin (m. 1942). Copia en `assets/species-stories/eryngii-dumee-1912.webp`: recorte 3:2 de 1590 × 1060 px. No es de la época de De Candolle (1815) ni de Quélet (1872); el pie lo fecha en 1912.
