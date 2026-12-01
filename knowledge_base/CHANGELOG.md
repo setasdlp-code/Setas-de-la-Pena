@@ -29,6 +29,9 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [DECISION] | DEC-025 aprobada (Activa) con las mejoras M1–M8; enmienda provisional de DEC-006; respaldo manual del Controller 69 Pro en borrador en `environmental_control.md`, pendiente de prueba en banco. |
+| [DECISION] | DEC-033: el lote 1 es el piloto de 30 bloques de 2,0 kg con la receta DOC-0127 y 10 % de spawn. DOC-0122 v2 aprobada (aire 22 °C ± 0,5 °C, parámetro piloto hasta el 2027-03-01); DOC-0123, DOC-0127 y DOC-0128 aprobados con sus compuertas abiertas. |
+| [KB] | DOC-0158: inventario de aprobaciones. Aprobados como plan la asignación de sensores y la base de diseño de la marranera. No se aprueba lo que requiere evidencia inexistente (G1–G5 del 1941X, gate de compra de incubación, umbrales de §13). |
 | [DECISION] | DEC-025 revisada con las mejoras M1–M8 de DOC-0156: un controlador por cámara, registro de actuaciones (CSV semanal verificado o señal independiente en el ESP32), respaldo manual escrito para el cuidador, cuenta a nombre del propietario y cambios registrados, pruebas de banco con criterios de aceptación y revisión a 60 días con fecha. Nota recíproca en DEC-006. Sigue en estado propuesta. |
 | [KB] | `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md`: 0 lotes, confirmado por el propietario; comisionamiento del All American 1941X declarado completo por el propietario, con los registros de G1–G5 pendientes de incorporar. La restricción de producir bloques suplementados sigue vigente hasta adjuntarlos. |
 | [KB] | DOC-0156: auditoría de DEC-025 (Controller 69 Pro). Choca con CANON §7 (registro de actuaciones) y §17 (respaldo manual), y no fija la segunda unidad; propone las mejoras M1–M8. DEC-025 sigue en estado propuesta. |

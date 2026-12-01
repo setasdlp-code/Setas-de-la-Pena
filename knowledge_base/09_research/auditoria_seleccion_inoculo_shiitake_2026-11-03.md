@@ -3,7 +3,7 @@ title: "Auditoría — Selección de material biológico de shiitake y validaci�
 document_id: DOC-0135
 category: research
 load_priority: selective
-last_reviewed: 2026-11-03
+last_reviewed: 2026-12-01
 confidence: low
 status: draft
 primary_sources:
@@ -102,7 +102,7 @@ Para enviar a Setas de Siecha, Nutrisetas y Los Fungis Colombia antes de cualqui
 
 Para Siecha, añadir: ¿la segunda «presentación configurable» del producto de COP 70.000 es bolsa de grano, y cuál es su código de lote?
 
-# Regla de paso (propuesta, sin aprobar)
+# Regla de paso (vigente por DEC-021)
 
 Un candidato pasa a ensayo exploratorio solo con respuesta escrita que cumpla Q-02, Q-03 y Q-06. Una respuesta que no la cumple no lo descarta del KB: se registra como «sin respuesta» o «no cumple». Esto es DEC-021.
 

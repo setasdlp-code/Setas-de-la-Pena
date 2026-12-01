@@ -190,7 +190,7 @@ No usar `<1.000 ppm`, `18–22°C`, `14–21 días`, `2–3 flushes` o una BE es
 | I07 | ¿Se añadirá presión barométrica local al registro ambiental y a la compensación del SCD30? | Alta | Diseño pendiente |
 | I08 | ¿La CLOUDLAB 844 exige calefacción con FAE y carga representativas, y qué HR alcanza la admisión? | Alta antes de cotizar | Serie nocturna T/HR, caudal y déficit térmico pendientes. Si procede, confirmar revisión, admisión y protecciones eléctricas del modelo con fabricante y electricista (DOC-0150). |
 | I09 | ¿Qué montaje de luz cubre los bloques en cada nivel con humedad y sombras reales? | Media antes del ensayo | Verificar tira existente y aptitud del conjunto para humedad, mapa de lux bajo carga y respuesta de la cepa (DOC-0150). |
-| I10 | ¿Cómo responden el 69 Pro, el H4 y el humidificador ante corte de red/energía, y cómo se comporta la sonda a HR alta? | Alta antes de automatizar | Identificar las dos unidades reportadas y comisionar en banco según las pruebas 1–6 de DEC-025 (texto revisado el 2026-12-01, DOC-0156) y DOC-0150. Si DEC-025 se aprueba, anotar aquí la fecha de comisionamiento y el vencimiento de la revisión a 60 días. |
+| I10 | ¿Cómo responden el 69 Pro, el H4 y el humidificador ante corte de red/energía, y cómo se comporta la sonda a HR alta? | Alta antes de automatizar | Identificar las dos unidades reportadas y comisionar en banco según las pruebas 1–6 de DEC-025 (aprobada el 2026-12-01; DOC-0156) y DOC-0150. Al comisionar, anotar aquí la fecha y el vencimiento de la revisión a 60 días. |
 
 El autoclave está físicamente en el sitio, pero no ha sido comisionado ni validado. La tarea correcta es identificar y validar el equipo existente.
 

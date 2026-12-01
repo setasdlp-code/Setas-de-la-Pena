@@ -3,7 +3,7 @@ title: Especificación Ambiental del Lote 1 de Shiitake — Plantilla Versionada
 document_id: DOC-0122
 category: operations
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-01
 confidence: low
 primary_sources:
   - docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md
@@ -14,14 +14,14 @@ related_documents:
   - ../01_species/lentinula_edodes.md
   - ../CURRENT_OPERATIONS.md
   - ../DECISIONS.md
-status: draft
+status: active
 ---
 
 # Alcance y estado
 
-**Estado: BORRADOR v1, sin aprobar.** Es la especificación versionada que el piloto de incubación exige antes de arrancar (ver `piloto_shiitake_incubacion_protocolo.md`). La cepa es **no identificada** (DEC-019): lo que depende de ella queda como propuesta provisional o como "desconocido", y se caracteriza en el piloto. Ningún valor está aprobado hasta que Sebastián lo apruebe.
+**Estado: versión 2 aprobada el 2026-12-01 (DEC-033).** La versión 1 queda como historial. Es la especificación versionada que el piloto de incubación exige antes de arrancar (ver `piloto_shiitake_incubacion_protocolo.md`). La cepa es **no identificada** (DEC-019): lo que depende de ella queda como propuesta provisional o como "desconocido", y se caracteriza en el piloto. La versión vigente es la 2, aprobada por Sebastián.
 
-Mientras `setpoint_c` y `histeresis_c` sigan siendo el marcador `PENDIENTE_ESPECIFICACION_LOTE` en `esphome/incubadora_piloto.yaml`, ese firmware no compila. Eso es intencional. El objetivo de temperatura se aplica en cada arranque desde el preset `Lote`, de modo que tras un corte de energía manda siempre la especificación vigente y no un valor guardado en la memoria del equipo.
+El YAML de `esphome/incubadora_piloto.yaml` mantiene `setpoint_c` e `histeresis_c` como marcador `PENDIENTE_ESPECIFICACION_LOTE` a propósito: sin los valores de la especificación vigente pasados con `-s` no compila (ver «Compilar el firmware con la versión 2»). El objetivo de temperatura se aplica en cada arranque desde el preset `Lote`, de modo que tras un corte de energía manda siempre la especificación vigente y no un valor guardado en la memoria del equipo.
 
 # Reglas
 
@@ -29,7 +29,60 @@ Mientras `setpoint_c` y `histeresis_c` sigan siendo el marcador `PENDIENTE_ESPEC
 - Un cambio de cualquier valor crea una versión nueva (no se edita la anterior); la versión vigente es la última aprobada por Sebastián.
 - La banda de temperatura no se copia de otra cepa como si fuera de esta. Excepción del lote 1 (DEC-019): se propone una banda provisional dentro del rango de diseño del KB, marcada como tal, mientras la cepa no esté identificada.
 
-# Especificación (versión 1 — borrador sin aprobar)
+# Especificación (versión 2 — aprobada 2026-12-01)
+
+Aprobada por Sebastián el 2026-12-01 (DEC-033). Sustituye a la versión 1, que se conserva abajo como historial. Lo que depende de la cepa sigue «desconocido» y se caracteriza en el piloto (DEC-019).
+
+| Campo | Valor | Alimenta |
+|---|---|---|
+| Cepa (nombre) | No identificada (DEC-019) | — |
+| Cepa (código del proveedor) | No disponible | — |
+| Proveedor | Fungiilab (micelio nacional de *L. edodes*) | — |
+| Lote de spawn | Se registra al recibir (etiqueta o factura). Obligatorio: sin él no se inocula | Trazabilidad |
+| Fecha de elaboración del spawn | Se registra al recibir. Obligatoria | Trazabilidad |
+| Código de lote | Lo genera Setas OS: `SDP-AAMMDD-SHI-Rnn`; bolsas `-Bnn` (DEC-030) | Trazabilidad |
+| Clase térmica | Desconocida: se caracteriza en el piloto | Revisión de la banda |
+| ¿Requiere choque frío? | Desconocido: se prueba por grupos en la inducción | Fase posterior de inducción |
+| Banda de temperatura de incubación (aire) | **22 °C**, parámetro piloto (ver abajo), dentro del rango de diseño de 20–24 °C | `setpoint_c` = 22.0 |
+| Histéresis | **0,5 °C**, parámetro piloto; se valida en las fases 1 y 2 del protocolo | `histeresis_c` = 0.5 |
+| Límite de aire | 28,0 °C (sin cambio respecto a v1) | `aire_max_c` |
+| Dosis de spawn | **10 % del peso húmedo del sustrato antes de inocular**: 200 g de spawn de grano por bloque (DEC-033). Una sola dosis para todo el lote | Registro del lote |
+| Formulación | Receta DOC-0127 v1: pellets de madera dura 80 % + salvado de trigo 20 % (base seca), Ca(OH)₂ 1 % sobre la base seca, 60 % de humedad base húmeda | `quality_control.md`, registro del lote |
+| Masa del bloque | 2,0 kg de sustrato antes de inocular (2,2 kg inoculado) | Registro del lote |
+| Número de bloques | 30 | Registro del lote |
+| Versión | 2 | — |
+| Fecha de la versión | 2026-12-01 | — |
+| Aprobada por | Sebastián, 2026-12-01 (DEC-033) | — |
+
+## Piloto en Tenjo — banda de incubación
+
+| Campo | Valor |
+|---|---|
+| Valor | Aire a 22 °C, histéresis de 0,5 °C |
+| Fuente o razonamiento | Rango de diseño de 20–24 °C de `01_species/lentinula_edodes.md`; centro del rango, porque la cepa no está identificada y el núcleo puede subir sobre el aire (ver «Tensión de la banda propuesta») |
+| Nivel de evidencia | Tier 2 para el rango; el valor para esta cepa es hipótesis |
+| Inicio | 2026-12-01 |
+| Revisión | Al cerrar la incubación del lote 1, y como máximo el 2027-03-01 |
+| Criterio para promover o retirar | Promover si la colonización es completa y uniforme sin disparos repetidos de la alarma de 28 °C; bajar el objetivo si la alarma salta de forma repetida; revisar la banda si la clase térmica resulta fría o cálida |
+
+## Compilar el firmware con la versión 2
+
+El YAML no guarda valores operativos (lo exige `esphome/test_incubadora_piloto.py`); se pasan al compilar:
+
+```sh
+esphome -s setpoint_c 22.0 -s histeresis_c 0.5 compile incubadora_piloto.yaml
+```
+
+Esto cierra la parte documental de la compuerta 10 de DOC-0123. La compilación y la grabación se verifican en banco (`esphome/PROTOCOLO_BANCO_INCUBADORA_AIRE.md`, P2–P3); el firmware sigue rotulado banco de pruebas hasta pasar ese protocolo.
+
+## Compuertas que siguen abiertas
+
+- **Ciclo térmico:** validado para la carga real (bloques de 2,0 kg, número por carga del 1941X), con temperatura de producto medida. Para 30 bloques harán falta varias cargas; cada carga lleva su `thermal_cycle_id`.
+- **Spawn:** trazable al recibir.
+- **pH** medido de la mezcla.
+- Registros del 1941X incorporados (`CURRENT_OPERATIONS.md`, actualización 2026-12-01).
+
+# Especificación (versión 1 — borrador sin aprobar, sustituida por la versión 2)
 
 | Campo | Valor | Alimenta |
 |---|---|---|

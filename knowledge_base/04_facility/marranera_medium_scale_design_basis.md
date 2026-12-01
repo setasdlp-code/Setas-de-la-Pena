@@ -3,9 +3,9 @@ title: Base de Diseño — Adaptación de la Marranera para Producción de Escal
 document_id: DOC-0114
 category: facility
 load_priority: selective
-status: draft
+status: active
 confidence: medium
-last_reviewed: 2026-08-06
+last_reviewed: 2026-12-01
 primary_sources:
   - ../09_research/facility_adaptation_literature_2026-08-03.md
   - ../09_research/source_manifest_facility_2026-08-05.yaml
@@ -21,7 +21,7 @@ related_documents:
 
 # Estado y alcance
 
-Base de diseño de investigación para convertir la marranera existente en Tenjo en una instalación productiva de hongos de escala media. Organiza requisitos, variables y compuertas de validación. No autoriza construcción, compra de equipos, capacidad, setpoints biológicos ni cronograma de producción.
+**Aprobada por el propietario el 2026-12-01 como base de diseño.** La aprobación no cambia lo que sigue: no autoriza obra, compra ni capacidad. Base de diseño de investigación para convertir la marranera existente en Tenjo en una instalación productiva de hongos de escala media. Organiza requisitos, variables y compuertas de validación. No autoriza construcción, compra de equipos, capacidad, setpoints biológicos ni cronograma de producción.
 
 La capacidad final no se define por metros cuadrados disponibles. Debe derivarse de masa semanal de sustrato, duración por etapa, número de lotes simultáneos, densidad segura de carga, capacidad de esterilización, mano de obra, poscosecha y demanda comercial.
 

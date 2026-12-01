@@ -162,7 +162,7 @@ Registro estructurado de decisiones operacionales, de ingeniería y de negocio q
 **Documentos afectados:** `FARM_BRAIN.md`, `05_equipment/environmental_control.md`
 
 
-**Nota (2026-12-01):** DEC-025, en estado propuesta, enmendaría esta decisión de forma provisional si se aprueba: el H4 se gobernaría con un Controller 69 Pro y su nivel lo fijaría el operario a la vista del CO₂ medido por el ESP32. Mientras DEC-025 no se apruebe, esta decisión rige sin cambios.
+**Enmienda provisional (2026-12-01):** DEC-025, aprobada el 2026-12-01, enmienda esta decisión para CLOUDLAB 844: el H4 se gobierna con un Controller 69 Pro y su nivel lo fija el operario a la vista del CO₂ medido por el ESP32, una vez cumplidas las condiciones de DEC-025. Fuera de ese alcance, esta decisión rige sin cambios.
 ---
 
 ## DEC-007 — Convención de Registro de Fuentes: Esquema Único (no SRC-)
@@ -810,7 +810,7 @@ Las lecturas de infrarrojo son comparativas (bolsa contra aire, bolsa contra bol
 ## DEC-025 — Controlador comercial UIS (AC Infinity Controller 69 Pro) para H4 y T7 de fructificación; el ESP32 sigue como única fuente de datos
 
 **Fecha:** 2026-11-19
-**Estado:** Propuesta — pendiente de aprobación del propietario (texto revisado el 2026-12-01 con las mejoras M1–M8 de DOC-0156)
+**Estado:** Activa — aprobada por el propietario el 2026-12-01 con el texto revisado (mejoras M1–M8 de DOC-0156). El controlador no gobierna equipos con bloques dentro hasta cumplir M1, M2 y las pruebas de banco 1–6.
 **Área:** Automatización / Equipos
 
 **Problema:** El firmware de banco de CLOUDLAB 844 (`cloudlab_esp32.yaml`) no controla el CloudForge T7 ni el Cloudline H4: la KB prohíbe inferir su interfaz eléctrica y ambos siguen bloqueados por comisionamiento (caudal del H4; calibración de HR en rango alto y protección frente al agua para el T7). El propietario reporta **dos Controller 69 Pro** en su poder (DOC-0150, 2026-11-26), pendientes de identificación física (modelo y número de serie) y de prueba. Hay que decidir si se usan, para qué equipos y qué papel conserva el ESP32 frente a DEC-001 y DEC-006, sin romper CANON §7 (toda acción automatizada deja registro) ni §17 (respaldo manual de cada actuador crítico), que no admiten desviación por §16.1.
@@ -1120,6 +1120,42 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si la evidencia operativa sale de Setas OS (otra base de datos, exportación periódica al repositorio), o si aparece un `document_id` nuevo fuera de `DOC-####`.
 
 **Documentos afectados:** `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/EDITORIAL_GUIDELINES.md`, `00_project/KNOWLEDGE_ARCHITECTURE.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/SYSTEM_FLOW.md`, `09_research/intake/precios_competitivos_shiitake_melena_2026-11-09.md`, `09_research/intake/extraction_factors_verificacion_2026-11-13.md`, `09_research/revision_estandares_00_project_2026-11-28.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-033 — Lote 1 de shiitake: piloto de 30 bloques de 2,0 kg con la receta Monte Jongas y 10 % de spawn
+
+**Fecha:** 2026-12-01
+**Estado:** Activa — aprobada por el propietario el 2026-12-01
+**Área:** Producción / Piloto
+
+**Problema:** Había dos definiciones del primer lote que se contradecían: la especificación DOC-0122 y el protocolo DOC-0123 describían un piloto de 30 bloques de 2,0 kg con 5 % de spawn de grano y sin formulación aprobada; la receta DOC-0127 y el SOP DOC-0128 describían un microlote de 4 bolsas de 2,5 kg con 10 % de spawn. Ninguno estaba aprobado, y el lote 1 no puede arrancar con dos recetas ni con la especificación sin aprobar (compuerta 10 de DOC-0123).
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Microlote de 4 bolsas primero | Menos masa y riesgo; cabe en una carga del 1941X | Retrasa el ensayo de la incubadora y la caracterización térmica a escala |
+| Piloto de 30 bloques de 2,0 kg | Ensaya la incubadora a escala y da 30 réplicas para caracterizar la cepa no identificada | Más ciclos de autoclave; más masa en riesgo si falla la esterilización |
+
+**Decisión:** piloto de 30 bloques.
+
+- **Escala:** 30 bloques de 2,0 kg de sustrato antes de inocular.
+- **Formulación:** la de DOC-0127 v1: pellets de madera dura 80 % + salvado de trigo 20 % (base seca), Ca(OH)₂ 1 % sobre la base seca y 60 % de humedad base húmeda.
+- **Spawn:** 10 % del peso húmedo del sustrato antes de inocular (200 g por bloque; 2,2 kg por bloque inoculado). Está por encima del rango de 2–7,5 % que citan las fuentes de `03_spawn/grain_spawn.md`: se acepta para acortar la colonización en un lote con cepa no identificada.
+- **Incubación:** aire a 22 °C con histéresis de 0,5 °C, como parámetro piloto, dentro del rango de diseño de 20–24 °C, con alarma de aire a 28 °C.
+- La especificación aprobada es DOC-0122 v2.
+- El microlote de 4 bolsas no se ejecuta como lote 1; DOC-0128 sirve como procedimiento de preparación, con las cantidades recalculadas para 2,0 kg.
+
+**Lo que esta decisión no cambia:** las compuertas de DOC-0123 y de DOC-0128 (spawn trazable, ciclo térmico validado para la carga de bloques de 2,0 kg, pH), la restricción de `FARM_BRAIN.md` sobre bloques suplementados mientras falten los registros del 1941X, DEC-019 ni DEC-023. El firmware sigue rotulado banco de pruebas hasta pasar `esphome/PROTOCOLO_BANCO_INCUBADORA_AIRE.md`.
+
+**Riesgo aceptado:** dosis de spawn por encima del rango de las fuentes, y banda de incubación sin cepa identificada. Se compensa midiendo colonización, contaminación y temperatura de aire por bloque, y con la revisión del parámetro piloto.
+
+**Justificación:** CANON §18 (cambio provisional sin línea base, etiquetado como tal) y `knowledge_base/AGENTS.md` (parámetros piloto). Una sola receta y una sola dosis por lote conservan la interpretación causal (P-08).
+
+**Criterio de revisión:** al cerrar la incubación del lote 1, o antes del 2027-03-01 (90 días, regla de parámetros piloto), lo que ocurra primero; antes si la contaminación supera la mitad de los bloques o si la alarma de aire se dispara de forma repetida.
+
+**Documentos afectados:** `06_operations/lote1_shiitake_especificacion_ambiental.md` (v2), `06_operations/piloto_shiitake_incubacion_protocolo.md`, `02_substrates/shiitake_pellets_microlote_receta_v1.md`, `06_operations/shiitake_microlote_pellets_sop_v1.md`, `CURRENT_OPERATIONS.md`, `FARM_BRAIN.md`, `CHANGELOG.md`.
 
 ---
 

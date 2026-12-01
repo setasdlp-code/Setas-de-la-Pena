@@ -3,7 +3,7 @@ title: Protocolo del Piloto de Shiitake — Incubación con Control de Temperatu
 document_id: DOC-0123
 category: operations
 load_priority: selective
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-01
 confidence: low
 primary_sources:
   - docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md
@@ -16,7 +16,7 @@ related_documents:
   - ../CURRENT_OPERATIONS.md
   - shiitake_microlote_pellets_sop_v1.md
   - ../DECISIONS.md
-status: draft
+status: active
 ---
 
 # Alcance y estado
@@ -25,7 +25,7 @@ Protocolo de campo del piloto de 30 bloques de 2,0 kg de *Lentinula edodes* en l
 
 **Variante vigente: control por aire (DEC-023, 2026-11-12).** Por ahora la incubadora se instrumenta sin sondas de núcleo ni mapa térmico DS18B20: aire continuo con un SHT45 breakout protegido, un Inkbird como testigo de aire con registro manual y superficies con termómetro infrarrojo en cada visita. Las lecturas infrarrojas son comparativas (bolsa contra aire, bolsa contra bolsa, visita contra visita), no temperaturas de núcleo. El firmware controla y alarma solo sobre el aire y declara «Núcleo del bloque: sin sensor» y «Mapa térmico: sin sensor». Valida con `esphome config` y compila con valores sintéticos de prueba (que no son consignas), pero no está verificado en hardware ni comisionado; su protocolo de banco sin carga es `esphome/PROTOCOLO_BANCO_INCUBADORA_AIRE.md`. Lo que en este documento exige sondas de núcleo o mapa queda **aplazado por DEC-023, no eliminado**: se reabre antes de cargar más de cuatro bolsas o de calificar la incubadora con 30 bloques, o si se consigue al menos una sonda (criterio de revisión de DEC-023).
 
-Este protocolo solo ordena las compuertas y los ensayos. No fija ningún setpoint: la banda sale de `lote1_shiitake_especificacion_ambiental.md`, que hoy está `PENDIENTE`.
+Este protocolo solo ordena las compuertas y los ensayos. No fija ningún setpoint: la banda sale de `lote1_shiitake_especificacion_ambiental.md`, versión 2 aprobada el 2026-12-01 (DEC-033): aire a 22 °C, histéresis 0,5 °C. Protocolo aprobado por el propietario el 2026-12-01; las fases siguen bloqueadas por las compuertas abiertas.
 
 # Relación con el primer microlote en pellets (2026-10-28)
 
@@ -46,7 +46,7 @@ Ninguna fase se inicia mientras alguna compuerta siga abierta. Las protecciones 
 | 7 | Las 4 sondas DS18B20 comparadas juntas 48–72 h en el mismo punto, con los offsets registrados | Tabla de offsets | Aplazada por DEC-023 (no eliminada) |
 | 8 | Escaneo de direcciones DS18B20 y reemplazo de `addr_base`, `addr_centro`, `addr_tope` y `addr_nucleo` en el YAML | Las cuatro direcciones ya no son marcadores (`0x000000000000000N`) y son distintas entre sí | Aplazada por DEC-023 (no eliminada) |
 | 9 | Cobertura Wi‑Fi en la terraza para el ESP32 y Home Assistant | Intensidad de señal medida en la incubadora | Abierta |
-| 10 | Especificación del lote 1 aprobada y `setpoint_c` / `histeresis_c` reemplazados con sus valores | Versión aprobada de DOC-0122; el firmware compila | Abierta |
+| 10 | Especificación del lote 1 aprobada y `setpoint_c` / `histeresis_c` reemplazados con sus valores | Versión aprobada de DOC-0122; el firmware compila | Aprobada la versión 2 (2026-12-01, DEC-033); la compilación con `-s setpoint_c 22.0 -s histeresis_c 0.5` se verifica en banco (P2) |
 | 11 | Compuertas del KB antes del lote 1: spawn trazable (lote, fecha de elaboración y condición de recepción; la cepa puede ser "no identificada" por DEC-019), formulación aprobada, ciclo de autoclave validado con carga representativa, registro de temperatura y HR reales | `quality_control.md` | Abierta |
 | 12 | Indicador local de alarma (LED o zumbador externo) conectado a GPIO27 | Se enciende con una alarma simulada | Abierta |
 | 13 | Recepción del spawn: fotos, olor, color, vigor del micelio y contaminación visible; bolsa sellada a 2–4 °C hasta inocular | Registro de recepción en la hoja del lote | Abierta |

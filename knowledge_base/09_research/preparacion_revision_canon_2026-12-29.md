@@ -102,7 +102,7 @@ Ninguna regla acumula más de dos desviaciones: el criterio de DEC-024 no se act
 
 ## 4. Fuera del CANON, para la misma sesión
 
-- **DEC-025** (controlador AC Infinity 69 Pro) sigue como «Propuesta — pendiente de aprobación del propietario». Afecta a `05_equipment/environmental_control.md` y a la redacción de los estándares, que hoy no pueden citarla como vigente.
+- **DEC-025** (controlador AC Infinity 69 Pro): aprobada el 2026-12-01 con las mejoras de DOC-0156; ya no es punto de la sesión. Afecta a `05_equipment/environmental_control.md` y a la redacción de los estándares, que hoy no pueden citarla como vigente.
 - **Lote 1:** varios criterios de revisión dependen de él (DEC-013, DEC-019, DEC-023, y los umbrales de §13 de DEC-028). Conviene llegar con su estado actualizado.
 
 ## 5. Datos que hay que tener listos

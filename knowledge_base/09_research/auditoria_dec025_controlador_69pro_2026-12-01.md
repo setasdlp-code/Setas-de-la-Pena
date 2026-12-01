@@ -20,7 +20,7 @@ related_documents:
 
 # Auditoría de DEC-025 — Controller 69 Pro para H4 y T7
 
-> **Aplicado el 2026-12-01:** por pedido del propietario, las mejoras M1–M8 se incorporaron al texto de DEC-025. La nota de M5 se añadió a DEC-006 y la de M6 a I10. DEC-025 sigue en estado propuesta hasta su aprobación.
+> **Aplicado el 2026-12-01:** por pedido del propietario, las mejoras M1–M8 se incorporaron al texto de DEC-025. La nota de M5 se añadió a DEC-006 y la de M6 a I10. El propietario aprobó DEC-025 el mismo día; el respaldo manual (M2) quedó como borrador en `05_equipment/environmental_control.md`, pendiente de prueba en banco.
 
 ## 1. Veredicto
 

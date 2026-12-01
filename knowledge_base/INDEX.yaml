@@ -2183,7 +2183,7 @@ documents:
     implemented_by: [shiitake-microlote-pellets-sop-v1]
     supersedes: null
     confidence: experimental
-    status: draft
+    status: active
 
   - id: shiitake-microlote-pellets-sop-v1
     title: "SOP piloto — microlote shiitake en pellets (4 bolsas) v1"
@@ -2198,7 +2198,7 @@ documents:
     implemented_by: []
     supersedes: null
     confidence: experimental
-    status: draft
+    status: active
 
   - id: retamo-espinoso-shiitake-2026-10-31
     title: "Retamo espinoso (Ulex europaeus) como sustrato para shiitake y melena de león — evidencia y Formulador (2026-10-31, act. 2026-11-06)"
@@ -2494,7 +2494,7 @@ documents:
     related_documents: [decisions, current-operations, environmental-control, incubation]
     supersedes: null
     confidence: medium
-    status: draft
+    status: active
 
   - id: lote1-shiitake-especificacion-ambiental
     title: "Especificación Ambiental del Lote 1 de Shiitake — Plantilla Versionada"
@@ -2505,7 +2505,7 @@ documents:
     related_documents: [piloto-shiitake-incubacion-protocolo, quality-control, lentinula-edodes, current-operations]
     supersedes: null
     confidence: low
-    status: draft
+    status: active
 
   - id: piloto-shiitake-incubacion-protocolo
     title: "Protocolo del Piloto de Shiitake — Incubación con Control de Temperatura"
@@ -2516,7 +2516,7 @@ documents:
     related_documents: [lote1-shiitake-especificacion-ambiental, quality-control, incubation, lentinula-edodes, current-operations, shiitake-microlote-pellets-sop-v1]
     supersedes: null
     confidence: low
-    status: draft
+    status: active
 
   - id: auditoria-eficiencia-biologica-shiitake-informe-2026-11-10
     title: "Auditoría de afirmaciones sobre eficiencia biológica en shiitake — informe recibido"
@@ -2725,3 +2725,16 @@ documents:
     supersedes: null
     confidence: high
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: inventario-aprobaciones-2026-12-01
+    title: "Inventario de aprobaciones pendientes de la KB — 2026-12-01"
+    path: 09_research/inventario_aprobaciones_2026-12-01.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [decisions, current-operations, farm-brain, lote1-shiitake-especificacion-ambiental, auditoria-dec025-controlador-69pro-2026-12-01, canon-v1-7-propuesta-2026-12-29]
+    supersedes: null
+    confidence: high
+    status: active

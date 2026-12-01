@@ -102,7 +102,7 @@ No hay setpoints operacionales aprobados para el lote 1. *Lentinula edodes* pres
 
 Antes de inocular, `06_operations/quality_control.md` exige spawn trazable, formulación aprobada y ciclo de autoclave validado con carga representativa. Antes de inducir, el lote debe tener un criterio de madurez documentado. El choque frío no se presume obligatorio.
 
-Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambiental.md` (`DOC-0122`), **borrador v1 sin aprobar**. La cepa de Fungiilab es **no identificada** (DEC-019): la clase térmica se caracteriza en el piloto y la banda de incubación es una propuesta provisional. El protocolo del piloto de incubación está en `06_operations/piloto_shiitake_incubacion_protocolo.md` (`DOC-0123`); el firmware de la incubadora no compila hasta que esta especificación fije la banda y la histéresis.
+Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambiental.md` (`DOC-0122`), **versión 2 aprobada el 2026-12-01 (DEC-033)**: piloto de 30 bloques de 2,0 kg, receta DOC-0127, 10 % de spawn, aire a 22 °C ± 0,5 °C como parámetro piloto. La cepa de Fungiilab es **no identificada** (DEC-019): la clase térmica se caracteriza en el piloto y la banda de incubación es una propuesta provisional. El protocolo del piloto de incubación está en `06_operations/piloto_shiitake_incubacion_protocolo.md` (`DOC-0123`); el firmware de la incubadora no compila hasta que esta especificación fije la banda y la histéresis.
 
 ---
 
