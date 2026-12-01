@@ -191,7 +191,7 @@ describe('firestore.rules · public_lotes', function () {
     );
   });
 
-  // DEC-028: dos lotes con el mismo código (dos equipos sin conexión) no se
+  // DEC-030: dos lotes con el mismo código (dos equipos sin conexión) no se
   // pisan la ficha pública. ownerKey = public-trace-dto.computeOwnerKey(id).
   describe('ownerKey (dueño de la ficha)', () => {
     const OWNER_A = 'a'.repeat(32);

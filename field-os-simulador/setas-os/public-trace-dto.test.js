@@ -198,7 +198,7 @@ test('Fase 2: buildPublicTraceDocument rechaza lotes sin código', () => {
   assert.throws(() => dto.buildPublicTraceDocument({ codigo: '' }), /sin código de lote/);
 });
 
-// ── ownerKey (DEC-028): dueño de public_lotes/{codigo} ─────────────────────
+// ── ownerKey (DEC-030): dueño de public_lotes/{codigo} ─────────────────────
 test('computeOwnerKey: 32 hex, determinista, distinto por lote, sin revelar el id', async () => {
   const a = await dto.computeOwnerKey('BIT_1765832400000');
   assert.match(a, /^[0-9a-f]{32}$/);

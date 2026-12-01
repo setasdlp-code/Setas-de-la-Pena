@@ -46,7 +46,7 @@ export async function publicarLote(lote, { cosechas = [], bolsas = [] } = {}) {
     return { ok: false, codigo: null, reason: 'missing_code' };
   }
 
-  // DEC-028: `public_lotes/{codigo}` usa el código como clave. Si la app marcó
+  // DEC-030: `public_lotes/{codigo}` usa el código como clave. Si la app marcó
   // este lote como duplicado (otro lote, creado antes, tiene el mismo código
   // — p. ej. dos equipos sin conexión), publicarlo pisaría la ficha del otro.
   const guard = (typeof window !== 'undefined') ? window.SetasLotCodeGuard : null;
@@ -58,7 +58,7 @@ export async function publicarLote(lote, { cosechas = [], bolsas = [] } = {}) {
     ? window.SetasPublicTraceDTO
     : null;
 
-  // Dueño del documento (DEC-028): firestore.rules rechaza la escritura si
+  // Dueño del documento (DEC-030): firestore.rules rechaza la escritura si
   // la ficha ya pertenece a otro lote con el mismo código.
   const ownerKey = dtoBuilder ? await dtoBuilder.computeOwnerKey(lote.id) : null;
   const owner = ownerKey ? { ownerKey } : {};

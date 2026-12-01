@@ -81,7 +81,7 @@ async function main() {
   const lotesSnap = await db.collection('bitacora_lotes').get();
   console.log(`${lotesSnap.size} lote(s) encontrados en bitacora_lotes.`);
 
-  // DEC-028: el Admin SDK no pasa por firestore.rules, así que aquí se
+  // DEC-030: el Admin SDK no pasa por firestore.rules, así que aquí se
   // aplica el mismo criterio que la app: si dos lotes comparten código, la
   // ficha es del creado primero y los demás no se publican.
   const duplicados = findDuplicateLotCodes(lotesSnap.docs.map(d => ({ ...d.data(), id: d.id })));

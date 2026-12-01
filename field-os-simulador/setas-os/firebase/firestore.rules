@@ -387,7 +387,7 @@ service cloud.firestore {
       return !(campo in data) || data[campo] is list;
     }
 
-    // Dueño de la ficha pública (DEC-028). El código de lote es la clave del
+    // Dueño de la ficha pública (DEC-030). El código de lote es la clave del
     // documento; si dos lotes terminan con el mismo código (dos equipos sin
     // conexión), el segundo no puede pisar la ficha del primero. `ownerKey`
     // (public-trace-dto.js, computeOwnerKey) identifica al lote dueño: una vez

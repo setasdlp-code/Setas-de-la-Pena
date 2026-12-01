@@ -23,7 +23,7 @@
 
   const SCHEMA_VERSION = 2;
 
-  // ── Dueño del documento público (DEC-028) ────────────────────────────────
+  // ── Dueño del documento público (DEC-030) ────────────────────────────────
   // `public_lotes/{codigo}` usa el código de lote como clave. Si dos lotes
   // terminan con el mismo código (dos equipos sin conexión), el segundo
   // pisaría la ficha del primero. `ownerKey` identifica qué lote de la
