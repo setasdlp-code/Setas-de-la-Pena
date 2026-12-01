@@ -2,13 +2,13 @@
 title: Editorial Guidelines
 document_id: GOV-001
 category: editorial
-version: 1.3
+version: 1.4
 status: canonical
 authority: editorial
 load_priority: on_request
 owner: Setas de la Peña
-last_updated: 2026-08-13
-last_reviewed: 2026-08-13
+last_updated: 2026-11-30
+last_reviewed: 2026-11-30
 ---
 
 # Editorial Guidelines
@@ -91,7 +91,7 @@ Architectural changes always precede editorial changes.
 
 ### 5.1 Structure Preservation
 
-Document structure is never modified without documented justification. If a section header, table, or list structure requires change, the rationale is recorded in `FARM_BRAIN.md`.
+Document structure is never modified without documented justification. If a section header, table, or list structure requires change, the rationale is recorded in `CHANGELOG.md` (DEC-032).
 
 ### 5.2 Frontmatter Preservation
 
@@ -102,6 +102,10 @@ Every Markdown file includes YAML frontmatter defining metadata. Frontmatter mus
 - `category`
 - `load_priority` (always, selective, on_request)
 - `last_reviewed` (date, YYYY-MM-DD format)
+- `status` (`draft`, `active`, `deprecated`, `superseded`; the CANON and governance standards use `canonical`, which the schema does not list yet)
+- `confidence` (`high`, `medium`, `low`, `experimental`)
+
+The vocabulary is the `INDEX.yaml` schema; this list mirrors it (DEC-032).
 
 Frontmatter is updated only when metadata content changes (e.g., `last_reviewed` after substantive revision).
 
@@ -113,7 +117,7 @@ Minimal editing does not justify suppressing a verified novel finding when it ha
 
 ### 5.4 Preference for References
 
-Avoid duplicating information. When a concept is defined in Document A and referenced in Document B, Document B should cite Document A rather than repeat the definition. Internal links use the syntax: `[[document_name]]` or `See: document_name.md`. See `CROSS_REFERENCE_STANDARD.md` for the full standard: canonical-home determination, reference syntax, and synchronization with `INDEX.yaml`.
+Avoid duplicating information. When a concept is defined in Document A and referenced in Document B, Document B should cite Document A rather than repeat the definition. Internal links use a Markdown link or the file name in backticks, with paths relative to the document. See `CROSS_REFERENCE_STANDARD.md` §3 for the full standard: canonical-home determination, reference syntax, and synchronization with `INDEX.yaml`.
 
 ### 5.5 Consistency as Prerequisite
 
@@ -125,12 +129,12 @@ Every edit must leave the repository in a more consistent, clearer, or more main
 
 ### 5.7 Change Classification
 
-Changes shall be classified as one of the following:
+The binding change classes and their authorization are the table in `knowledge_base/AGENTS.md` («Editing authority»), which prevails over this section (DEC-026, DEC-032). The classes below are kept as a conceptual reference:
 
 | Classification | Definition | Authority |
 |---|---|---|
 | **Editorial** | Grammar, formatting, references, wording. | Editorial authority; does not require architectural review. |
-| **Structural** | Document organization without changing meaning. | Editorial authority with documentation in FARM_BRAIN.md. |
+| **Structural** | Document organization without changing meaning. | Editorial authority with documentation in CHANGELOG.md. |
 | **Research-interpretive** | Adds or revises a typed ARK insight, hypothesis, design implication, or measurement opportunity without changing required practice. | Consultative only; requires traceable evidence and applicability classification. |
 | **Operational** | Updates to procedures or workflows. | Requires SOP revision or CURRENT_OPERATIONS.md update. |
 | **Architectural** | Changes to governing principles. | Requires formal decision in DECISIONS.md; CANON modification authority. |
@@ -330,7 +334,7 @@ Scheduled review intervals define the maximum time between reviews. Significant 
 |---|---|---|
 | Species profiles | Annually or when new directly relevant high-quality literature appears | Field data contradicts documented parameters |
 | Equipment documents | When equipment is modified or replaced | Equipment failure or operational limitation encountered |
-| SOPs | After each production cycle where metrics exceed thresholds | Contamination rate >10%; BE <80%; sensor uptime <95% |
+| SOPs | After each production cycle where metrics exceed thresholds | A metric outside its approved threshold (CANON §13; biological thresholds pending until local pilot evidence, DEC-028) |
 | Research summaries | When new literature is added | Material evidence or interpretation changes |
 | Active Research Knowledge | With each completed evidence/applicability promotion pass | New verified applicable insight; local test resolves or invalidates an ARK entry |
 | Business documents | Quarterly or when supplier relationship changes | Price change >10%; lead time change >4 weeks |

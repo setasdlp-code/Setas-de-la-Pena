@@ -3,7 +3,7 @@ title: Trazabilidad y Seguimiento de Lotes
 document_id: DOC-0030
 category: operations
 load_priority: selective
-last_reviewed: 2026-10-28
+last_reviewed: 2026-11-28
 confidence: high
 primary_sources:
   - Internal protocols
@@ -42,13 +42,21 @@ Traceability system for batches from inoculation through sale or disposal. Enabl
 
 ## Sistema de Numeración de Lotes
 
+Rige DEC-030. El código lo genera Setas OS; no se escribe a mano.
+
 ```
-Formato: [AÑO]-[MES]-[ESPECIE]-[NÚMERO]
+Formato: SDP-[AAMMDD]-[ESP]-R[nn]
+  AAMMDD  fecha de inoculación
+  ESP     código de especie de Setas OS (SHI, MEL, OST, OBL, ROS, ERY, REI; EXP sin código)
+  Rnn     número secuencial del lote, mínimo dos dígitos, único en la bitácora
+Bolsa/bloque: [código de lote]-B[nn]
 Ejemplos:
-  2026-09-LE-001  → Septiembre 2026, L. edodes, lote 1 (especie prioritaria)
-  2026-09-HE-001  → Septiembre 2026, H. erinaceus, lote 1
-  2026-09-PO-001  → Septiembre 2026, P. ostreatus, lote 1
+  SDP-261215-SHI-R01       → shiitake inoculado el 2026-12-15, lote 1
+  SDP-261215-SHI-R01-B07   → bolsa 7 de ese lote
 ```
+
+- El identificador permanente del registro es el `id` interno de Setas OS; el código es la etiqueta humana.
+- Fecha y especie se fijan en la inoculación. Si luego se corrige alguna, el código no se renombra: la corrección se anota en el registro con fecha y motivo.
 
 ## Batch Log Template
 

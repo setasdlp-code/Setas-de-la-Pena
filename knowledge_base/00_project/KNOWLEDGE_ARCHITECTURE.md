@@ -2,12 +2,12 @@
 title: Knowledge Architecture
 document_id: ARCH-KA-001
 category: architecture
-version: 1.1
+version: 1.2
 status: canonical
 authority: architecture
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-08-13
+last_reviewed: 2026-11-30
 ---
 
 # Knowledge Architecture
@@ -25,7 +25,7 @@ The repository consists of two complementary but independent systems.
 **System 1 — Knowledge Base**
 Contains organizational knowledge at explicitly declared maturity and authority levels: principles, standards, SOPs, research synthesis, active research knowledge, and architectural decisions. Knowledge documents interpret evidence. They do not archive raw operational history.
 
-**System 2 — Operations**
+**System 2 — Operations** (held in Setas OS, DEC-032)
 Contains primary operational evidence: daily records, batch logs, sensor exports, photographs, measurements, and production history. Operational records capture what happened. They do not replace validated knowledge.
 
 Evidence and knowledge are different information assets. They serve different purposes and must be maintained separately.
@@ -146,33 +146,21 @@ Active research knowledge has **advisory research authority only**. It cannot si
 
 ---
 
-## Operations Directory
+## Operations Evidence (System 2)
 
-> **Status: PLANNED — not yet instantiated.** As of 2026-07-08 the project is
-> pre-production (zero active batches), so no `operations/` directory exists yet.
-> This section defines the *target* structure of System 2. Its instantiation is
-> deferred until the first production batch (see `DECISIONS.md` DEC-008 and the
-> migration plan, Phase 3). Until then, the operational-record **templates** live
-> in `06_operations/` — `daily_operational_review_template.md` (TMP-001) and
-> `daily_ai_review.md` (TMP-002) — and live tactical state is captured in
-> `CURRENT_OPERATIONS.md` at the knowledge_base root.
+> **Status (DEC-032, 2026-11-30):** System 2 is **Setas OS**, not a repository folder. The `operations/` directory planned in July 2026 (DEC-008) is not created.
 
-When instantiated, the `operations/` directory stores primary operational evidence. Its purpose is to preserve the factual record of what occurred during cultivation.
+Primary operational evidence lives where it is captured:
 
-It will include:
+| Evidence | Where | Notes |
+|---|---|---|
+| Lots, bags, harvests (weight by grade), inventory, cultivation events | Setas OS log, synced to Firestore (`field-os-simulador/setas-os/firebase/bitacora-sync.js`, ADR-0009) | Lot code per DEC-030; deletions leave a tombstone |
+| Environmental telemetry | ESPHome nodes → Home Assistant → `telemetria_salas` (DEC-001) | Setas OS reads only |
+| Bag photographs | The device that took them | Not backed up to the cloud; a record that depends on a photo must export it |
+| Daily reviews, AI review logs | Templates `06_operations/daily_operational_review_template.md` (TMP-001) and `daily_ai_review.md` (TMP-002) | Instances are operational records, not Knowledge Base documents |
+| Live tactical state | `CURRENT_OPERATIONS.md` | Operational State, CANON §14.2 |
 
-- Daily operational reviews
-- AI-generated review summaries
-- Batch records
-- Experiment records
-- Sensor data exports
-- Photographs and media
-- Measurements and observations
-- Production history
-- Maintenance logs
-- Quality records
-
-Operations records are the raw material from which organizational knowledge is eventually extracted. They are not knowledge documents. Future databases or structured data systems may replace these records without affecting repository architecture or the Knowledge Base.
+Operations records are the raw material from which organizational knowledge is eventually extracted. They are not knowledge documents. Moving them to another database does not change the Knowledge Base architecture; a new location is recorded by decision.
 
 ---
 
@@ -191,6 +179,7 @@ It contains:
 - Research synthesis and literature integration
 - Active research knowledge
 - Organizational decisions
+- Operating rules for agents (`knowledge_base/AGENTS.md`; the repository contract is `AGENTS.md` at the root — DEC-026)
 
 The Knowledge Base must remain compact, curated, and highly searchable. It is not an archive. Raw operational evidence and undifferentiated source dumps do not belong in the stable knowledge layer. Research content may enter before local validation only when its maturity, provenance, applicability, and authority are explicit.
 

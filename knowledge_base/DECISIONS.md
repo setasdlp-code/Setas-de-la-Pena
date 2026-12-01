@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-11-30
 status: active
 ---
 
@@ -1006,6 +1006,109 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si aparece una etiqueta o un registro externo con un ID anterior, se resuelve por `legacy_id`; no se reabre la migración.
 
 **Documentos afectados:** `metadata/equipment.yaml`, `00_project/IDENTIFIER_STANDARD.md` (v1.2, §11.2.1), `05_equipment/visual_records/autoclave_all_american_1941x_2026-07-14.md`, `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-design.json`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-registry-appendix.md`, `../scripts/quality/check_repository.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-030 — Código de lote: el formato que genera Setas OS, como excepción registrada
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Trazabilidad / Identificadores
+
+**Problema:** Había tres formatos de lote. `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md` y `08_brand/packaging.md` especificaban `AAAA-MM-SP-NNN` (p. ej. `2026-09-LE-001`); Setas OS genera `SDP-AAMMDD-ESP-Rnn` (`simulador-app.jsx`, `sugerirCodigoLote`) y con ese código se imprimen las etiquetas, se resuelve el QR por prefijo y se publica la trazabilidad (`public_lotes/{codigo}`); `IDENTIFIER_STANDARD.md` exige `PREFIX-XXXX` sin atributos codificados (§4.2, §11.4). El lote 1 recibirá el código que genere la app, y después la regla de no reasignación (§11.3) lo vuelve permanente. Revisión DOC-0152, hallazgo IS-2.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| `BT-NNNN` del estándar | Cumple §4 y §11.4 | Exige un contador global único entre dispositivos que trabajan sin conexión; cambia el generador, las etiquetas, el QR y la trazabilidad pública antes del lote 1; el operario pierde la lectura directa de fecha y especie |
+| Mantener `AAAA-MM-SP-NNN` de la KB | Sin cambio documental | No es lo que la app genera; obligaría a cambiar la app igualmente |
+| Adoptar `SDP-AAMMDD-ESP-Rnn` de la app como código de lote y registrarlo como excepción a §11.4 | Una sola fuente (la app) sin cambiar el formato; el código ya existe en etiquetas, QR y trazabilidad pública | Codifica fecha y especie; requiere regla para corregir un atributo sin renombrar |
+
+**Decisión:** tercera opción.
+
+- **Dos capas.** El identificador del registro es el `id` interno de Setas OS (`BIT_<milisegundos>`): opaco, inmutable, nunca se muestra. El **código de lote** (`codigo`) es la etiqueta humana: `SDP-AAMMDD-ESP-Rnn`.
+  - `SDP`: prefijo fijo de Setas de la Peña.
+  - `AAMMDD`: fecha de inoculación.
+  - `ESP`: código de especie de Setas OS (`SHI` shiitake, `MEL` melena de león, `OST`/`OBL` orellana gris/blanca, `ROS` *P. djamor*, `ERY` *P. eryngii*, `REI` reishi; `EXP` si la especie no tiene código).
+  - `Rnn`: número secuencial del lote, mínimo dos dígitos.
+- **Bolsa/bloque:** `<código de lote>-Bnn` (número de bolsa dentro del lote, mínimo dos dígitos), como genera la app.
+- **Excepción a §11.4.** Fecha de inoculación y especie son hechos fijados en la inoculación. Si después se corrige alguno (fecha mal registrada, especie mal identificada), el código **no se renombra**: la corrección va al registro con fecha y motivo, igual que cualquier dato de un identificador permanente (§11.2–11.3).
+- **Unicidad.** El código es único en toda la bitácora. `AAMMDD` es la fecha de inoculación en America/Bogota; `Rnn` es el máximo de los lotes vivos y de los códigos retirados más uno; el código de un lote borrado se retira y no se reutiliza; al guardar se rechaza un código ya usado o retirado. Dos equipos sin conexión pueden calcular el mismo `Rnn`: el duplicado se detecta al sincronizar, conserva el código el lote creado primero y resolver el resto es decisión de Dirección. Implementado en Setas OS (`field-os-simulador/setas-os/ARCHITECTURE.md`, «Código de lote entre equipos»; `bitacora-model.js`, `lot-code.test.js`). Regla operativa: crear lotes desde un solo equipo o con conexión.
+
+**Lo que esta decisión no cambia:** el registro de prefijos de `IDENTIFIER_STANDARD.md` §5, el formato `DEC-NNN` ni otros identificadores.
+
+**Justificación:** P-02 (simplicidad) y CANON §12, Prioridad 2 (integridad de datos): un solo formato, el que el sistema ya imprime y resuelve, evita que el lote 1 nazca con dos códigos. La permanencia del identificador la garantiza el `id` interno; la del código, la regla de no renombrar.
+
+**Criterio de revisión:** si aparece un código de lote duplicado, o si la trazabilidad pública necesita un identificador que no revele fecha ni especie, se reevalúa `BT-NNNN`.
+
+**Documentos afectados:** `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md`, `08_brand/packaging.md`, `LESSONS_LEARNED.md`, `00_project/IDENTIFIER_STANDARD.md`, `../field-os-simulador/setas-os/` (comentarios y mensajes que citaban DEC-028), `00_project/ROADMAP.md`, `INDEX.yaml`, `CHANGELOG.md`.
+
+---
+
+## DEC-031 — CANON v1.6: los dos `AGENTS.md` entran en la precedencia; estado de arquitectura al día
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** CANON §14.1 pone en el nivel 2 a `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md`, por encima de `DECISIONS.md`, y no menciona `AGENTS.md` ni `knowledge_base/AGENTS.md`. DEC-026 hizo de esos dos `AGENTS.md` las reglas operativas de agentes y subordinó a ellos los otros dos documentos, pero declaró que no cambiaba el CANON. Un agente que siga §14.1 al pie de la letra aplica el orden contrario a DEC-026. Además, `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` describen `INDEX.yaml` como solo esquema, cuando DEC-027 lo dejó poblado, generado en sitio y verificado en CI. Revisión DOC-0152, §3 y hallazgos AS-1 a AS-3, RM-1, RM-2 y XR-1.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Añadir los dos `AGENTS.md` al nivel 2 de §14.1, primeros, y marcar los dos documentos de referencia | Cambio mínimo en el CANON; resuelve la contradicción ya | El CANON sigue listando la membresía de niveles |
+| Mover la membresía de niveles a `REPOSITORY_MAP.md` (deuda de `ROADMAP.md`) | Menos cambios futuros al CANON | Cambio estructural mayor; conviene evaluarlo en la revisión del 2026-12-29, no antes |
+
+**Decisión:** primera opción.
+
+- CANON pasa a v1.6. En §14.1 nivel 2, `AGENTS.md` (raíz) y `knowledge_base/AGENTS.md` encabezan la lista; `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` quedan marcados como material de referencia subordinado a ellos (DEC-026). Nada más cambia en el CANON.
+- `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` §4 y §6 se corrigen para reflejar DEC-024, DEC-026, DEC-027 y DEC-029.
+
+**Lo que esta decisión no cambia:** el orden de los niveles, el resto de §14, los principios, ningún parámetro ni lo que DEC-028 cambió en la v1.5. La revisión programada del CANON del 2026-12-29 sigue en pie y puede retomar la segunda opción.
+
+**Justificación:** CANON §14.3 hace de §14 la única fuente de precedencia; si contradice una decisión vigente, la fuente única deja de serlo. §21 admite la revisión porque el texto está en conflicto con la realidad del proyecto.
+
+**Criterio de revisión:** revisión del CANON del 2026-12-29; o si un tercer archivo de reglas de agentes entra al repositorio.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/SYSTEM_MAP.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-032 — Hallazgos pendientes de la revisión de `00_project/` (DOC-0152)
+
+**Fecha:** 2026-11-30
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza / Identificadores
+
+**Problema:** La revisión DOC-0152 dejó abiertos 19 hallazgos después de DEC-030 y DEC-031. Los de más peso: el Sistema 2 de evidencia operativa figuraba como una carpeta `operations/` «por instanciar», cuando Setas OS ya guarda lotes, bolsas, cosechas y telemetría; `IDENTIFIER_STANDARD.md` §11.6 declaraba inválidos 34 `document_id` en uso y dos documentos no tenían ninguno; `DEC-NNN` contradecía el formato de cuatro dígitos; las reglas de referencias y de frontmatter se contradecían entre `EDITORIAL_GUIDELINES.md`, `CROSS_REFERENCE_STANDARD.md` y el esquema de `INDEX.yaml`.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Renumerar los `document_id` y las decisiones al formato del estándar | Un solo formato | Viola la permanencia (§11.2) y rompe referencias en commits, PR y documentos |
+| Registrar lo existente como heredado y exigir el formato desde ahora | Cumple §11.2–11.3; no rompe nada | El registro arrastra formatos heredados |
+| Mantener `operations/` como plan | Sin cambio | Describe un sistema que no existe y omite el que sí |
+| Declarar Setas OS como Sistema 2 | Describe la realidad | Ata la arquitectura a una aplicación; las fotos solo quedan en el dispositivo |
+
+**Decisión:**
+
+- **Sistema 2 = Setas OS.** La evidencia operativa primaria (lotes, bolsas, cosechas, inventario, eventos de cultivo) vive en la bitácora de Setas OS, sincronizada en Firestore (`field-os-simulador/setas-os/firebase/bitacora-sync.js`, ADR-0009), y la telemetría en `telemetria_salas` vía Home Assistant/ESPHome (DEC-001). No se crea una carpeta `operations/`. Las fotos de bolsa no se respaldan en la nube: un registro que dependa de una foto debe exportarla. `KNOWLEDGE_ARCHITECTURE.md`, `SYSTEM_FLOW.md` y `ROADMAP.md` lo reflejan. La redacción de CANON §14.2 punto 3 («Batch records (`06_operations/batch_tracking.md` entries)») se ajusta en la revisión del CANON del 2026-12-29.
+- **Identificadores de documento.** Los 34 `document_id` anteriores a esta decisión que no siguen `DOC-####` quedan registrados como heredados en `IDENTIFIER_STANDARD.md` §5.6: válidos, permanentes, sin reasignar. Todo documento nuevo usa `DOC-####`. Los dos documentos sin identificador («pendiente») reciben `DOC-0153` y `DOC-0154`. Se registran los prefijos `ARK` (entrada de conocimiento de investigación activa), `OAP` (protocolo operativo de IA) y `TMP` (plantilla operativa).
+- **`DEC-NNN`.** Las decisiones conservan tres dígitos; queda como excepción registrada en §11.8.
+- **Referencias.** Las rutas de `related_documents` y de los enlaces Markdown son relativas al documento que las contiene; se admiten enlaces `[texto](ruta)` además de la referencia en backticks; se retira `[[...]]`.
+- **`EDITORIAL_GUIDELINES.md`:** `status` y `confidence` pasan a obligatorios como en el esquema de `INDEX.yaml`; los cambios estructurales se registran en `CHANGELOG.md`, no en `FARM_BRAIN.md`; las clases de cambio remiten a `knowledge_base/AGENTS.md`; el disparador de revisión de SOP deja de usar «BE <80 %» y remite a los umbrales aprobados (CANON §13, DEC-028).
+- **`ARCHITECTURE_STATUS.md`:** los porcentajes de madurez se sustituyen por estado y evidencia; se listan los precedentes de cambio arquitectónico.
+
+**Lo que esta decisión no cambia:** ningún `document_id` ni número de decisión existente, el CANON, ni ningún parámetro o código de Setas OS.
+
+**Justificación:** P-02 (simplicidad) y P-04 (documentación como infraestructura). Un estándar que invalida lo que el repositorio usa a diario deja de regir; registrar lo heredado conserva la permanencia sin romper referencias. Describir el Sistema 2 que existe evita que un agente busque evidencia en una carpeta vacía.
+
+**Criterio de revisión:** si la evidencia operativa sale de Setas OS (otra base de datos, exportación periódica al repositorio), o si aparece un `document_id` nuevo fuera de `DOC-####`.
+
+**Documentos afectados:** `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/EDITORIAL_GUIDELINES.md`, `00_project/KNOWLEDGE_ARCHITECTURE.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/SYSTEM_FLOW.md`, `09_research/intake/precios_competitivos_shiitake_melena_2026-11-09.md`, `09_research/intake/extraction_factors_verificacion_2026-11-13.md`, `09_research/revision_estandares_00_project_2026-11-28.md`, `CHANGELOG.md`.
 
 ---
 
