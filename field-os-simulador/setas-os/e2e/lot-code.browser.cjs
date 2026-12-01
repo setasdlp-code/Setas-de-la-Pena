@@ -1,5 +1,5 @@
 'use strict';
-// Código de lote (DEC-028) en la app real: la sugerencia de "Nueva prueba"
+// Código de lote (DEC-030) en la app real: la sugerencia de "Nueva prueba"
 // toma max(Rnn)+1 contando códigos retirados, sigue a la fecha de inoculación,
 // un código repetido se rechaza al guardar y un duplicado llegado por
 // sincronización se avisa. Solo fixtures sintéticos; ninguna escritura sale

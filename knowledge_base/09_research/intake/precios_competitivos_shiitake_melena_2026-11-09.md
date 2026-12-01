@@ -1,6 +1,6 @@
 ---
 title: "Precios competitivos de shiitake y melena de león (fresco, deshidratado, extractos): benchmarks y corredor de precio"
-document_id: PENDIENTE
+document_id: DOC-0153
 category: research
 load_priority: on_request
 status: draft

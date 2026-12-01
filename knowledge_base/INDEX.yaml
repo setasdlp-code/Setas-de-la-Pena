@@ -1035,7 +1035,7 @@ documents:
     category: operations
     canonical: true
     topics: [batch-traceability, lot-numbering, learning-units]
-    keywords: [lot ID, batch log, 2026-07-LE-001, traceability]
+    keywords: [lot ID, batch log, SDP-AAMMDD-ESP-Rnn, traceability]
     related_documents: [production-schedule, quality-control, lessons-learned, decisions, workflow, shiitake-microlote-pellets-sop-v1]
     depends_on: [canon]
     implemented_by: []
@@ -2672,4 +2672,30 @@ documents:
     related_documents: [unresolved-questions, literature-index, deep-research-synthesis-2026, microclima-operacion-remota-2026-11-04, high-altitude-microclimate-shiitake-hericium, calidad-poscosecha-economia-shiitake-2026-11-04, phenotype-dictionary-v0-1, quality-control, lentinula-edodes]
     supersedes: null
     confidence: medium
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: revision-estandares-00-project-2026-11-28
+    title: "Revisión de los estándares de 00_project — 2026-11-28"
+    path: 09_research/revision_estandares_00_project_2026-11-28.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [auditoria-kb-y-vacios-2026-11-28, architecture-status, roadmap, cross-reference-standard, editorial-guidelines, knowledge-architecture, identifier-standard, system-flow, canon, decisions]
+    supersedes: null
+    confidence: high
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: preparacion-revision-canon-2026-12-29
+    title: "Preparación de la revisión del CANON — 2026-12-29"
+    path: 09_research/preparacion_revision_canon_2026-12-29.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [canon, decisions, revision-estandares-00-project-2026-11-28, auditoria-kb-y-vacios-2026-11-28, roadmap, knowledge-architecture, master-blueprint, current-operations]
+    supersedes: null
+    confidence: high
     status: draft
