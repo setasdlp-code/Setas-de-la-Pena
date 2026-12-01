@@ -17,8 +17,6 @@ on:
         required: false
       E2E_TEST_PASSWORD:
         required: false
-      APP_CHECK_DEBUG_TOKEN:
-        required: false
       GROUND_TRUTH_CORPUS:
         required: false
       FIREBASE_SERVICE_ACCOUNT_SDLP_OS:
@@ -85,7 +83,6 @@ jobs:
           E2E_REQUIRE_AUTH: ${{ (inputs['require-auth'] || github.ref == 'refs/heads/main') && 'true' || 'false' }}
           E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
           E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-          APP_CHECK_DEBUG_TOKEN: ${{ secrets.APP_CHECK_DEBUG_TOKEN }}
         run: npm run test:e2e
 
       - name: Preserve failed E2E visual diagnostics

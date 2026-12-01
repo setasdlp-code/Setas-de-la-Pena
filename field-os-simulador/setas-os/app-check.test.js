@@ -38,18 +38,6 @@ test('en localhost activa el token de depuración', () => {
   assert.equal(isLocalHost('localhost.evil.com'), false);
 });
 
-test('en localhost conserva un token de depuración registrado ya fijado (CI)', () => {
-  const g = { FIREBASE_APPCHECK_DEBUG_TOKEN: 'token-registrado' };
-  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: '127.0.0.1', globalObj: g });
-  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, 'token-registrado');
-});
-
-test('fuera de localhost no se usa un token de depuración aunque esté fijado', () => {
-  const g = { FIREBASE_APPCHECK_DEBUG_TOKEN: 'token-registrado' };
-  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: 'setas-os.pages.dev', globalObj: g });
-  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, undefined);
-});
-
 test('sin site key no inicia App Check (y lo avisa)', () => {
   const sdk = fakeSdk();
   const warn = console.warn; console.warn = () => {};
