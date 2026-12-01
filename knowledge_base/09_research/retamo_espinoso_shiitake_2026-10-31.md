@@ -3,7 +3,7 @@ title: "Retamo espinoso (Ulex europaeus) como sustrato para shiitake y melena de
 document_id: DOC-0129
 category: research
 load_priority: selective
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-01
 confidence: low
 status: draft
 primary_sources:
@@ -149,7 +149,16 @@ Lectura:
   - **En conflicto:** una fuente de la UPTC dice que la Res. 684 de 2018 sugiere la incineración. Los lineamientos de la SDA listan además compostaje y dejar en sitio. Sin resolver.
   - **Precaución:** hasta tener el visto bueno de la CAR, tratar el sustrato agotado con retamo como material de retamo y no sacarlo del predio.
 
-# 5. Microensayo exploratorio (propuesta, sin aprobar)
+# 5. Microensayo exploratorio (aprobado el 2026-12-01)
+
+**Aprobado por el propietario el 2026-12-01**, incluidos los ajustes del 2026-11-06. Es un tamizaje exploratorio separado del lote 1 (DEC-033): no comparte bloques, cargas de autoclave ni incubadora con el piloto, y no lo retrasa.
+
+**Condiciones previas a cada paso:**
+- **Origen legal:** solo chip leñoso de retamo con constancia de origen de CERESA o de la CAR, sin semilla ni follaje. No se cortan plantas en el predio ni fuera de él.
+- **Sustrato agotado:** se trata como material de retamo y no sale del predio hasta tener el visto bueno de la CAR (requisitos CAR sin confirmar, §4 y vacío 4).
+- **Registro:** se registra en `experiment-model` antes de ejecutarse.
+- **Bolsas (paso 1):** solo con un `thermal_cycle_id` validado para bolsas de 0,5–1 kg y con spawn trazable. Mientras falten los registros del 1941X (`CURRENT_OPERATIONS.md`, 2026-12-01), solo puede hacerse el paso 0 (placas).
+- **Cepa:** la de shiitake del piloto (Fungiilab, no identificada, DEC-019); para *H. erinaceus*, la que se adquiera (HE01).
 
 Separado del piloto y del microlote DOC-0127. Requiere registro en `experiment-model` antes de ejecutarse.
 
@@ -175,7 +184,7 @@ Separado del piloto y del microlote DOC-0127. Requiere registro en `experiment-m
    - Rendimiento y BE con la materia seca como denominador.
 3. **Lectura:** con 8–10 bolsas por tratamiento es un tamizaje exploratorio, no una prueba comparativa.
 
-**Ajustes propuestos (2026-11-06), sin aprobar:**
+**Ajustes (2026-11-06), aprobados el 2026-12-01 junto con el microensayo:**
 - **Origen:** pedir chip **leñoso** a CERESA o a la CAR, con constancia de origen, en lugar de cortar plantas. El N y el C se miden sobre ese lote.
 - **Molienda:** moler fino y tamizar, como hizo la tesis, que tuvo que pulverizar por las espinas.
 - **Paso 0:** la placa con decocción de retamo se hace con la cepa de shiitake **y** con la de *H. erinaceus*.
