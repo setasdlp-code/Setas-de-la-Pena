@@ -42,3 +42,8 @@ En la tarjeta principal de «Del mundo micelar», la ilustración generada con I
 ## Shiitake: ilustración del viento (1 dic 2026)
 
 No se encontró una estampa histórica de shiitake con reutilización verificada: el grabado de Mizoguchi Gekkō (1872, MK&G Hamburgo, IE1899.76 e IE1896.351) no está digitalizado para reutilizar, y la hoja de Shibata Zeshin del AIC (49328) no identifica la especie. La tarjeta principal usa una ilustración nueva generada con IA (GPT) a partir de un prompt del 1 dic 2026: shiitake sobre troncos caídos en un bosque de cedros, con el viento llevando esporas, en estilo de grabado japonés sin firma ni sello. Copia en `assets/species-stories/shiitake-viento.webp` (1536 × 1024). El pie la identifica como generada con IA. `shiitake.png` se conserva sin uso.
+
+
+## Láminas completas de shiitake y eryngii (1 dic 2026)
+
+`assets/species-plates/shiitake.webp` (1122 × 1402) y `eryngii.webp` (1254 × 1254), con sus versiones de 600 px, se convierten sin retocar de `outputs/imagenes-alpha/shiitake-alpha.png` y `outputs/imagenes-alpha/seta-de-cardo-alpha.png` (añadidas en `03c567c`). Como la de melena, su origen y licencia no figuran en el repositorio: hay que confirmarlos antes de publicar las fichas fuera del equipo.
