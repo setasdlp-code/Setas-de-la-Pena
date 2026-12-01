@@ -12,6 +12,38 @@ const { requiresAuth } = require('./auth-policy.cjs');
 // Requiere E2E_TEST_EMAIL / E2E_TEST_PASSWORD en el entorno (ver env.example).
 // No se toca auth-gate.js ni ninguna lógica de Firebase — esto solo automatiza
 // lo que un operador haría a mano en el formulario del gate.
+// Diagnóstico del login sin filtrar secretos: solo códigos de error de Firebase
+// (auth/…, appCheck/…), respuestas HTTP ≥400 de servicios de Google sin query
+// string (la API key va en la query) y el mensaje que la propia app muestra en
+// #setas-auth-err. Nunca el texto crudo de la consola: App Check en modo
+// depuración imprime ahí el token.
+const FIREBASE_CODE = /\b(?:auth|appCheck|app-check|firestore)\/[a-z0-9-]+/gi;
+function collectAuthSignals(page, signals) {
+  if (!page || typeof page.on !== 'function') return;
+  const codes = (text) => { for (const c of String(text || '').match(FIREBASE_CODE) || []) signals.add(c); };
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') codes(m.text()); });
+  page.on('pageerror', (e) => codes(e && e.message));
+  page.on('response', (res) => {
+    try {
+      const u = new URL(res.url());
+      if (res.status() >= 400 && /(^|\.)(googleapis\.com|firebaseapp\.com|google\.com)$/.test(u.hostname)) {
+        signals.add(`${res.status()} ${u.hostname}${u.pathname}`.slice(0, 160));
+      }
+    } catch {}
+  });
+}
+async function describeAuthFailure(page, signals) {
+  let shown = '';
+  try {
+    const loc = page && page.locator('#setas-auth-err');
+    if (loc && typeof loc.textContent === 'function') shown = ((await loc.textContent({ timeout: 1000 })) || '').trim().slice(0, 200);
+  } catch {}
+  const parts = [];
+  if (shown) parts.push(`mensaje del acceso: "${shown}"`);
+  if (signals.size) parts.push(`señales: ${[...signals].slice(0, 8).join(' | ')}`);
+  return parts.length ? ` Diagnóstico — ${parts.join('; ')}.` : '';
+}
+
 module.exports = async (config) => {
   delete process.env.E2E_AUTH_UNAVAILABLE;
   const email = process.env.E2E_TEST_EMAIL;
@@ -42,10 +74,21 @@ module.exports = async (config) => {
     return;
   }
   let browser;
+  let page;
+  const signals = new Set();
   let stage = 'abrir navegador';
   try {
     browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
-    const page = await browser.newPage();
+    page = await browser.newPage();
+    collectAuthSignals(page, signals);
+    // Token de depuración de App Check registrado en Firebase para CI. Va a
+    // localStorage antes de cargar la app; storageState lo guarda y así llega a
+    // todos los specs. Sin él, el SDK genera un token nuevo no registrado y el
+    // login puede quedar colgado si App Check está exigido.
+    const appCheckDebugToken = process.env.E2E_APPCHECK_DEBUG_TOKEN;
+    if (appCheckDebugToken) {
+      await page.addInitScript(([key, token]) => { try { localStorage.setItem(key, token); } catch {} }, ['sdp_appcheck_debug_token', appCheckDebugToken]);
+    }
 
     stage = 'cargar acceso';
     await page.goto(`${baseURL}/Setas%20OS%20v5.dc.html`);
@@ -68,7 +111,8 @@ module.exports = async (config) => {
     // El error de Playwright puede incluir el contenido de campos de login.
     // Only the known stage and error class: raw errors may contain credentials.
     const errorType = error?.name === 'TimeoutError' ? 'TimeoutError' : 'Error';
-    throw new Error(`No se pudo completar Firebase Auth durante globalSetup: ${stage} (${errorType}). Las pruebas autenticadas no se ejecutaron; la validación ha fallado.`);
+    const diagnosis = await describeAuthFailure(page, signals);
+    throw new Error(`No se pudo completar Firebase Auth durante globalSetup: ${stage} (${errorType}).${diagnosis} Las pruebas autenticadas no se ejecutaron; la validación ha fallado.`);
   } finally {
     if (browser) await browser.close();
   }
