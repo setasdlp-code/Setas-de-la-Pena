@@ -1262,7 +1262,7 @@ documents:
     canonical: true
     topics: [open-questions, batch-1-blockers]
     keywords: [SH01, bloqueante, autoclave sin comisionar, spawn sin proveedor, AB20, nogal cafetero]
-    related_documents: ["literature-database", "literature-audit-2026-07-23", "lentinula-edodes", "current-operations", "colombia-mushroom-market-synthesis-2026-11-03", "factibilidad-shiitake-tenjo-evaluacion-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-2026-11-04"]
+    related_documents: ["literature-database", "literature-audit-2026-07-23", "lentinula-edodes", "current-operations", "colombia-mushroom-market-synthesis-2026-11-03", "factibilidad-shiitake-tenjo-evaluacion-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", investigacion-consultiva-dr08-dr16-2026-12-01]
     depends_on: []
     implemented_by: []
     supersedes: null
@@ -2750,3 +2750,18 @@ documents:
     supersedes: null
     confidence: high
     status: active
+
+  - id: investigacion-consultiva-dr08-dr16-2026-12-01
+    title: "Validación de proceso y fisiología de bloques en Tenjo — DR-08 a DR-16"
+    path: 09_research/investigacion_consultiva_dr08_dr16_2026-12-01.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [sterilization, contamination, water-physiology, photobiology, energy, ventilation, substrates, food-safety]
+    keywords: ["1941X", "DR-08", "DR-09", "DR-10", "DR-11", "DR-12", "DR-13", "DR-14", "DR-16", "Tenjo"]
+    related_documents: [commissioning-validation-research, unresolved-questions, auditoria-kb-y-vacios-2026-11-28, tendencias-cultivo-shiitake-2026-11-08, microclima-operacion-remota-2026-11-04, genetica-sustratos-shiitake-2026-11-04, calidad-poscosecha-economia-shiitake-2026-11-04, retamo-espinoso-shiitake-2026-10-31, operational-commissioning, lote1-shiitake-especificacion-ambiental, piloto-shiitake-incubacion-protocolo]
+    depends_on: []
+    implemented_by: []
+    supersedes: null
+    confidence: medium
+    status: draft
