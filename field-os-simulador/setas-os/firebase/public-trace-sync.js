@@ -58,8 +58,13 @@ export async function publicarLote(lote, { cosechas = [], bolsas = [] } = {}) {
     ? window.SetasPublicTraceDTO
     : null;
 
+  // Dueño del documento (DEC-030): firestore.rules rechaza la escritura si
+  // la ficha ya pertenece a otro lote con el mismo código.
+  const ownerKey = dtoBuilder ? await dtoBuilder.computeOwnerKey(lote.id) : null;
+  const owner = ownerKey ? { ownerKey } : {};
+
   const publicDoc = dtoBuilder
-    ? dtoBuilder.buildPublicTraceDocument(lote, cosechas, bolsas)
+    ? dtoBuilder.buildPublicTraceDocument(lote, cosechas, bolsas, { ownerKey })
     : { ...sanearLote(lote), schemaVersion: 2 };
 
   try {
@@ -75,7 +80,7 @@ export async function publicarLote(lote, { cosechas = [], bolsas = [] } = {}) {
         if (cosecha && cosecha.id) {
           await setDoc(
             doc(db, "public_lotes", lote.codigo, "cosechas", String(cosecha.id)),
-            { ...sanearCosecha(cosecha), syncedAt: serverTimestamp() },
+            { ...sanearCosecha(cosecha), ...owner, syncedAt: serverTimestamp() },
             { merge: true },
           );
         }
@@ -116,10 +121,19 @@ export async function publicarCosecha(loteCodigo, cosecha) {
   if (!loteCodigo || !cosecha?.id) {
     return { ok: false, reason: 'missing_params' };
   }
+  // Mismo criterio que publicarLote: la cosecha de un lote con código
+  // duplicado no entra en la ficha del otro lote, y lleva el ownerKey de su
+  // lote para que firestore.rules lo compare con el del documento padre.
+  const guard = (typeof window !== 'undefined') ? window.SetasLotCodeGuard : null;
+  if (typeof guard === 'function' && guard({ id: cosecha.loteId }) === false) {
+    return { ok: false, reason: 'duplicate_code' };
+  }
+  const dtoBuilder = (typeof window !== 'undefined' && window.SetasPublicTraceDTO) ? window.SetasPublicTraceDTO : null;
+  const ownerKey = dtoBuilder ? await dtoBuilder.computeOwnerKey(cosecha.loteId) : null;
   try {
     await setDoc(
       doc(db, "public_lotes", loteCodigo, "cosechas", String(cosecha.id)),
-      { ...sanearCosecha(cosecha), syncedAt: serverTimestamp() },
+      { ...sanearCosecha(cosecha), ...(ownerKey ? { ownerKey } : {}), syncedAt: serverTimestamp() },
       { merge: true },
     );
     return { ok: true, cosechaId: cosecha.id };
