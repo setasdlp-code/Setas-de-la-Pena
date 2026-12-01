@@ -27,3 +27,8 @@ Entrega del paquete: 60 comprobaciones sin errores; diff --check correcto. Paque
 ## Cambio del 30 nov 2026 · melena de león
 
 En la tarjeta principal de «Del mundo micelar», la ilustración generada con IA se sustituye por un grabado histórico en el que los pompones de la *yuigesa* se ven en primer plano: Tsukioka Yoshitoshi, *Ichikawa Danjūrō IX como Musashibō Benkei en «Kanjinchō»* (1890), tríptico ōban, Art Institute of Chicago, n.º 1984.569, Frederick W. Gookin Collection. El museo lo marca como dominio público y publica la imagen con CC0 (API `api.artic.edu/api/v1/artworks/102620`, consultada el 30 nov 2026). Copia en `assets/species-stories/melena-de-leon-benkei-yoshitoshi.webp`: detalle de 1180 × 780 recortado de la imagen IIIF del museo a 1686 px de ancho. Se descartó antes *Kani Yamabushi* de Tsukioka Kōgyo (1898, AIC 154961) porque los pompones se ven pequeños. `melena-de-leon.png` se conserva en el repositorio, sin uso en la ficha.
+
+
+## Lámina completa de melena de león (30 nov 2026)
+
+`assets/species-plates/melena-de-leon.webp` (1122 × 1402) y `melena-de-leon-600.webp` se convierten, sin retocar el dibujo, de `outputs/imagenes-alpha/melena-de-leon-alpha.png`, la lámina del proyecto ya presente en el repositorio (añadida en `03c567c`). Es la misma lámina de la que salen los recortes de 350 px de `08_brand/ds-2026/assets/img/species/`. Su origen y licencia no figuran en el repositorio: hay que confirmarlo antes de publicar la ficha fuera del equipo.

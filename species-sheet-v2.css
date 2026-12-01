@@ -108,7 +108,7 @@
 @media print {
   .editorial-page .sheet-v2 .v2-hero { grid-template-columns:1fr;gap:16px }
   .editorial-page .sheet-v2 .v2-plate-frame { width:60%;max-height:none }
-  .editorial-page .sheet-v2 .plate-tag, .editorial-page .sheet-v2 .v2-hero-links { display:none!important }
+  .editorial-page .sheet-v2 .v2-hero-links { display:none!important }
   .editorial-page .sheet-v2 .v2-heading, .editorial-page .sheet-v2 .v2-technique, .editorial-page .sheet-v2 .micelar-cards, .editorial-page .sheet-v2 .micelar-cards>.is-main { display:block }
   .editorial-page .sheet-v2 .micelar-cards>article, .editorial-page .sheet-v2 .v2-errors, .editorial-page .sheet-v2 .v2-keep { break-inside:avoid;margin-top:12px }
   .editorial-page .sheet-v2 .micelar-cards>.is-main img { width:50% }

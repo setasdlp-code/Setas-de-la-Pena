@@ -11,4 +11,8 @@ Consulta: 30 nov 2026. Alcance: contenido nuevo de la sección «En la sartén»
 | (e) Cortarla fina hace que se pierda | `fuente-10` | «They will almost immediately begin to release moisture and shrink in size considerably.» «Cut the mushrooms into 1-inch thick “steaks”» | Reformular: «Encoge mucho al dorarse; la piccata citada parte de tajadas de unos 2,5 cm» |
 | Dejarla en remojo absorbe agua | `fuente-4` (Mushroom Council) respalda limpiar justo antes, con paño húmedo o enjuague breve, y secar; no se verificó la frase «absorbe agua» | — | Reformular sin «absorbe agua»: «Lavarla con antelación o en remojo» → limpiarla justo antes, breve y secar |
 
+| El tiempo depende del agua de cada pieza | `fuente-13` | «Be mindful that the cooking time will depend on the water content in the mushrooms as it can vary.» | Usar solo el agua; corte y sartén no figuran en la fuente |
+
+Revisión final (30 nov): las frases de (e) se dejan yuxtapuestas, sin «porque» ni «por eso las recetas», porque la fuente es una sola receta.
+
 No consultable: foragerchef.com (HTTP 403). No se usa.

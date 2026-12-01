@@ -91,6 +91,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         assert.equal(await page.locator('details:not([open])').count(), 0);
         await page.emulateMedia({ media: 'print' });
         if (redesigned.has(slug)) assert.ok(await page.locator('#cortes .plate-use').first().isVisible(), 'paper contains the plate uses');
+        if (redesigned.has(slug)) assert.equal(await page.locator('.plate-tag:visible').count(), await page.locator('.plate-key:visible').count() ? 3 : 0, 'printed legend numbers exist on the printed plate');
         else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 3, 'paper contains every plate note');
         assert.ok(await page.locator('#fuentes ol').isVisible());
         assert.equal(await page.locator('.editorial-utility').isVisible(), false);
