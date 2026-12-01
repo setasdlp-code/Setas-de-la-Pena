@@ -11,6 +11,7 @@ primary_sources:
   - facility_adaptation_literature_2026-08-03.md
   - high_altitude_microclimate_shiitake_hericium_2026-08-05.md
 related_documents:
+  - investigacion_consultiva_dr08_dr16_2026-12-01.md
   - jerky_setas_procesamiento_2026-11-05.md
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
   - literature_database.md
@@ -307,3 +308,7 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 - **ALT04:** serie de laboratorio Tier 1 (Jomura et al. 2020, roble + salvado, 25 °C, placa): 73 → 520 → 550 (día 29) → 72 mg CO₂ kg⁻¹ h⁻¹ (día 49); ≈ 1,5 W/kg seco en el pico por cálculo con RQ = 1. Prior para dimensionar el ensayo M4, no parámetro de control.
 - **ALT07:** a 2.600 m la pO₂ es ≈ 15,5 kPa (−27 %); el CO₂ medido dentro de bolsas de shiitake (3,8–6,0 %) indica que el intercambio del filtro domina sobre la altitud. Propuesta: bajar a prioridad Media y resolver con CO₂/O₂ de cabeza de bolsa en el lote 1.
 - **CQ01/CQ04:** confirmado que UNECE FFV-24 es solo *Agaricus*; existe la norma china NY/T 1061-2006 para shiitake fresco y seco (grados extra/primera/segunda; calibres S/M/L por diámetro; apertura 开伞度 en escala 0–10). Tablas numéricas pendientes de lectura del PDF oficial.
+
+## Evidencia consultiva añadida — 2026-12-01 (DR-08–DR-16)
+
+[DOC-0159 — Validación de proceso y fisiología de bloques en Tenjo](investigacion_consultiva_dr08_dr16_2026-12-01.md) reúne evidencia externa, límites de transferencia y criterios de cierre para SH03–SH05, SH07, SH09, SH11, SH16–SH17, ALT03–ALT06, AER01–AER09, AB02, AB05–AB07, AB10–AB11, AB15–AB16, AB20 y HE05–HE08. Incluye diagnóstico de contaminación, penetración térmica, fisiología hídrica, fotobiología, energía, ventilación, materiales y cadena fría. No modifica criterios operativos, prioridades aprobadas ni estado de las preguntas. La matriz §10 del informe conserva la correspondencia y los entregables de validación; no hay nuevos resultados de campo.
