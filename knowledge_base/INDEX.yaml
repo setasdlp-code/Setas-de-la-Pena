@@ -2661,80 +2661,92 @@ documents:
     confidence: medium
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: auditoria-kb-y-vacios-2026-11-28
     title: "Auditoría de la Knowledge Base e investigación de vacíos ALT04, ALT07 y CQ01 — 2026-11-28"
     path: 09_research/auditoria_kb_y_vacios_2026-11-28.md
     authority: research_library
     category: research
     canonical: false
+    topics: [knowledge-base-audit, respiration, co2, altitude, oxygen, grading-standards, shiitake]
+    keywords: ["ALT04", "ALT07", "CQ01", "CQ04", "NY/T 1061", "UNECE FFV-24", "mg CO2/kg/h"]
     related_documents: [unresolved-questions, literature-index, deep-research-synthesis-2026, microclima-operacion-remota-2026-11-04, high-altitude-microclimate-shiitake-hericium, calidad-poscosecha-economia-shiitake-2026-11-04, phenotype-dictionary-v0-1, quality-control, lentinula-edodes]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: medium
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: revision-estandares-00-project-2026-11-28
     title: "Revisión de los estándares de 00_project — 2026-11-28"
     path: 09_research/revision_estandares_00_project_2026-11-28.md
     authority: research_library
     category: research
     canonical: false
+    topics: [governance, standards-review, precedence, identifiers, cross-references]
+    keywords: ["CANON §14.1", "IDENTIFIER_STANDARD", "ARCHITECTURE_STATUS", "ROADMAP", "DOC-0152"]
     related_documents: [auditoria-kb-y-vacios-2026-11-28, architecture-status, roadmap, cross-reference-standard, editorial-guidelines, knowledge-architecture, identifier-standard, system-flow, canon, decisions]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: high
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: preparacion-revision-canon-2026-12-29
     title: "Preparación de la revisión del CANON — 2026-12-29"
     path: 09_research/preparacion_revision_canon_2026-12-29.md
     authority: research_library
     category: research
     canonical: false
+    topics: [canon-review, governance, deviations, metrics]
+    keywords: ["CANON v1.7", "§16.1", "DEC-024", "DEC-026", "FAE Compliance", "2026-12-29"]
     related_documents: [canon, decisions, revision-estandares-00-project-2026-11-28, auditoria-kb-y-vacios-2026-11-28, roadmap, knowledge-architecture, master-blueprint, current-operations]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: high
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: auditoria-dec025-controlador-69pro-2026-12-01
     title: "Auditoría de DEC-025 — Controller 69 Pro para H4 y T7"
     path: 09_research/auditoria_dec025_controlador_69pro_2026-12-01.md
     authority: research_library
     category: research
     canonical: false
+    topics: [automation, fruiting-chamber, controllers, logging, manual-fallback]
+    keywords: ["Controller 69 Pro", "CTR69P", "UIS", "H4", "T7", "DEC-025", "CANON §7", "CANON §17"]
     related_documents: [decisions, clima-iluminacion-cloudlab-844-2026-11-26, environmental-control, canon, unresolved-questions, preparacion-revision-canon-2026-12-29]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: medium
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: canon-v1-7-propuesta-2026-12-29
     title: "Propuesta de CANON v1.7 para la revisión del 2026-12-29"
     path: 09_research/canon_v1_7_propuesta_2026-12-29.md
     authority: research_library
     category: research
     canonical: false
+    topics: [canon-review, governance, precedence, metrics]
+    keywords: ["CANON v1.7", "Governance Standards Register", "REPOSITORY_MAP", "status canonical"]
     related_documents: [preparacion-revision-canon-2026-12-29, canon, decisions, repository-map]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: high
     status: draft
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: inventario-aprobaciones-2026-12-01
     title: "Inventario de aprobaciones pendientes de la KB — 2026-12-01"
     path: 09_research/inventario_aprobaciones_2026-12-01.md
     authority: research_library
     category: research
     canonical: false
+    topics: [approvals, decisions, lot-1, governance]
+    keywords: ["DEC-025", "DEC-033", "DOC-0122 v2", "retamo", "Go/No-Go 1941X"]
     related_documents: [decisions, current-operations, farm-brain, lote1-shiitake-especificacion-ambiental, auditoria-dec025-controlador-69pro-2026-12-01, canon-v1-7-propuesta-2026-12-29]
+    depends_on: []
+    implemented_by: []
     supersedes: null
     confidence: high
     status: active
