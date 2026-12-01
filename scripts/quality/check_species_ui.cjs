@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require(path.resolve(__dirname, '../../field-os-simulador/setas-os/node_modules/@playwright/test'));
 const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
 // Fichas con la estructura de la spec 2026-11-29: sin índice de la ficha y con #historia como tarjeta visible.
-const redesigned = new Set(['melena-de-leon']);
+const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
   let checked = 0;

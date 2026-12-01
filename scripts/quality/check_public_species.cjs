@@ -12,7 +12,7 @@ const out = process.env.SETAS_SPECIES_AUDIT_DIR || fs.mkdtempSync(path.join(os.t
 fs.mkdirSync(out, { recursive: true });
 const species = ['shiitake', 'melena-de-leon', 'eryngii'];
 // Fichas con la estructura de la spec 2026-11-29 (lámina de usos, cocina, mundo micelar).
-const redesigned = new Set(['melena-de-leon']);
+const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 const report = { base, layouts: [], checks: [], browserErrors: [] };
 
 (async () => {
@@ -48,9 +48,11 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          await page.locator('.plate-call[data-part="dientes"]').click();
-          assert.equal(await page.locator('#uso-dientes').evaluate(n => n.classList.contains('is-active')), true, 'callout highlights its row');
-          assert.equal(await page.locator('.plate-call[data-part="dientes"]').evaluate(n => n.classList.contains('is-active')), true);
+          const call = page.locator('.plate-call').nth(1);
+          const part = await call.getAttribute('data-part');
+          await call.click();
+          assert.equal(await page.locator(`#uso-${part}`).evaluate(n => n.classList.contains('is-active')), true, 'callout highlights its row');
+          assert.equal(await call.evaluate(n => n.classList.contains('is-active')), true);
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
           assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);
