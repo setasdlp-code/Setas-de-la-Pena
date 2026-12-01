@@ -29,6 +29,8 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [SOP] | Nuevo SOP piloto DOC-0160 (`06_operations/remojo_shiitake_sop_piloto_v1.md`), por instrucción del propietario: higiene del remojo de bloques de shiitake (calidad de agua, tanque, segregación, registro y destino del agua). Parámetros provisionales P1–P5, revisión el 2027-03-01. No fija duración ni temperatura de inducción. Enlazado desde `04_facility/fruiting.md`. |
+| [KB] | `07_business/regulatory_framework.md` actualizado con DOC-0159, por instrucción del propietario: lectura textual del art. 37 (subpartida 0709.54), exclusión de IVA, exención de tabla nutricional, BPA ICA voluntaria, autoridades de inscripción, agua, vertimientos y sustrato agotado. Todo marcado sin concepto oficial. |
 | [KB] | Investigación consultiva DOC-0159 (`09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md`) sobre plagas y enfermedades del shiitake en bolsa, sustrato agotado, agua y ruta regulatoria de venta en fresco; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
 | [KB] | `INDEX.yaml`: curadas las seis entradas «PENDING REVIEW» de DOC-0151 a DOC-0158 (temas, palabras clave, relaciones). Los informes semanales de agosto siguen `active`: la síntesis del 2026-08-29 los consolida sin reemplazarlos. |
 | [KB] | Microensayo con retamo reducido al material del propietario (2 bolsas de 2 kg de pellets de retamo): placas; 3 bolsas de 2,0 kg de T0, T1 y T2; T3 y T4 si salen bien; *H. erinaceus* solo en placas. Bolsas con la geometría del lote 1 y el mismo ciclo térmico validado, en cargas separadas. |

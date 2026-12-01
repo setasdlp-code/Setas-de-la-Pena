@@ -2765,3 +2765,18 @@ documents:
     supersedes: null
     confidence: medium
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: remojo-shiitake-sop-piloto-v1
+    title: "SOP piloto — higiene del remojo de bloques de shiitake v1"
+    path: 06_operations/remojo_shiitake_sop_piloto_v1.md
+    authority: sops_and_workflows
+    category: operations
+    canonical: true
+    topics: [shiitake, induction, soaking, water-quality, hygiene, trichoderma, wastewater, pilot-parameters]
+    keywords: ["SOP remojo", "inmersión", "agua potable", "Res. 2115", "P1–P5", "piloto"]
+    related_documents: [lentinula-edodes, fruiting, cleaning, batch-tracking, quality-control, regulatory-framework, investigacion-vacios-plagas-sustrato-agua-regulacion-2026-12-01, unresolved-questions]
+    supersedes: null
+    confidence: experimental
+    status: active
