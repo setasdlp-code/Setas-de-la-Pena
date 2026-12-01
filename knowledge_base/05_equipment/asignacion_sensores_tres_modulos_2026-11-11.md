@@ -3,10 +3,10 @@ title: Asignación provisional de sensores — Incubadora, CLOUDLAB 844 y Martha
 document_id: DOC-SENSORES-2026-11-11
 category: equipment
 load_priority: selective
-last_reviewed: 2026-11-16
+last_reviewed: 2026-12-01
 confidence: medium
-status: draft
-status_note: "design_not_commissioned"
+status: active
+status_note: "aprobada como plan 2026-12-01; design_not_commissioned"
 related_documents:
   - ../metadata/equipment.yaml
   - ../DECISIONS.md
@@ -18,7 +18,7 @@ related_documents:
 
 # Asignación provisional de sensores — tres módulos
 
-**Fecha:** 2026-11-11. **Estado:** propuesta documental, sin instalación ni prueba funcional. La declaración y fotografías del propietario tienen prioridad para conteos reportados recientes, pero no demuestran funcionamiento, calibración o procedencia de cada unidad. No modificar firmware productivo, decisiones CANON/DEC-002 ni umbrales de cultivo sin validación.
+**Fecha:** 2026-11-11. **Estado:** asignación aprobada por el propietario el 2026-12-01 como plan; sin instalación ni prueba funcional, que siguen pendientes. La declaración y fotografías del propietario tienen prioridad para conteos reportados recientes, pero no demuestran funcionamiento, calibración o procedencia de cada unidad. No modificar firmware productivo, decisiones CANON/DEC-002 ni umbrales de cultivo sin validación.
 
 ## Desambiguación de equipos
 

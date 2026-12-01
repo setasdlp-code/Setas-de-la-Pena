@@ -3,8 +3,8 @@ title: "Shiitake — Receta de microlote con pellets de madera dura v1"
 document_id: DOC-0127
 category: substrates
 load_priority: selective
-status: draft
-last_reviewed: 2026-11-08
+status: active
+last_reviewed: 2026-12-01
 confidence: experimental
 primary_sources:
   - "Monte Jongas, Sustrato de shiitake con pellets de madera dura, octubre de 2026 (manual recibido, 13 páginas)"
@@ -19,6 +19,8 @@ related_documents:
 ---
 
 # Identidad, origen y estado
+
+> **Aprobada el 2026-12-01 como formulación del lote 1 (DEC-033):** misma composición, aplicada a 30 bloques de 2,0 kg de sustrato antes de inocular con 10 % de spawn. Las cantidades de esta hoja corresponden a las 4 bolsas de 2,5 kg; para el lote 1 se recalculan con los mismos porcentajes. Sigue sin validar en Tenjo: pH, humedad real, origen de la madera y ciclo térmico se verifican antes de inocular.
 
 **Receta candidata de trabajo para el primer microlote de siembra de shiitake en Setas de la Peña; v1 / 2026-10-28.** Adaptación operativa de la guía **Monte Jongas** recibida por el proyecto, con su autoría preservada. La transcripción fiel de la fuente y la auditoría están vinculadas arriba.
 

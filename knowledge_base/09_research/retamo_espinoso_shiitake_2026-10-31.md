@@ -3,7 +3,7 @@ title: "Retamo espinoso (Ulex europaeus) como sustrato para shiitake y melena de
 document_id: DOC-0129
 category: research
 load_priority: selective
-last_reviewed: 2026-11-06
+last_reviewed: 2026-12-01
 confidence: low
 status: draft
 primary_sources:
@@ -149,7 +149,35 @@ Lectura:
   - **En conflicto:** una fuente de la UPTC dice que la Res. 684 de 2018 sugiere la incineración. Los lineamientos de la SDA listan además compostaje y dejar en sitio. Sin resolver.
   - **Precaución:** hasta tener el visto bueno de la CAR, tratar el sustrato agotado con retamo como material de retamo y no sacarlo del predio.
 
-# 5. Microensayo exploratorio (propuesta, sin aprobar)
+# 5. Microensayo exploratorio (aprobado el 2026-12-01)
+
+**Aprobado por el propietario el 2026-12-01**, incluidos los ajustes del 2026-11-06. Es un tamizaje exploratorio separado del lote 1 (DEC-033): no comparte bloques, cargas de autoclave ni incubadora con el piloto, y no lo retrasa.
+
+**Material (2026-12-01):** el propietario usará solo el retamo que ya tiene: **2 bolsas de 2 kg** (4 kg tal como se recibieron), que se toman como los pellets comerciales de retamo registrados en §7 (LINUXPBX); confirmar en la etiqueta. No se pide chip a CERESA ni a la CAR. El diseño de abajo sustituye al de 8–10 bolsas por tratamiento.
+
+**Condiciones previas:**
+- **Identidad del material:** anotar vendedor, publicación o factura, lote y fecha de las dos bolsas, y fotografiar la etiqueta. Pedir al fabricante la composición (tejidos, semillas, aglomerante). Medir N, C y humedad de una muestra del sobrante antes de mezclar.
+- **Sustrato agotado:** se trata como material de retamo y no sale del predio hasta tener el visto bueno de la CAR (requisitos sin confirmar, §4 y vacío 4).
+- **Registro:** registrar el ensayo en `experiment-model` antes de empezar.
+- **Bolsas:** de 2,0 kg de sustrato antes de inocular, la misma geometría del lote 1 (DEC-033), así que usan el mismo `thermal_cycle_id` validado para bloques de 2,0 kg, en cargas propias y separadas de las del piloto. Mientras falten los registros del 1941X (`CURRENT_OPERATIONS.md`, 2026-12-01), solo puede hacerse la etapa A.
+- **Cepa y spawn:** la de shiitake del lote 1 (Fungiilab, no identificada, DEC-019), con la misma dosis (10 % del sustrato húmedo, 200 g por bolsa).
+
+**Diseño reducido (aprobado el 2026-12-01)**
+
+Base de cálculo: bolsa de 2,0 kg al 60 % de humedad = 0,80 kg de materia seca. Se supone 6,8 % de humedad del pellet (dato británico de §7, sin medir en este lote); se corrige con la humedad medida.
+
+| Etapa | Qué | Retamo tal cual (aprox.) |
+|---|---|---:|
+| A | Placas: shiitake y *H. erinaceus* en agar con decocción de retamo al 0, 1, 5 y 10 % p/v; crecimiento radial a los 3, 7 y 10 días | 0,05 kg |
+| B | 3 bolsas de cada uno: T0 (0 % retamo, pellets de madera dura como el lote 1), T1 (15 %), T2 (30 %) | 1,16 kg |
+| C | Solo si T1 y T2 colonizan sin contaminación atribuible al retamo: 3 bolsas de T3 (30 %, salvado 10–12 %) y 3 de T4 (50 %) | 2,06 kg |
+| | Total previsto / disponible | 3,27 / 4,0 kg |
+
+- Composición de cada tratamiento: la tabla del paso 1, con Ca(OH)₂ 1 % sobre base seca como el lote 1 en lugar de CaCO₃, para que T0 sea comparable con el piloto.
+- *H. erinaceus* queda en placas: con 4 kg no hay material para bolsas de una segunda especie.
+- El testigo positivo de orellana se omite.
+- Con 3 bolsas por tratamiento es un tamizaje: detecta inhibición grave o contaminación evidente, no diferencias de rendimiento. Para eso haría falta más material.
+- Medir por bolsa lo del paso 2.
 
 Separado del piloto y del microlote DOC-0127. Requiere registro en `experiment-model` antes de ejecutarse.
 
@@ -175,7 +203,7 @@ Separado del piloto y del microlote DOC-0127. Requiere registro en `experiment-m
    - Rendimiento y BE con la materia seca como denominador.
 3. **Lectura:** con 8–10 bolsas por tratamiento es un tamizaje exploratorio, no una prueba comparativa.
 
-**Ajustes propuestos (2026-11-06), sin aprobar:**
+**Ajustes (2026-11-06), aprobados el 2026-12-01 junto con el microensayo:**
 - **Origen:** pedir chip **leñoso** a CERESA o a la CAR, con constancia de origen, en lugar de cortar plantas. El N y el C se miden sobre ese lote.
 - **Molienda:** moler fino y tamizar, como hizo la tesis, que tuvo que pulverizar por las espinas.
 - **Paso 0:** la placa con decocción de retamo se hace con la cepa de shiitake **y** con la de *H. erinaceus*.
