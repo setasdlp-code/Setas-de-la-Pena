@@ -2750,3 +2750,18 @@ documents:
     supersedes: null
     confidence: high
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: investigacion-vacios-plagas-sustrato-agua-regulacion-2026-12-01
+    title: "Investigación de vacíos: plagas, sustrato agotado, agua y regulación de venta en fresco — 2026-12-01"
+    path: 09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [pests, diseases, trichoderma, spent-substrate, water-quality, humidification, wastewater, regulation, fresh-sales, shiitake]
+    keywords: ["S05", "S06", "PD06", "W01", "W04", "R01", "R03", "AB16", "Lycoriella", "Res. 2674", "Res. 2115", "Res. ICA 150"]
+    related_documents: [unresolved-questions, literature-index, auditoria-kb-y-vacios-2026-11-28, instalacion-bioseguridad-2026-11-04, tendencias-cultivo-shiitake-2026-11-08, retamo-espinoso-shiitake-2026-10-31, regulatory-framework, quality-control, lentinula-edodes]
+    supersedes: null
+    confidence: medium
+    status: draft

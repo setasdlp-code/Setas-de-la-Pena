@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | Investigación consultiva DOC-0159 (`09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md`) sobre plagas y enfermedades del shiitake en bolsa, sustrato agotado, agua y ruta regulatoria de venta en fresco; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
 | [KB] | `INDEX.yaml`: curadas las seis entradas «PENDING REVIEW» de DOC-0151 a DOC-0158 (temas, palabras clave, relaciones). Los informes semanales de agosto siguen `active`: la síntesis del 2026-08-29 los consolida sin reemplazarlos. |
 | [KB] | Microensayo con retamo reducido al material del propietario (2 bolsas de 2 kg de pellets de retamo): placas; 3 bolsas de 2,0 kg de T0, T1 y T2; T3 y T4 si salen bien; *H. erinaceus* solo en placas. Bolsas con la geometría del lote 1 y el mismo ciclo térmico validado, en cargas separadas. |
 | [KB] | Microensayo con retamo espinoso (DOC-0129 §5 y ajustes del 2026-11-06) aprobado por el propietario. Condiciones: chip leñoso de origen legal (CERESA o CAR), sustrato agotado retenido en el predio, registro en `experiment-model`; bolsas solo con ciclo del 1941X validado. Separado del lote 1. |

@@ -277,3 +277,7 @@ Ver `09_research/tendencias_cultivo_shiitake_2026-11-08.md` (DOC-0144): diez hal
 ## Auditoría de la KB e investigación de vacíos, 2026-11-28
 
 Ver `09_research/auditoria_kb_y_vacios_2026-11-28.md` (DOC-0151). Parte A: auditoría estructural (enlaces, frontmatter, vigencia y redacción) con correcciones editoriales aplicadas. Parte B: ALT04 (respiración de sustrato de *L. edodes*), ALT07 (pO₂ a 2.600 m) y normas de grado de shiitake (CQ01/CQ04). Fuentes S1–S10, identificadores locales: dos artículos Tier 1 leídos completos (PLOS ONE 2020; Mycobiology 2012), uno poscosecha 2026, normas UNECE FFV-24 y NY/T 1061-2006 (esta por OCR parcial) y fuentes unverified marcadas. No promueve parámetros a SOP.
+
+## Investigación de vacíos: plagas, sustrato agotado, agua y venta en fresco, 2026-12-01
+
+Ver `09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md` (DOC-0159). Cubre S05/S06 (plagas y enfermedades del shiitake en bolsa), PD06 y el sustrato retenido de SH11, W01/W04/R02 (agua, humidificadores, remojo, concesión y vertimientos) y R01/R03/AB16 (ruta regulatoria de venta en fresco). Fuentes F01–F43, identificadores locales: artículos Tier 1 de China, Corea y Japón (varios solo por resumen), guías Tier 2 (MGAP USDA/AMI, Penn State, Cenicafé, MSU, CDC, OSHA, EPA) y normas colombianas leídas en su texto publicado. Hosts inaccesibles: parte de PMC/NCBI, Función Pública, Secretaría de Salud de Cundinamarca y el tablero de registro del ICA. No promueve parámetros a SOP.
