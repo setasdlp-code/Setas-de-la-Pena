@@ -10,9 +10,21 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from "../vendor/firebase/firebase-auth.js";
-import { firebaseConfig } from "./firebase-config.js";
+import * as firebaseAppCheck from "../vendor/firebase/firebase-app-check.js";
+import { startAppCheck } from "./app-check.js";
+import { appCheckSiteKey, firebaseConfig } from "./firebase-config.js";
 
 const app = initializeApp(firebaseConfig);
+// App Check antes de Auth: con App Check exigido en Authentication, un login
+// sin token recibe 401 en accounts:signInWithPassword. Antes se iniciaba en
+// firebase-init.js, que solo carga después de confirmar la sesión, así que el
+// propio login nunca llevaba token.
+startAppCheck(app, firebaseAppCheck, {
+  siteKey: appCheckSiteKey,
+  hostname: location.hostname,
+  globalObj: self,
+  storage: (() => { try { return localStorage; } catch { return null; } })(),
+});
 const auth = getAuth(app);
 
 window.SetasFirebase = {

@@ -197,3 +197,23 @@ test('Fase 2: buildPublicTraceDocument rechaza lotes sin código', () => {
   assert.throws(() => dto.buildPublicTraceDocument({}), /sin código de lote/);
   assert.throws(() => dto.buildPublicTraceDocument({ codigo: '' }), /sin código de lote/);
 });
+
+// ── ownerKey (DEC-030): dueño de public_lotes/{codigo} ─────────────────────
+test('computeOwnerKey: 32 hex, determinista, distinto por lote, sin revelar el id', async () => {
+  const a = await dto.computeOwnerKey('BIT_1765832400000');
+  assert.match(a, /^[0-9a-f]{32}$/);
+  assert.equal(await dto.computeOwnerKey('BIT_1765832400000'), a);
+  assert.notEqual(await dto.computeOwnerKey('BIT_1765832400001'), a);
+  assert.ok(!a.includes('1765832400000'));
+  assert.equal(await dto.computeOwnerKey(''), null);
+  assert.equal(await dto.computeOwnerKey(undefined), null);
+});
+
+test('buildPublicTraceDocument incluye ownerKey solo si es válido', async () => {
+  const lote = { id: 'BIT_1', codigo: 'SDP-261215-SHI-R01', especie: 'Shiitake' };
+  const ownerKey = await dto.computeOwnerKey(lote.id);
+  assert.equal(dto.buildPublicTraceDocument(lote, [], [], { ownerKey }).ownerKey, ownerKey);
+  assert.ok(!('ownerKey' in dto.buildPublicTraceDocument(lote, [], [])));
+  assert.ok(!('ownerKey' in dto.buildPublicTraceDocument(lote, [], [], { ownerKey: 'BIT_1' })));
+  assert.ok(!('ownerKey' in dto.buildPublicTraceDocument(lote, [], [], [])));
+});

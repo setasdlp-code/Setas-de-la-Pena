@@ -7540,3 +7540,8 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 /* Acciones rápidas de Hoy y botones primarios con esquinas del sistema */
 .sim-root .home-quick-actions-strip .home-quick-action{border-color:var(--fm-line);border-radius:var(--os-radius);font-family:var(--font-sans)}
 .sim-root .inv-btn.inv-btn-pri,.sim-root .btn.pri{border-radius:var(--os-radius-ctl)}
+
+/* Paneles de puesta en marcha plegables (autoclave, mapa térmico). */
+.commissioning-actions{display:flex;flex-wrap:wrap;gap:var(--space-1);align-items:center}
+.commissioning-toggle[aria-expanded="true"]{background:var(--paper-100)}
+.commissioning-status{font:var(--t-small);color:var(--text-secondary);margin:var(--space-1) 0 0}

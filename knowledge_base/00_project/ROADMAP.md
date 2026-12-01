@@ -2,12 +2,12 @@
 title: Roadmap
 document_id: ROADMAP-001
 category: project
-version: 1.0
+version: 1.2
 status: canonical
 authority: governance
 load_priority: on_request
 owner: Setas de la Peña
-last_reviewed: 2026-07-09
+last_reviewed: 2026-11-30
 ---
 
 # Roadmap
@@ -29,7 +29,7 @@ As of Phase 2 (2026-07-09), the repository's governing structure is:
 - A decision log (`DECISIONS.md`, DEC-001 through DEC-010) that is the authoritative record of *why* the architecture is shaped the way it is, not just *what* it currently looks like.
 - The beginning of an AI-native retrieval layer: `SYSTEM_MAP.md` (architectural synthesis), `/README.md` (human orientation), `INDEX.yaml` (machine-readable catalog, schema-stage), and a retrieval-strategy extension to `AI_AGENT_PROTOCOL.md` — collectively, Phase 2.
 
-This baseline is the product of two prior phases, described below.
+This baseline is the product of two prior phases, described below. The governance phase of November 2026 (see Completed Milestones) completed the retrieval layer and revised governance without changing the two-axis model; `DECISIONS.md` now runs through DEC-032.
 
 ---
 
@@ -39,7 +39,9 @@ This baseline is the product of two prior phases, described below.
 |---|---|---|
 | **Phase 0 — Initial Knowledge Base** | 2026-06-29 | Full knowledge base created: CANON, `README_MCP.md`, `FARM_BRAIN.md`, all domain folders (`01_species/` through `09_research/`), metadata YAMLs, bibliography. ~50 documents. |
 | **Phase 1 — Governance Reconciliation** | 2026-07-08 – 2026-07-09 | Resolved a two-architecture split (real filesystem vs. an idealized, never-instantiated one), completed a deferred source-registry cleanup (DEC-007), and replaced three independently-drifting precedence statements with the single two-axis model in CANON §14 (DEC-009). Merged as PR #1. |
-| **Phase 2 — AI-Native Retrieval Layer** | 2026-07-09 (in progress) | Adds a machine-readable document catalog schema, a cross-reference standard, a single-page architectural synthesis, a human orientation entry point, and an AI retrieval-strategy extension — authorized under `ARCHITECTURE_STATUS.md` Architectural Change Criterion #3 (DEC-010). |
+| **Phase 2 — AI-Native Retrieval Layer** | 2026-07-09 | Adds a machine-readable document catalog schema, a cross-reference standard, a single-page architectural synthesis, a human orientation entry point, and an AI retrieval-strategy extension — authorized under `ARCHITECTURE_STATUS.md` Architectural Change Criterion #3 (DEC-010). |
+| **Catalog population** | 2026-07 – 2026-11-19 | `INDEX.yaml` populated (164 entries at 2026-11-19) and made a hybrid artifact: `scripts/generate_index.py` syncs frontmatter-derived fields in place, judgment fields are curated, and CI runs `--check` (DEC-011, revised by DEC-027). |
+| **Governance revision** | 2026-11-13 – 2026-11-28 | CANON v1.4 adds documented deviation (DEC-024); agent rules consolidated in the two `AGENTS.md` files, with a fast path for verifiable corrections and pilot parameters (DEC-026); CANON v1.5 leaves the biological thresholds of §13 pending and removes `README_MCP.md`'s own precedence (DEC-028); equipment IDs migrated once to `ENV-`/`SNS-`/`EQ-####` (DEC-029); lot-code format fixed with a registered exception (DEC-030); CANON v1.6 adds the two `AGENTS.md` files to §14.1 (DEC-031); System 2 declared to be Setas OS and legacy identifiers registered (DEC-032). |
 
 ---
 
@@ -49,7 +51,7 @@ This baseline is the product of two prior phases, described below.
 
 - **Architecture:** moved from *internally inconsistent* (two competing folder models) to *reconciled* during Phase 1. Moving from *reconciled* to *machine-readable* during Phase 2.
 - **Governance:** moved from *three divergent precedence statements* to *one canonical model with three referencing pointers* during Phase 1 (DEC-009). Stable since; no further change anticipated in Phase 2.
-- **AI retrieval capability:** moved from *none* (Markdown-only, human-authored-and-read) to *schema-defined but unpopulated* during Phase 2. Full population is explicitly future work (see below) — a schema is not a capability until it is populated and used.
+- **AI retrieval capability:** moved from *none* (Markdown-only, human-authored-and-read) to *schema-defined but unpopulated* during Phase 2, then to *populated and verified in CI* (DEC-027). Whether agents use it before a full-repository search is still unmeasured (see Success Criteria).
 - **Operational knowledge:** unchanged by Phase 1 or Phase 2 — still growing through cultivation activity, as it always has, and correctly out of scope for architectural work.
 
 ---
@@ -58,10 +60,7 @@ This baseline is the product of two prior phases, described below.
 
 These are candidates, not commitments. Each would require its own decision record under CANON §16 before implementation, the same way Phase 2 required DEC-010.
 
-- **Full `INDEX.yaml` population** — every canonical document represented as a catalog entry, not just the schema and representative examples Phase 2 delivers. The largest single undertaking on this list, and the one that makes the retrieval layer actually load-bearing rather than illustrative.
-- **`operations/` (System 2) instantiation** — the primary-evidence tree `KNOWLEDGE_ARCHITECTURE.md` describes as planned. Deferred, by prior decision (DEC-008's note on System 2), until the first production batch exists to generate evidence for it.
-- **`README_MCP.md` reconciliation** — it still contains an informal, untouched precedence-like statement ("orden de autoridad") from before CANON §14's two-axis model existed. Not a broken link, not a blocking contradiction, but a loose thread the Phase 1 review flagged and Phase 2 did not touch, since it was outside both phases' authorized scope.
-- **Identifier convention reconciliation** — `DECISIONS.md` entries use a 3-digit `DEC-NNN` format in practice; `IDENTIFIER_STANDARD.md` specifies 4-digit, zero-padded identifiers. Batch lot IDs (`2026-07-DJ-001`) encode date and species directly, which `IDENTIFIER_STANDARD.md` §11.4 explicitly prohibits for registered prefixes. Both are long-standing, pre-Phase-1 inconsistencies, deliberately left untouched by every phase so far under the explicit constraint "do not change identifier conventions."
+- **Identifier convention reconciliation** — `DECISIONS.md` entries use a 3-digit `DEC-NNN` format in practice; `IDENTIFIER_STANDARD.md` specifies 4-digit, zero-padded identifiers. The lot-code part is resolved: DEC-030 adopts the Setas OS format `SDP-AAMMDD-ESP-Rnn` as a registered exception (`IDENTIFIER_STANDARD.md` §11.8). The `DEC-NNN` width and the legacy `document_id` prefixes are registered as well (DEC-032).
 - **Governance-layer consolidation** — `KNOWLEDGE_ARCHITECTURE.md`, `SYSTEM_FLOW.md`, and `ARCHITECTURE_STATUS.md` still overlap substantially in how they each describe the knowledge-maturity lifecycle. Flagged in the original Phase 1 audit as future work, not touched since, and not touched by Phase 2 either — `SYSTEM_MAP.md` addresses the *symptom* (a reader needing one page instead of three) without addressing the underlying redundancy.
 - **CANON §14.1 tier-membership decoupling** — the Normative Authority list currently hardcodes which files belong to each tier directly inside CANON. At larger scale, adding a single new governance document would require editing CANON just to register it — a churn source CANON's own revision policy (§21) says should not exist. A future decision could move tier *membership* into `REPOSITORY_MAP.md` while keeping the tier *rule* in CANON §14 — mirroring how `IDENTIFIER_STANDARD.md` separates its rule from its prefix registry.
 
@@ -77,7 +76,7 @@ A mature version of this repository — at the scale of 1,500 documents, 20,000 
 - Every cross-reference resolves, because the Cross-reference Standard (`CROSS_REFERENCE_STANDARD.md`) is followed at write-time, not audited at read-time.
 - CANON changes rarely, because tier membership and other enumerable detail live in documents designed to change more often than CANON itself.
 - Decision and change history scale past a single flat file, without losing the traceability that makes `DECISIONS.md` valuable today.
-- The Operations/System 2 evidence tree exists and feeds the Knowledge Flow with real production data, closing the loop `SYSTEM_FLOW.md` §6 already describes conceptually.
+- The System 2 evidence held in Setas OS (DEC-032) feeds the Knowledge Flow with real production data, closing the loop `SYSTEM_FLOW.md` §6 already describes conceptually.
 
 None of this is being built speculatively ahead of need. Each item above is listed because a specific, named limitation already exists today — not because it might be useful eventually.
 
@@ -87,14 +86,17 @@ None of this is being built speculatively ahead of need. Each item above is list
 
 | Item | Origin | Status |
 |---|---|---|
-| `README_MCP.md`'s informal precedence language, unreconciled with CANON §14 | Pre-Phase-1 | Open — flagged, not fixed, out of scope for Phases 1–2 |
-| CANON §14.1 hardcoded tier-membership lists (future churn risk) | Phase 1 design | Open — acceptable at current scale, named as a scaling risk |
+| `README_MCP.md`'s informal precedence language, unreconciled with CANON §14 | Pre-Phase-1 | Closed — `README_MCP.md` no longer defines its own precedence (DEC-028) |
+| CANON §14.1 hardcoded tier-membership lists (future churn risk) | Phase 1 design | Open — the risk materialized: DEC-031 edited CANON only to register the two `AGENTS.md` files. To evaluate at the CANON review of 2026-12-29 |
 | Flat, append-only `DECISIONS.md` / `CHANGELOG.md` (merge-conflict and readability risk at scale) | Phase 0 design | Open — acceptable at current scale |
 | `KNOWLEDGE_ARCHITECTURE.md` / `SYSTEM_FLOW.md` / `ARCHITECTURE_STATUS.md` content overlap | Phase 0 design | Open — `SYSTEM_MAP.md` mitigates the symptom, not the cause |
-| `operations/` (System 2) not yet instantiated | Phase 0 design, confirmed in Phase 1 (DEC-008) | Open by design — correctly deferred to first production batch |
-| `DEC-NNN` 3-digit format vs. `IDENTIFIER_STANDARD.md`'s 4-digit specification | Phase 0 design | Open — explicitly out of scope per constraint in every phase so far |
-| Batch lot ID scheme (`YYYY-MM-SP-NNN`) encodes date/species, contrary to `IDENTIFIER_STANDARD.md` §11.4 | Phase 0 design | Open — same constraint as above |
-| `INDEX.yaml` is schema-only; not yet load-bearing for any real AI retrieval | Phase 2 design (intentional) | Open by design — full population is explicitly future work, not a defect |
+| `operations/` (System 2) not yet instantiated | Phase 0 design, confirmed in Phase 1 (DEC-008) | Closed — System 2 is Setas OS, no repository folder (DEC-032) |
+| Three precedence texts (CANON §14.1, `AGENTS.md` §6, DEC-026) disagreed on the agent rule files | DEC-026 | Closed — CANON v1.6 (DEC-031) |
+| Two path conventions in `related_documents` (document-relative and `knowledge_base/`-relative) | Phase 0 practice | Closed — document-relative is the rule (`CROSS_REFERENCE_STANDARD.md` §3, DEC-032); the generator still tolerates the old form |
+| `DEC-NNN` 3-digit format vs. `IDENTIFIER_STANDARD.md`'s 4-digit specification | Phase 0 design | Closed — registered exception (`IDENTIFIER_STANDARD.md` §11.8, DEC-032) |
+| Batch lot ID scheme encodes date/species, contrary to `IDENTIFIER_STANDARD.md` §11.4 | Phase 0 design | Closed — registered exception, DEC-030 (`IDENTIFIER_STANDARD.md` §11.8) |
+| Unregistered `document_id` prefixes (`ARCH-STATUS-001`, `GOV-001`, `TMP-001`, `RES-…` and others) and unregistered `ARK`/`OAP` | Phase 0–2 practice | Closed — registered as legacy; new documents use `DOC-####` (DEC-032) |
+| `INDEX.yaml` is schema-only; not yet load-bearing for any real AI retrieval | Phase 2 design (intentional) | Closed — populated and verified in CI (DEC-027) |
 
 ---
 

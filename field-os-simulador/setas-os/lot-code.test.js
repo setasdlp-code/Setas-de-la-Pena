@@ -1,5 +1,5 @@
 'use strict';
-// Código de lote SDP-AAMMDD-ESP-Rnn (DEC-028): fecha de Bogotá, secuencia sin
+// Código de lote SDP-AAMMDD-ESP-Rnn (DEC-030): fecha de Bogotá, secuencia sin
 // colisiones y detección de duplicados tras sincronizar.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');

@@ -3,7 +3,7 @@ title: Control Ambiental — ESP32 / ESPHome / Home Assistant
 document_id: DOC-0026
 category: equipment
 load_priority: selective
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-01
 confidence: high
 primary_sources:
   - ESPHome documentation
@@ -102,7 +102,21 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 
 ## Actuadores de Fructificación
 
-Para CLOUDLAB 844, DEC-025 propone conexión comercial UIS del H4 y el humidificador T7, con medición independiente en ESP32. La propuesta sigue pendiente de aprobación. Aplicar los bloqueos de la decisión al comisionar; las descripciones siguientes de señal y relé son alternativas de diseño pendientes de una interfaz eléctrica verificada. Véase la [auditoría de clima e iluminación](../09_research/clima_iluminacion_cloudlab_844_2026-11-26.md) para compatibilidad y pruebas.
+Para CLOUDLAB 844, DEC-025 (aprobada el 2026-12-01) conecta el H4 y el humidificador T7 a un Controller 69 Pro por UIS, con medición independiente en ESP32. El controlador no gobierna equipos con bloques dentro hasta cumplir el registro de actuaciones (M1), el respaldo manual de abajo (M2) y las pruebas de banco 1–6 de DEC-025. Las descripciones siguientes de señal y relé quedan como alternativas de diseño.
+
+### Respaldo manual del Controller 69 Pro (DEC-025, M2)
+
+Borrador para el cuidador; **pendiente de prueba en banco** (prueba 6 de DEC-025). Se usa si falla el controlador, la app o el WiFi, o si el ESP32 muestra CO₂ o HR fuera de banda sin respuesta del controlador.
+
+1. Anotar fecha, hora y síntoma en el registro del lote.
+2. Desconectar el cable UIS del H4 en el controlador. El H4 queda en su control propio; según su manual conserva el último nivel.
+3. Fijar en el control del H4 el nivel de referencia de la ficha del lote.
+4. Desconectar el cable UIS del T7. Comprobar que la pantalla y el tacto vuelven a responder y fijar el ajuste de referencia de la ficha del lote. *(La recuperación de los ajustes de a bordo se verifica en la prueba 6.)*
+5. Confirmar en la pantalla del ESP32 (Setas OS → Hoy) que CO₂ y HR vuelven a la banda en los minutos siguientes.
+6. Avisar al propietario. No reconectar el controlador hasta que el propietario lo indique.
+
+Criterio de aceptación de la prueba: cada equipo queda en el estado de referencia en menos de 10 minutos, ejecutado por el cuidador sin ayuda remota.
+
 
 ### AC Infinity CloudForge T7 — humidificación
 - Control por relé o señal digital ON/OFF cuando el lote tenga banda y ciclo aprobados.

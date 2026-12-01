@@ -186,7 +186,7 @@ function ProductionReadinessDashboard({assessment,input,rooms,onRoomChange,onAct
       <div className="readiness-card-heading"><h3>{check.label}</h3><span className="readiness-status">{labels[check.status]}</span></div><p>{check.detail}</p>
       {check.record&&<p className="readiness-record">Registro de {check.record.reviewer} · {new Date(check.record.at).toLocaleString('es-CO',{timeZone:'America/Bogota'})}</p>}
       {check.id==='spawn'&&assessment.spawnLots.length>0&&<p>Lotes de semilla asignados: {assessment.spawnLots.map(l=>l.lotId).join(', ')}</p>}
-      {check.id==='equipment'&&SetasProductionReadiness.requiresBioindicator(input)&&<button type="button" className="inv-btn inv-btn-sec" onClick={()=>{const el=document.getElementById('autoclave-qualification');if(el){el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}}}>Abrir calificación del autoclave</button>}
+      {check.id==='equipment'&&SetasProductionReadiness.requiresBioindicator(input)&&<button type="button" className="inv-btn inv-btn-sec" onClick={()=>{window.dispatchEvent(new CustomEvent('setas-open-panel',{detail:'autoclave-qualification'}));const el=document.getElementById('autoclave-qualification');if(el){el.scrollIntoView({block:'start'});el.focus({preventScroll:true});}}}>Abrir calificación del autoclave</button>}
       {manual.includes(check.id)?<details><summary>Registrar evidencia de {check.label}</summary><ReadinessEvidenceForm check={check} autoclaveConfigs={Object.values(input.autoclaveReleases||{})} onSave={form=>{if(error)throw Error(error);onSave(form);setMessage(`Revisión de ${check.label} guardada para este plan.`);}}/></details>
         :<button type="button" className="inv-btn inv-btn-sec" onClick={()=>onAction(check.action)}>Revisar {check.action==='recipe'?'Formulador':check.action==='batch'?'cantidades':check.action==='inventory'?'Bodega':'Perito'}</button>}
     </article>)}</div>
@@ -5776,7 +5776,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const peritoEvaluate=useMemo(()=>createRecipeEvaluator({sKey,ings:effectiveINGS,resolveSpp:resolvePeritoSpp,stockIds,blendEB:a=>blendEBWithHistory(a,histStats),analyzeFn:analyze}),[sKey,effectiveINGS,resolvePeritoSpp,stockIds,histStats]);
   const substrateClassInfo=useMemo(()=>SetasSpeciesTargetsApi.describeSubstrateClass?SetasSpeciesTargetsApi.describeSubstrateClass({speciesId:sKey,recipe,ings:effectiveINGS,legacySpp:SPP}):null,[sKey,recipe,effectiveINGS]);
   const opt=useMemo(()=>generateOptimizer(an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate),[an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate]);
-  // Códigos de lotes borrados (DEC-028): no se reutilizan porque sus
+  // Códigos de lotes borrados (DEC-030): no se reutilizan porque sus
   // etiquetas impresas siguen en circulación. Ver sugerirCodigoLote.
   const LOT_CODES_RETIRED_KEY='sdp_bit_codigos_retirados';
   const readRetiredLotCodes=()=>{try{const v=JSON.parse(localStorage.getItem(LOT_CODES_RETIRED_KEY)||'[]');return Array.isArray(v)?v.filter(c=>typeof c==='string'):[];}catch(e){return [];}};
@@ -6325,7 +6325,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const{preview,plan,loteNum,fecha}=loteBatchConfirm;
     let consumoRegistrado=false;
     try{
-      // DEC-028: también se rechaza el código de un lote borrado (planBatch
+      // DEC-030: también se rechaza el código de un lote borrado (planBatch
       // solo ve los vivos).
       {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(loteNum,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(loteNum).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,fecha,lotesDurables));}
       const now=Date.now();
@@ -6395,7 +6395,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // ejecutar) — un solo lugar para no repetir el mapa de especie→código ni
   // dejar que una de las tres se desactualice sola.
   const SPP_CODE={p_ostreatus_gris:'OST',p_ostreatus_blanco:'OBL',p_djamor_rosa:'ROS',p_eryngii:'ERY',shiitake:'SHI',lions_mane:'MEL',reishi:'REI',enoki:'ENO',nameko:'NAM'};
-  // DEC-028: AAMMDD es la fecha de inoculación en Bogotá y Rnn es
+  // DEC-030: AAMMDD es la fecha de inoculación en Bogotá y Rnn es
   // max(Rnn de la bitácora, incluidos los códigos de lotes borrados)+1 — ver
   // suggestLotCode en bitacora-model.js. Los códigos borrados se guardan en
   // LOT_CODES_RETIRED_KEY: sus etiquetas impresas siguen en circulación y el
@@ -6425,7 +6425,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     refrescarCodigoTrasEjecutar.current=false;
     if(sKey) sugerirProdLoteNum();
   },[bitLotes]);
-  // Duplicados de código tras sincronizar (DEC-028). Dos equipos sin conexión
+  // Duplicados de código tras sincronizar (DEC-030). Dos equipos sin conexión
   // pueden calcular el mismo Rnn; al llegar el lote del otro equipo se detecta
   // aquí. Conserva el código el lote creado primero; los demás no se publican
   // (SetasLotCodeGuard en public-trace-sync.js), la ficha pública del que lo
@@ -6655,7 +6655,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const f = prodLaunchForm;
     let consumoRegistrado = false;
     try {
-      // DEC-028: también se rechaza el código de un lote borrado (planBatch
+      // DEC-030: también se rechaza el código de un lote borrado (planBatch
       // solo ve los vivos).
       {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(f.codigo,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(f.codigo).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,f.fechaInoculacion,lotesDurables));}
       const now = Date.now();
@@ -6827,7 +6827,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   const crearBitLote=(form)=>{
-    // DEC-028: el código es clave de public_lotes/{codigo}; uno repetido
+    // DEC-030: el código es clave de public_lotes/{codigo}; uno repetido
     // pisaría la ficha pública de otro lote. Se relee la bitácora durable.
     let lotesActuales=bitLotes;try{lotesActuales=SetasPrototype.read(localStorage,'sdp_bit_lotes');}catch(e){}
     const conflicto=conflictoCodigoLote(form.codigo,lotesActuales);
@@ -7031,7 +7031,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       nextQueue=syncQueueApi.enqueue(nextQueue,syncQueueApi.createOperation({type:'eliminarLoteCascade',key:'lote:'+loteId,args:[loteId,bolsaIds,cosechaIds]}));
       SetasPrototype.persist(localStorage,[['sdp_bit_lotes',nextLotes],['sdp_bit_bolsas',nextBolsas],['sdp_bit_cosechas',nextCosechas],['sdp_inv_reservas',nextReservas],['sdp_sync_queue',nextQueue]]);
     }catch(e){reportLocalWriteFailure('sdp_bit_lotes');bitQuotaWarn();return Promise.resolve(false);}
-    // DEC-028: el código del lote borrado queda retirado — sus etiquetas ya
+    // DEC-030: el código del lote borrado queda retirado — sus etiquetas ya
     // impresas no pueden pasar a resolver a un lote nuevo con el mismo código.
     if(lote?.codigo){const retirados=readRetiredLotCodes();if(!retirados.includes(lote.codigo)){try{writeLocal(LOT_CODES_RETIRED_KEY,JSON.stringify([...retirados,lote.codigo]));}catch(e){}}}
     setBitLotes(nextLotes);setBitBolsas(nextBolsas);bitBolsasEditRef.current=nextBolsas;
@@ -7047,7 +7047,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     // esto, el QR de una etiqueta ya impresa seguía resolviendo al lote
     // borrado indefinidamente. deleteDoc del lote no borra su subcolección
     // "cosechas" sola, por eso cada cosecha se borra explícitamente aquí.
-    // DEC-028: si otro lote vivo comparte el código (duplicado tras
+    // DEC-030: si otro lote vivo comparte el código (duplicado tras
     // sincronizar), la ficha pública es la suya y no se borra.
     const codigoCompartido=lote?.codigo&&nextLotes.some(l=>!l.deleted&&SetasBitacora.normalizeLotCode(l.codigo)===SetasBitacora.normalizeLotCode(lote.codigo));
     if(lote?.codigo&&!codigoCompartido&&window.SetasPublicTraceDB){
@@ -11096,7 +11096,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     <button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri">+ Nueva prueba</button>
                   </div>
                 </div>
-                {lotCodeDuplicates.length>0&&(<div role="alert" data-testid="lot-code-duplicates" style={{marginBottom:16,padding:'10px 12px',border:'1px solid var(--status-error)',borderRadius:'var(--r-md)',color:'var(--ink-900)'}}><strong>Código de lote duplicado (DEC-028).</strong> {lotCodeDuplicates.map(d=>`${d.codigo}: lo conserva el lote creado primero; ${d.duplicates.length} lote(s) más no se publican`).join(' · ')}. No imprimir etiquetas de esos lotes; avisar a Dirección.</div>)}
+                {lotCodeDuplicates.length>0&&(<div role="alert" data-testid="lot-code-duplicates" style={{marginBottom:16,padding:'10px 12px',border:'1px solid var(--status-error)',borderRadius:'var(--r-md)',color:'var(--ink-900)'}}><strong>Código de lote duplicado (DEC-030).</strong> {lotCodeDuplicates.map(d=>`${d.codigo}: lo conserva el lote creado primero; ${d.duplicates.length} lote(s) más no se publican`).join(' · ')}. No imprimir etiquetas de esos lotes; avisar a Dirección.</div>)}
                 {bitLotes.length>0&&(()=>{const allStats=bitLotes.map(lt=>({lt,s:calcLoteStats(lt.id)}));const wd=allStats.filter(x=>x.s&&x.s.totalFresco>0);const avgBE=wd.length?wd.reduce((s,x)=>s+(x.s.be||0),0)/wd.length:null;const beWorst=beWorstOf(wd.map(x=>({speciesKey:beSpeciesKeyOf(x.lt),be:x.s.be})));const ws=allStats.filter(x=>x.s);const avgCont=ws.length?ws.reduce((s,x)=>s+(x.s.contPct||0),0)/ws.length:null;const totalKg=allStats.reduce((s,x)=>s+(x.s?.totalFresco||0),0);return(<div className="inv-stat-row" style={{marginBottom:16}}><div className="inv-stat"><div className="inv-stat-val">{bitLotes.length}</div><div className="inv-stat-lbl">Lotes</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:BE_STATUS_COLOR[beWorst?.status]||'inherit'}} title={beWorst?`${BE_LIT_NOTE} Peor especie: ${beWorst.speciesKey?beWorst.speciesKey.replace('_',' ').replace(/^./,c=>c.toUpperCase()):'sin meta propia'} (${beWorst.be.toFixed(0)} %).`:undefined}>{avgBE!=null?avgBE.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">BE media</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:avgCont!=null?contamColor(avgCont):'inherit'}}>{avgCont!=null?avgCont.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">Contam. media</div></div><div className="inv-stat"><div className="inv-stat-val">{totalKg.toFixed(2)} kg</div><div className="inv-stat-lbl">Cosechado</div></div></div>);})()} 
                 {bitLotes.length===0&&(<div style={{textAlign:'center',padding:'48px 20px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-base)",border:'1px dashed var(--border-soft)',borderRadius:'var(--r-md)'}}>Sin lotes experimentales registrados.<br/><button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri" style={{marginTop:14}}>+ Crear primer lote</button></div>)}
                 {bitLotes.length>0&&bitDashView==='grid'&&(

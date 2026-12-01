@@ -25,10 +25,35 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-01
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | `INDEX.yaml`: curadas las seis entradas «PENDING REVIEW» de DOC-0151 a DOC-0158 (temas, palabras clave, relaciones). Los informes semanales de agosto siguen `active`: la síntesis del 2026-08-29 los consolida sin reemplazarlos. |
+| [KB] | Microensayo con retamo reducido al material del propietario (2 bolsas de 2 kg de pellets de retamo): placas; 3 bolsas de 2,0 kg de T0, T1 y T2; T3 y T4 si salen bien; *H. erinaceus* solo en placas. Bolsas con la geometría del lote 1 y el mismo ciclo térmico validado, en cargas separadas. |
+| [KB] | Microensayo con retamo espinoso (DOC-0129 §5 y ajustes del 2026-11-06) aprobado por el propietario. Condiciones: chip leñoso de origen legal (CERESA o CAR), sustrato agotado retenido en el predio, registro en `experiment-model`; bolsas solo con ciclo del 1941X validado. Separado del lote 1. |
+| [DECISION] | DEC-025 aprobada (Activa) con las mejoras M1–M8; enmienda provisional de DEC-006; respaldo manual del Controller 69 Pro en borrador en `environmental_control.md`, pendiente de prueba en banco. |
+| [DECISION] | DEC-033: el lote 1 es el piloto de 30 bloques de 2,0 kg con la receta DOC-0127 y 10 % de spawn. DOC-0122 v2 aprobada (aire 22 °C ± 0,5 °C, parámetro piloto hasta el 2027-03-01); DOC-0123, DOC-0127 y DOC-0128 aprobados con sus compuertas abiertas. |
+| [KB] | DOC-0158: inventario de aprobaciones. Aprobados como plan la asignación de sensores y la base de diseño de la marranera. No se aprueba lo que requiere evidencia inexistente (G1–G5 del 1941X, gate de compra de incubación, umbrales de §13). |
+| [DECISION] | DEC-025 revisada con las mejoras M1–M8 de DOC-0156: un controlador por cámara, registro de actuaciones (CSV semanal verificado o señal independiente en el ESP32), respaldo manual escrito para el cuidador, cuenta a nombre del propietario y cambios registrados, pruebas de banco con criterios de aceptación y revisión a 60 días con fecha. Nota recíproca en DEC-006. Sigue en estado propuesta. |
+| [KB] | `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md`: 0 lotes, confirmado por el propietario; comisionamiento del All American 1941X declarado completo por el propietario, con los registros de G1–G5 pendientes de incorporar. La restricción de producir bloques suplementados sigue vigente hasta adjuntarlos. |
+| [KB] | DOC-0156: auditoría de DEC-025 (Controller 69 Pro). Choca con CANON §7 (registro de actuaciones) y §17 (respaldo manual), y no fija la segunda unidad; propone las mejoras M1–M8. DEC-025 sigue en estado propuesta. |
+| [KB] | DOC-0157: texto propuesto de CANON v1.7 (C1–C10), registro de estándares de gobierno en `REPOSITORY_MAP.md` y `canonical` en el vocabulario de `status`, para la revisión del 2026-12-29. No se aplica antes. |
+
+### 2026-11-30
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | DOC-0155: preparación de la revisión del CANON del 2026-12-29 (agenda A1–A8, desviaciones §16.1 activas, criterios de DEC-024 y DEC-026, datos a reunir). No cambia el CANON. Corregidas tres citas de DEC-025 como vigente en `SYSTEM_FLOW.md`, `KNOWLEDGE_ARCHITECTURE.md` y `ARCHITECTURE_STATUS.md` (sigue en estado propuesta). |
+| [ARCH] | DEC-032: hallazgos pendientes de DOC-0152. El Sistema 2 de evidencia operativa es Setas OS (no se crea `operations/`); 34 `document_id` heredados registrados en `IDENTIFIER_STANDARD.md` §5.6 (v1.4) y prefijos `ARK`, `OAP`, `TMP`; `DEC-NNN` y `ARK-NNN` como excepciones de tres dígitos; `DOC-0153` y `DOC-0154` asignados a los dos documentos sin identificador. `ARCHITECTURE_STATUS.md` v1.3 sin porcentajes de madurez y con precedentes; `ROADMAP.md` v1.2; `CROSS_REFERENCE_STANDARD.md` v1.2 (enlaces Markdown relativos al documento, sin `[[...]]`); `EDITORIAL_GUIDELINES.md` v1.4 (`status` y `confidence` obligatorios, registro estructural en `CHANGELOG.md`, clases de cambio de `knowledge_base/AGENTS.md`, sin «BE <80 %»); `KNOWLEDGE_ARCHITECTURE.md` v1.2; `SYSTEM_FLOW.md` v1.2 (Setas OS y Home Assistant en el flujo; spawn adquirido como origen). |
+
 ### 2026-11-28
 
 | Tipo | Descripción |
 |---|---|
+| [DECISION] | DEC-030: el código de lote es el que genera Setas OS, `SDP-AAMMDD-ESP-Rnn` (bolsa `-Bnn`), registrado como excepción en `IDENTIFIER_STANDARD.md` §11.8 (v1.3). Actualizados `batch_tracking.md`, `operational_commissioning.md`, `packaging.md`, `LESSONS_LEARNED.md` e `INDEX.yaml`. Unicidad y fecha de Bogotá ya implementadas en Setas OS; sus referencias a «DEC-028» pasan a DEC-030. |
+| [ARCH] | DEC-031: CANON v1.6 añade `AGENTS.md` y `knowledge_base/AGENTS.md` al nivel 2 de §14.1 y marca `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` como referencia. `ARCHITECTURE_STATUS.md` v1.2, `ROADMAP.md` v1.1 y `CROSS_REFERENCE_STANDARD.md` v1.1 reflejan DEC-024/026/027/029; `SYSTEM_MAP.md` y `REPOSITORY_MAP.md` sin desfase. |
+| [KB] | Revisión DOC-0152 de los siete estándares de `00_project/` frente a CANON v1.4 y DEC-011 a DEC-027: 27 hallazgos por documento y uno transversal de precedencia, sin editar los estándares (requieren autorización y entrada en `DECISIONS.md`). Corrige el criterio de 90 días de DOC-0151 §A2.7. |
 | [ARCH] | DEC-029: los 50 IDs de equipo se migran una sola vez a `ENV-`/`SNS-`/`EQ-####` y el anterior queda en `legacy_id`. Se actualizan `hardware-design.json`, el apéndice de telemetría y dos fichas de `05_equipment/`. `IDENTIFIER_STANDARD.md` pasa a v1.2 (§11.2.1). `check_repository.py` bloquea IDs no canónicos. |
 | [ARCH] | DEC-028: CANON v1.5. §13 deja pendientes los umbrales de EB, contaminación y grado A (como `quality_control.md` y `kpis.yaml`); §10 remite el estado dinámico a §14.2; `README_MCP.md` deja de definir precedencia y carga `AGENTS.md` primero. |
 | [KB] | Auditoría del KB (`../docs/audits/kb_audit_2026-11-28.md`). Correcciones verificables: citas P0 (paper_022–025) según `p0_reprocessed_sources`; resumen de Holgado-Rojas; relación agua:paja; química del yeso frente al CaCO₃; etapa resistente de *Neurospora*; se retira la cifra sin fuente «>50 % de contaminación». |

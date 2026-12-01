@@ -23,6 +23,31 @@
 
   const SCHEMA_VERSION = 2;
 
+  // ── Dueño del documento público (DEC-030) ────────────────────────────────
+  // `public_lotes/{codigo}` usa el código de lote como clave. Si dos lotes
+  // terminan con el mismo código (dos equipos sin conexión), el segundo
+  // pisaría la ficha del primero. `ownerKey` identifica qué lote de la
+  // bitácora es dueño del documento, y firestore.rules rechaza una escritura
+  // con otro `ownerKey`.
+  //
+  // Es SHA-256('setas-public-trace:v1:' + id interno) truncado a 32 hex: opaco
+  // pero determinista, así cualquier equipo (y el backfill) calcula el mismo
+  // valor sin guardar nada nuevo en el lote. No es secreto: como el id es
+  // `BIT_<ms>`, se puede recuperar por fuerza bruta el instante de creación
+  // del lote, que no es dato sensible. No sirve como autorización; la
+  // autorización sigue siendo puedeEscribirPublico().
+  const OWNER_KEY_RE = /^[0-9a-f]{32}$/;
+  async function computeOwnerKey(loteId) {
+    const id = String(loteId == null ? '' : loteId).trim();
+    if (!id) return null;
+    const subtle = globalThis.crypto && globalThis.crypto.subtle;
+    if (!subtle) return null;
+    const bytes = new TextEncoder().encode('setas-public-trace:v1:' + id);
+    const digest = new Uint8Array(await subtle.digest('SHA-256', bytes));
+    return Array.from(digest.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const isOwnerKey = v => typeof v === 'string' && OWNER_KEY_RE.test(v);
+
   /**
    * Sanea los campos básicos de un lote de cultivo para consumo público.
    *
@@ -259,9 +284,11 @@
     const harvests = (Array.isArray(cosechas) ? cosechas : []).map(sanearCosecha);
 
     const nowIso = options.nowIso || new Date().toISOString();
+    const ownerKey = !Array.isArray(options) && isOwnerKey(options?.ownerKey) ? options.ownerKey : null;
 
     return {
       schemaVersion: SCHEMA_VERSION,
+      ...(ownerKey ? { ownerKey } : {}),
       codigo: baseLote.codigo,
       especie: baseLote.especie,
       especieCientifico: baseLote.especieCientifico,
@@ -281,6 +308,8 @@
 
   return Object.freeze({
     SCHEMA_VERSION,
+    computeOwnerKey,
+    isOwnerKey,
     sanearLote,
     sanearCosecha,
     sanearMetaPublica,

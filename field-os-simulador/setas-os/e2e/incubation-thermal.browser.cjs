@@ -31,6 +31,10 @@ function mapping(gradient){
   const url=`http://127.0.0.1:${server.address().port}/__harness.html`;
   await page.goto(url+'?view=produccion');
   const panel=page.getByTestId('incubation-thermal');await expect(panel).toBeVisible();
+  // El cuerpo arranca plegado; el encabezado y el estado siguen a la vista.
+  const toggle=panel.getByRole('button',{name:'Mostrar registros'});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(panel.locator('#tm-body')).toBeHidden();
+  await toggle.click();await expect(panel.getByRole('button',{name:'Ocultar registros'})).toHaveAttribute('aria-expanded','true');
   await panel.getByLabel('Responsable de los registros').fill('Operador de prueba');
 
   await panel.locator('summary',{hasText:'Registrar comparación de sondas'}).click();

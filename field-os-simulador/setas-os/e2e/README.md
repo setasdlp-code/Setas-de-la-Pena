@@ -22,6 +22,13 @@ Los despliegues establecen `E2E_REQUIRE_AUTH=true` y requieren los secrets
 falla el login o se pierde la sesión, la validación falla y Pages no publica.
 No se reutiliza una sesión guardada por una ejecución anterior tras un fallo.
 
+App Check: la app corre en `127.0.0.1`, así que `firebase/app-check.js` entra
+en modo depuración. Con el secret `E2E_APPCHECK_DEBUG_TOKEN` (un token
+registrado en Firebase Console → App Check → Apps → app web → Administrar
+tokens de depuración) `global-setup.js` lo guarda en `localStorage` antes del
+login y todos los specs lo heredan por `storageState`. Sin el secret, el SDK
+genera un token nuevo en cada corrida que App Check rechaza.
+
 Localmente y en PR sin credenciales se permite la omisión explícita de las
 pruebas autenticadas. Si se proporcionan credenciales, un login fallido siempre
 falla la ejecución. Para reproducir la política de release usa

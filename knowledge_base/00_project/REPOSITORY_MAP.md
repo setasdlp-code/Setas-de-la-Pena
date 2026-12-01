@@ -7,7 +7,7 @@ status: canonical
 authority: navigation
 load_priority: always
 owner: Setas de la Peña
-last_reviewed: 2026-09-03
+last_reviewed: 2026-11-28
 ---
 
 # Repository Map
@@ -55,7 +55,7 @@ SETAS_DE_LA_PENA_CANON.md          ← Project philosophy and immutable principl
 | What is this project and why does it exist? | `SETAS_DE_LA_PENA_CANON.md` |
 | What are the writing and governance rules? | `EDITORIAL_GUIDELINES.md` |
 | How is the repository structured? | `SYSTEM_FLOW.md` |
-| How should an AI agent behave here? | `AI_AGENT_PROTOCOL.md` |
+| How should an AI agent behave here? | `AGENTS.md` (repo root) and `knowledge_base/AGENTS.md`; `AI_AGENT_PROTOCOL.md` is reference (DEC-026) |
 | How are objects identified and traced? | `IDENTIFIER_STANDARD.md` |
 | Where is everything located? | `REPOSITORY_MAP.md` (this document) |
 | What is happening today? | `CURRENT_OPERATIONS.md` (knowledge_base root) |
@@ -136,10 +136,10 @@ Promotion requires explicit authority as defined in `EDITORIAL_GUIDELINES.md`. D
 | What does the science say? | `09_research/` |
 | What does the facility look like? | `04_facility/` |
 | What are the lab sterilization protocols? | `02_substrates/sterilization.md`, `05_equipment/autoclaves.md` |
-| What are the editing rules for this repository? | `EDITORIAL_GUIDELINES.md` |
+| What are the editing rules for this repository? | `knowledge_base/AGENTS.md`; `EDITORIAL_GUIDELINES.md` is reference (DEC-026) |
 | How do I assign an identifier? | `IDENTIFIER_STANDARD.md` |
 | How does knowledge move through the system? | `SYSTEM_FLOW.md` |
-| What should an AI agent do or avoid? | `AI_AGENT_PROTOCOL.md` |
+| What should an AI agent do or avoid? | `AGENTS.md` (repo root) and `knowledge_base/AGENTS.md` |
 | What are our commercial objectives? | `07_business/` |
 | What is the brand voice and identity? | `08_brand/` |
 
@@ -263,7 +263,7 @@ Documents move from living to stable to canonical as their content is validated.
 
 | Order | Document | Purpose |
 |---|---|---|
-| 1 | `AI_AGENT_PROTOCOL.md` | Behavioral rules and constraints |
+| 1 | `AGENTS.md` (repo root), then `knowledge_base/AGENTS.md` | Operating rules (DEC-026); `AI_AGENT_PROTOCOL.md` only for a specific question |
 | 2 | `REPOSITORY_MAP.md` | Navigation structure |
 | 3 | `SETAS_DE_LA_PENA_CANON.md` | Project philosophy and non-negotiables |
 | 4 | `SYSTEM_FLOW.md` | Information architecture |

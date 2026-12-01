@@ -3,8 +3,8 @@ title: Estado Operacional Actual — Setas de la Peña
 document_id: DOC-0051
 category: meta
 load_priority: always
-last_updated: 2026-11-11
-last_reviewed: 2026-11-03
+last_updated: 2026-12-01
+last_reviewed: 2026-12-01
 status: active
 ---
 
@@ -21,7 +21,7 @@ Estado operacional granular. Actualizar en cada visita al cultivo o cada vez que
 
 **Fase del proyecto:** Pre-producción — Equipamiento en sitio en Tenjo / Banco de pruebas y comisionamiento
 **Fecha de inicio producción estimada:** Condicionada a validación del ciclo del All American 1941X, liberación del protocolo/receta y recepción de spawn de shiitake trazable. **DEC-019 permite cepa no identificada en lote 1**, pero no elimina proveedor, lote, fecha y condición de recepción.
-**Lotes activos (último registro de campo disponible):** 0. No hay evidencia recibida de inoculación del nuevo microlote. La presencia, masa y estado actual de spawn de otras especies se deben reconfirmar en Tenjo; inventarios históricos no equivalen a una inspección del 2026-10-28.
+**Lotes activos:** 0, confirmado por el propietario el 2026-12-01 (sin spawn de shiitake recibido ni inoculación). No hay evidencia recibida de inoculación del nuevo microlote. La presencia, masa y estado actual de spawn de otras especies se deben reconfirmar en Tenjo; inventarios históricos no equivalen a una inspección del 2026-10-28.
 
 ---
 
@@ -51,7 +51,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | Vilros Raspberry Pi 4 Model B (4GB kit) | 1 | Disponible | Tenjo — Servidor central Home Assistant OS + MQTT |
 | Raspberry Pi Zero 2 W | 1 | Disponible | Tenjo — Nodo auxiliar / gateway de respaldo |
 | Cajas TICONN IP67 | 2 | Operacionales | Tenjo — Gabinetes estancos para electrónica |
-| All American 1941X (41 qt / 39 L) | 1 | En sitio | Tenjo — Esterilizador no eléctrico (autoclave) para comisionamiento |
+| All American 1941X (41 qt / 39 L) | 1 | Comisionamiento declarado completo (propietario, 2026-12-01); registros pendientes | Tenjo — Esterilizador no eléctrico (autoclave) |
 | Estufa Industrial a Propano (2 quemadores) | 1 | Operacional | Tenjo — Fuente térmica para esterilización |
 | Malla radiante QuietWarmth (90W, 120V) | 1 | Disponible | Tenjo — Calefacción para incubación |
 | Cable calefactor silicona + fibra de carbono 5,2 m (110/220 V, 33 Ω/m) | 2 | Disponible | Tenjo — Calefacción de la incubadora nueva (80 × 60 × 100 cm); datos del anuncio, pendiente de medir resistencia |
@@ -83,6 +83,8 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 - **No liberado:** validar pellets y su composición, humedad real, pH, spawn, inoculación aséptica y **ciclo del 1941X a la altitud de Tenjo para esa carga**, con temperatura de producto documentada. 15 psi del manual no garantiza 121 °C a esta altitud; 90–120 min no se aprueban automáticamente.
 - **Escala diferente:** la especificación previa para incubadora de **30 bloques × 2,0 kg** (DOC-0122/DOC-0123) conserva su carácter de borrador y banco de pruebas; no modificar firmware ni declarar que las cuatro bolsas satisfacen esa validación.
 
+**Actualización 2026-12-01:** el propietario declaró el 2026-12-01 que el comisionamiento del 1941X está completo; los registros de G1–G5 (manometría, penetración térmica, asepsia, pureza/vigor, capacidad) no se han incorporado al repositorio. Para cerrar la matriz y liberar el microlote, adjuntar a `06_operations/operational_commissioning.md` la ficha de cierre de cada requisito: ciclo validado (presión, temperatura de producto medida, tiempo, carga representativa), indicadores usados y resultado A/B y C. Mientras falten, la restricción de `FARM_BRAIN.md` («no producir bloques suplementados hasta validar…») sigue vigente.
+
 **Revisión documental 2026-11-03 — No-Go:** los cinco requisitos G1–G5 siguen pendientes de demostración: seguridad/manometría, penetración térmica, integridad/asepsia A/B, pureza/vigor C y capacidad/rol del 1941X. Criterios, procedencia, límites y ficha de cierre en la [matriz de commissioning](06_operations/operational_commissioning.md#matriz-de-demostración-go--no-go--1941x-y-shiitake). No se recibieron certificados, curvas ni resultados PQ-2 con los hallazgos; esta incorporación no es una visita ni un resultado de campo. **Próxima dependencia:** reunir manual aplicable al equipo, identificación de componentes e informe/calibración para revisión de G1 antes de ensayos presurizados; responsable de coordinación: Sebastián, con servicio competente. G2–G4 requieren protocolo de ensayo aprobado; G5 debe resolverse antes de comprometer capital comercial.
 
 ## ESPECIFICACIÓN AMBIENTAL DEL LOTE 1
@@ -100,7 +102,7 @@ No hay setpoints operacionales aprobados para el lote 1. *Lentinula edodes* pres
 
 Antes de inocular, `06_operations/quality_control.md` exige spawn trazable, formulación aprobada y ciclo de autoclave validado con carga representativa. Antes de inducir, el lote debe tener un criterio de madurez documentado. El choque frío no se presume obligatorio.
 
-Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambiental.md` (`DOC-0122`), **borrador v1 sin aprobar**. La cepa de Fungiilab es **no identificada** (DEC-019): la clase térmica se caracteriza en el piloto y la banda de incubación es una propuesta provisional. El protocolo del piloto de incubación está en `06_operations/piloto_shiitake_incubacion_protocolo.md` (`DOC-0123`); el firmware de la incubadora no compila hasta que esta especificación fije la banda y la histéresis.
+Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambiental.md` (`DOC-0122`), **versión 2 aprobada el 2026-12-01 (DEC-033)**: piloto de 30 bloques de 2,0 kg, receta DOC-0127, 10 % de spawn, aire a 22 °C ± 0,5 °C como parámetro piloto. La cepa de Fungiilab es **no identificada** (DEC-019): la clase térmica se caracteriza en el piloto y la banda de incubación es una propuesta provisional. El protocolo del piloto de incubación está en `06_operations/piloto_shiitake_incubacion_protocolo.md` (`DOC-0123`); el firmware de la incubadora no compila hasta que esta especificación fije la banda y la histéresis.
 
 ---
 

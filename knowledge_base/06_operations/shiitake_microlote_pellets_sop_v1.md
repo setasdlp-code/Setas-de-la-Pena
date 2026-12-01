@@ -3,8 +3,8 @@ title: "SOP piloto — microlote shiitake en pellets (4 bolsas) v1"
 document_id: DOC-0128
 category: operations
 load_priority: selective
-status: draft
-last_reviewed: 2026-10-28
+status: active
+last_reviewed: 2026-12-01
 confidence: experimental
 primary_sources:
   - "Monte Jongas, Sustrato de shiitake con pellets de madera dura, octubre de 2026 (manual recibido)"
@@ -21,6 +21,8 @@ related_documents:
 ---
 
 # Alcance / autoridad
+
+> **Aprobado el 2026-12-01 (DEC-033) como procedimiento de preparación del lote 1:** el lote 1 es el piloto de 30 bloques de 2,0 kg, no el ensayo de cuatro bolsas. Los pasos y las compuertas C0 rigen igual; las cantidades se recalculan para 2,0 kg por bloque con 10 % de spawn (200 g).
 
 **SOP de preparación documental para un ensayo de siembra de cuatro bolsas** de *Lentinula edodes* basado en el manual Monte Jongas. **Estado: borrador de trabajo; NO liberado para ejecutar inoculación.** La fuente de verdad para la **composición** es `../02_substrates/shiitake_pellets_microlote_receta_v1.md` (DOC-0127). La liberación y la trazabilidad dependen de `quality_control.md` y de la calificación térmica en `operational_commissioning.md`.
 

@@ -387,34 +387,74 @@ service cloud.firestore {
       return !(campo in data) || data[campo] is list;
     }
 
+    // Dueño de la ficha pública (DEC-030). El código de lote es la clave del
+    // documento; si dos lotes terminan con el mismo código (dos equipos sin
+    // conexión), el segundo no puede pisar la ficha del primero. `ownerKey`
+    // (public-trace-dto.js, computeOwnerKey) identifica al lote dueño: una vez
+    // escrito, el documento solo acepta escrituras que lo conserven.
+    // Un documento sin ownerKey (anterior a este cambio) acepta el primero
+    // que llegue; firebase/scripts/backfill-public-lotes.js los completa.
+    function ownerKeyValido(data) {
+      return !('ownerKey' in data)
+        || (data.ownerKey is string && data.ownerKey.matches('^[0-9a-f]{32}$'));
+    }
+    function conservaDueno() {
+      return !('ownerKey' in resource.data)
+        || request.resource.data.get('ownerKey', null) == resource.data.ownerKey;
+    }
+    // La cosecha lleva el ownerKey de su lote y tiene que coincidir con el
+    // del documento padre, si el padre ya tiene dueño.
+    function cosechaDelDueno(codigo) {
+      let padre = /databases/$(database)/documents/public_lotes/$(codigo);
+      return !exists(padre)
+        || !('ownerKey' in get(padre).data)
+        || request.resource.data.get('ownerKey', null) == get(padre).data.ownerKey;
+    }
+    function esLotePublicoValido(data) {
+      return camposPublicosSeguros(data)
+        && ownerKeyValido(data)
+        && esStringOpcional(data, 'codigo', 64)
+        && esStringOpcional(data, 'especie', 128)
+        && esStringOpcional(data, 'especieCientifico', 128)
+        && esStringOpcional(data, 'fechaInoculacion', 32)
+        && esStringOpcional(data, 'estado', 32)
+        && esEnteroOpcionalEnRango(data, 'numBolsas', 0, 100000)
+        && esListaOpcional(data, 'lifecycleEvents')
+        && esListaOpcional(data, 'harvests');
+    }
+    function esCosechaPublicaValida(data) {
+      return camposPublicosSeguros(data)
+        && ownerKeyValido(data)
+        && esStringOpcional(data, 'fecha', 32)
+        && esNumeroOpcionalEnRango(data, 'pesoFresco', 0, 10000000)
+        && esEnteroOpcionalEnRango(data, 'calidad', 0, 5)
+        && esEnteroOpcionalEnRango(data, 'flush', 1, 1000);
+    }
+
     match /public_lotes/{codigo} {
       // `get`, no `list`: quien escanea el QR ya tiene el código. Permitir
       // consultas dejaba enumerar todos los lotes y cosechas de la granja.
       allow get: if true;
       allow list: if false;
 
-      allow create, update: if puedeEscribirPublico()
-        && camposPublicosSeguros(request.resource.data)
-        && esStringOpcional(request.resource.data, 'codigo', 64)
-        && esStringOpcional(request.resource.data, 'especie', 128)
-        && esStringOpcional(request.resource.data, 'especieCientifico', 128)
-        && esStringOpcional(request.resource.data, 'fechaInoculacion', 32)
-        && esStringOpcional(request.resource.data, 'estado', 32)
-        && esEnteroOpcionalEnRango(request.resource.data, 'numBolsas', 0, 100000)
-        && esListaOpcional(request.resource.data, 'lifecycleEvents')
-        && esListaOpcional(request.resource.data, 'harvests');
+      allow create: if puedeEscribirPublico()
+        && esLotePublicoValido(request.resource.data);
+      allow update: if puedeEscribirPublico()
+        && esLotePublicoValido(request.resource.data)
+        && conservaDueno();
 
       allow delete: if puedeEscribirPublico();
 
       match /cosechas/{cosechaId} {
         allow read: if true;
 
-        allow create, update: if puedeEscribirPublico()
-          && camposPublicosSeguros(request.resource.data)
-          && esStringOpcional(request.resource.data, 'fecha', 32)
-          && esNumeroOpcionalEnRango(request.resource.data, 'pesoFresco', 0, 10000000)
-          && esEnteroOpcionalEnRango(request.resource.data, 'calidad', 0, 5)
-          && esEnteroOpcionalEnRango(request.resource.data, 'flush', 1, 1000);
+        allow create: if puedeEscribirPublico()
+          && esCosechaPublicaValida(request.resource.data)
+          && cosechaDelDueno(codigo);
+        allow update: if puedeEscribirPublico()
+          && esCosechaPublicaValida(request.resource.data)
+          && cosechaDelDueno(codigo)
+          && conservaDueno();
 
         allow delete: if puedeEscribirPublico();
       }

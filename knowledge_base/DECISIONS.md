@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 status: active
 ---
 
@@ -161,6 +161,8 @@ Registro estructurado de decisiones operacionales, de ingeniería y de negocio q
 
 **Documentos afectados:** `FARM_BRAIN.md`, `05_equipment/environmental_control.md`
 
+
+**Enmienda provisional (2026-12-01):** DEC-025, aprobada el 2026-12-01, enmienda esta decisión para CLOUDLAB 844: el H4 se gobierna con un Controller 69 Pro y su nivel lo fija el operario a la vista del CO₂ medido por el ESP32, una vez cumplidas las condiciones de DEC-025. Fuera de ese alcance, esta decisión rige sin cambios.
 ---
 
 ## DEC-007 — Convención de Registro de Fuentes: Esquema Único (no SRC-)
@@ -808,10 +810,10 @@ Las lecturas de infrarrojo son comparativas (bolsa contra aire, bolsa contra bol
 ## DEC-025 — Controlador comercial UIS (AC Infinity Controller 69 Pro) para H4 y T7 de fructificación; el ESP32 sigue como única fuente de datos
 
 **Fecha:** 2026-11-19
-**Estado:** Propuesta — pendiente de aprobación del propietario
+**Estado:** Activa — aprobada por el propietario el 2026-12-01 con el texto revisado (mejoras M1–M8 de DOC-0156). El controlador no gobierna equipos con bloques dentro hasta cumplir M1, M2 y las pruebas de banco 1–6.
 **Área:** Automatización / Equipos
 
-**Problema:** El firmware de banco de CLOUDLAB 844 (`cloudlab_esp32.yaml`) no controla el CloudForge T7 ni el Cloudline H4: la KB prohíbe inferir su interfaz eléctrica y ambos siguen bloqueados por comisionamiento (caudal del H4; calibración de HR en rango alto y protección frente al agua para el T7). El propietario va a comprar un controlador de AC Infinity y la familia ofrece modelos de clases distintas: el nombre o el número no indican cuál es «más avanzado». Hay que decidir cuál, para qué equipos y qué papel conserva el ESP32 frente a DEC-001 y DEC-006.
+**Problema:** El firmware de banco de CLOUDLAB 844 (`cloudlab_esp32.yaml`) no controla el CloudForge T7 ni el Cloudline H4: la KB prohíbe inferir su interfaz eléctrica y ambos siguen bloqueados por comisionamiento (caudal del H4; calibración de HR en rango alto y protección frente al agua para el T7). El propietario reporta **dos Controller 69 Pro** en su poder (DOC-0150, 2026-11-26), pendientes de identificación física (modelo y número de serie) y de prueba. Hay que decidir si se usan, para qué equipos y qué papel conserva el ESP32 frente a DEC-001 y DEC-006, sin romper CANON §7 (toda acción automatizada deja registro) ni §17 (respaldo manual de cada actuador crítico), que no admiten desviación por §16.1.
 
 **Lo leído en los manuales y fichas oficiales (acinfinity.com, leído el 2026-11-19):**
 
@@ -826,7 +828,7 @@ Las lecturas de infrarrojo son comparativas (bolsa contra aire, bolsa contra bol
 
 La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las cámaras de fructificación de Setas de la Peña operan entre 85 y 95 % RH.
 
-**No verificado en las fuentes:** comportamiento del T7 y del H4 al volver la energía cuando los gobierna un controlador UIS; si el 69 Pro conserva la programación sin WiFi (lo afirma la ficha del AI+, no la del 69); precisión de la sonda de T y HR; si el modo de IA ofrece cultivo de hongos; precio de cada modelo en Colombia. No hay API local en ninguno: la única vía remota es la nube de AC Infinity y la app, y las integraciones de Home Assistant de la comunidad se apoyan en esa nube (no son una fuente oficial).
+**Documentado después (DOC-0150):** el FAQ del fabricante indica que el CTR69P conserva sus ajustes tras un corte de energía (manual CLOUDWAY, p. 70); la app declara exportación CSV de datos y un historial de disparadores. **No verificado en las fuentes:** comportamiento del T7 y del H4 al volver la energía cuando los gobierna un controlador UIS; si el 69 Pro ejecuta su programa sin WiFi durante horas; si el CSV exportado incluye el nivel o estado de cada puerto; qué hace el T7 al desconectar el cable UIS; precisión de la sonda de T y HR; si el modo de IA ofrece cultivo de hongos; precio de cada modelo en Colombia. No hay API local en ninguno: la única vía remota es la nube de AC Infinity y la app, y las integraciones de Home Assistant de la comunidad se apoyan en esa nube (no son una fuente oficial).
 
 **Alternativas evaluadas:**
 
@@ -844,6 +846,13 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 - **ESP32:** sigue siendo la única fuente de datos hacia Setas OS y la referencia independiente de T, HR y CO₂. Setas OS solo lee: no hay camino de escritura hacia el controlador. La sala figura «sin datos del nodo» para lo que gobierne el controlador comercial.
 - **Sonda del controlador:** no es referencia de control hasta compararla con el SHT3x y el Inkbird en el mismo aire. Criterio de aceptación del sesgo: el de DEC-003 (menor que ±5 %).
 - **CO₂:** no se usa el sensor AC-COS3 dentro de la cámara. El CO₂ lo mide el ESP32; el nivel del H4 se ajusta por decisión del operario a la vista del CO₂ medido, hasta que exista un lazo validado. Esto es una **modificación provisional de DEC-006**: el ciclo inicial de ventilación del H4 sale de la especificación del lote y no se hereda de otra especie ni se fija desde esta decisión.
+- **Un controlador por cámara (M4).** El 69 Pro de CLOUDLAB 844 gobierna solo equipos de esa carpa. El segundo queda en reserva hasta una decisión aparte; si se asigna a Martha, gobierna solo equipos de Martha. Ningún controlador mezcla equipos de dos cámaras (CANON §7 y §17).
+- **Registro de actuaciones (M1, CANON §7).** Antes de que el controlador gobierne un equipo con bloques dentro debe cumplirse una de estas vías:
+  - (a) exportar del 69 Pro el CSV y el historial al menos una vez por semana y anexarlos al registro del lote, después de verificar en banco que el CSV contiene el nivel o estado de cada puerto con fecha y hora;
+  - (b) que el ESP32 registre una señal independiente de la actuación (consumo eléctrico del H4 o del T7, o el efecto medido en caudal o HR), con fecha y hora.
+  Si ninguna es posible, el H4 y el T7 siguen en manual (opción A).
+- **Respaldo manual (M2, CANON §17).** Procedimiento escrito para el cuidador, probado en banco con la sala vacía, por equipo: desconectar el cable UIS; dejar el H4 en su control propio (según su manual conserva el último nivel) y el T7 en sus ajustes de a bordo (verificar en banco que los recupera); nivel o ajuste manual de referencia de la ficha del lote; avisar al propietario. Se guarda en `05_equipment/environmental_control.md`.
+- **Cuenta y cambios (M7).** La cuenta de AC Infinity va a nombre del propietario; el cuidador accede como usuario invitado si la app lo permite. Todo cambio de programa se anota en el registro del lote con fecha, puerto, valor anterior y valor nuevo (CANON P-04).
 - **Controller 79:** no se compra para esta función. Queda como opción separada para cargas de calefacción por toma, que se decide aparte.
 - **Controller AI+ con CO₂:** se reevalúa solo si AC Infinity documenta compensación de altitud y un rango de humedad del sensor que cubra la fructificación, o si se valida en banco con el ESP32 como referencia.
 
@@ -854,20 +863,22 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 - Las protecciones físicas independientes (diferencial, termostato de corte, fusible) y la revisión eléctrica previa siguen siendo obligatorias; la programación del controlador no es el único medio de cortar la energía.
 - No aprueba consignas, bandas ni niveles de ventilación o de niebla.
 
-**Riesgo aceptado (si se aprueba):** la actuación del H4 y del T7 queda en un sistema cerrado que Setas OS no audita ni registra por sí mismo; una falla del controlador, de la app o del WiFi (solo 2,4 GHz) no genera alarma en Setas OS. Se mitiga con el ESP32 como medición independiente y con la alarma de CO₂ y de HR fuera de banda que ya existe en Hoy.
+**Riesgo aceptado (si se aprueba):** el controlador es un sistema cerrado: Setas OS no lo audita en tiempo real, y una falla del controlador, de la app o del WiFi (solo 2,4 GHz) no genera alarma propia en Setas OS. Se mitiga con el ESP32 como medición independiente, con la alarma de CO₂ y de HR fuera de banda que ya existe en Hoy, con el registro de actuaciones de M1 y con el respaldo manual de M2. No se acepta actuación sin registro: eso lo prohíbe CANON §7.
 
 **Pruebas de banco previas a la instalación:**
 
-1. H4 y T7 gobernados por el controlador: estado de cada uno tras cortar y devolver la energía, con la sala vacía.
-2. Sonda del controlador frente a SHT3x e Inkbird en el mismo aire: sesgo de T y de HR.
-3. Alcance del WiFi de 2,4 GHz en el sitio y comportamiento sin internet.
-4. Caudal del H4 por nivel (ya era un requisito).
+1. **Corte de energía.** H4 y T7 gobernados por el controlador, sala vacía, tres repeticiones. Acepta si, al volver la energía, el H4 vuelve a su nivel programado y el T7 a su estado programado o a apagado; nunca a máximo sin consigna.
+2. **Sonda.** Sonda del controlador frente a SHT3x e Inkbird en el mismo aire. Acepta si el sesgo de HR es menor de ±5 % (DEC-003) y el de T está dentro de la tolerancia que fije la ficha del lote.
+3. **Sin conexión.** WiFi desconectado durante 24 h. Acepta si el controlador conserva y ejecuta su programa y el registro se recupera al reconectar. Medir además el alcance del WiFi de 2,4 GHz en el sitio.
+4. **Caudal** del H4 por nivel (ya era un requisito).
+5. **Registro (M1).** Exportar el CSV tras las pruebas 1–3. Acepta la vía (a) si cada cambio de nivel o estado de puerto aparece con fecha y hora; si no, se implementa la vía (b) o los equipos siguen en manual.
+6. **Respaldo manual (M2).** El cuidador ejecuta el procedimiento escrito sin ayuda remota. Acepta si cada equipo queda en el estado de referencia en menos de 10 minutos.
 
 **Justificación:** P-02 (simplicidad) y §16 del CANON. El 69 Pro es el único controlador evaluado que gobierna el H4 y el T7 con equipos que el fabricante declara compatibles, sin inventar una interfaz que la KB prohíbe inferir. El CO₂ es el criterio biológico de DEC-006, y el único sensor de CO₂ de ese fabricante opera por debajo de la humedad de una cámara de fructificación; por eso el CO₂ queda en el ESP32 y la ventilación por CO₂ queda como decisión del operario y no como lazo automático.
 
-**Criterio de revisión:** si el sesgo de la sonda supera ±5 %, si el H4 o el T7 no retoman un estado seguro tras una falla de energía, si el controlador no conserva su programación sin WiFi, o si el controlador falla más de una vez por mes (criterio de DEC-006); revisión a los 60 días de comisionar.
+**Criterio de revisión:** si el sesgo de la sonda supera ±5 %, si el H4 o el T7 no retoman un estado seguro tras una falla de energía, si el controlador no conserva su programación sin WiFi, si falta una semana de registro de actuaciones, o si el controlador falla más de una vez por mes (criterio de DEC-006). Revisión obligatoria 60 días después del comisionamiento (M6): la fecha de comisionamiento se anota en `CURRENT_OPERATIONS.md` y en `metadata/equipment.yaml`, y el vencimiento en `09_research/unresolved_questions.md` (I10).
 
-**Documentos afectados:** `DECISIONS.md` (DEC-006, enmienda provisional), `05_equipment/environmental_control.md`, `05_equipment/plan_ha_v1.md`, `FARM_BRAIN.md`, `metadata/equipment.yaml` (registrar el controlador al recibirlo, con la evidencia que corresponda).
+**Documentos afectados:** `DECISIONS.md` (DEC-006, enmienda provisional), `05_equipment/environmental_control.md` (respaldo manual), `05_equipment/plan_ha_v1.md`, `FARM_BRAIN.md`, `CURRENT_OPERATIONS.md`, `09_research/unresolved_questions.md` (I10), `metadata/equipment.yaml` (registrar las dos unidades con modelo y número de serie al identificarlas). Auditoría: DOC-0156.
 
 ---
 
@@ -1006,6 +1017,145 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** si aparece una etiqueta o un registro externo con un ID anterior, se resuelve por `legacy_id`; no se reabre la migración.
 
 **Documentos afectados:** `metadata/equipment.yaml`, `00_project/IDENTIFIER_STANDARD.md` (v1.2, §11.2.1), `05_equipment/visual_records/autoclave_all_american_1941x_2026-07-14.md`, `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-design.json`, `../field-os-simulador/setas-os/telemetry-publisher/hardware-registry-appendix.md`, `../scripts/quality/check_repository.py`, `CHANGELOG.md`.
+
+---
+
+## DEC-030 — Código de lote: el formato que genera Setas OS, como excepción registrada
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Trazabilidad / Identificadores
+
+**Problema:** Había tres formatos de lote. `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md` y `08_brand/packaging.md` especificaban `AAAA-MM-SP-NNN` (p. ej. `2026-09-LE-001`); Setas OS genera `SDP-AAMMDD-ESP-Rnn` (`simulador-app.jsx`, `sugerirCodigoLote`) y con ese código se imprimen las etiquetas, se resuelve el QR por prefijo y se publica la trazabilidad (`public_lotes/{codigo}`); `IDENTIFIER_STANDARD.md` exige `PREFIX-XXXX` sin atributos codificados (§4.2, §11.4). El lote 1 recibirá el código que genere la app, y después la regla de no reasignación (§11.3) lo vuelve permanente. Revisión DOC-0152, hallazgo IS-2.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| `BT-NNNN` del estándar | Cumple §4 y §11.4 | Exige un contador global único entre dispositivos que trabajan sin conexión; cambia el generador, las etiquetas, el QR y la trazabilidad pública antes del lote 1; el operario pierde la lectura directa de fecha y especie |
+| Mantener `AAAA-MM-SP-NNN` de la KB | Sin cambio documental | No es lo que la app genera; obligaría a cambiar la app igualmente |
+| Adoptar `SDP-AAMMDD-ESP-Rnn` de la app como código de lote y registrarlo como excepción a §11.4 | Una sola fuente (la app) sin cambiar el formato; el código ya existe en etiquetas, QR y trazabilidad pública | Codifica fecha y especie; requiere regla para corregir un atributo sin renombrar |
+
+**Decisión:** tercera opción.
+
+- **Dos capas.** El identificador del registro es el `id` interno de Setas OS (`BIT_<milisegundos>`): opaco, inmutable, nunca se muestra. El **código de lote** (`codigo`) es la etiqueta humana: `SDP-AAMMDD-ESP-Rnn`.
+  - `SDP`: prefijo fijo de Setas de la Peña.
+  - `AAMMDD`: fecha de inoculación.
+  - `ESP`: código de especie de Setas OS (`SHI` shiitake, `MEL` melena de león, `OST`/`OBL` orellana gris/blanca, `ROS` *P. djamor*, `ERY` *P. eryngii*, `REI` reishi; `EXP` si la especie no tiene código).
+  - `Rnn`: número secuencial del lote, mínimo dos dígitos.
+- **Bolsa/bloque:** `<código de lote>-Bnn` (número de bolsa dentro del lote, mínimo dos dígitos), como genera la app.
+- **Excepción a §11.4.** Fecha de inoculación y especie son hechos fijados en la inoculación. Si después se corrige alguno (fecha mal registrada, especie mal identificada), el código **no se renombra**: la corrección va al registro con fecha y motivo, igual que cualquier dato de un identificador permanente (§11.2–11.3).
+- **Unicidad.** El código es único en toda la bitácora. `AAMMDD` es la fecha de inoculación en America/Bogota; `Rnn` es el máximo de los lotes vivos y de los códigos retirados más uno; el código de un lote borrado se retira y no se reutiliza; al guardar se rechaza un código ya usado o retirado. Dos equipos sin conexión pueden calcular el mismo `Rnn`: el duplicado se detecta al sincronizar, conserva el código el lote creado primero y resolver el resto es decisión de Dirección. Implementado en Setas OS (`field-os-simulador/setas-os/ARCHITECTURE.md`, «Código de lote entre equipos»; `bitacora-model.js`, `lot-code.test.js`). Regla operativa: crear lotes desde un solo equipo o con conexión.
+
+**Lo que esta decisión no cambia:** el registro de prefijos de `IDENTIFIER_STANDARD.md` §5, el formato `DEC-NNN` ni otros identificadores.
+
+**Justificación:** P-02 (simplicidad) y CANON §12, Prioridad 2 (integridad de datos): un solo formato, el que el sistema ya imprime y resuelve, evita que el lote 1 nazca con dos códigos. La permanencia del identificador la garantiza el `id` interno; la del código, la regla de no renombrar.
+
+**Criterio de revisión:** si aparece un código de lote duplicado, o si la trazabilidad pública necesita un identificador que no revele fecha ni especie, se reevalúa `BT-NNNN`.
+
+**Documentos afectados:** `06_operations/batch_tracking.md`, `06_operations/operational_commissioning.md`, `08_brand/packaging.md`, `LESSONS_LEARNED.md`, `00_project/IDENTIFIER_STANDARD.md`, `../field-os-simulador/setas-os/` (comentarios y mensajes que citaban DEC-028), `00_project/ROADMAP.md`, `INDEX.yaml`, `CHANGELOG.md`.
+
+---
+
+## DEC-031 — CANON v1.6: los dos `AGENTS.md` entran en la precedencia; estado de arquitectura al día
+
+**Fecha:** 2026-11-28
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza
+
+**Problema:** CANON §14.1 pone en el nivel 2 a `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md`, por encima de `DECISIONS.md`, y no menciona `AGENTS.md` ni `knowledge_base/AGENTS.md`. DEC-026 hizo de esos dos `AGENTS.md` las reglas operativas de agentes y subordinó a ellos los otros dos documentos, pero declaró que no cambiaba el CANON. Un agente que siga §14.1 al pie de la letra aplica el orden contrario a DEC-026. Además, `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` describen `INDEX.yaml` como solo esquema, cuando DEC-027 lo dejó poblado, generado en sitio y verificado en CI. Revisión DOC-0152, §3 y hallazgos AS-1 a AS-3, RM-1, RM-2 y XR-1.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Añadir los dos `AGENTS.md` al nivel 2 de §14.1, primeros, y marcar los dos documentos de referencia | Cambio mínimo en el CANON; resuelve la contradicción ya | El CANON sigue listando la membresía de niveles |
+| Mover la membresía de niveles a `REPOSITORY_MAP.md` (deuda de `ROADMAP.md`) | Menos cambios futuros al CANON | Cambio estructural mayor; conviene evaluarlo en la revisión del 2026-12-29, no antes |
+
+**Decisión:** primera opción.
+
+- CANON pasa a v1.6. En §14.1 nivel 2, `AGENTS.md` (raíz) y `knowledge_base/AGENTS.md` encabezan la lista; `EDITORIAL_GUIDELINES.md` y `AI_AGENT_PROTOCOL.md` quedan marcados como material de referencia subordinado a ellos (DEC-026). Nada más cambia en el CANON.
+- `ARCHITECTURE_STATUS.md`, `ROADMAP.md` y `CROSS_REFERENCE_STANDARD.md` §4 y §6 se corrigen para reflejar DEC-024, DEC-026, DEC-027 y DEC-029.
+
+**Lo que esta decisión no cambia:** el orden de los niveles, el resto de §14, los principios, ningún parámetro ni lo que DEC-028 cambió en la v1.5. La revisión programada del CANON del 2026-12-29 sigue en pie y puede retomar la segunda opción.
+
+**Justificación:** CANON §14.3 hace de §14 la única fuente de precedencia; si contradice una decisión vigente, la fuente única deja de serlo. §21 admite la revisión porque el texto está en conflicto con la realidad del proyecto.
+
+**Criterio de revisión:** revisión del CANON del 2026-12-29; o si un tercer archivo de reglas de agentes entra al repositorio.
+
+**Documentos afectados:** `SETAS_DE_LA_PENA_CANON.md`, `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/SYSTEM_MAP.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-032 — Hallazgos pendientes de la revisión de `00_project/` (DOC-0152)
+
+**Fecha:** 2026-11-30
+**Estado:** Activa
+**Área:** Arquitectura / Gobernanza / Identificadores
+
+**Problema:** La revisión DOC-0152 dejó abiertos 19 hallazgos después de DEC-030 y DEC-031. Los de más peso: el Sistema 2 de evidencia operativa figuraba como una carpeta `operations/` «por instanciar», cuando Setas OS ya guarda lotes, bolsas, cosechas y telemetría; `IDENTIFIER_STANDARD.md` §11.6 declaraba inválidos 34 `document_id` en uso y dos documentos no tenían ninguno; `DEC-NNN` contradecía el formato de cuatro dígitos; las reglas de referencias y de frontmatter se contradecían entre `EDITORIAL_GUIDELINES.md`, `CROSS_REFERENCE_STANDARD.md` y el esquema de `INDEX.yaml`.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Renumerar los `document_id` y las decisiones al formato del estándar | Un solo formato | Viola la permanencia (§11.2) y rompe referencias en commits, PR y documentos |
+| Registrar lo existente como heredado y exigir el formato desde ahora | Cumple §11.2–11.3; no rompe nada | El registro arrastra formatos heredados |
+| Mantener `operations/` como plan | Sin cambio | Describe un sistema que no existe y omite el que sí |
+| Declarar Setas OS como Sistema 2 | Describe la realidad | Ata la arquitectura a una aplicación; las fotos solo quedan en el dispositivo |
+
+**Decisión:**
+
+- **Sistema 2 = Setas OS.** La evidencia operativa primaria (lotes, bolsas, cosechas, inventario, eventos de cultivo) vive en la bitácora de Setas OS, sincronizada en Firestore (`field-os-simulador/setas-os/firebase/bitacora-sync.js`, ADR-0009), y la telemetría en `telemetria_salas` vía Home Assistant/ESPHome (DEC-001). No se crea una carpeta `operations/`. Las fotos de bolsa no se respaldan en la nube: un registro que dependa de una foto debe exportarla. `KNOWLEDGE_ARCHITECTURE.md`, `SYSTEM_FLOW.md` y `ROADMAP.md` lo reflejan. La redacción de CANON §14.2 punto 3 («Batch records (`06_operations/batch_tracking.md` entries)») se ajusta en la revisión del CANON del 2026-12-29.
+- **Identificadores de documento.** Los 34 `document_id` anteriores a esta decisión que no siguen `DOC-####` quedan registrados como heredados en `IDENTIFIER_STANDARD.md` §5.6: válidos, permanentes, sin reasignar. Todo documento nuevo usa `DOC-####`. Los dos documentos sin identificador («pendiente») reciben `DOC-0153` y `DOC-0154`. Se registran los prefijos `ARK` (entrada de conocimiento de investigación activa), `OAP` (protocolo operativo de IA) y `TMP` (plantilla operativa).
+- **`DEC-NNN`.** Las decisiones conservan tres dígitos; queda como excepción registrada en §11.8.
+- **Referencias.** Las rutas de `related_documents` y de los enlaces Markdown son relativas al documento que las contiene; se admiten enlaces `[texto](ruta)` además de la referencia en backticks; se retira `[[...]]`.
+- **`EDITORIAL_GUIDELINES.md`:** `status` y `confidence` pasan a obligatorios como en el esquema de `INDEX.yaml`; los cambios estructurales se registran en `CHANGELOG.md`, no en `FARM_BRAIN.md`; las clases de cambio remiten a `knowledge_base/AGENTS.md`; el disparador de revisión de SOP deja de usar «BE <80 %» y remite a los umbrales aprobados (CANON §13, DEC-028).
+- **`ARCHITECTURE_STATUS.md`:** los porcentajes de madurez se sustituyen por estado y evidencia; se listan los precedentes de cambio arquitectónico.
+
+**Lo que esta decisión no cambia:** ningún `document_id` ni número de decisión existente, el CANON, ni ningún parámetro o código de Setas OS.
+
+**Justificación:** P-02 (simplicidad) y P-04 (documentación como infraestructura). Un estándar que invalida lo que el repositorio usa a diario deja de regir; registrar lo heredado conserva la permanencia sin romper referencias. Describir el Sistema 2 que existe evita que un agente busque evidencia en una carpeta vacía.
+
+**Criterio de revisión:** si la evidencia operativa sale de Setas OS (otra base de datos, exportación periódica al repositorio), o si aparece un `document_id` nuevo fuera de `DOC-####`.
+
+**Documentos afectados:** `00_project/ARCHITECTURE_STATUS.md`, `00_project/ROADMAP.md`, `00_project/CROSS_REFERENCE_STANDARD.md`, `00_project/EDITORIAL_GUIDELINES.md`, `00_project/KNOWLEDGE_ARCHITECTURE.md`, `00_project/IDENTIFIER_STANDARD.md`, `00_project/SYSTEM_FLOW.md`, `09_research/intake/precios_competitivos_shiitake_melena_2026-11-09.md`, `09_research/intake/extraction_factors_verificacion_2026-11-13.md`, `09_research/revision_estandares_00_project_2026-11-28.md`, `CHANGELOG.md`.
+
+---
+
+## DEC-033 — Lote 1 de shiitake: piloto de 30 bloques de 2,0 kg con la receta Monte Jongas y 10 % de spawn
+
+**Fecha:** 2026-12-01
+**Estado:** Activa — aprobada por el propietario el 2026-12-01
+**Área:** Producción / Piloto
+
+**Problema:** Había dos definiciones del primer lote que se contradecían: la especificación DOC-0122 y el protocolo DOC-0123 describían un piloto de 30 bloques de 2,0 kg con 5 % de spawn de grano y sin formulación aprobada; la receta DOC-0127 y el SOP DOC-0128 describían un microlote de 4 bolsas de 2,5 kg con 10 % de spawn. Ninguno estaba aprobado, y el lote 1 no puede arrancar con dos recetas ni con la especificación sin aprobar (compuerta 10 de DOC-0123).
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Microlote de 4 bolsas primero | Menos masa y riesgo; cabe en una carga del 1941X | Retrasa el ensayo de la incubadora y la caracterización térmica a escala |
+| Piloto de 30 bloques de 2,0 kg | Ensaya la incubadora a escala y da 30 réplicas para caracterizar la cepa no identificada | Más ciclos de autoclave; más masa en riesgo si falla la esterilización |
+
+**Decisión:** piloto de 30 bloques.
+
+- **Escala:** 30 bloques de 2,0 kg de sustrato antes de inocular.
+- **Formulación:** la de DOC-0127 v1: pellets de madera dura 80 % + salvado de trigo 20 % (base seca), Ca(OH)₂ 1 % sobre la base seca y 60 % de humedad base húmeda.
+- **Spawn:** 10 % del peso húmedo del sustrato antes de inocular (200 g por bloque; 2,2 kg por bloque inoculado). Está por encima del rango de 2–7,5 % que citan las fuentes de `03_spawn/grain_spawn.md`: se acepta para acortar la colonización en un lote con cepa no identificada.
+- **Incubación:** aire a 22 °C con histéresis de 0,5 °C, como parámetro piloto, dentro del rango de diseño de 20–24 °C, con alarma de aire a 28 °C.
+- La especificación aprobada es DOC-0122 v2.
+- El microlote de 4 bolsas no se ejecuta como lote 1; DOC-0128 sirve como procedimiento de preparación, con las cantidades recalculadas para 2,0 kg.
+
+**Lo que esta decisión no cambia:** las compuertas de DOC-0123 y de DOC-0128 (spawn trazable, ciclo térmico validado para la carga de bloques de 2,0 kg, pH), la restricción de `FARM_BRAIN.md` sobre bloques suplementados mientras falten los registros del 1941X, DEC-019 ni DEC-023. El firmware sigue rotulado banco de pruebas hasta pasar `esphome/PROTOCOLO_BANCO_INCUBADORA_AIRE.md`.
+
+**Riesgo aceptado:** dosis de spawn por encima del rango de las fuentes, y banda de incubación sin cepa identificada. Se compensa midiendo colonización, contaminación y temperatura de aire por bloque, y con la revisión del parámetro piloto.
+
+**Justificación:** CANON §18 (cambio provisional sin línea base, etiquetado como tal) y `knowledge_base/AGENTS.md` (parámetros piloto). Una sola receta y una sola dosis por lote conservan la interpretación causal (P-08).
+
+**Criterio de revisión:** al cerrar la incubación del lote 1, o antes del 2027-03-01 (90 días, regla de parámetros piloto), lo que ocurra primero; antes si la contaminación supera la mitad de los bloques o si la alarma de aire se dispara de forma repetida.
+
+**Documentos afectados:** `06_operations/lote1_shiitake_especificacion_ambiental.md` (v2), `06_operations/piloto_shiitake_incubacion_protocolo.md`, `02_substrates/shiitake_pellets_microlote_receta_v1.md`, `06_operations/shiitake_microlote_pellets_sop_v1.md`, `CURRENT_OPERATIONS.md`, `FARM_BRAIN.md`, `CHANGELOG.md`.
 
 ---
 

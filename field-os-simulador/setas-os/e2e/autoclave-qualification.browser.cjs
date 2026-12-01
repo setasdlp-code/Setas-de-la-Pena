@@ -42,6 +42,10 @@ function csvFor(startMs){
   const url=`http://127.0.0.1:${server.address().port}/__harness.html`;
   await page.goto(url+'?view=produccion');
   const panel=page.getByTestId('autoclave-qualification');await expect(panel).toBeVisible();
+  // El cuerpo arranca plegado; el encabezado y el estado siguen a la vista.
+  const toggle=panel.getByRole('button',{name:'Mostrar registros'});
+  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(panel.locator('#aq-body')).toBeHidden();
+  await toggle.click();await expect(panel.getByRole('button',{name:'Ocultar registros'})).toHaveAttribute('aria-expanded','true');
   await expect(panel.getByTestId('aq-summary')).toContainText('No-Go · siguiente compuerta: G1');
   const now=Date.now();
 
