@@ -2699,3 +2699,29 @@ documents:
     supersedes: null
     confidence: high
     status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-dec025-controlador-69pro-2026-12-01
+    title: "Auditoría de DEC-025 — Controller 69 Pro para H4 y T7"
+    path: 09_research/auditoria_dec025_controlador_69pro_2026-12-01.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [decisions, clima-iluminacion-cloudlab-844-2026-11-26, environmental-control, canon, unresolved-questions, preparacion-revision-canon-2026-12-29]
+    supersedes: null
+    confidence: medium
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: canon-v1-7-propuesta-2026-12-29
+    title: "Propuesta de CANON v1.7 para la revisión del 2026-12-29"
+    path: 09_research/canon_v1_7_propuesta_2026-12-29.md
+    authority: research_library
+    category: research
+    canonical: false
+    related_documents: [preparacion-revision-canon-2026-12-29, canon, decisions, repository-map]
+    supersedes: null
+    confidence: high
+    status: draft

@@ -3,7 +3,7 @@ title: "Preparación de la revisión del CANON — 2026-12-29"
 document_id: DOC-0155
 category: research
 load_priority: on_request
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 status: draft
 authority: advisory_research
 confidence: high
@@ -21,6 +21,8 @@ related_documents:
 > Dossier de preparación. No modifica el CANON ni ninguna decisión: cada punto propone opciones y queda pendiente de la decisión del propietario en la revisión. Corte: CANON v1.6 (DEC-031) y `DECISIONS.md` hasta DEC-032, 2026-11-30.
 
 # Preparación de la revisión del CANON — 2026-12-29
+
+> **Actualización 2026-12-01.** El propietario eligió las recomendaciones A2 (b), A5 (b), A7 (b) y A8 (a). El texto completo de CANON v1.7 está en `canon_v1_7_propuesta_2026-12-29.md` (DOC-0157). `CURRENT_OPERATIONS.md` quedó revisado el 2026-12-01 (A4): 0 lotes, y el comisionamiento del 1941X declarado completo por el propietario, con los registros pendientes de incorporar. La auditoría de DEC-025 está en `auditoria_dec025_controlador_69pro_2026-12-01.md` (DOC-0156).
 
 ## 1. Qué se revisa ese día
 

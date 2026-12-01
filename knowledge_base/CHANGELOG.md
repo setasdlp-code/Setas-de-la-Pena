@@ -25,6 +25,14 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-01
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | `CURRENT_OPERATIONS.md` y `FARM_BRAIN.md`: 0 lotes, confirmado por el propietario; comisionamiento del All American 1941X declarado completo por el propietario, con los registros de G1–G5 pendientes de incorporar. La restricción de producir bloques suplementados sigue vigente hasta adjuntarlos. |
+| [KB] | DOC-0156: auditoría de DEC-025 (Controller 69 Pro). Choca con CANON §7 (registro de actuaciones) y §17 (respaldo manual), y no fija la segunda unidad; propone las mejoras M1–M8. DEC-025 sigue en estado propuesta. |
+| [KB] | DOC-0157: texto propuesto de CANON v1.7 (C1–C10), registro de estándares de gobierno en `REPOSITORY_MAP.md` y `canonical` en el vocabulario de `status`, para la revisión del 2026-12-29. No se aplica antes. |
+
 ### 2026-11-30
 
 | Tipo | Descripción |

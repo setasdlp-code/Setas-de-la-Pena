@@ -3,7 +3,7 @@ title: Farm Brain — Setas de la Peña
 document_id: DOC-0049
 category: project
 load_priority: always
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-01
 confidence: high
 status: active
 ---
@@ -24,7 +24,7 @@ status: active
 | Incubación modular | Cajas 60 × 40 × 40–41 cm | Calificación autorizada por DEC-015; compra en volumen bloqueada | L. edodes |
 
 **Especie prioritaria:** *Lentinula edodes* (shiitake) — Fase 1.
-**Estado de producción:** Preproducción; 0 lotes activos según el último registro disponible. El primer lote depende de spawn viable y trazable (cepa no identificada permitida solo en lote 1 por DEC-019), formulación definida y ciclo de autoclave comisionado y validado. Los cinco requisitos de la [matriz Go / No-Go del 1941X y shiitake](06_operations/operational_commissioning.md#matriz-de-demostración-go--no-go--1941x-y-shiitake) permanecen pendientes de demostración; detalle y siguiente dependencia en `CURRENT_OPERATIONS.md`. Se añade la matriz dentro de C2 para reunir evidencia y evitar duplicar criterios en los resúmenes.
+**Estado de producción:** Preproducción; 0 lotes activos según el último registro disponible. El primer lote depende de spawn viable y trazable (cepa no identificada permitida solo en lote 1 por DEC-019), formulación definida y ciclo de autoclave comisionado y validado. Sobre los cinco requisitos de la [matriz Go / No-Go del 1941X y shiitake](06_operations/operational_commissioning.md#matriz-de-demostración-go--no-go--1941x-y-shiitake), el propietario declaró el 2026-12-01 que el comisionamiento del 1941X está completo; los registros de G1–G5 (manometría, penetración térmica, asepsia, pureza/vigor, capacidad) no se han incorporado al repositorio; hasta adjuntarlos la matriz no se da por cerrada; detalle y siguiente dependencia en `CURRENT_OPERATIONS.md`. Se añade la matriz dentro de C2 para reunir evidencia y evitar duplicar criterios en los resúmenes.
 **Material biológico en stock:** ~2.0 kg P. djamor, ~2.0 kg H. erinaceus, ~2.0 kg P. ostreatus (spawn en refrigeración 2–4 °C para caracterización y pruebas auxiliares de cámara). ⚠️ *P. djamor* a 2–4 °C está fuera de su referencia de conservación (15–18 °C, guide_002 — `01_species/pleurotus_djamor.md`); verificar viabilidad antes de usarlo y trasladarlo a 15–18 °C si sigue en stock (hallazgo de auditoría 2026-11-28; estado físico no reverificado).
 **Sustrato inicial candidato:** Serrín de madera dura (roble) suplementado; receta final pendiente de validación térmica. Esterilización obligatoria.
 **Capacidad actual validada:** 0 kg/mes. No proyectar capacidad comercial hasta completar los primeros ciclos documentados.
@@ -49,7 +49,7 @@ status: active
 | Termohigrómetro verificación | Inkbird IBS-TH2 Plus ×2 | Operacionales en Tenjo (referencia cruzada Bluetooth) |
 | Microcontroladores de borde | ESP32-WROOM-32 ×3 en TICONN IP67 | Operacionales en Tenjo con ESPHome |
 | Hub central | Vilros RPi4 Model B (4GB) + RPi Zero 2 W | Disponibles en Tenjo para Home Assistant OS |
-| Esterilización | All American 1941X (39 L) + Estufa Propano | En sitio en Tenjo; comisionamiento de ciclo pendiente |
+| Esterilización | All American 1941X (39 L) + Estufa Propano | En sitio en Tenjo; comisionamiento declarado completo por el propietario (2026-12-01), registros pendientes de incorporar |
 | Calefacción incubación | QuietWarmth Malla Radiante (90W) + PTC externo | Malla disponible; plenum PTC en desarrollo |
 
 > Arquitectura ESPHome/HA → `05_equipment/environmental_control.md`
@@ -80,7 +80,7 @@ status: active
 2. **Perfil térmico del sitio:** faltan al menos 14 días de datos del recinto candidato en Tenjo.
 3. **Banco de prueba de incubación:** faltan tres muestras, SHT45 protegido, tres DS18B20, CO₂ temporal y calefactor protegido.
 4. **Spawn de shiitake:** proveedor, cepa y clase térmica sin confirmar.
-5. **Autoclave:** puesta en marcha y validación de ciclo pendientes.
+5. **Autoclave:** comisionamiento declarado completo (2026-12-01); falta incorporar los registros de G1–G5 y el ciclo validado (presión, temperatura de producto, tiempo, carga) para liberar el microlote.
 6. **Formulación inicial:** pendiente de seleccionar una receta y ejecutar lote piloto.
 
 ---
