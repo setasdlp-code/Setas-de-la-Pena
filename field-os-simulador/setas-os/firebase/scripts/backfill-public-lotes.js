@@ -63,6 +63,7 @@ function getCliCredential() {
 // Usa el módulo canónico compartido public-trace-dto.js
 const dto = require('../../public-trace-dto.js');
 const { sanearCosecha } = dto;
+const { findDuplicateLotCodes } = require('../../bitacora-model.js');
 
 
 async function main() {
@@ -80,6 +81,15 @@ async function main() {
   const lotesSnap = await db.collection('bitacora_lotes').get();
   console.log(`${lotesSnap.size} lote(s) encontrados en bitacora_lotes.`);
 
+  // DEC-030: el Admin SDK no pasa por firestore.rules, así que aquí se
+  // aplica el mismo criterio que la app: si dos lotes comparten código, la
+  // ficha es del creado primero y los demás no se publican.
+  const duplicados = findDuplicateLotCodes(lotesSnap.docs.map(d => ({ ...d.data(), id: d.id })));
+  const omitirIds = new Set(duplicados.flatMap(d => d.duplicates.map(l => l.id)));
+  for (const d of duplicados) {
+    console.warn(`  ⚠ código duplicado ${d.codigo}: la ficha es de bitacora_lotes/${d.keeper.id}; se omiten ${d.duplicates.map(l => l.id).join(', ')}`);
+  }
+
   let lotesEscritos = 0;
   let cosechasEscritas = 0;
   let lotesSinCodigo = 0;
@@ -93,6 +103,8 @@ async function main() {
       console.warn(`  ⚠ omitido — sin campo "codigo": bitacora_lotes/${loteDoc.id}`);
       continue;
     }
+    if (omitirIds.has(loteDoc.id)) continue;
+    const ownerKey = await dto.computeOwnerKey(loteDoc.id);
 
     const cosechasSnap = await db.collection('bitacora_cosechas')
       .where('loteId', '==', loteDoc.id)
@@ -108,7 +120,7 @@ async function main() {
     } catch (_) {}
 
     const loteSaneado = {
-      ...dto.buildPublicTraceDocument(lote, cosechas, bolsas),
+      ...dto.buildPublicTraceDocument(lote, cosechas, bolsas, { ownerKey }),
       syncedAt: FieldValue.serverTimestamp()
     };
     console.log(`  → public_lotes/${lote.codigo}${dryRun ? ' (dry-run, no se escribe)' : ''}`);
@@ -119,7 +131,9 @@ async function main() {
 
     for (const cosechaDoc of cosechasSnap.docs) {
       const cosecha = cosechaDoc.data();
-      const cosechaSaneada = { ...sanearCosecha(cosecha), syncedAt: FieldValue.serverTimestamp() };
+      // Cosecha borrada en la app (lápida, ADR-0009): no entra en la ficha.
+      if (cosecha.deleted === true) continue;
+      const cosechaSaneada = { ...sanearCosecha(cosecha), ownerKey, syncedAt: FieldValue.serverTimestamp() };
       if (!dryRun) {
         await db.collection('public_lotes').doc(lote.codigo)
           .collection('cosechas').doc(String(cosechaDoc.id))
