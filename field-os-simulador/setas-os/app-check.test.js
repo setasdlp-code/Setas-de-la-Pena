@@ -45,15 +45,47 @@ test('sin site key no inicia App Check (y lo avisa)', () => {
   assert.equal(sdk.calls.length, 0);
 });
 
-test('firebase-init.js inicia App Check antes de crear la IA', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'firebase', 'firebase-init.js'), 'utf8');
+test('el bootstrap de Auth inicia App Check entre initializeApp y getAuth', () => {
+  // El login corre solo con el bootstrap; si App Check se inicia después,
+  // signInWithPassword sale sin token y Firebase responde 401.
+  const src = fs.readFileSync(path.join(__dirname, 'firebase', 'firebase-auth-bootstrap.js'), 'utf8');
   assert.match(src, /import \* as firebaseAppCheck from "\.\.\/vendor\/firebase\/firebase-app-check\.js"/);
+  const app = src.indexOf('initializeApp(firebaseConfig)');
   const check = src.indexOf('startAppCheck(app, firebaseAppCheck');
-  const ai = src.indexOf('initSetasAI(app, firebaseAI)');
-  assert.ok(check > 0 && ai > check, 'startAppCheck debe ir antes de initSetasAI');
+  const auth = src.indexOf('getAuth(app)');
+  assert.ok(app > 0 && check > app && auth > check, 'orden: initializeApp → startAppCheck → getAuth');
+});
+
+test('firebase-init.js no vuelve a iniciar App Check y crea la IA después del bootstrap', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'firebase', 'firebase-init.js'), 'utf8');
+  assert.doesNotMatch(src, /startAppCheck\(/, 'initializeAppCheck dos veces sobre la misma app lanza error');
+  assert.match(src, /from "\.\/firebase-auth-bootstrap\.js"/);
+  assert.ok(src.indexOf('initSetasAI(app, firebaseAI)') > 0);
 });
 
 test('el SDK de App Check vendorizado no carga código desde gstatic', () => {
   const src = fs.readFileSync(path.join(__dirname, 'vendor', 'firebase', 'firebase-app-check.js'), 'utf8');
   assert.ok(!src.includes('gstatic.com'));
+});
+
+test('en localhost usa el token de depuración registrado de localStorage (CI)', () => {
+  const store = { getItem: (k) => (k === 'sdp_appcheck_debug_token' ? ' token-ci-registrado ' : null) };
+  const g = {};
+  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: '127.0.0.1', globalObj: g, storage: store });
+  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, 'token-ci-registrado');
+});
+
+test('fuera de localhost ignora el token de localStorage', () => {
+  const store = { getItem: () => 'token-ci-registrado' };
+  const g = {};
+  startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: 'setas-os.pages.dev', globalObj: g, storage: store });
+  assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, undefined);
+});
+
+test('sin token guardado, o si localStorage falla, vuelve a true', () => {
+  for (const store of [null, { getItem: () => '' }, { getItem: () => { throw new Error('bloqueado'); } }]) {
+    const g = {};
+    startAppCheck({}, fakeSdk(), { siteKey: 'k', hostname: 'localhost', globalObj: g, storage: store });
+    assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, true);
+  }
 });
