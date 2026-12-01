@@ -32,7 +32,7 @@ El propietario pidió auditar y aprobar todo lo pendiente de aprobación en la K
 | DOC-0128, SOP de preparación | Aprobado como procedimiento del lote 1, con cantidades recalculadas para 2,0 kg | `shiitake_microlote_pellets_sop_v1.md` |
 | Asignación de sensores a tres módulos | Aprobada como plan; instalación y calificación pendientes | `05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md` |
 | Base de diseño de la marranera | Aprobada como base de diseño; no autoriza obra, compra ni capacidad | `04_facility/marranera_medium_scale_design_basis.md` |
-| Microensayo con retamo espinoso (DOC-0129 §5, SH11/HE09) | Aprobado con los ajustes del 2026-11-06. Condiciones: chip leñoso con constancia de origen (CERESA o CAR), sustrato agotado retenido en el predio hasta el visto bueno de la CAR, registro previo en `experiment-model`; las bolsas esperan un ciclo validado del 1941X, así que por ahora solo las placas | `retamo_espinoso_shiitake_2026-10-31.md` §5 |
+| Microensayo con retamo espinoso (DOC-0129 §5, SH11/HE09) | Aprobado en versión reducida: el material son 2 bolsas de 2 kg de pellets de retamo del propietario. Placas; luego 3 bolsas de 2,0 kg de T0, T1 y T2, y de T3 y T4 si salen bien. Condiciones: identidad del material registrada, sustrato agotado retenido en el predio, registro en `experiment-model`; las bolsas esperan el ciclo validado de 2,0 kg del 1941X | `retamo_espinoso_shiitake_2026-10-31.md` §5 |
 | «Regla de paso» de selección de inóculo | Ya vigente por DEC-021; corregido el rótulo «propuesta, sin aprobar» | `auditoria_seleccion_inoculo_shiitake_2026-11-03.md` |
 
 ## No aprobado: requiere evidencia que no existe

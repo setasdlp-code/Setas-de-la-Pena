@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | Microensayo con retamo reducido al material del propietario (2 bolsas de 2 kg de pellets de retamo): placas; 3 bolsas de 2,0 kg de T0, T1 y T2; T3 y T4 si salen bien; *H. erinaceus* solo en placas. Bolsas con la geometría del lote 1 y el mismo ciclo térmico validado, en cargas separadas. |
 | [KB] | Microensayo con retamo espinoso (DOC-0129 §5 y ajustes del 2026-11-06) aprobado por el propietario. Condiciones: chip leñoso de origen legal (CERESA o CAR), sustrato agotado retenido en el predio, registro en `experiment-model`; bolsas solo con ciclo del 1941X validado. Separado del lote 1. |
 | [DECISION] | DEC-025 aprobada (Activa) con las mejoras M1–M8; enmienda provisional de DEC-006; respaldo manual del Controller 69 Pro en borrador en `environmental_control.md`, pendiente de prueba en banco. |
 | [DECISION] | DEC-033: el lote 1 es el piloto de 30 bloques de 2,0 kg con la receta DOC-0127 y 10 % de spawn. DOC-0122 v2 aprobada (aire 22 °C ± 0,5 °C, parámetro piloto hasta el 2027-03-01); DOC-0123, DOC-0127 y DOC-0128 aprobados con sus compuertas abiertas. |
