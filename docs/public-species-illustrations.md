@@ -37,3 +37,8 @@ En la tarjeta principal de «Del mundo micelar», la ilustración generada con I
 ## Eryngii: lámina de Dumée (1 dic 2026)
 
 En la tarjeta principal de «Del mundo micelar», la ilustración generada con IA (`eryngii.png`, que se conserva sin uso) se sustituye por la lámina 30, «Racines du chardon Roland · Pleurote de l'Eryngium — Pleurotus Eryngii», de Paul Dumée, *Nouvel atlas de poche des champignons comestibles et vénéneux*, vol. 1, París, Léon Lhomme, 1912. Fuente: escaneo de Internet Archive `nouvelatlasdepoc01dume` (PDF, p. 78), marcado `possible-copyright-status: NOT_IN_COPYRIGHT`; la copia de Wikimedia Commons (Pl. 30, BHL3894972) lleva la Public Domain Mark 1.0. Dumée murió en 1930; Project Gutenberg atribuye las láminas a Aimé Bessin (m. 1942). Copia en `assets/species-stories/eryngii-dumee-1912.webp`: recorte 3:2 de 1590 × 1060 px. No es de la época de De Candolle (1815) ni de Quélet (1872); el pie lo fecha en 1912.
+
+
+## Shiitake: ilustración del viento (1 dic 2026)
+
+No se encontró una estampa histórica de shiitake con reutilización verificada: el grabado de Mizoguchi Gekkō (1872, MK&G Hamburgo, IE1899.76 e IE1896.351) no está digitalizado para reutilizar, y la hoja de Shibata Zeshin del AIC (49328) no identifica la especie. La tarjeta principal usa una ilustración nueva generada con IA (GPT) a partir de un prompt del 1 dic 2026: shiitake sobre troncos caídos en un bosque de cedros, con el viento llevando esporas, en estilo de grabado japonés sin firma ni sello. Copia en `assets/species-stories/shiitake-viento.webp` (1536 × 1024). El pie la identifica como generada con IA. `shiitake.png` se conserva sin uso.
