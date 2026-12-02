@@ -87,7 +87,8 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 #### Sensirion SCD30
 - Interfaz I²C; dirección 0x61.
 - Componente ESPHome: `scd30`.
-- Estrategia de altitud: `altitude_compensation: 2600` (o corrección barométrica en tiempo real; nunca ambas sumadas).
+- Estrategia de altitud: `altitude_compensation: 2600m` (o corrección barométrica en tiempo real; nunca ambas sumadas).
+- Desactivar la autocalibración del SCD30 con `automatic_self_calibration: false`, según [documentación ESPHome del componente](https://esphome.io/components/sensor/scd30/). La opción `automatic_baseline_calibration` del apartado siguiente corresponde al MH-Z19C, no al SCD30. `cloudlab_esp32.yaml` ya aplica la configuración del SCD30; el montaje mínimo de incubación (DEC-034, propuesta) prescinde de ese sensor.
 
 #### EC Buying MH-Z19C
 - Interfaz UART serial (pines hardware UART2: GPIO16 RX, GPIO17 TX).

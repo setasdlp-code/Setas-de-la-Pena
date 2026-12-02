@@ -73,7 +73,11 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 
 ---
 
-## MICROLOTE SHIITAKE — FORMULACIÓN DOCUMENTAL (2026-10-28)
+## LOTE 1 SHIITAKE — 30 bolsas (DEC-033)
+
+**Plan vigente:** 30 bolsas de 2,0 kg antes de inocular + 200 g de spawn, 66 kg finales; receta DOC-0127. [DOC-0162](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) propone simplificar la preparación, las mediciones y el montaje (DEC-034, pendiente de revisión del PR). No se declara ninguna compuerta cerrada ni lote inoculado. El siguiente párrafo y cantidades de cuatro bolsas se conservan como antecedente histórico y no describen el plan vigente.
+
+### Antecedente: microlote documental 2026-10-28
 
 **Estado:** receta de trabajo registrada, pendiente de liberación física y microbiológica; **no sembrado** según la evidencia disponible en este repositorio. Se propone un primer microlote de **4 bolsas × 2,5 kg de sustrato húmedo antes del spawn**, y **250 g de spawn de grano por bolsa** (≈2,75 kg finales por bolsa). Fórmula con humedades supuestas de 8% pellets y 12% salvado: **3,44 kg pellets, 900 g salvado, 40 g Ca(OH)₂ y 5,616 L de agua** para 10 kg de sustrato antes de inoculación; después 1 kg de spawn total. **60% humedad base húmeda** y **10% spawn respecto de sustrato húmedo preinoculación**.
 
@@ -89,11 +93,11 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 
 ## ESPECIFICACIÓN AMBIENTAL DEL LOTE 1
 
-Hay una consigna piloto de incubación aprobada en DEC-033 (22 °C de aire, histéresis 0,5 °C); no hay liberación operacional ni especificación aprobada de fructificación. *Lentinula edodes* presenta clases térmicas de cepa y respuestas de inducción distintas; los rangos de literatura en `01_species/lentinula_edodes.md` sirven para diseñar el piloto, no para controlar producción sin una especificación versionada.
+DEC-033 aprobó 22 °C de aire, histéresis 0,5 °C y alarma de aire a 28 °C como parámetros del piloto; las bandas de fructificación siguen pendientes. *Lentinula edodes* presenta clases térmicas de cepa y respuestas de inducción distintas; los rangos de literatura en `01_species/lentinula_edodes.md` sirven para diseñar el piloto, no para controlar producción sin una especificación versionada.
 
 | Variable | Estado actual | Condición para aprobar |
 |---|---|---|
-| Temperatura de incubación y maduración | Pendiente | Identidad/clase de cepa, ficha del proveedor y prueba de cámara |
+| Temperatura de incubación y maduración | Incubación: 22 °C, histéresis 0,5 °C (DEC-033); maduración por observar | Prueba de cámara y caracterización de cepa |
 | Temperatura y método de inducción | Pendiente | Criterio de madurez definido y respuesta documentada de la cepa |
 | HR de fructificación | Pendiente | Piloto instrumentado y verificación del sensor principal |
 | CO₂ y FAE | Pendiente | Volumen efectivo y caudal medidos; respuesta morfológica registrada |
@@ -113,7 +117,7 @@ Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambient
 ### Plantilla de lote activo
 
 ```
-**Lote ID:** YYYY-MM-LE-001 (LE = Lentinula edodes; registrar el código en `06_operations/batch_tracking.md` antes del primer lote si aún no existe)
+**Lote ID:** SDP-AAMMDD-SHI-Rnn (generado por Setas OS; bolsas -Bnn, DEC-030)
 **Fecha inoculación:** YYYY-MM-DD
 **Cepa / proveedor:** [Identificación trazable]
 **Sustrato:** Referencia a receta versionada (p. ej., DOC-0127) y masas reales seca/húmeda

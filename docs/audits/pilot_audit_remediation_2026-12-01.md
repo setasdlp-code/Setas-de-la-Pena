@@ -8,11 +8,11 @@ Base de trabajo: main al abrir rama (7f7b97a825222c13bf90d11472332dccc2c6bff0). 
 |---|---|---|
 | F-01 | Relé y termostato internos; espejo comandado de solo lectura | B13, integración HA y consumidores de entidades; comprobar contacto real |
 | F-02 | Única ruta de encendido condicionada a estabilización, habilitación, demanda, sensores y alarmas; OFF explícito | B14, fallos, arranque y recuperación |
-| F-03 | SCD30 ASC explícitamente desactivada, altitud fija sin duplicar | B16, calibración con referencia apropiada y comprobación de unidad |
-| F-04 | Dos relojes definidos; presupuesto de latencia nominal y caso B15 | Criterio físico y medición; no promueve 35 s como umbral de aceptación |
+| F-03 | SCD30 retirado del firmware mínimo de incubación según DEC-034; ASC no aplica aquí | Validar montaje mínimo; reservar calibración/configuración de SCD30 para el módulo donde se instale |
+| F-04 | Muestreo SHT45 5 s, timeout 30 s y chequeo 5 s; distinguir latencias física y desde lectura | DEC-034 propone objetivos de banco; B15 pendiente. No inferir tiempos físicos ni declarar pase |
 | F-05 | Conserva 60/60/30 s actuales de incubadora, discrepancia declarada | Ficha de módulo, relé, calefactor y ensayo B17; no cambiar temporización por conjetura |
 | F-06 | Matriz de calificación propuesta del 69 Pro; DEC-025 sigue vigente | M1/M2 y pruebas 1–6 en banco, caudal, humedad y recuperación |
-| A-01 | DOC-0128 hoja v2 de ejecución (30 × 2 kg; 200 g spawn); historial separado | Revisión PR; demás compuertas permanecen |
+| A-01 | Referencias de DOC-0128 y DOC-0162 reconciliadas; no duplicar hojas de ejecución | DEC-034/DOC-0162 siguen propuestos; aprobación y compuertas antes de uso |
 | A-03 | Método candidato de pH y hoja de datos, sin criterio numérico nuevo | Método, tolerancia, criterio de aceptación y resultado por carga aprobados |
 | A-04 | Lista de evidencias G1–G5 para adjuntar a ficha existente | Registros originales no aportados; ningún Go inferido |
 | A-05 | Se distingue DEC-033 de literatura y de valores aún no aprobados | Curación posterior de catálogos y fichas con evidencia y autorización si cambian rangos |

@@ -43,9 +43,9 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 
 | ID | Pregunta | Evidencia requerida | Estado |
 |---|---|---|---|
-| SH01 | ¿Qué lote, fecha de elaboración y condición de recepción tiene el spawn seleccionado de Fungiilab? | Etiqueta/factura y registro de recepción; proveedor seleccionado, cepa no identificada aceptada por DEC-019 | Bloqueante para inocular (trazabilidad) |
-| SH02 | ¿La cepa es de temperatura baja, media o alta y qué inducción recomienda? | Documentación del proveedor o caracterización piloto; DEC-019 acepta clase desconocida para lote 1 | Abierta; resolver antes de promover estrategia de inducción o escala comercial |
-| SH03 | ¿Se confirma la formulación aprobada por DEC-033 en la mezcla y carga reales? | DOC-0127/DOC-0122 v2 seleccionados; origen, humedad, pH, masas reales y ciclo representativo pendientes | Selección resuelta; validación bloqueante |
+| SH01 | ¿Se recibió spawn viable y trazable de Fungiilab? | Lote, fecha de elaboración, condición y aceptación; cepa no identificada permitida por DEC-019 | Bloqueante hasta recepción y aceptación |
+| SH02 | ¿Qué clase térmica e inducción corresponden a la cepa de Fungiilab? | Caracterización durante piloto, DEC-019 acepta identidad desconocida | Alta antes de inducción; no bloquea incubación por sí sola |
+| SH03 | ¿La formulación aprobada por DEC-033 funciona con insumos reales? | DOC-0127 seleccionada; humedad, pH, trazabilidad y proceso por verificar | Selección cerrada; validación pendiente |
 | SH04 | ¿Cuál es el criterio de madurez antes de inducción? | Ficha de cepa más indicadores visuales documentados | Bloqueante |
 | SH05 | ¿Qué ciclo de autoclave funciona con la carga representativa? | Comisionamiento, registro y validación del ciclo | Bloqueante |
 | SH06 | ¿Cuál es el perfil real de temperatura/HR de incubación y fructificación en Tenjo? | Serie de sensores con ubicación y calibración registradas | Alta |
@@ -288,9 +288,9 @@ Setas OS ya captura peso por grado (primera/segunda/descarte), firmeza ordinal 1
 | CQ04 | Definición operativa de esporulación, estípite alargado y borde enrollado perdido (campos canónicos cercanos: `edge_dryness_score`, `edge_damage_fraction`, `cap_curvature_score`) | Anclas fotográficas y acuerdo de observadores | Abierta |
 | CQ05 | Longitud de corte de pie acordada con el comprador | Especificación del comprador | Abierta |
 | CQ06 | Equivalencia entre primera/segunda y Premium/Estándar provisional de `06_operations/quality_control.md` | Decisión humana | Abierta |
-| CQ07 | ¿Qué umbral de grado A se aprobará con evidencia piloto? | DEC-028 resolvió la contradicción documental: CANON §13 y quality_control mantienen umbral pendiente; requiere evidencia local y especificación comercial | Abierta (umbral, no contradicción) |
+| CQ07 | Contradicción documental sobre Grade A | DEC-028 eliminó el 80 % del CANON; propietario confirma 2026-12-01 que no corresponde perseguir esa cuota | Cerrada como contradicción; no hay umbral aprobado |
 
-Hasta cerrar CQ01–CQ07, los grados no se comparan entre especies ni contra el KPI "Grade A Yield".
+Hasta cerrar CQ01–CQ06 y acordar criterios comerciales, no comparar grados entre especies. CQ07 conserva el ID histórico, sin cuota de grado A.
 
 Verificación 2026-11-17 (CQ01–CQ07): dos búsquedas independientes confirman que **ninguna de las siete preguntas queda cerrada**. El acceso a los textos completos falló (EUR-Lex, UNECE, FAO, PMC, doi.org: sin resolución de nombres; MDPI: 403 del proxy), así que todo lo siguiente proviene de fragmentos de búsqueda y es **unverified**; sirve como pista de lectura, no como evidencia.
 

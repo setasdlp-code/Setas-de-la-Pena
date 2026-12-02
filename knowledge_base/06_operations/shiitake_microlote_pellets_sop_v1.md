@@ -24,9 +24,11 @@ related_documents:
 
 > **Aprobado el 2026-12-01 (DEC-033) como procedimiento de preparación del lote 1:** el lote 1 es el piloto de 30 bloques de 2,0 kg, no el ensayo de cuatro bolsas. Los pasos y las compuertas C0 rigen igual; las cantidades se recalculan para 2,0 kg por bloque con 10 % de spawn (200 g).
 
-**Hoja de ejecución v2 (2026-12-01): reconciliación documental con DEC-033, sin liberación de inoculación.** La adaptación original de cuatro bolsas permanece como historial, no como instrucción para el lote 1. La fuente de verdad para la **composición** es `../02_substrates/shiitake_pellets_microlote_receta_v1.md` (DOC-0127). La liberación y la trazabilidad dependen de `quality_control.md` y de la calificación térmica en `operational_commissioning.md`.
+La adaptación original de cuatro bolsas permanece como historial, no como instrucción para el lote 1. La fuente de verdad para la **composición** es `../02_substrates/shiitake_pellets_microlote_receta_v1.md` (DOC-0127). La liberación y la trazabilidad dependen de `quality_control.md` y de la calificación térmica en `operational_commissioning.md`.
 
 **Dos escalas distintas:** (a) microlote inicial 4 × 2,5 kg de sustrato + 250 g de spawn por bolsa; (b) lote 1 aprobado de 30 × 2,0 kg, DOC-0122 v2/DOC-0123. **No usar el ciclo, la dosis ni la geometría de una escala para autorizar la otra.** La configuración del firmware no se modifica desde este SOP.
+
+**Ejecución para el lote de 30 bolsas:** DEC-034 y [DOC-0162](ficha_piloto_shiitake_30_bolsas_v1.md) siguen como propuesta, pendiente de aprobación del propietario. No utilizar esta ficha ni las instrucciones históricas siguientes como autorización para preparar o inocular el lote. La composición aprobada permanece en DOC-0127 y los gates de este SOP siguen vigentes.
 
 # C0 — Compuertas de preparación y liberación
 
@@ -42,43 +44,6 @@ related_documents:
 | Incubación | Equipos y sensores verificados; DOC-0122 v2; revisión DEC-023 antes de >4 bolsas o calificación de 30 | No pasar a incubación |
 
 **Nota crítica por altitud:** el manual externa "15 psi ↔ 121 °C" no se aplica directamente al equipo en Tenjo. Seguir el manual del All American, los límites del equipo y `../02_substrates/sterilization.md`; **no programar 90–120 minutos como ciclo automáticamente liberado**.
-
-# C1 v2 — Hoja de ejecución del lote 1 (30 bolsas)
-
-**Alcance:** se traslada la aritmética y los pasos ya aprobados por DEC-033; no se introducen umbrales ni cambios de formulación. No ejecutar inoculación hasta cerrar C0, G1–G4 y DOC-0123. Un proceso de mezcla puede subdividirse según capacidad real; no significa cargar 30 bolsas al 1941X.
-
-| Ingrediente | Por bolsa (kg, teórico) | 30 bolsas (kg, teórico) |
-|---|---:|---:|
-| Pellets (8 % humedad supuesta) | 0,688765 | 20,662938 |
-| Salvado (12 % humedad supuesta) | 0,180018 | 5,400540 |
-| Ca(OH)₂ (seco supuesto) | 0,007921 | 0,237624 |
-| Agua añadida | 1,123297 | 33,698898 |
-| Sustrato antes de inocular | 2,000 | 60,000 |
-| Spawn de grano | 0,200 | 6,000 |
-| Masa inoculada | 2,200 | 66,000 |
-
-Valores derivados de DOC-0127, redondeados. Balance de 60 % en base húmeda antes de inocular; no presupone humedad de spawn. Recalcular por humedad real, y por número real de bolsas de cada mezcla. No usar el agua del antecedente por bolsa.
-
-1. Abrir PROCESS_BATCH_ID por mezcla antes de pesar; registrar proveedor, lotes, humedad medida/supuesta, balanza, versión de receta, operador y fecha.
-2. Calcular pesos según DOC-0127 y verificar balance. Hidratar pellets en tandas hasta desintegrarlos; protección térmica. Mezclar salvado y cal con EPP, sin dispersión de polvo; incorporar homogéneamente. Añadir gradualmente el agua calculada restante. Registrar pesos, ajustes, humedad y prueba del puño como observación, no como sustituto de medición.
-3. Medir pH con método aceptado y registrar resultado. Criterio pendiente de aprobación; retener si falta. No ajustar cal sin versionar.
-4. Distribuir en bolsas PP aptas para 2,0 kg antes de spawn. Registrar modelo/filtro, masa, dimensiones y referencia provisional de proceso; asignar LOT_ID/BLOCK_ID al inocular según DEC-030.
-5. Subdividir en cargas según configuración representativa efectivamente validada. Ejecutar solo thermal_cycle_id liberado, documentar posición, temperatura de producto, presión, purga, tiempo, enfriamiento y desvíos. No transferir el ciclo de 4 bolsas ni improvisar presión.
-6. Enfriar las bolsas selladas en entorno protegido conforme al procedimiento original (interior por debajo de 25 °C); registrar medición y tiempo. G1–G4 y zona aséptica verificadas; solo entonces inocular 200 g de spawn de grano trazable por bolsa, siguiendo quality_control.md. Registrar masa final real, sellado e incidentes.
-7. Generar LOT_ID y BLOCK_ID por Setas OS según DEC-030, enlazar PROCESS_BATCH_ID y thermal_cycle_id; cada bolsa lleva lote de spawn y posición. No introducir carga biológica sin revisión DEC-023, firmware y protecciones calificadas, y compuertas DOC-0123 cerradas.
-8. Registrar aire, núcleo solo si medido (si no, «sin sensor»), IR de superficie como observación, colonización, contaminación, masa, pardeamiento y cosecha. Inducción solo con criterio aprobado, sin calendario fijo ni choque automático.
-
-## C2 v2 — Registro repetible
-
-Una fila por bloque en batch_tracking/Setas OS: BLOCK_ID | PROCESS_BATCH_ID | thermal_cycle_id | masa pre-spawn | masa y lote spawn | masa final | receta | humedad y pH (referencia de mezcla) | fecha/hora | posición | estado núcleo (medido/sin sensor) | aire | colonización | pardeamiento | contaminación | inducción | cosecha por oleada. No generar IDs ni resultados ficticios.
-
-## C3 v2 — Evaluación
-
-Conservar fórmula de BE del procedimiento original y base seca explícita. Las 30 bolsas son observaciones biológicas agrupadas por carga térmica, posición y ambiente; no equivalen a 30 réplicas independientes de una intervención ambiental. Registrar grupos y pérdidas; no promover escala sin evidencia repetida.
-
-Véase [método de pH candidato y compuertas pendientes](../../docs/audits/pilot_audit_remediation_2026-12-01.md).
-
----
 
 # C1 — Preparación en 4 bolsas (adaptación fiel de la guía)
 

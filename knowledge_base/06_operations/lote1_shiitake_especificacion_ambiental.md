@@ -23,6 +23,8 @@ status: active
 
 El YAML de `esphome/incubadora_piloto.yaml` mantiene `setpoint_c` e `histeresis_c` como marcador `PENDIENTE_ESPECIFICACION_LOTE` a propósito: sin los valores de la especificación vigente pasados con `-s` no compila (ver «Compilar el firmware con la versión 2»). El objetivo de temperatura se aplica en cada arranque desde el preset `Lote`, de modo que tras un corte de energía manda siempre la especificación vigente y no un valor guardado en la memoria del equipo.
 
+**Propuesta DEC-034 (2026-12-01):** usar [DOC-0162, ficha operativa de 30 bolsas](ficha_piloto_shiitake_30_bolsas_v1.md) como hoja de ejecución, después de aprobar el PR. La versión 2 y sus parámetros permanecen intactos. La simplificación cambia el método de calificación y registro, no la receta ni la banda; un testigo externo de núcleo sustituye el mapa fijo para esta escala. Las referencias históricas a la versión 1 sin aprobar no gobiernan el lote.
+
 # Reglas
 
 - Todo campo obligatorio vacío bloquea el arranque del piloto; no se completa con una estimación silenciosa.

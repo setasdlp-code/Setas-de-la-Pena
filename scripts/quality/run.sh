@@ -63,6 +63,8 @@ fi
 node --check recipe-recommender.js
 bash -n push_to_github.sh
 "$PY" scripts/quality/check_repository.py
+# Structural incubator regressions; ESPHome validation remains optional with ESPHOME_BIN.
+"$PY" -m unittest discover -s esphome -p "test_incubadora_piloto.py"
 # Parsing regressions: guards the extractor against fabricating KB values.
 "$PY" scripts/quality/check_kb_sync_parsing.py
 # INDEX.yaml generator must never drop curated fields or entries.

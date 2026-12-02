@@ -2791,3 +2791,18 @@ documents:
     supersedes: null
     confidence: medium
     status: draft
+
+  - id: ficha-piloto-shiitake-30-bolsas-v1
+    title: "Ficha operativa — piloto de shiitake, 30 bolsas v1"
+    path: 06_operations/ficha_piloto_shiitake_30_bolsas_v1.md
+    authority: sops_and_workflows
+    category: operations
+    canonical: false
+    topics: [shiitake, pilot, substrate, commissioning, incubation, instrumentation]
+    keywords: ["Monte Jongas", "30 bolsas", "DEC-033", "DEC-034", "F-04", "DOC-0162"]
+    related_documents: [lote1-shiitake-especificacion-ambiental, piloto-shiitake-incubacion-protocolo, operational-commissioning, quality-control, batch-tracking, shiitake-pellets-microlote-receta-v1, manual-monte-jongas-shiitake-pellets-2026-10-27, remojo-shiitake-sop-piloto-v1, decisions]
+    depends_on: []
+    implemented_by: []
+    supersedes: null
+    confidence: low
+    status: draft

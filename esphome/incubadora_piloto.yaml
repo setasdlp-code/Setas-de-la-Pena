@@ -18,8 +18,8 @@
 #     estabilización de 90 s, sin alarmas y con "Calefacción habilitada"
 #     encendida, el control se reanuda solo (spec §7). Una alarma apaga el
 #     calefactor y la habilitación: el operador debe volver a habilitarla.
-#   · La incubadora no controla humedad ni CO₂ (solo se registran).
-#   · DEC-033 aprueba el parámetro piloto; se pasa al compilar, no se fija aquí.
+#   · La incubadora registra HR diagnóstica; no controla HR ni CO₂ y no requiere SCD30.
+#   · La banda piloto sale de DOC-0122 v2 (DEC-033); se pasa al compilar.
 #   · Las protecciones físicas (termostato de corte, fusible térmico,
 #     diferencial, revisión RETIE) son independientes de este firmware y siguen
 #     siendo obligatorias (DEC-023, «Lo que esta decisión no cambia»).
@@ -71,9 +71,8 @@ substitutions:
   # Hasta que pasa esta estabilización (sensor y ventilador) el calefactor no se
   # reanuda ni se apaga la habilitación del operador por alarmas de arranque.
   arranque_estabilizacion_s: "90"
-  # Límite absoluto del aire: PROVISIONAL y SIN banda de lote. 28 °C es el tope
-  # que el KB da al NÚCLEO (01_species/lentinula_edodes.md); no hay un límite de
-  # aire con fuente. Se reemplaza cuando la especificación del lote lo defina.
+  # Alarma de aire del piloto según DEC-033/DOC-0122 v2. Debe validarse en banco;
+  # no equivale a medir temperatura de núcleo ni a validar la respuesta biológica.
   aire_max_c: "28.0"
 
 esphome:
@@ -157,6 +156,7 @@ switch:
   - platform: gpio
     id: indicador_alarma
     name: "Indicador de alarma"
+    internal: true
     pin: ${alarm_led_pin}
     restore_mode: ALWAYS_OFF
   - platform: gpio
@@ -175,33 +175,27 @@ i2c:
 
 # --- Sensores ---
 # El sensor de control (t_aire) lleva `timeout`: si deja de actualizar publica
-# NaN, de modo que un sensor congelado o desconectado se ve como inválido.
+# NaN ante ausencia de actualizaciones. No detecta necesariamente un dato
+# incorrecto que el sensor sigue publicando: testigo y corte independiente.
 sensor:
   # Aire a la altura de la carga: SHT45 breakout protegido (control).
   # Proteger de goteo y radiación; lejos del calefactor.
   - platform: sht4x
     address: 0x44
-    update_interval: 30s
+    update_interval: 5s
     temperature:
       id: t_aire
       name: "T aire"
       filters:
         - timeout:
-            timeout: 120s
+            timeout: 30s
             value: .nan
     humidity:
       id: hr_aire
       name: "HR aire (diagnóstico)"
 
-  # CO₂: SCD30 temporal, solo diagnóstico. Una sola estrategia de compensación:
-  # altitud fija 2600 m (no combinar con presión ambiente).
-  - platform: scd30
-    co2:
-      id: co2
-      name: "CO2 (diagnóstico)"
-    update_interval: 30s
-    altitude_compensation: 2600m
-    automatic_self_calibration: false
+  # CO2: fuera del montaje mínimo. El SCD30 se reserva para fructificación;
+  # una medición diagnóstica independiente no participa en el control.
 
   # Tacómetro del ventilador (interbloqueo). 2 pulsos por vuelta → RPM = pulsos/min / 2.
   - platform: pulse_counter
@@ -302,7 +296,7 @@ binary_sensor:
     id: estado_rele_calefactor
     name: "Relé calefactor (estado comandado)"
     lambda: return id(rele_calefactor).state;
-  # Sensor de control inválido (NaN: ausente, desconectado o congelado > 120 s).
+  # Sensor de control inválido (NaN: ausencia de actualizaciones > 30 s).
   - platform: template
     id: alarma_sensor_invalido
     name: "ALARMA sensor inválido"
@@ -363,7 +357,7 @@ interval:
                       mode: "HEAT"
             - if:
                 condition:
-                  lambda: 'return id(arranque_ok) && !id(habilitar_calefaccion).state && id(incubadora).mode != climate::CLIMATE_MODE_OFF;'
+                  lambda: 'return !id(arranque_ok) || !id(habilitar_calefaccion).state;'
                 then:
                   - climate.control:
                       id: incubadora
