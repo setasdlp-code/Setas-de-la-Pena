@@ -1,5 +1,8 @@
 # Protocolo de banco SIN CARGA — incubadora piloto, variante por aire (DEC-023)
 
+> Extracción gobernada por SCD30 solicitada por el propietario: extensión de banco pendiente de selección de extractor/interfaz, firmware, validación térmica y aprobación de umbrales. El montaje mínimo histórico no incluye extracción automática; no confundirlo con el objetivo actualizado. Ver guía de armado en esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md. Mantener recirculación continua independiente y entrada de reposición protegida.
+
+
 **Estado:** borrador para ejecutar en banco. **Firmware:** `esphome/incubadora_piloto.yaml`, rotulado BANCO DE PRUEBAS / NO COMISIONADO. Ningún ensayo de este documento se ha ejecutado todavía: los ESP32 no tienen firmware grabado.
 
 **Fuentes:** `knowledge_base/DECISIONS.md` (DEC-001, DEC-023), `knowledge_base/06_operations/piloto_shiitake_incubacion_protocolo.md` (DOC-0123, ensayos de fallo §3), `knowledge_base/05_equipment/environmental_control.md` (interbloqueos y plan de validación), `knowledge_base/05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md` (secuencia de implementación, paso 1).
@@ -20,7 +23,7 @@ Este protocolo no fija consignas, bandas ni umbrales de cultivo. Solo comprueba 
 ## 1. Material
 
 - ESP32-WROOM-32 (`esp32dev`), con alimentación USB.
-- SHT45 breakout protegido en I²C: SDA en GPIO21, SCL en GPIO22, VIN a 3V3 y `3VO` sin conectar (asignación de sensores, restricción 2). Se verifica la serigrafía de cada placa.
+- Klanata FS304 SHT45 encapsulada, candidata primaria: I²C GPIO21/22 a 3,3 V, dirección esperada 0x44, 50 kHz inicial. Identificar conductores mediante ficha del vendedor; no inferir colores. Comprobar pull-ups y estabilidad con cable de 1,5 m. SHT45 breakout como comparación por separado o bus independiente verificado.
 - Módulo de relés optoacoplado de 5 V con jumper de disparo alto/bajo (4 canales), o Hosyond de 2 canales. IN1 va a GPIO26. El jumper queda en disparo ALTO.
 - Ventilador con tacómetro en GPIO25 (pull-up interno; 2 pulsos por vuelta, a confirmar con la ficha del ventilador).
 - LED o zumbador de alarma en GPIO27, con su resistencia.
@@ -34,7 +37,7 @@ Este protocolo no fija consignas, bandas ni umbrales de cultivo. Solo comprueba 
 | P1 | Los pines GPIO26, 25, 27, 21 y 22 coinciden con el cableado real | Coinciden. Ninguno es de arranque según ESPHome (0, 2, 5, 12, 15). Ver el pendiente P-GPIO de la sección 6 |
 | P2 | Compilar con los valores de banco decididos por Sebastián: `esphome -s setpoint_c <banco> -s histeresis_c <banco> compile incubadora_piloto.yaml` | Compila. Sin los `-s`, falla en `PENDIENTE_ESPECIFICACION_LOTE` |
 | P3 | Grabar por USB y abrir el log serie | El log muestra el SHT45 en 0x44, sin errores de I²C |
-| P4 | Comparar el SHT45 y el Inkbird en el mismo aire | Se registra la desviación. No se corrige el firmware con ella |
+| P4 | Comparar el SHT45 y el Inkbird en el mismo aire | Se registra desviación en equilibrio y retardo durante cambios térmicos; comparar con breakout por separado. No se corrige el firmware sin evidencia. Registrar errores I²C durante al menos 60 min como ensayo exploratorio |
 
 ## 3. Ensayos sin carga
 

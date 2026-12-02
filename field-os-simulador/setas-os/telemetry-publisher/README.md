@@ -13,7 +13,7 @@ No actuator routes or commands are exposed by this service.
 
 ## Inventory-grounded design
 
-See [hardware-design.md](hardware-design.md) for the repository reconciliation, proposed device allocations and unresolved ownership/material conflicts. The three telemetry-only node profiles are `esphome-martha.yaml`, `esphome-cloudlab.yaml`, and `esphome-incubacion.yaml`. They allocate the one recorded MH-Z19C only to Cloudlab; other modules do not require or synthesize CO2. Pi 4 retains Home Assistant; Pi Zero 2 W is the proposed publisher host, subject to verifying its OS, storage and power.
+See [hardware-design.md](hardware-design.md) for the repository reconciliation, proposed device allocations and unresolved ownership/material conflicts. The three telemetry-only node profiles are `esphome-martha.yaml`, `esphome-cloudlab.yaml`, and `esphome-incubacion.yaml`. They allocate the one recorded MH-Z19C only to Cloudlab; other modules do not require or synthesize CO2. Owner decision: Pi 4 initially hosts both Home Assistant and the HTTPS publisher; Pi Zero 2 W is reserved for a future second incubator. Raspberry Pi OS Lite 64-bit and Docker Compose are proposed, not deployed. Verify ARM64 dependencies, TLS, persistent storage, service isolation and resource usage before commissioning. The ESP32 remains autonomous. See [assembly guide](../../../esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md).
 
 ## Configuration outside the repository
 

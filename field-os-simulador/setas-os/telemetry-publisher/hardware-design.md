@@ -51,8 +51,8 @@ Neither generated snapshot supersedes the KB registries.
 | SHT45 breakout | 2 | One incubation node after protection is verified; one bench spare |
 | MH-Z19C NDIR | 1 | Cloudlab CO2 only; no invented CO2 readings for other rooms |
 | Inkbird IBS-TH2 Plus | 2 | Independent BLE reference; no invented BLE IDs or automatic ingestion |
-| Raspberry Pi 4, 4 GB | 1 | Retain DEC-001 Home Assistant role |
-| Raspberry Pi Zero 2 W | 1 | Proposed dedicated Linux publisher; OS, storage and power still unverified |
+| Raspberry Pi 4, 4 GB | 1 | Home Assistant + HTTPS publisher initially; proposed Compose deployment, not commissioned |
+| Raspberry Pi Zero 2 W | 1 | Reserved for future second incubator / auxiliary acquisition |
 
 The pool is recorded as owned/on-hand or operational, with owner/purchase-report
 evidence. This is documentary evidence, not field-measured sensor accuracy.
@@ -70,8 +70,8 @@ These names are proposed logical identities, not discovered MAC addresses or
 confirmed installations. They become authoritative room assignments only after
 physical verification and entry into the private gateway devices file.
 
-Sensors → ESP32/ESPHome → HTTPS on Pi Zero 2 W → Firestore → authenticated
-Setas OS subscription → assigned module card. The Pi 4 retains Home Assistant
+Sensors → ESP32/ESPHome → HTTPS on Pi 4 → Firestore → authenticated
+Setas OS subscription → assigned module card. The Pi 4 also runs Home Assistant
 supervision through the native ESPHome API. No dependency on Home Assistant is
 introduced into module control or the publishing transaction.
 
