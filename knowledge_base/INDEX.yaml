@@ -2751,6 +2751,32 @@ documents:
     confidence: high
     status: active
 
+  - id: investigacion-vacios-plagas-sustrato-agua-regulacion-2026-12-01
+    title: "Investigación de vacíos: plagas, sustrato agotado, agua y regulación de venta en fresco — 2026-12-01"
+    path: 09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [pests, diseases, trichoderma, spent-substrate, water-quality, humidification, wastewater, regulation, fresh-sales, shiitake]
+    keywords: ["S05", "S06", "PD06", "W01", "W04", "R01", "R03", "AB16", "Lycoriella", "Res. 2674", "Res. 2115", "Res. ICA 150"]
+    related_documents: [unresolved-questions, literature-index, auditoria-kb-y-vacios-2026-11-28, instalacion-bioseguridad-2026-11-04, tendencias-cultivo-shiitake-2026-11-08, retamo-espinoso-shiitake-2026-10-31, regulatory-framework, quality-control, lentinula-edodes]
+    supersedes: null
+    confidence: medium
+    status: draft
+
+  - id: remojo-shiitake-sop-piloto-v1
+    title: "SOP piloto — higiene del remojo de bloques de shiitake v1"
+    path: 06_operations/remojo_shiitake_sop_piloto_v1.md
+    authority: sops_and_workflows
+    category: operations
+    canonical: true
+    topics: [shiitake, induction, soaking, water-quality, hygiene, trichoderma, wastewater, pilot-parameters]
+    keywords: ["SOP remojo", "inmersión", "agua potable", "Res. 2115", "P1–P5", "piloto"]
+    related_documents: [lentinula-edodes, fruiting, cleaning, batch-tracking, quality-control, regulatory-framework, investigacion-vacios-plagas-sustrato-agua-regulacion-2026-12-01, unresolved-questions]
+    supersedes: null
+    confidence: experimental
+    status: active
+
   - id: investigacion-consultiva-dr08-dr16-2026-12-01
     title: "Validación de proceso y fisiología de bloques en Tenjo — DR-08 a DR-16"
     path: 09_research/investigacion_consultiva_dr08_dr16_2026-12-01.md
