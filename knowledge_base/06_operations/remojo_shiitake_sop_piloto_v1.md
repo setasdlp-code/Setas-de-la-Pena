@@ -1,6 +1,6 @@
 ---
 title: "SOP piloto — higiene del remojo de bloques de shiitake v1"
-document_id: DOC-0160
+document_id: DOC-0161
 category: operations
 load_priority: selective
 status: active
@@ -32,7 +32,7 @@ Este SOP gobierna la **higiene** de toda inmersión de bloques de *Lentinula edo
 
 **No autoriza** ningún vertimiento. El destino del agua usada queda pendiente de la respuesta escrita de la CAR (W04, R02).
 
-**Por qué existe:** el remojo después de la primera cosecha reúne tres riesgos. Es el momento con más brotes de *Trichoderma* documentados en shiitake en bolsa (Wang et al. 2016). El agua toca el hongo, y las guías MGAP piden que esa agua tenga calidad microbiológica de agua potable. Y es la principal fuente de agua residual no doméstica del predio. Fuentes y límites: DOC-0159.
+**Por qué existe:** el remojo después de la primera cosecha reúne tres riesgos. Es el momento con más brotes de *Trichoderma* documentados en shiitake en bolsa (Wang et al. 2016). El agua toca el hongo, y las guías MGAP piden que esa agua tenga calidad microbiológica de agua potable. Y es la principal fuente de agua residual no doméstica del predio. Fuentes y límites: DOC-0160.
 
 # R0 — Compuertas antes del primer remojo
 

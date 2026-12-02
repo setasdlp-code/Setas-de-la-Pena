@@ -11,6 +11,7 @@ primary_sources:
   - facility_adaptation_literature_2026-08-03.md
   - high_altitude_microclimate_shiitake_hericium_2026-08-05.md
 related_documents:
+  - investigacion_consultiva_dr08_dr16_2026-12-01.md
   - jerky_setas_procesamiento_2026-11-05.md
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
   - literature_database.md
@@ -309,13 +310,17 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 - **ALT07:** a 2.600 m la pO₂ es ≈ 15,5 kPa (−27 %); el CO₂ medido dentro de bolsas de shiitake (3,8–6,0 %) indica que el intercambio del filtro domina sobre la altitud. Propuesta: bajar a prioridad Media y resolver con CO₂/O₂ de cabeza de bolsa en el lote 1.
 - **CQ01/CQ04:** confirmado que UNECE FFV-24 es solo *Agaricus*; existe la norma china NY/T 1061-2006 para shiitake fresco y seco (grados extra/primera/segunda; calibres S/M/L por diámetro; apertura 开伞度 en escala 0–10). Tablas numéricas pendientes de lectura del PDF oficial.
 
-## Evidencia consultiva añadida — 2026-12-01
+## Evidencia consultiva añadida — 2026-12-01 (plagas, sustrato agotado, agua, venta en fresco)
 
-`09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md` (DOC-0159) aporta evidencia a S05, S06, PD06, SH11, W01, W04, R01, R02, R03 y AB16 sin cerrarlas. Ninguna lectura normativa equivale a concepto oficial.
+`09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md` (DOC-0160) aporta evidencia a S05, S06, PD06, SH11, W01, W04, R01, R02, R03 y AB16 sin cerrarlas. Ninguna lectura normativa equivale a concepto oficial.
 
 - **S05/S06 (plagas):** en shiitake en bolsa, *Trichoderma harzianum* fue el 68 % de 59 aislamientos en China, con brotes sobre todo después del riego de la primera cosecha; no se controla con temperatura (mismo óptimo, crecimiento 2–4 veces mayor). *Lycoriella ingenua* dañó 5,3–30,3 % de cuerpos fructíferos en Corea (35,2 días huevo-adulto a 16 °C, 25,8 a 20 °C). No hay umbral ni malla publicados para shiitake; los umbrales de Pensilvania son de champiñón. Ácaros depredadores redujeron adultos 60–80 % en Corea. No se halló plaguicida con registro ICA para hongos (tablero no filtrable; sin confirmar).
 - **PD06 y sustrato de SH11:** ~5 kg de sustrato agotado húmedo por kg de hongo; reúso al 5–10 % en sustrato nuevo sin reemplazar el salvado; cultivos sucesivos y compost son la vía realista en finca. Entregarlo o venderlo como abono cae en la Res. ICA 150/2003 (reemplazo en borrador, expedición sin confirmar). Sin datos sobre supervivencia de semillas de *Ulex*: el sustrato de SH11 sigue retenido en el predio.
 - **W01/W04/R02 (agua):** MGAP (USDA/AMI) exige calidad de agua potable para riego y humidificación y análisis de la fuente cada seis meses. Brote de *Legionella* documentado por un nebulizador ultrasónico; FDA pide desinfección semanal con hipoclorito ≥ 50 ppm. Res. 2115/2007 vigente; Res. 1764/2026 lista laboratorios autorizados cerca de Tenjo. El agua de remojo y lavado es agua residual no doméstica; no se halló exención de permiso de vertimiento al suelo para un cultivo pequeño. Obra y energía de R02 no se investigaron.
 - **R01/R03/AB16 (venta en fresco):** el art. 37 de la Res. 2674/2013 (mod. Res. 3168/2015) exceptúa de registro a hortalizas frescas sin transformación; el shiitake es la subpartida 0709.54. Por la misma partida está excluido de IVA, y el ABC de Minsalud lo exceptúa de tabla nutricional y sellos. Sin concepto INVIMA. La autoridad que inscribe y visita la sala de empaque en Tenjo (R03) sigue sin confirmar. BPA ICA (Res. 30021/2017) voluntaria y sin mención de hongos.
-- **Conexión nueva:** el remojo posterior a la primera cosecha concentra el riesgo de *Trichoderma* (S05), el requisito de agua potable (W01) y el vertimiento no doméstico (W04). Por instrucción del propietario (2026-12-01) se convirtió en el SOP piloto `../06_operations/remojo_shiitake_sop_piloto_v1.md` (DOC-0160), con parámetros provisionales P1–P5 y revisión el 2027-03-01. Los hallazgos regulatorios se incorporaron a `../07_business/regulatory_framework.md`.
+- **Conexión nueva:** el remojo posterior a la primera cosecha concentra el riesgo de *Trichoderma* (S05), el requisito de agua potable (W01) y el vertimiento no doméstico (W04). Por instrucción del propietario (2026-12-01) se convirtió en el SOP piloto `../06_operations/remojo_shiitake_sop_piloto_v1.md` (DOC-0161), con parámetros provisionales P1–P5 y revisión el 2027-03-01. Los hallazgos regulatorios se incorporaron a `../07_business/regulatory_framework.md`.
 - **Pasos propuestos:** trampas amarillas e identificación taxonómica desde la primera bolsa; análisis de agua en fuente y punto de uso; análisis de laboratorio del primer sustrato agotado; prueba de germinación del sustrato de retamo; consultas escritas a INVIMA, Secretarías de Salud de Tenjo y Cundinamarca, ICA seccional y CAR Sabana Centro, con radicados archivados en el repositorio.
+
+## Evidencia consultiva añadida — 2026-12-01 (DR-08–DR-16)
+
+[DOC-0159 — Validación de proceso y fisiología de bloques en Tenjo](investigacion_consultiva_dr08_dr16_2026-12-01.md) reúne evidencia externa, límites de transferencia y criterios de cierre para SH03–SH05, SH07, SH09, SH11, SH16–SH17, ALT03–ALT06, AER01–AER09, AB02, AB05–AB07, AB10–AB11, AB15–AB16, AB20 y HE05–HE08. Incluye diagnóstico de contaminación, penetración térmica, fisiología hídrica, fotobiología, energía, ventilación, materiales y cadena fría. No modifica criterios operativos, prioridades aprobadas ni estado de las preguntas. La matriz §10 del informe conserva la correspondencia y los entregables de validación; no hay nuevos resultados de campo.

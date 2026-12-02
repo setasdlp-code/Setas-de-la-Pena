@@ -1,6 +1,6 @@
 ---
 title: "Investigación de vacíos: plagas, sustrato agotado, agua y regulación de venta en fresco — 2026-12-01"
-document_id: DOC-0159
+document_id: DOC-0160
 category: research
 load_priority: on_request
 last_reviewed: 2026-12-01
