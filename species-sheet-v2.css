@@ -105,6 +105,31 @@
   .editorial-page .sheet-v2 .plate-call>span { font-size:11px;padding:3px 6px }
   .editorial-page .sheet-v2 .plate-use { grid-template-columns:78px minmax(0,1fr);gap:10px }
   .editorial-page .sheet-v2 .plate-use dd { font-size:15px }
+  /* Compact reading at phone width: same content, tighter cards, steps and recipe. */
+  .editorial-page .sheet-v2 .v2-section { padding-block:24px }
+  .editorial-page .sheet-v2 .v2-heading { margin-bottom:20px;gap:12px }
+  .editorial-page .sheet-v2 .v2-care { margin-bottom:20px }
+  .editorial-page .sheet-v2 .micelar-cards { gap:14px;margin-top:20px }
+  .editorial-page .sheet-v2 .micelar-cards>article { padding:16px }
+  .editorial-page .sheet-v2 .micelar-cards>article h3 { font-size:21px;line-height:1.25;margin-block:6px 8px }
+  .editorial-page .sheet-v2 .micelar-cards>article p { font-size:15px;line-height:1.5;margin-bottom:8px }
+  .editorial-page .sheet-v2 .micelar-cards>.is-main { padding:0 }
+  .editorial-page .sheet-v2 .micelar-cards>.is-main>div { padding:14px 16px 16px }
+  .editorial-page .sheet-v2 .micelar-cards>.is-main h3 { font-size:23px }
+  .editorial-page .sheet-v2 .card-note { font-size:12px!important }
+  .editorial-page .sheet-v2 .v2-technique { gap:20px }
+  .editorial-page .sheet-v2 .v2-steps { margin-top:12px }
+  .editorial-page .sheet-v2 .v2-steps li { grid-template-columns:32px minmax(0,1fr);gap:8px;padding-block:10px;font-size:15px;line-height:1.5 }
+  .editorial-page .sheet-v2 .v2-steps li::before { font-size:26px }
+  .editorial-page .sheet-v2 .v2-errors { padding:16px }
+  .editorial-page .sheet-v2 .v2-errors>div { padding-block:10px;font-size:15px;line-height:1.5 }
+  .editorial-page .sheet-v2 .v2-recipe { grid-template-columns:72px minmax(0,1fr);gap:6px 14px;margin-top:28px;padding-block:16px }
+  .editorial-page .sheet-v2 .v2-recipe h3 { font-size:19px;line-height:1.25;margin-block:2px 6px }
+  .editorial-page .sheet-v2 .v2-recipe p { font-size:15px;line-height:1.5;margin-bottom:6px }
+  .editorial-page .sheet-v2 .v2-recipe-links { gap:0 20px }
+  .editorial-page .sheet-v2 .v2-tradition { font-size:14px;margin-top:14px }
+  .editorial-page .sheet-v2 .v2-keep { padding:14px 16px;gap:10px;margin-block:20px 4px }
+  .editorial-page .sheet-v2 .v2-keep p { font-size:14px;line-height:1.5 }
 }
 @media print {
   .editorial-page .sheet-v2 .v2-hero { grid-template-columns:1fr;gap:16px }
