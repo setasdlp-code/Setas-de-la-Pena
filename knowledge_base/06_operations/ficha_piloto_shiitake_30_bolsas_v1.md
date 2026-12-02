@@ -18,6 +18,9 @@ related_documents:
   - ../DECISIONS.md
 ---
 
+> Extracción gobernada por SCD30 solicitada por el propietario: extensión de banco pendiente de selección de extractor/interfaz, firmware, validación térmica y aprobación de umbrales. El montaje mínimo histórico no incluye extracción automática; no confundirlo con el objetivo actualizado. Ver guía de armado en esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md. Mantener recirculación continua independiente y entrada de reposición protegida.
+
+
 # Ficha de ejecución — 30 bolsas
 
 **Estado:** propuesta de ejecución y revisión de compuertas para el piloto ordenado por el propietario el 2026-12-01. DEC-033 conserva la formulación y escala aprobadas. DEC-034 (propuesta en este PR) define la simplificación, sujeta a revisión/merge. No demuestra instalación, cierre térmico ni inoculación. 30 bolsas inoculadas de 2,2 kg cada una; los testigos de proceso son aparte, y no se cuentan como producción. No hay autorización comercial.
