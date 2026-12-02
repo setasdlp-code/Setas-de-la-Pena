@@ -19,6 +19,9 @@ related_documents:
 status: active
 ---
 
+> Extracción gobernada por SCD30 solicitada por el propietario: extensión de banco pendiente de selección de extractor/interfaz, firmware, validación térmica y aprobación de umbrales. El montaje mínimo histórico no incluye extracción automática; no confundirlo con el objetivo actualizado. Ver guía de armado en esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md. Mantener recirculación continua independiente y entrada de reposición protegida.
+
+
 ## Actualización de instrumentación propuesta — FS304
 
 La ficha comercial aportada por el propietario identifica la Klanata FS304 como SHT45 I²C a 3,3 V, cable 1,5 m, carcasa inoxidable IP67 declarada. Validar dirección 0x44, pinout, estabilidad del bus y retardo térmico antes de adoptar. Mantener timeout 30 s, control 5 s, objetivos de fallos vigentes y especificación DOC-0122 v2; no asumir que IP67 permite inmersión. CO₂ opcional y fuera del firmware mínimo. Medir dimensiones reales antes de calificar capacidad; DOC-0162 y la guía física contienen cotas discordantes. Esta propuesta no elimina el testigo de núcleo independiente contemplado por DEC-034 ni autoriza producción.
