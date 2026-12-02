@@ -10,7 +10,7 @@ Fecha: 2 dic 2026 · Responsable humano: Sebastián · Repositorio: `setasdlp-co
 **Punto de partida (2 dic 2026):**
 - Las tres fichas de especie ya usan la estructura v2 (PR #557 y #560, en producción).
 - La guía de marca está en la v1.2 (`docs/brand-guidelines.md`), con voz v2.6 (`.claude/brand-voice-guidelines.md`).
-- Siguen pendientes: la licencia de Gaya, el origen y la licencia de las láminas de `outputs/imagenes-alpha/`, la imagen social por especie y los detalles menores de la revisión de fichas.
+- Siguen pendientes: la imagen social por especie y los detalles menores de la revisión de fichas. El estado de licencias queda fuera de este plan (decisión de Sebastián, 2 dic 2026).
 
 ---
 
@@ -21,7 +21,7 @@ Valen para todos. Si chocan con un *brief*, prevalecen sobre él.
 1. **Autoridad (AGENTS.md §1).** El agente edita, prueba y hace commit en su rama de tarea. Fusionar en `main`, desplegar, comprar licencias, publicar en redes o escribir a terceros lo decide Sebastián. Los agentes preparan; no ejecutan nada hacia fuera.
 2. **Sin afirmar producto.** Hay 0 lotes. Nada puede sugerir cosecha, disponibilidad, clientes, precios ni catas propias (guía §1 y §3). Cada dato nuevo lleva fuente en el sistema `<sup>[n]</sup>` + `#fuentes`, sin renumerar las fuentes que ya existen.
 3. **Voz.** Sin tuteo, acciones en infinitivo, sin «premium» ni «gourmet» ni superlativos.
-4. **Imágenes.** Cada imagen nueva queda registrada en `docs/public-species-illustrations.md`: origen, licencia y fecha. La que esté generada con IA lo dice en su pie. Una imagen con licencia sin confirmar no se publica.
+4. **Imágenes.** Cada imagen nueva queda registrada en `docs/public-species-illustrations.md` con su origen y fecha. La que esté generada con IA lo dice en su pie.
 5. **Una rama por tarea; nunca dos agentes en el mismo archivo** (AGENTS.md §2, «Multi-agent work»). La propiedad de cada archivo está en la §3. Si una tarea necesita un archivo de otro agente, se pide mediante un *handoff* (§5).
 6. **Verificación antes de pedir la fusión.** Pasar las pruebas de la §6 sobre el código fuente **y sobre la web exportada** (lección del PR #560: el exportador reescribe las imágenes).
 
@@ -85,10 +85,7 @@ Cada agente se crea como definición en `.claude/agents/` (tarea 0), con su mode
 - Cada entrada indica: especie, fuente, imagen que necesita (encargo al diseñador) y página que la recibe (encargo a UX).
 - **Entregable:** `docs/brand/calendario-editorial-2027-q1.md`.
 
-**M1. Cerrar licencias** (diseñador de marca)
-- Licencia comercial de Gaya: preparar la solicitud. La compra la decide Sebastián.
-- Origen y licencia de `outputs/imagenes-alpha/` (las tres láminas de las fichas). Si no se puede confirmar, proponer cómo sustituirlas: lámina propia encargada o grabado de dominio público.
-- **Entregable:** actualizar `08_brand/ds-2026/SOURCES.md` y `docs/public-species-illustrations.md`, con el estado de cada recurso: confirmado / en trámite / sustituir.
+**M1. Licencias:** fuera de alcance (decisión de Sebastián, 2 dic 2026).
 
 **M2. Sistema de ilustración** (diseñador de marca · Opus)
 - Hoy conviven tres familias de imagen: láminas a color, grabados históricos de dominio público e ilustraciones de IA rotuladas. Definir cuándo se usa cada una, cómo se encuadra (formato 3:2 en tarjetas, recorte, pie) y cómo se escriben los pies.
@@ -116,7 +113,6 @@ Cada agente se crea como definición en `.claude/agents/` (tarea 0), con su mode
 
 **M3. Imagen social por especie** (diseñador de marca · Sonnet)
 - Hoy las tres fichas comparten `assets/social/setas-de-la-pena.png`. Crear tres imágenes de 1200 × 630 (lámina, nombre en Gaya y firma) con las reglas de la guía §4 y §5. UX actualiza `og:image` y `twitter:image`.
-- **Depende de:** M1 (licencias).
 
 **M4. Revisión de marca por PR** (diseñador de marca · Opus)
 - Usar la *skill* `brand-studio:brand-review` sobre cada PR de UX que cambie algo visible.
@@ -140,7 +136,7 @@ Cada agente se crea como definición en `.claude/agents/` (tarea 0), con su mode
 | Cada | Quién | Qué |
 |---|---|---|
 | Semana | Director creativo | Entrada del cuaderno según el calendario D2, con fuente y estado del dato |
-| Semana | Diseñador · Sonnet | Imagen de la entrada, con registro de licencia |
+| Semana | Diseñador · Sonnet | Imagen de la entrada, con registro de origen |
 | Semana | UX · Sonnet | Publicar la entrada en una rama, con pruebas y exportación en verde |
 | PR visible | Diseñador · Opus | Revisión de marca (M4) |
 | PR | Revisor · Opus | Revisión independiente antes de pedir la fusión |
@@ -173,7 +169,6 @@ git diff --check
 ## 7. Lo que decide Sebastián
 
 - Fusionar en `main` y desplegar.
-- Comprar la licencia de Gaya y aceptar o sustituir las láminas sin licencia confirmada.
 - Los ajustes del panel de Cloudflare (U2).
 - Aprobar el *brief* D1 y el calendario D2 antes de que empiece la Fase 2.
 - Cualquier texto que se publique fuera de la web: redes, correos a chefs, socios.
@@ -183,7 +178,6 @@ git diff --check
 | Riesgo | Mitigación |
 |---|---|
 | Afirmar producto o cosecha en contenido de marketing | Regla 1.2 y revisión independiente en cada PR |
-| Imágenes sin licencia | Regla 1.4; M1 antes de M3 |
 | Dos agentes en el mismo archivo | Tabla de la §3 e *issues* con un único dueño |
 | Coste de Opus | Opus solo para decidir y revisar (director, sistema de marca, revisiones); el volumen va en Sonnet o Haiku |
 | Despliegue en rojo por propagación | U2 |
