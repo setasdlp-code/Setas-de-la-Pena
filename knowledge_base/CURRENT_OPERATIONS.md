@@ -37,7 +37,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | Ítem | Cantidad | Estado | Ubicación / Rol |
 |---|:---:|---|---|
 | AC Infinity CLOUDLAB 844 (4×4×6.7 ft) | 1 | Operacional | Tenjo — Carpa principal de fructificación Fase 1 |
-| Martha Tent Terra Fungus 63" | 1 | Operacional | Tenjo — Carpa de I+D / prototipado y cuarentena |
+| Martha Tent Terra Fungus 63" | 1 | Operacional | Tenjo — Carpa de I+D / prototipado y cuarentena; kit listado con LED blanca 6500 K y temporizador (lámpara instalada/intensidad por verificar) |
 | AC Infinity CloudForge T7 (15 L) | 1 | Operacional | Tenjo — Humidificador principal CLOUDLAB 844 |
 | VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Tenjo — Humidificador auxiliar Martha Tent (sensor HR descartado) |
 | AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Tenjo — Extracción y FAE principal |
