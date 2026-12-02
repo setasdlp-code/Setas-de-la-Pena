@@ -195,7 +195,9 @@ sensor:
       id: hr_aire
       name: "HR aire (diagnóstico)"
 
-  # CO2: fuera del montaje mínimo. El SCD30 se reserva para fructificación;
+  # CO2: fuera del montaje mínimo; extensión de extracción solicitada, pendiente.
+  # Ver GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md; no hay salida de extractor implementada.
+  # El SCD30 se reserva para fructificación;
   # una medición diagnóstica independiente no participa en el control.
 
   # Tacómetro del ventilador (interbloqueo). 2 pulsos por vuelta → RPM = pulsos/min / 2.
