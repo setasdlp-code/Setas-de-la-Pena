@@ -19,7 +19,7 @@
 #     encendida, el control se reanuda solo (spec §7). Una alarma apaga el
 #     calefactor y la habilitación: el operador debe volver a habilitarla.
 #   · La incubadora no controla humedad ni CO₂ (solo se registran).
-#   · No hay setpoint aprobado: la banda sale de la especificación del lote.
+#   · DEC-033 aprueba el parámetro piloto; se pasa al compilar, no se fija aquí.
 #   · Las protecciones físicas (termostato de corte, fusible térmico,
 #     diferencial, revisión RETIE) son independientes de este firmware y siguen
 #     siendo obligatorias (DEC-023, «Lo que esta decisión no cambia»).
@@ -150,6 +150,11 @@ switch:
     name: "Calefacción habilitada"
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_off:
+      - switch.turn_off: rele_calefactor
+      - climate.control:
+          id: incubadora
+          mode: "OFF"
   # Indicador local de alarma (LED o zumbador externo).
   - platform: gpio
     id: indicador_alarma
@@ -158,7 +163,7 @@ switch:
     restore_mode: ALWAYS_OFF
   - platform: gpio
     id: rele_calefactor
-    name: "Relé calefactor"
+    internal: true
     pin:
       number: ${relay_heater_pin}
       inverted: ${relay_active_low}
@@ -198,6 +203,7 @@ sensor:
       name: "CO2 (diagnóstico)"
     update_interval: 30s
     altitude_compensation: 2600m
+    automatic_self_calibration: false
 
   # Tacómetro del ventilador (interbloqueo). 2 pulsos por vuelta → RPM = pulsos/min / 2.
   - platform: pulse_counter
@@ -245,6 +251,7 @@ climate:
   - platform: thermostat
     id: incubadora
     name: "Incubadora"
+    internal: true  # La API no puede cambiar modo ni consigna del lote.
     sensor: t_aire
     # El objetivo vive en un preset (ESPHome ya no admite default_target_temperature_low
     # suelto). Al arrancar se usa siempre el preset, no el valor guardado en flash,
@@ -260,27 +267,50 @@ climate:
     min_heating_run_time: 60s
     min_idle_time: 30s
     heat_action:
-      - if:
-          condition:
-            not:
-              or:
-                - binary_sensor.is_on: alarma_sensor_invalido
-                - binary_sensor.is_on: alarma_ventilador
-                - binary_sensor.is_on: alarma_sobretemp_aire
-          then:
-            - switch.turn_on: rele_calefactor
+      - script.execute: aplicar_permiso_calefactor
     idle_action:
       - switch.turn_off: rele_calefactor
 
+# Única ruta de encendido. Evalúa los valores actuales, no solo el estado
+# publicado de las alarmas. El interval vuelve a evaluarla aun si no cambia
+# la demanda del termostato. OFF no espera los tiempos mínimos de contacto.
+script:
+  - id: aplicar_permiso_calefactor
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              const float t = id(t_aire).state;
+              const float rpm = id(rpm_ventilador).state;
+              return id(arranque_ok) && id(gracia_fan_terminada) &&
+                     id(habilitar_calefaccion).state &&
+                     std::isfinite(t) && t <= ${aire_max_c} &&
+                     std::isfinite(rpm) && rpm >= ${fan_min_rpm} &&
+                     !id(alarma_sensor_invalido).state &&
+                     !id(alarma_ventilador).state &&
+                     !id(alarma_sobretemp_aire).state &&
+                     id(incubadora).mode == climate::CLIMATE_MODE_HEAT &&
+                     id(incubadora).action == climate::CLIMATE_ACTION_HEATING;
+          then:
+            - switch.turn_on: rele_calefactor
+          else:
+            - switch.turn_off: rele_calefactor
+
 # --- Alarmas (cada una apaga el calefactor vía el interval de seguridad) ---
 binary_sensor:
+  # Espejo de solo lectura; informa estado comandado, no contacto físico.
+  - platform: template
+    id: estado_rele_calefactor
+    name: "Relé calefactor (estado comandado)"
+    lambda: return id(rele_calefactor).state;
   # Sensor de control inválido (NaN: ausente, desconectado o congelado > 120 s).
   - platform: template
     id: alarma_sensor_invalido
     name: "ALARMA sensor inválido"
     device_class: problem
     lambda: |-
-      return std::isnan(id(t_aire).state);
+      return !std::isfinite(id(t_aire).state);
 
   # Aire sobre el límite absoluto (NaN compara falso: lo cubre alarma_sensor_invalido).
   - platform: template
@@ -298,7 +328,7 @@ binary_sensor:
     lambda: |-
       if (!id(gracia_fan_terminada)) return false;
       float rpm = id(rpm_ventilador).state;
-      return std::isnan(rpm) || rpm < ${fan_min_rpm};
+      return !std::isfinite(rpm) || rpm < ${fan_min_rpm};
 
 # --- Interbloqueo y reanudación ---
 # Cualquier alarma apaga el relé y el termostato; pasada la estabilización del
@@ -340,3 +370,4 @@ interval:
                   - climate.control:
                       id: incubadora
                       mode: "OFF"
+      - script.execute: aplicar_permiso_calefactor
