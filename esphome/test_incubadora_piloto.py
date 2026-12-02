@@ -190,7 +190,7 @@ class IncubadoraYamlTest(unittest.TestCase):
     def test_sin_referencias_a_nucleo_en_la_logica(self):
         # Ninguna lambda, condición o acción usa t_nucleo, el mapa o sus alarmas.
         logica = json.dumps({k: self.cfg.get(k) for k in
-                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch")},
+                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch", "script")},
                             ensure_ascii=False)
         for patron in (r"t_nucleo", r"dt_nucleo", r"t_base", r"t_centro", r"t_tope",
                        r"alarma_sobretemp_nucleo", r"alarma_dt_nucleo_aire", r"dallas"):
@@ -330,13 +330,48 @@ class IncubadoraYamlTest(unittest.TestCase):
             self.assertIn(clave, seguridad)
 
     def test_heat_action_condicionada_a_alarmas(self):
-        accion = json.dumps(self._climate("incubadora")["heat_action"])
+        # La demanda y el chequeo periódico comparten una sola ruta de ON.
+        self.assertEqual(self._climate("incubadora")["heat_action"],
+                         [{"script.execute": "aplicar_permiso_calefactor"}])
+        script = next(s for s in self.cfg["script"] if s["id"] == "aplicar_permiso_calefactor")
+        permiso = script["then"][0]["if"]
+        lam = permiso["condition"]["lambda"]
         for alarma in self.ALARMAS:
-            self.assertIn(alarma, accion)
-        for permiso in ("arranque_ok", "habilitar_calefaccion", "std::isfinite", "rpm_ventilador", "aire_max_c", "fan_min_rpm"):
-            self.assertIn(permiso, accion)
-        self.assertIn("and", accion)
-        self.assertIn("switch.turn_off", accion)
+            self.assertIn(f"!id({alarma}).state", lam)
+        for requisito in ("arranque_ok", "gracia_fan_terminada", "habilitar_calefaccion",
+                          "std::isfinite", "rpm_ventilador", "aire_max_c", "fan_min_rpm",
+                          "CLIMATE_MODE_HEAT", "CLIMATE_ACTION_HEATING"):
+            self.assertIn(requisito, lam)
+        self.assertEqual(permiso["then"], [{"switch.turn_on": "rele_calefactor"}])
+        self.assertEqual(permiso["else"], [{"switch.turn_off": "rele_calefactor"}])
+        self.assertIn({"script.execute": "aplicar_permiso_calefactor"},
+                      self.cfg["interval"][0]["then"])
+        # Todas las referencias a ON deben pasar por el script.
+        self.assertEqual(json.dumps(self.cfg).count('"switch.turn_on": "rele_calefactor"'), 1)
+
+    def test_revocacion_operador_sin_esperar_intervalo(self):
+        acciones = self._switch("habilitar_calefaccion")["on_turn_off"]
+        self.assertIn('"switch.turn_off": "rele_calefactor"', json.dumps(acciones))
+        self.assertIn("arranque_ok", json.dumps(acciones))
+        # También se comprueban valores actuales en la rama que revoca permiso.
+        condicion = self.cfg["interval"][0]["then"][0]["if"]["condition"]
+        raw = json.dumps(condicion)
+        for requisito in ("t_aire", "rpm_ventilador", "std::isfinite", "aire_max_c", "fan_min_rpm"):
+            self.assertIn(requisito, raw)
+
+    def test_minimo_off_rele_tras_interrupcion(self):
+        clima = self._climate("incubadora")
+        self.assertEqual(self._segundos(self._sust(clima["min_heating_off_time"])), 60)
+        self.assertEqual(self._segundos(clima["min_heating_run_time"]), 60)
+        self.assertEqual(self._segundos(clima["min_idle_time"]), 30)
+        rele = self._switch("rele_calefactor")
+        self.assertIn("id(ultimo_off_calefactor_ms) = millis()", json.dumps(rele["on_turn_off"]))
+        lam = next(s for s in self.cfg["script"] if s["id"] == "aplicar_permiso_calefactor")["then"][0]["if"]["condition"]["lambda"]
+        self.assertIn("static_cast<uint32_t>(millis() - id(ultimo_off_calefactor_ms))", lam)
+        self.assertIn("${min_heating_off_s} * 1000UL", lam)
+        self.assertIn("id(rele_calefactor).state ||", lam)
+        self.assertEqual(clima["idle_action"], [{"switch.turn_off": "rele_calefactor"}])
+        # El estado comandado y los tiempos efectivos se verifican en banco.
 
     def test_potencia_y_consigna_no_mandables_desde_red(self):
         self.assertTrue(self._switch("rele_calefactor")["internal"])
