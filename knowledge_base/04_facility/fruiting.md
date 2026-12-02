@@ -90,6 +90,8 @@ La inducción se aplica solo después de aprobar la madurez del bloque. Según l
 
 Registrar método, temperatura, duración, condición inicial del bloque y respuesta. No repetir una inducción fallida sin revisión de causa.
 
+Toda inmersión en agua sigue además el SOP piloto de higiene del remojo: `../06_operations/remojo_shiitake_sop_piloto_v1.md` (DOC-0161).
+
 # Fallos a investigar
 
 | Señal | Hipótesis | Evidencia mínima |
