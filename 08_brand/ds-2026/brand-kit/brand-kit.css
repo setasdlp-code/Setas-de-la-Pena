@@ -209,3 +209,11 @@ code { font: 400 13px/1.5 var(--font-mono); }
 /* La firma seleccionada conserva la proporción de su archivo original. */
 .brand-name img { display: block; width: 180px; height: auto; }
 .signature-card img, .sdp-ingredient-sheet__header img, .sdp-editorial-card__header img { height: auto; max-width: 100%; }
+
+/* Sistema de ilustración (edición 1.2) */
+.illustration-system { margin-top: 48px; padding-top: 32px; border-top: var(--rule-hairline); }
+.subsection-title { font: 500 clamp(24px, 3vw, 32px)/1.15 var(--font-editorial); color: var(--brand-primary); margin: 0; }
+.illustration-system .rules-grid h3 { margin-top: 4px; }
+.illustration-captions { margin-top: 32px; }
+.illustration-captions h3 { font: var(--t-body); font-weight: 600; }
+@media (max-width: 620px) { .illustration-captions { grid-template-columns: 1fr; gap: 24px; } }

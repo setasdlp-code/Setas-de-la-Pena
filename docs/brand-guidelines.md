@@ -1,6 +1,6 @@
 # Setas de la Peña — Identidad comercial v1.2
 
-Edición: **12 de octubre de 2026**; voz comercial revisada el **30 de octubre de 2026**; comportamiento antes de la primera cosecha añadido el **1 de noviembre de 2026** ([estrategia](brand/brand-strategy-2026-11-01.md)). Público: **personas que cocinan, en cocinas profesionales y en casa**.
+Edición: **12 de octubre de 2026**; voz comercial revisada el **30 de octubre de 2026**; comportamiento antes de la primera cosecha añadido el **1 de noviembre de 2026** ([estrategia](brand/brand-strategy-2026-11-01.md)); sistema de ilustración (§9) añadido el **2 de diciembre de 2026**. Público: **personas que cocinan, en cocinas profesionales y en casa**.
 
 [Manual visual](../08_brand/ds-2026/brand-kit/index.html) · [Investigación y decisiones](brand/competitive-research-2026-10.md) · [Recursos](../08_brand/ds-2026/brand-kit/README.md) · [DS vigente](../08_brand/ds-2026/DESIGN_SYSTEM.md)
 
@@ -131,7 +131,7 @@ Cuerpo mínimo 16 px, acciones de al menos 44 px y foco visible. Comprobar contr
 
 **Fotografía:** excepcional y propia; útil para demostrar producto, presentación o proceso. Acompañar evidencia con fecha y contexto. No simular la finca o cosecha con stock.
 
-Un protagonista por pieza, jerarquía generosa, márgenes amplios, superficies planas y filetes finos. Bordes rectos, sin sombras flotantes, degradados decorativos, sellos inventados o envejecimiento artificial. Grabado para reconocer; gouache para imaginar una preparación.
+Un protagonista por pieza, jerarquía generosa, márgenes amplios, superficies planas y filetes finos. Bordes rectos, sin sombras flotantes, degradados decorativos, sellos inventados o envejecimiento artificial. Grabado para reconocer; gouache para imaginar una preparación. Cuándo usar cada familia de imagen, cómo encuadrarla y cómo escribir su pie: §9.
 
 ### Gramática recurrente: lámina, nota, plato y registro
 
@@ -180,3 +180,51 @@ Especie: grabado micológico; cocina: gouache con lápiz
 Datos comerciales: solo confirmados
 Kit: 08_brand/ds-2026/brand-kit/
 ```
+
+## 9. Sistema de ilustración
+
+Añadido el 2 dic 2026 (tarea M2). Las fichas de especie combinan tres familias de imagen. Esta sección dice cuándo se usa cada una, cómo se encuadra y qué dice su pie. La procedencia de cada imagen se anota en [`public-species-illustrations.md`](public-species-illustrations.md).
+
+### Tres familias
+
+| Familia | Para qué | Dónde | Ejemplo vigente |
+| --- | --- | --- | --- |
+| **Lámina a color** | Reconocer la especie: silueta completa, corte, cara inferior, esporas | Cabecera de la ficha (lámina con rótulos numerados), manual y empaque | `assets/species-plates/*.webp` |
+| **Grabado histórico de dominio público** | Contar la historia del nombre, de la cultura o de la ciencia con una obra que existió | Tarjeta principal de «Del mundo micelar»; cuaderno | Yoshitoshi, *Benkei* (1890), en melena; Dumée y Bessin, lám. 30 (1912), en eryngii |
+| **Ilustración generada con IA, rotulada** | Evocar un relato cuando no existe una obra histórica reutilizable | Igual que el grabado, solo como último recurso | `shiitake-viento.webp` (1 dic 2026) |
+
+La gouache culinaria (§6) es una cuarta familia, para el plato. No se mezcla con estas tres dentro de una tarjeta de especie.
+
+**Orden de preferencia para una historia:** grabado histórico con dominio público verificable → lámina propia → ilustración con IA rotulada. La IA se usa solo si se buscó una obra histórica y no hay una reutilizable. La búsqueda se anota en `public-species-illustrations.md`, como en shiitake.
+
+**Para identificar la especie** solo vale la lámina: ni el grabado histórico ni la IA. El grabado puede ser impreciso, porque su tema era otro, y la IA no es evidencia.
+
+### Encuadre
+
+- **Lámina con rótulos (cabecera de ficha):** 4:5 (1122 × 1402) o 1:1 (1254 × 1254). `object-fit: contain`, sin recortar la silueta y sobre papel `paper-100`. Los rótulos son números en IBM Plex Mono que remiten a la tarjeta de esa parte. La lámina no lleva texto incrustado: los rótulos van en HTML.
+- **Tarjeta de historia:** 3:2 (p. ej. 1590 × 1060 o 1536 × 1024). Un grabado se recorta a un detalle que muestre de qué habla el texto, como los pompones de la *yuigesa* o la seta entre las hojas del cardo, y el pie dice «detalle». No se recorta la firma ni el sello de un grabado si caben. Se deja sin rótulos.
+- **Mismo tratamiento en las tres familias:** sin marco, sombra, viñeteado, filtro sepia ni envejecimiento artificial. El grabado no se recolorea. La lámina no se pone sobre un fondo de otro color.
+
+### El pie
+
+El pie va en la nota de la tarjeta (`.card-note`) o en el `figcaption`, siempre visible, en IBM Plex Sans y en voz de la guía (§3).
+
+**Grabado histórico:** autor (y grabador o ilustrador si es otra persona), *título de la obra*, fecha, «detalle» si es un recorte, institución con enlace y licencia.
+
+> Tsukioka Yoshitoshi, *Ichikawa Danjūrō IX como Musashibō Benkei en «Kanjinchō»* (1890), detalle del tríptico. Art Institute of Chicago ↗, dominio público (CC0).
+
+**Generada con IA:** empieza por «Ilustración contemporánea generada con IA». Dice en qué se inspira y qué **no** muestra.
+
+> Ilustración contemporánea generada con IA, inspirada en el grabado japonés. El bosque, el viento y las esporas evocan el relato; no son un dibujo científico ni identifican la madera.
+
+**Lámina a color:** «Ilustración de especie. No es una guía de recolección.» Si la lámina es encargada: «Lámina de [autor] para Setas de la Peña, [año]». Si está generada con IA: «Lámina generada con IA. No es una guía de recolección.»
+
+El texto alternativo describe lo que se ve, no repite el pie: «Grabado japonés: el actor … con grandes pompones blancos sobre el pecho».
+
+### Qué no hacer
+
+- Presentar una imagen de IA como grabado antiguo, lámina científica o fotografía, o pedirle firma, sello o caligrafía que imiten una obra real.
+- Usar un grabado o una IA para identificar la especie, o para sugerir cosecha, lote, producto o beneficios.
+- Mezclar dos familias en una misma tarjeta, o un grabado y una IA uno junto al otro sin pie que los distinga.
+- Fechar mal una obra para acercarla al relato: el pie dice la fecha de la obra (Dumée, 1912), no la del hecho que cuenta (1815).
+- Recolorear, viñetear o «envejecer» cualquiera de las tres familias.
