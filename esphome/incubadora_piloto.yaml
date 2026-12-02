@@ -174,7 +174,8 @@ i2c:
 
 # --- Sensores ---
 # El sensor de control (t_aire) lleva `timeout`: si deja de actualizar publica
-# NaN, de modo que un sensor congelado o desconectado se ve como inválido.
+# NaN ante ausencia de actualizaciones. No detecta necesariamente un dato
+# incorrecto que el sensor sigue publicando: testigo y corte independiente.
 sensor:
   # Aire a la altura de la carga: SHT45 breakout protegido (control).
   # Proteger de goteo y radiación; lejos del calefactor.
