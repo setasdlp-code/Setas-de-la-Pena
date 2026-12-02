@@ -6,7 +6,7 @@
 # Spec: docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md
 # Adaptado a DEC-023 (knowledge_base/DECISIONS.md, «Incubadora piloto sin sondas
 # de núcleo por ahora (riesgo aceptado)»): control y alarmas sobre la temperatura
-# del aire medida por un SHT45 breakout protegido. Sin sondas DS18B20: no hay
+# del aire medida por una Klanata FS304 SHT45 (candidata, pendiente de banco). Sin sondas DS18B20: no hay
 # mapa térmico ni núcleo, y el núcleo se declara «sin sensor» (nunca se publica
 # un valor de núcleo ni de sustrato). La adaptación sigue siendo de banco: debe
 # pasar el protocolo esphome/PROTOCOLO_BANCO_INCUBADORA_AIRE.md antes de usarse.
@@ -171,13 +171,15 @@ i2c:
   sda: ${sda_pin}
   scl: ${scl_pin}
   scan: true
+  frequency: 50kHz  # punto de partida para cable FS304 de 1,5 m; validar bus
 
 # --- Sensores ---
 # El sensor de control (t_aire) lleva `timeout`: si deja de actualizar publica
 # NaN ante ausencia de actualizaciones. No detecta necesariamente un dato
 # incorrecto que el sensor sigue publicando: testigo y corte independiente.
 sensor:
-  # Aire a la altura de la carga: SHT45 breakout protegido (control).
+  # Aire a la altura de la carga: Klanata FS304 SHT45 (control candidato).
+  # Confirmar pinout, dirección, pull-ups y respuesta física. No conectar otro 0x44 al mismo bus.
   # Proteger de goteo y radiación; lejos del calefactor.
   - platform: sht4x
     address: 0x44
