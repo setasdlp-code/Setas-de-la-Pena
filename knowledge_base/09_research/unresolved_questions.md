@@ -43,9 +43,9 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 
 | ID | Pregunta | Evidencia requerida | Estado |
 |---|---|---|---|
-| SH01 | ¿Qué proveedor, cepa, lote y clase térmica tendrá el spawn? | Ficha del proveedor y trazabilidad de compra | Bloqueante |
-| SH02 | ¿La cepa es de temperatura baja, media o alta y qué inducción recomienda? | Identidad de cepa y documentación técnica | Bloqueante |
-| SH03 | ¿Qué formulación única se usará en el lote 1? | Receta aprobada con base húmeda/seca explícita | Bloqueante |
+| SH01 | ¿Se recibió spawn viable y trazable de Fungiilab? | Lote, fecha de elaboración, condición y aceptación; cepa no identificada permitida por DEC-019 | Bloqueante hasta recepción y aceptación |
+| SH02 | ¿Qué clase térmica e inducción corresponden a la cepa de Fungiilab? | Caracterización durante piloto, DEC-019 acepta identidad desconocida | Alta antes de inducción; no bloquea incubación por sí sola |
+| SH03 | ¿La formulación aprobada por DEC-033 funciona con insumos reales? | DOC-0127 seleccionada; humedad, pH, trazabilidad y proceso por verificar | Selección cerrada; validación pendiente |
 | SH04 | ¿Cuál es el criterio de madurez antes de inducción? | Ficha de cepa más indicadores visuales documentados | Bloqueante |
 | SH05 | ¿Qué ciclo de autoclave funciona con la carga representativa? | Comisionamiento, registro y validación del ciclo | Bloqueante |
 | SH06 | ¿Cuál es el perfil real de temperatura/HR de incubación y fructificación en Tenjo? | Serie de sensores con ubicación y calibración registradas | Alta |
@@ -288,9 +288,9 @@ Setas OS ya captura peso por grado (primera/segunda/descarte), firmeza ordinal 1
 | CQ04 | Definición operativa de esporulación, estípite alargado y borde enrollado perdido (campos canónicos cercanos: `edge_dryness_score`, `edge_damage_fraction`, `cap_curvature_score`) | Anclas fotográficas y acuerdo de observadores | Abierta |
 | CQ05 | Longitud de corte de pie acordada con el comprador | Especificación del comprador | Abierta |
 | CQ06 | Equivalencia entre primera/segunda y Premium/Estándar provisional de `06_operations/quality_control.md` | Decisión humana | Abierta |
-| CQ07 | El CANON (`SETAS_DE_LA_PENA_CANON.md:268`, "Grade A Yield ≥80 %") y `quality_control.md` ("umbral pendiente") se contradicen | Decisión humana; el 80 % es hipótesis (`auditoria_seleccion_inoculo_shiitake_2026-11-03.md:73`) | Abierta |
+| CQ07 | Contradicción documental sobre Grade A | DEC-028 eliminó el 80 % del CANON; propietario confirma 2026-12-01 que no corresponde perseguir esa cuota | Cerrada como contradicción; no hay umbral aprobado |
 
-Hasta cerrar CQ01–CQ07, los grados no se comparan entre especies ni contra el KPI "Grade A Yield".
+Hasta cerrar CQ01–CQ06 y acordar criterios comerciales, no comparar grados entre especies. CQ07 conserva el ID histórico, sin cuota de grado A.
 
 Verificación 2026-11-17 (CQ01–CQ07): dos búsquedas independientes confirman que **ninguna de las siete preguntas queda cerrada**. El acceso a los textos completos falló (EUR-Lex, UNECE, FAO, PMC, doi.org: sin resolución de nombres; MDPI: 403 del proxy), así que todo lo siguiente proviene de fragmentos de búsqueda y es **unverified**; sirve como pista de lectura, no como evidencia.
 

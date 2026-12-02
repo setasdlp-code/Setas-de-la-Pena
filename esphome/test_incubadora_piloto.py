@@ -144,7 +144,7 @@ class IncubadoraYamlTest(unittest.TestCase):
 
     def test_sensores_presentes(self):
         ids = set(self._sensores_por_id())
-        esperados = {"t_aire", "hr_aire", "co2", "rpm_ventilador"}
+        esperados = {"t_aire", "hr_aire", "rpm_ventilador"}
         self.assertEqual(esperados - ids, set())
         # DEC-023: sin núcleo, sin mapa térmico y sin diferencia núcleo-aire.
         retirados = {"t_base", "t_centro", "t_tope", "t_nucleo", "dt_nucleo_aire"}
@@ -172,12 +172,9 @@ class IncubadoraYamlTest(unittest.TestCase):
             texto = (id_ + " " + str(nodo.get("name", ""))).lower()
             self.assertIsNone(re.search(r"n[uú]cleo|sustrato|bloque|substrate|core", texto), id_)
 
-    def test_scd30_una_sola_compensacion(self):
-        scd = [e for e in self.cfg["sensor"] if e.get("platform") == "scd30"]
-        self.assertEqual(len(scd), 1)
-        self.assertEqual(scd[0]["altitude_compensation"], "2600m")
-        self.assertNotIn("ambient_pressure_compensation", scd[0])
-        self.assertNotIn("ambient_pressure_compensation_source", scd[0])
+    def test_sin_scd30_en_montaje_minimo(self):
+        self.assertFalse([e for e in self.cfg["sensor"] if e.get("platform") == "scd30"])
+        self.assertNotIn("co2", self._sensores_por_id())
 
     def test_sin_dallas_ni_one_wire(self):
         # Sustituye a la prueba de direcciones DS18B20 distintas: sin sondas no
@@ -199,7 +196,7 @@ class IncubadoraYamlTest(unittest.TestCase):
                        r"alarma_sobretemp_nucleo", r"alarma_dt_nucleo_aire", r"dallas"):
             self.assertIsNone(re.search(patron, logica), patron)
         binarios = {b["id"] for b in self.cfg["binary_sensor"]}
-        self.assertEqual(binarios, set(self.ALARMAS))
+        self.assertEqual(binarios, set(self.ALARMAS) | {"estado_rele_calefactor"})
 
     def test_sin_humidificador_ni_control_co2(self):
         for seccion in ("switch", "climate", "humidifier", "fan"):
@@ -212,7 +209,7 @@ class IncubadoraYamlTest(unittest.TestCase):
             filtros = sensores[id_]["filters"]
             tos = [f["timeout"] for f in filtros if isinstance(f, dict) and "timeout" in f]
             self.assertEqual(len(tos), 1, id_)
-            self.assertEqual(tos[0]["timeout"], "120s", id_)
+            self.assertEqual(tos[0]["timeout"], "30s", id_)
             self.assertIn(str(tos[0]["value"]).lower(), (".nan", "nan"), id_)
 
 
@@ -293,13 +290,13 @@ class IncubadoraYamlTest(unittest.TestCase):
         # Antes de terminar la gracia la alarma no dispara (devuelve false).
         self.assertRegex(lam, r"if\s*\(\s*!\s*id\(" + indicador.group(1) + r"\)\s*\)\s*return\s+false")
         # Si el tacómetro es NaN o cae bajo el mínimo, después de la gracia, sí.
-        self.assertIn("isnan", lam)
+        self.assertIn("isfinite", lam)
 
     def test_alarma_sensor_invalido(self):
         # Variante por aire: la ausencia de núcleo NO es alarma; solo el sensor de
         # control inválido lo es.
         lam = self._binary("alarma_sensor_invalido")["lambda"]
-        self.assertRegex(lam, r"std::isnan\(\s*id\(t_aire\)\.state\s*\)")
+        self.assertRegex(lam, r"!std::isfinite\(\s*id\(t_aire\)\.state\s*\)")
         self.assertNotIn("nucleo", lam)
         self.assertEqual(re.findall(r"id\((\w+)\)", lam), ["t_aire"])
 
@@ -336,6 +333,23 @@ class IncubadoraYamlTest(unittest.TestCase):
         accion = json.dumps(self._climate("incubadora")["heat_action"])
         for alarma in self.ALARMAS:
             self.assertIn(alarma, accion)
+        for permiso in ("arranque_ok", "habilitar_calefaccion", "std::isfinite", "rpm_ventilador", "aire_max_c", "fan_min_rpm"):
+            self.assertIn(permiso, accion)
+        self.assertIn("and", accion)
+        self.assertIn("switch.turn_off", accion)
+
+    def test_potencia_y_consigna_no_mandables_desde_red(self):
+        self.assertTrue(self._switch("rele_calefactor")["internal"])
+        self.assertTrue(self._climate("incubadora")["internal"])
+        self.assertIn("rele_calefactor", self._binary("estado_rele_calefactor")["lambda"])
+        self.assertNotIn("internal", self._switch("habilitar_calefaccion"))
+
+    def test_latencia_objetivo_f4(self):
+        sht = next(s for s in self.cfg["sensor"] if s.get("platform") == "sht4x")
+        self.assertLessEqual(self._segundos(sht["update_interval"]), 5)
+        self.assertLessEqual(self._segundos(self.cfg["interval"][0]["interval"]), 5)
+        self.assertLessEqual(self._segundos(self._sensores_por_id()["t_aire"]["filters"][0]["timeout"]["timeout"]), 30)
+        # Los tiempos físicos se miden en banco; una prueba estática no los acredita.
 
     def test_alarma_sobretemp_aire(self):
         lam = self._binary("alarma_sobretemp_aire")["lambda"]

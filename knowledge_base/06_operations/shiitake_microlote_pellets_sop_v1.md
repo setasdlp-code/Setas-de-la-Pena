@@ -28,6 +28,8 @@ related_documents:
 
 **Dos escalas distintas:** (a) microlote inicial 4 × 2,5 kg de sustrato + 250 g de spawn por bolsa; (b) diseño previo de incubadora para 30 × 2,0 kg, DOC-0122/DOC-0123. **No usar el ciclo, la dosis ni la geometría de una escala para autorizar la otra.** La configuración del firmware no se modifica desde este SOP.
 
+**Hoja de ejecución para el lote de 30 bolsas:** [DOC-0162](ficha_piloto_shiitake_30_bolsas_v1.md), propuesta DEC-034. Usar sus cantidades por 2 kg y por tanda de 10 kg; los valores de 2,5 kg y 250 g de los pasos siguientes documentan el ensayo de cuatro bolsas original, no el lote 1. La composición y el método Monte Jongas se conservan. No ejecutar ambos procedimientos ni mezclar denominadores.
+
 # C0 — Compuertas de preparación y liberación
 
 | Requisito | Evidencia / campo que debe completarse | Si no cumple |
