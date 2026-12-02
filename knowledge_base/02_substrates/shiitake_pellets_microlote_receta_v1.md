@@ -26,7 +26,7 @@ related_documents:
 
 **Adoptada como referencia de formulación y preparación; NO validada en Tenjo ni liberada para inoculación.** La instrucción de actualizar el repositorio no constituye medición de pH, comprobación de origen de la madera, comisionamiento térmico, aceptación de spawn ni aprobación de parámetros de incubación.
 
-**Alcance:** primer microlote exploratorio de **4 bolsas**, cada una con **2,5 kg de sustrato antes de inocular y 250 g de spawn de grano**, para **2,75 kg por bolsa inoculada**. No confundir con el piloto de incubadora de **30 bloques de 2,0 kg** descrito en `06_operations/lote1_shiitake_especificacion_ambiental.md` (DOC-0122, borrador sin aprobar) y `06_operations/piloto_shiitake_incubacion_protocolo.md` (DOC-0123). La transición de escala necesita una especificación versionada distinta.
+**Alcance:** primer microlote exploratorio de **4 bolsas**, cada una con **2,5 kg de sustrato antes de inocular y 250 g de spawn de grano**, para **2,75 kg por bolsa inoculada**. No confundir con el piloto de incubadora de **30 bloques de 2,0 kg** descrito en `06_operations/lote1_shiitake_especificacion_ambiental.md` (DOC-0122 v2, aprobado por DEC-033) y `06_operations/piloto_shiitake_incubacion_protocolo.md` (DOC-0123). La transición quedó definida documentalmente por DEC-033 y DOC-0122 v2; la hoja de ejecución v2 de DOC-0128 aplica las mismas proporciones a 30 bolsas. Esta tabla de masas conserva el antecedente de cuatro bolsas.
 
 # Composición y denominadores
 
