@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | DOC-0162, ficha operativa de 30 bolsas con receta Monte Jongas y propuesta DEC-034: simplificación proporcional de calificación, registro y montaje; revisión térmica de literatura, correcciones F-01–04 en firmware de banco y pruebas estructurales; CQ07 contradicción retirada, C-02 observaciones agrupadas. Pendiente revisión y pruebas físicas; no hay liberación ni cambio de consignas. |
 | [SOP] | Nuevo SOP piloto DOC-0161 (`06_operations/remojo_shiitake_sop_piloto_v1.md`), por instrucción del propietario: higiene del remojo de bloques de shiitake (calidad de agua, tanque, segregación, registro y destino del agua). Parámetros provisionales P1–P5, revisión el 2027-03-01. No fija duración ni temperatura de inducción. Enlazado desde `04_facility/fruiting.md`. |
 | [KB] | `07_business/regulatory_framework.md` actualizado con DOC-0160, por instrucción del propietario: lectura textual del art. 37 (subpartida 0709.54), exclusión de IVA, exención de tabla nutricional, BPA ICA voluntaria, autoridades de inscripción, agua, vertimientos y sustrato agotado. Todo marcado sin concepto oficial. |
 | [KB] | Investigación consultiva DOC-0160 (`09_research/investigacion_vacios_plagas_sustrato_agua_regulacion_2026-12-01.md`) sobre plagas y enfermedades del shiitake en bolsa, sustrato agotado, agua y ruta regulatoria de venta en fresco; entradas en `unresolved_questions.md` y `literature_index.md`. Ninguna pregunta se cierra. |
