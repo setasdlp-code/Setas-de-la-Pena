@@ -139,10 +139,10 @@ Confirmada por el fundador 2026-05-11. Los nombres "Della Respira", "Dahlia Bold
 
 | Rol | Tipografía | Notas de uso |
 |---|---|---|
-| **Display / títulos** | **Gaya** (WrittenShape, Raphaël de La Morinerie, 2021) | Serif humanista contemporánea. Italic muy cursiva con ligaduras — usar para citas editoriales y manifiesto. Regular para headers y titulares. Carácter cálido, orgánico, anclado en oficio. |
+| **Display / títulos** | **Gaya** (Out of the Dark Typefaces, Raphaël de La Morinerie; antes atribuida por error a WrittenShape) | Serif humanista contemporánea. Italic muy cursiva con ligaduras — usar para citas editoriales y manifiesto. Regular para headers y titulares. Carácter cálido, orgánico, anclado en oficio. |
 | **Body / texto general** | **Open Sans** | Toda la información de soporte: descripciones técnicas, párrafos, etiquetas, copy operativo. Pesos sugeridos: Regular para corrido, Medium/Semibold para subtítulos. |
 
-**Estado de licencia de Gaya:** trial mientras se obtiene la licencia oficial en `writtenshape.com`. La versión trial deja vacíos los glifos con diacríticos (ñ, á, é, í, ó, ú, ü). En la carpeta `/fonts/` del proyecto hay una versión patcheada localmente (`GayaPatched-Regular.otf` y `GayaPatched-Italic.otf`) que inyecta los diacríticos para uso de evaluación visual interna. **No distribuir** el `.otf` patcheado fuera del equipo. Una vez licenciada Gaya completa, descartar el patch y reemplazar todos los `GayaPatched` por `Gaya` en archivos de producción.
+**Estado de licencia de Gaya:** trial mientras se obtiene la licencia oficial en `outofthedark.swiss`. La versión trial deja vacíos los glifos con diacríticos (ñ, á, é, í, ó, ú, ü). En la carpeta `/fonts/` del proyecto hay una versión patcheada localmente (`GayaPatched-Regular.otf` y `GayaPatched-Italic.otf`) que inyecta los diacríticos para uso de evaluación visual interna. **No distribuir** el `.otf` patcheado fuera del equipo. Una vez licenciada Gaya completa, descartar el patch y reemplazar todos los `GayaPatched` por `Gaya` en archivos de producción.
 
 **Tracking en nombres de producto:** mayúsculas con tracking abierto (+200 a +300) para sustantivos clave en etiquetas y empaque.
 
@@ -308,6 +308,6 @@ Algunos materiales aprobados anteriormente usan vocabulario o valores hex que ya
 | 2026-05-11 | v1.0 — Documento inicial generado tras discovery completo (local + Apple Notes + Google Drive + Canva). | Claude + Sebastián |
 | 2026-05-11 | Decisión: concepto estético renombrado a "Sombra y Silencio" (resuelve conflicto entre "Minimalismo de Montaña" / "Misticismo de Precisión Rural" / "Mística Rural de Precisión"). | Sebastián |
 | 2026-05-11 | Decisión: Dahlia Bold display + Open Sans body. Descartar Della Respira y Montserrat de archivos legacy. | Sebastián |
-| 2026-05-11 | Decisión final tipografía display: **Gaya** (WrittenShape) reemplaza a Dahlia Bold. Trial patcheado localmente para diacríticos del español; licencia oficial pendiente. | Sebastián |
+| 2026-05-11 | Decisión final tipografía display: **Gaya** (Out of the Dark Typefaces; corregido el 2 dic 2026) reemplaza a Dahlia Bold. Trial patcheado localmente para diacríticos del español; licencia oficial pendiente. | Sebastián |
 | 2026-05-11 | Decisión: paleta oficial Terracota `#8C4026`, Verde Oliva `#4C5B3A`, Beige `#F2E8D6`, Marrón `#5A3725`, Azul Gris `#607F86`. Descartar valores .txt locales. | Sebastián |
 | 2026-05-11 | Regla: "evitar lenguaje hippie y místico" aplica a todo contenido nuevo. Manifiesto Canva existente se preserva. | Sebastián |
