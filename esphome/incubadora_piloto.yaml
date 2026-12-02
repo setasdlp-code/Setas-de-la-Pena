@@ -152,9 +152,7 @@ switch:
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_off:
       - switch.turn_off: rele_calefactor
-      - climate.control:
-          id: incubadora
-          mode: "OFF"
+      # El interval lleva el termostato a OFF; evita controlarlo durante setup.
   # Indicador local de alarma (LED o zumbador externo).
   - platform: gpio
     id: indicador_alarma
