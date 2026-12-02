@@ -6,11 +6,29 @@ import hashlib
 import json
 import re
 import struct
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
+
+# A deploy that just finished can answer 404/5xx for a while on some edge nodes (a085b3e failed only for propagation).
+RETRYABLE = lambda status: status == 404 or status >= 500
+
+
+def fetch_with_retry(fetch, path, attempts=5, wait=15, sleep=time.sleep):
+    """Retry a fetch while it answers 404/5xx or the connection fails; the last answer is returned/raised."""
+    for attempt in range(1, attempts + 1):
+        try:
+            result = fetch(path)
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == attempts:
+                raise
+        else:
+            if not RETRYABLE(result[0]) or attempt == attempts:
+                return result
+        sleep(wait)
 
 
 def main():
@@ -18,6 +36,8 @@ def main():
     parser.add_argument('--artifact', required=True, type=Path)
     parser.add_argument('--base', default='https://setas-de-la-pena.pages.dev')
     parser.add_argument('--report', required=True, type=Path)
+    parser.add_argument('--attempts', type=int, default=5, help='Tries per file before failing on 404/5xx (default 5).')
+    parser.add_argument('--wait', type=float, default=15, help='Seconds between tries (default 15, about 60 s in total).')
     args = parser.parse_args()
     base = args.base.rstrip('/')
     if urlsplit(base).scheme != 'https':
@@ -35,8 +55,11 @@ def main():
             body = response.read()
             return response.status, dict((k.lower(), v) for k, v in response.headers.items()), body, response.url
 
+    def fetch_live(path):
+        return fetch_with_retry(fetch, path, args.attempts, args.wait)
+
     def check_file(entry):
-        status, headers, body, url = fetch(entry['file'])
+        status, headers, body, url = fetch_live(entry['file'])
         assert status == 200, (entry['file'], status)
         assert hashlib.sha256(body).hexdigest() == entry['sha256'], f"SHA mismatch: {entry['file']}"
         expected_robots = 'noindex, nofollow'  # identidad comercial §5: Gaya licence before indexing
@@ -56,7 +79,7 @@ def main():
                       if route in {'/', '/home', '/shiitake', '/recetas', '/recetas-melena', '/recetas-eryngii', '/setas', '/cocina', '/tecnicas', '/cultivo', '/restaurantes', '/mundo-micelar'}
                       or route.startswith('/especies/')]
     for route, file in product_routes:
-        status, headers, body, url = fetch(route)
+        status, headers, body, url = fetch_live(route)
         assert status == 200, route
         expected_robots = 'noindex, nofollow'
         assert headers.get('x-robots-tag') == expected_robots, (route, headers.get('x-robots-tag'))
