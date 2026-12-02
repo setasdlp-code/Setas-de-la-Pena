@@ -290,13 +290,13 @@ class IncubadoraYamlTest(unittest.TestCase):
         # Antes de terminar la gracia la alarma no dispara (devuelve false).
         self.assertRegex(lam, r"if\s*\(\s*!\s*id\(" + indicador.group(1) + r"\)\s*\)\s*return\s+false")
         # Si el tacómetro es NaN o cae bajo el mínimo, después de la gracia, sí.
-        self.assertIn("isnan", lam)
+        self.assertIn("isfinite", lam)
 
     def test_alarma_sensor_invalido(self):
         # Variante por aire: la ausencia de núcleo NO es alarma; solo el sensor de
         # control inválido lo es.
         lam = self._binary("alarma_sensor_invalido")["lambda"]
-        self.assertRegex(lam, r"std::isnan\(\s*id\(t_aire\)\.state\s*\)")
+        self.assertRegex(lam, r"!std::isfinite\(\s*id\(t_aire\)\.state\s*\)")
         self.assertNotIn("nucleo", lam)
         self.assertEqual(re.findall(r"id\((\w+)\)", lam), ["t_aire"])
 
