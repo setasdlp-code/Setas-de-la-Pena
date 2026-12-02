@@ -18,7 +18,7 @@
 #     estabilización de 90 s, sin alarmas y con "Calefacción habilitada"
 #     encendida, el control se reanuda solo (spec §7). Una alarma apaga el
 #     calefactor y la habilitación: el operador debe volver a habilitarla.
-#   · La incubadora no controla humedad ni CO₂ (solo se registran).
+#   · La incubadora registra HR diagnóstica; no controla HR ni CO₂ y no requiere SCD30.
 #   · La banda piloto sale de DOC-0122 v2 (DEC-033); se pasa al compilar.
 #   · Las protecciones físicas (termostato de corte, fusible térmico,
 #     diferencial, revisión RETIE) son independientes de este firmware y siguen
@@ -288,7 +288,7 @@ binary_sensor:
     name: "ALARMA sensor inválido"
     device_class: problem
     lambda: |-
-      return std::isnan(id(t_aire).state);
+      return !std::isfinite(id(t_aire).state);
 
   # Aire sobre el límite absoluto (NaN compara falso: lo cubre alarma_sensor_invalido).
   - platform: template
@@ -306,7 +306,7 @@ binary_sensor:
     lambda: |-
       if (!id(gracia_fan_terminada)) return false;
       float rpm = id(rpm_ventilador).state;
-      return std::isnan(rpm) || rpm < ${fan_min_rpm};
+      return !std::isfinite(rpm) || rpm < ${fan_min_rpm};
 
 # --- Interbloqueo y reanudación ---
 # Cualquier alarma apaga el relé y el termostato; pasada la estabilización del
