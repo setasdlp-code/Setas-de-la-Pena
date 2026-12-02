@@ -194,7 +194,7 @@ class IncubadoraYamlTest(unittest.TestCase):
     def test_sin_referencias_a_nucleo_en_la_logica(self):
         # Ninguna lambda, condición o acción usa t_nucleo, el mapa o sus alarmas.
         logica = json.dumps({k: self.cfg.get(k) for k in
-                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch")},
+                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch", "script")},
                             ensure_ascii=False)
         for patron in (r"t_nucleo", r"dt_nucleo", r"t_base", r"t_centro", r"t_tope",
                        r"alarma_sobretemp_nucleo", r"alarma_dt_nucleo_aire", r"dallas"):
