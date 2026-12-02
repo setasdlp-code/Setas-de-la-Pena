@@ -1159,6 +1159,30 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 ---
 
+## DEC-034 — Simplificación del piloto de 30 bolsas e incubadora
+
+**Fecha:** 2026-12-01  
+**Estado:** Propuesta para aprobación del propietario mediante revisión de este PR; dirección solicitada explícitamente el 2026-12-01. No equivale a evidencia de campo.  
+**Área:** Producción / Automatización / Piloto
+
+**Problema:** DEC-033 fija 30 bolsas, pero DEC-023 limita la excepción de instrumentación y DOC-0123 impone duraciones y mediciones diseñadas para una calificación más amplia. La auditoría detectó acceso directo al relé, interbloqueo incompleto, SCD30 innecesario para incubación, latencia F-04, duplicación documental y pseudorreplicación (C-02). El propietario solicita un piloto práctico basado en Monte Jongas, con comisionamiento y montaje proporcionales.
+
+**Alternativas:** mantener campaña completa previa (más evidencia, mayor esfuerzo); aceptar 30 bolsas sin evidencia de seguridad (descartada); conservar 30 bolsas y reducir instrumentación, pruebas repetidas y registros, sin suprimir comprobaciones críticas (propuesta).
+
+**Decisión propuesta:** DOC-0162, ficha operativa única. Conserva DEC-033 (30 × 2 kg, 10 % spawn, receta DOC-0127, aire 22 °C, histéresis 0,5 °C, alarma >28 °C) y DEC-019. Revisión específica de DEC-023: para 30 bolsas, aire continuo, Inkbird independiente y una sola medición independiente de núcleo testigo, apta y trazable, sin integrar cuatro DS18B20 ni mapa fijo al ESP32; no se libera una carga simultánea no observada. El dato de núcleo externo no es telemetría del nodo. Mantener protecciones independientes y revisión eléctrica. Control local mínimo, relé y termostato internos, permiso de operador, tacómetro, SHT45 y registro; retirar SCD30 de esta incubadora. No añadir automatizaciones de HR/CO₂, nueva potencia o infraestructura central.
+
+**Comisionamiento proporcional:** aceptar evidencia existente, reducir duraciones fijas a condiciones representativas (una noche de frío, máximos diurnos y carga equivalente, repetir por desvíos). G1–G4 conservan evidencia y revisión del responsable antes de liberación, sin repetir registros ya demostrados; G2 requiere penetración en producto, indicador apropiado y revisión técnica de carga. El número de corridas, controles y duración se justifica por riesgo y evidencia; las metas candidatas de PQ-1 no se convierten en requisitos universales ni se relajan los límites del fabricante. G5 y calificación industrial completa se resuelven antes de escala comercial. No improvisar equipo a presión o potencia. F-04: muestreo aire 5 s, timeout 30 s, chequeo 5 s; objetivo de banco ≤15 s desde cruce físico, medir también detección→contacto y fallo de sensor ≤40 s desde última lectura válida; corte independiente. Las latencias se prueban, no se infieren como resultado.
+
+**C-02:** 30 unidades observadas, agrupadas por fecha, ciclo térmico y posición; una unidad ambiental, sin afirmar independencia estadística. **CQ07:** retirar la contradicción resuelta por DEC-028, sin cuota ficticia de grado A; indicadores descriptivos y criterios del comprador cuando existan.
+
+**Justificación:** simplicidad y trazabilidad (CANON P-02, P-04), aprendizaje proporcional sin relajar seguridad. No modifica bandas de fructificación, definición de BE, parámetros de otras especies ni CANON.
+
+**Criterio de revisión:** primera carga real, anomalía térmica/microbiológica, cambio de carga/configuración o fecha límite 2027-03-01. No escalar por un solo ciclo.
+
+**Documentos afectados:** DOC-0162, DOC-0122, DOC-0123, DOC-0127/0128, quality_control, operational_commissioning, registro de preguntas, estado operacional, firmware y pruebas.
+
+---
+
 ## Plantilla para nuevas decisiones
 
 ```markdown
