@@ -106,7 +106,7 @@ Identificar cada sonda física y marcar aire a altura de carga, cara superior de
 
 El perfil [esphome-incubacion.yaml](../../field-os-simulador/setas-os/telemetry-publisher/esphome-incubacion.yaml) propone I²C con SDA en GPIO21, SCL en GPIO22 y dirección `0x44`. Confirmar el pinout y la alimentación de la sonda concreta antes de conectar; estos valores de firmware no identifican colores ni terminales de un cable físico. El perfil es **solo de telemetría**: no reemplaza el firmware de control térmico ni añade acciones de relé.
 
-La ruta propuesta es **SHT45 → ESP32/ESPHome → HTTPS en Raspberry Pi Zero 2 W → Firestore → Módulos de Setas OS**. El Pi 4 conserva su función de Home Assistant. El sistema operativo, alimentación, almacenamiento, dirección de red y certificado del Pi Zero aún requieren verificación; su existencia en inventario no demuestra que el publicador esté instalado.
+La ruta inicial aprobada por el propietario es **FS304 → ESP32/ESPHome → HTTPS en Raspberry Pi 4 → Firestore → Setas OS**. El Pi 4 aloja también Home Assistant; Zero 2 W reservado para segunda incubadora. Validar plataforma, alimentación, almacenamiento, red y TLS. Ver [guía de armado](../../esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md). No hay despliegue verificado.
 
 Para preparar y comprobar la conexión:
 
