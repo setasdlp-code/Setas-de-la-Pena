@@ -93,7 +93,7 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 #### EC Buying MH-Z19C
 - Interfaz UART serial (pines hardware UART2: GPIO16 RX, GPIO17 TX).
 - Componente ESPHome: `mhz19`.
-- **Regla crítica CANON §7:** Desactivar calibración automática de línea base (`automatic_baseline_calibration: false`). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala.
+- **Regla crítica CANON §7:** Desactivar calibración automática de línea base (`automatic_self_calibration: false` para ESPHome SCD30; ver `cloudlab_esp32.yaml`). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala.
 - **Factor de altitud para Tenjo:** A 2.600 m s.n.m. (~75 kPa vs 101,3 kPa al nivel del mar), la densidad molecular de gas es menor. La lectura de ppm óptico debe multiplicarse en ESPHome por un factor de calibración barométrica:
   $$f_{altitud} = \frac{1013,25\ \text{hPa}}{740\ \text{hPa}} \approx 1,369$$
 - Trayecto de muestreo protegido de condensación directa mediante tubo desecante o cámara de mezcla.

@@ -190,7 +190,7 @@ class IncubadoraYamlTest(unittest.TestCase):
     def test_sin_referencias_a_nucleo_en_la_logica(self):
         # Ninguna lambda, condición o acción usa t_nucleo, el mapa o sus alarmas.
         logica = json.dumps({k: self.cfg.get(k) for k in
-                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch")},
+                             ("sensor", "binary_sensor", "climate", "interval", "esphome", "switch", "script")},
                             ensure_ascii=False)
         for patron in (r"t_nucleo", r"dt_nucleo", r"t_base", r"t_centro", r"t_tope",
                        r"alarma_sobretemp_nucleo", r"alarma_dt_nucleo_aire", r"dallas"):
@@ -330,13 +330,51 @@ class IncubadoraYamlTest(unittest.TestCase):
             self.assertIn(clave, seguridad)
 
     def test_heat_action_condicionada_a_alarmas(self):
-        accion = json.dumps(self._climate("incubadora")["heat_action"])
+        accion = self._climate("incubadora")["heat_action"]
+        self.assertEqual(accion, [{"script.execute": "aplicar_permiso_calefactor"}])
+        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
+        condicion = permiso["then"][0]["if"]["condition"]["lambda"]
         for alarma in self.ALARMAS:
-            self.assertIn(alarma, accion)
-        for permiso in ("arranque_ok", "habilitar_calefaccion", "std::isfinite", "rpm_ventilador", "aire_max_c", "fan_min_rpm"):
-            self.assertIn(permiso, accion)
-        self.assertIn("and", accion)
-        self.assertIn("switch.turn_off", accion)
+            self.assertIn(f"!id({alarma}).state", condicion)
+        for requisito in (
+            "id(arranque_ok)", "id(gracia_fan_terminada)",
+            "id(habilitar_calefaccion).state", "std::isfinite(t)",
+            "t <= ${aire_max_c}", "std::isfinite(rpm)",
+            "rpm >= ${fan_min_rpm}", "CLIMATE_MODE_HEAT", "CLIMATE_ACTION_HEATING",
+        ):
+            self.assertIn(requisito, condicion)
+        self.assertIn({"script.execute": "aplicar_permiso_calefactor"}, self.cfg["interval"][0]["then"])
+
+    def test_rele_y_termostato_internos(self):
+        self.assertIs(self._switch("rele_calefactor")["internal"], True)
+        self.assertIs(self._climate("incubadora")["internal"], True)
+        espejo = self._binary("estado_rele_calefactor")
+        self.assertEqual(espejo["platform"], "template")
+        self.assertIn("id(rele_calefactor).state", espejo["lambda"])
+
+    def test_unica_ruta_encendido_y_revocacion(self):
+        # Verificación estructural, no reemplaza ensayo de contacto en banco.
+        rutas = []
+        def visitar(nodo, ruta):
+            if isinstance(nodo, dict):
+                for k, v in nodo.items():
+                    if k == "switch.turn_on" and v == "rele_calefactor":
+                        rutas.append(ruta)
+                    visitar(v, ruta + [k])
+            elif isinstance(nodo, list):
+                for i, v in enumerate(nodo):
+                    visitar(v, ruta + [i])
+        visitar(self.cfg, [])
+        self.assertEqual(len(rutas), 1)
+        self.assertEqual(rutas[0][0], "script")
+        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
+        rama = permiso["then"][0]["if"]
+        self.assertIn({"switch.turn_on": "rele_calefactor"}, rama["then"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"}, rama["else"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"},
+                      self._switch("habilitar_calefaccion")["on_turn_off"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"},
+                      self._climate("incubadora")["idle_action"])
 
     def test_potencia_y_consigna_no_mandables_desde_red(self):
         self.assertTrue(self._switch("rele_calefactor")["internal"])
@@ -344,12 +382,12 @@ class IncubadoraYamlTest(unittest.TestCase):
         self.assertIn("rele_calefactor", self._binary("estado_rele_calefactor")["lambda"])
         self.assertNotIn("internal", self._switch("habilitar_calefaccion"))
 
-    def test_latencia_objetivo_f4(self):
+    def test_intervalos_de_sensor_y_vigilancia_f4(self):
         sht = next(s for s in self.cfg["sensor"] if s.get("platform") == "sht4x")
         self.assertLessEqual(self._segundos(sht["update_interval"]), 5)
         self.assertLessEqual(self._segundos(self.cfg["interval"][0]["interval"]), 5)
         self.assertLessEqual(self._segundos(self._sensores_por_id()["t_aire"]["filters"][0]["timeout"]["timeout"]), 30)
-        # Los tiempos físicos se miden en banco; una prueba estática no los acredita.
+        # Estos intervalos no acreditan latencia física ni tiempo de apertura del contacto.
 
     def test_alarma_sobretemp_aire(self):
         lam = self._binary("alarma_sobretemp_aire")["lambda"]
