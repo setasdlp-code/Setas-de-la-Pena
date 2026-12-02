@@ -84,14 +84,14 @@ Con la variante por aire (DEC-023), estos ensayos se ejecutan primero en banco, 
 
 | Ensayo | Cómo se provoca | Resultado esperado | Cubre |
 |---|---|---|---|
-| Sensor de aire desconectado | Desconectar el SHT45 con el calefactor encendido | Dentro de ~2 min (`timeout` de 120 s) `alarma_sensor_invalido` y relé en OFF | Sensor inválido |
+| Sensor de aire desconectado | Desconectar el SHT45 con el calefactor encendido | Con el firmware propuesto DEC-034: objetivo ≤40 s desde la última lectura válida (`timeout` 30 s, evaluación 5 s, margen de ejecución); alarma y contacto abierto. Medir en banco | Sensor inválido |
 | Sonda de núcleo desconectada | Desconectar la sonda de núcleo | Aplazado por DEC-023 (sin sonda). Con sonda: igual que arriba | Sensor inválido |
-| Sensor congelado | Si es posible, detener las lecturas sin desconectar (por ejemplo bloqueando el bus) | El `timeout` publica NaN y el relé queda OFF | Caso límite 1 |
+| Sensor sin actualizaciones | Si es posible, detener las publicaciones sin desconectar | El `timeout` publica NaN y el relé queda OFF. No detecta necesariamente un valor erróneo que se sigue publicando; testigo y corte independiente | Caso límite 1 |
 | Ventilador detenido | Detener el ventilador con el calefactor encendido | Con el tacómetro bajo `fan_min_rpm` (500, a validar), `alarma_ventilador` y relé en OFF | Interbloqueo |
 | Arranque lento del ventilador | Reiniciar el ESP32 con el ventilador parado y arrancarlo después | Sin alarma falsa durante `fan_arranque_gracia_s` (20 s); el termostato arranca en OFF | Caso límite 3 |
 | Corte y retorno de energía | Cortar la energía con el calefactor encendido y restablecerla | El relé y el termostato arrancan en OFF aunque el modo HEAT estuviera guardado. Tras `arranque_estabilizacion_s` (90 s), sin alarmas y con "Calefacción habilitada" encendida, el control se reanuda solo (spec §7). Con alguna alarma tras la estabilización, queda apagado y la habilitación se apaga | Caso límite 2 y spec §7 |
 | Núcleo sobre el límite | Calentar la sonda de núcleo por encima de 28 °C (agua tibia) | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_sobretemp_nucleo` y relé en OFF en cuanto el valor filtrado (EMA α = 0,1, lectura cada 30 s) cruza 28 °C; un salto sostenido de unos 4 °C tarda unos 3–4 min | Sobretemperatura |
-| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, provisional) | `alarma_sobretemp_aire`, indicador local y relé en OFF en ≤ 10 s | Sobretemperatura del aire |
+| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, provisional) | `alarma_sobretemp_aire`, indicador local y contacto abierto: objetivo ≤15 s desde cruce físico del límite y ≤5 s más ejecución desde la lectura que lo detecta (DEC-034, medir en banco) | Sobretemperatura del aire |
 | Núcleo sobre el aire | Núcleo más de 5 °C sobre el aire | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_dt_nucleo_aire` y relé en OFF | Diferencia núcleo–aire |
 | Pérdida de red / Home Assistant | Apagar el router con el calefactor encendido | El control local sigue regulando y el ESP32 no se reinicia aunque pasen más de 15 min sin red (`reboot_timeout: 0s`); al volver la red se retoma el histórico | Control sin red |
 | Dirección DS18B20 duplicada | Poner la misma dirección en dos sondas del YAML | Aplazado por DEC-023: el YAML por aire no tiene sondas ni esa prueba. Con sondas: la prueba `test_direcciones_ds18b20_distintas` falla | Caso límite 4 |
@@ -119,7 +119,7 @@ python3 esphome/analyze_incubation_log.py registro.csv
 ```
 
 3. Leer el resultado: cada criterio (`dt_mapa`, `nucleo_max`, `dt_nucleo_aire`) trae `valor`, `umbral` y `veredicto` (`pasa`, `no_pasa`, `insuficiente` o `sin_sensor`).
-   - `sin_sensor` (con `valor` nulo) significa que el registro no trae esas columnas: es lo esperado con DEC-023 y no es un "pasa". El JSON trae además `t_aire_min` y `t_aire_max`, descriptivos y sin veredicto, porque no hay banda de lote aprobada.
+   - `sin_sensor` (con `valor` nulo) significa que el registro no trae esas columnas: es lo esperado con DEC-023 y no es un "pasa". El JSON trae además `t_aire_min` y `t_aire_max`, descriptivos y sin veredicto, porque el analizador no implementa el veredicto para la banda piloto aprobada por DEC-033.
    - `insuficiente` significa que hay menos de 30 intervalos válidos, o que la cobertura es menor que 0,9, o que no hay datos: no es un "pasa". La cobertura es el menor de dos valores: filas válidas sobre filas presentes, e intervalos de 60 s con dato sobre los esperados entre la primera y la última fila. El JSON trae `hueco_max_s`. Se corrige el registro (huecos, sensor caído) y se repite la fase.
    - Un intervalo es válido si su `timestamp` se lee y las temperaturas presentes en el registro (con DEC-023, solo `t_aire`) son numéricas y finitas.
 4. Guardar el JSON junto a la hoja de registro del lote.
