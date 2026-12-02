@@ -176,6 +176,7 @@ class IncubadoraYamlTest(unittest.TestCase):
         scd = [e for e in self.cfg["sensor"] if e.get("platform") == "scd30"]
         self.assertEqual(len(scd), 1)
         self.assertEqual(scd[0]["altitude_compensation"], "2600m")
+        self.assertIs(scd[0]["automatic_self_calibration"], False)
         self.assertNotIn("ambient_pressure_compensation", scd[0])
         self.assertNotIn("ambient_pressure_compensation_source", scd[0])
 
@@ -199,7 +200,7 @@ class IncubadoraYamlTest(unittest.TestCase):
                        r"alarma_sobretemp_nucleo", r"alarma_dt_nucleo_aire", r"dallas"):
             self.assertIsNone(re.search(patron, logica), patron)
         binarios = {b["id"] for b in self.cfg["binary_sensor"]}
-        self.assertEqual(binarios, set(self.ALARMAS))
+        self.assertEqual(binarios, set(self.ALARMAS) | {"estado_rele_calefactor"})
 
     def test_sin_humidificador_ni_control_co2(self):
         for seccion in ("switch", "climate", "humidifier", "fan"):
@@ -293,13 +294,13 @@ class IncubadoraYamlTest(unittest.TestCase):
         # Antes de terminar la gracia la alarma no dispara (devuelve false).
         self.assertRegex(lam, r"if\s*\(\s*!\s*id\(" + indicador.group(1) + r"\)\s*\)\s*return\s+false")
         # Si el tacómetro es NaN o cae bajo el mínimo, después de la gracia, sí.
-        self.assertIn("isnan", lam)
+        self.assertIn("isfinite", lam)
 
     def test_alarma_sensor_invalido(self):
         # Variante por aire: la ausencia de núcleo NO es alarma; solo el sensor de
         # control inválido lo es.
         lam = self._binary("alarma_sensor_invalido")["lambda"]
-        self.assertRegex(lam, r"std::isnan\(\s*id\(t_aire\)\.state\s*\)")
+        self.assertRegex(lam, r"!std::isfinite\(\s*id\(t_aire\)\.state\s*\)")
         self.assertNotIn("nucleo", lam)
         self.assertEqual(re.findall(r"id\((\w+)\)", lam), ["t_aire"])
 
@@ -333,9 +334,51 @@ class IncubadoraYamlTest(unittest.TestCase):
             self.assertIn(clave, seguridad)
 
     def test_heat_action_condicionada_a_alarmas(self):
-        accion = json.dumps(self._climate("incubadora")["heat_action"])
+        accion = self._climate("incubadora")["heat_action"]
+        self.assertEqual(accion, [{"script.execute": "aplicar_permiso_calefactor"}])
+        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
+        condicion = permiso["then"][0]["if"]["condition"]["lambda"]
         for alarma in self.ALARMAS:
-            self.assertIn(alarma, accion)
+            self.assertIn(f"!id({alarma}).state", condicion)
+        for requisito in (
+            "id(arranque_ok)", "id(gracia_fan_terminada)",
+            "id(habilitar_calefaccion).state", "std::isfinite(t)",
+            "t <= ${aire_max_c}", "std::isfinite(rpm)",
+            "rpm >= ${fan_min_rpm}", "CLIMATE_MODE_HEAT", "CLIMATE_ACTION_HEATING",
+        ):
+            self.assertIn(requisito, condicion)
+        self.assertIn({"script.execute": "aplicar_permiso_calefactor"}, self.cfg["interval"][0]["then"])
+
+    def test_rele_y_termostato_internos(self):
+        self.assertIs(self._switch("rele_calefactor")["internal"], True)
+        self.assertIs(self._climate("incubadora")["internal"], True)
+        espejo = self._binary("estado_rele_calefactor")
+        self.assertEqual(espejo["platform"], "template")
+        self.assertIn("id(rele_calefactor).state", espejo["lambda"])
+
+    def test_unica_ruta_encendido_y_revocacion(self):
+        # Verificación estructural, no reemplaza ensayo de contacto en banco.
+        rutas = []
+        def visitar(nodo, ruta):
+            if isinstance(nodo, dict):
+                for k, v in nodo.items():
+                    if k == "switch.turn_on" and v == "rele_calefactor":
+                        rutas.append(ruta)
+                    visitar(v, ruta + [k])
+            elif isinstance(nodo, list):
+                for i, v in enumerate(nodo):
+                    visitar(v, ruta + [i])
+        visitar(self.cfg, [])
+        self.assertEqual(len(rutas), 1)
+        self.assertEqual(rutas[0][0], "script")
+        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
+        rama = permiso["then"][0]["if"]
+        self.assertIn({"switch.turn_on": "rele_calefactor"}, rama["then"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"}, rama["else"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"},
+                      self._switch("habilitar_calefaccion")["on_turn_off"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"},
+                      self._climate("incubadora")["idle_action"])
 
     def test_alarma_sobretemp_aire(self):
         lam = self._binary("alarma_sobretemp_aire")["lambda"]
