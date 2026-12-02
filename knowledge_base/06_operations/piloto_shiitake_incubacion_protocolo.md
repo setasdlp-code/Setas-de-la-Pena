@@ -19,6 +19,10 @@ related_documents:
 status: active
 ---
 
+## Actualización propuesta 2026-12-01 — DEC-034
+
+[DOC-0162 — ficha operativa de 30 bolsas](ficha_piloto_shiitake_30_bolsas_v1.md) propone reemplazar, al aprobar este PR, las duraciones fijas de 14 días y 72 h por una prueba de frío nocturno y carga representativa, reutilizando evidencia previa. Se mantienen seguridad eléctrica, pruebas de fallos, control local y ciclo térmico cualificado. La revisión de DEC-023 se resuelve con un único testigo independiente de núcleo sin mapa ni programación adicional, si es apto. Las fases, duraciones y sondas descritas abajo son el diseño anterior de calificación extendida, útil para escala y contingencias; no son una segunda ruta de liberación del lote. El muestreo F-04 propuesto es 5 s, timeout 30 s, control cada 5 s, objetivos de banco ≤15 s desde evento físico y ≤40 s desde última lectura válida ante desconexión. No se atribuye latencia sin medición.
+
 # Alcance y estado
 
 Protocolo de campo del piloto de 30 bloques de 2,0 kg de *Lentinula edodes* en la incubadora nueva (80 × 60 × 100 cm, terraza de Tenjo). Fuente: la spec `docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md` (secciones 5 a 7). El firmware está en `esphome/incubadora_piloto.yaml` y es **banco de pruebas, no comisionado**.
