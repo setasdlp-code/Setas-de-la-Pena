@@ -1,5 +1,8 @@
 # Protocolo de banco SIN CARGA — incubadora piloto, variante por aire (DEC-023)
 
+> Extracción gobernada por SCD30 solicitada por el propietario: extensión de banco pendiente de selección de extractor/interfaz, firmware, validación térmica y aprobación de umbrales. El montaje mínimo histórico no incluye extracción automática; no confundirlo con el objetivo actualizado. Ver guía de armado en esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md. Mantener recirculación continua independiente y entrada de reposición protegida.
+
+
 **Estado:** borrador para ejecutar en banco. **Firmware:** `esphome/incubadora_piloto.yaml`, rotulado BANCO DE PRUEBAS / NO COMISIONADO. Ningún ensayo de este documento se ha ejecutado todavía: los ESP32 no tienen firmware grabado.
 
 **Fuentes:** `knowledge_base/DECISIONS.md` (DEC-001, DEC-023), `knowledge_base/06_operations/piloto_shiitake_incubacion_protocolo.md` (DOC-0123, ensayos de fallo §3), `knowledge_base/05_equipment/environmental_control.md` (interbloqueos y plan de validación), `knowledge_base/05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md` (secuencia de implementación, paso 1).
