@@ -30,7 +30,7 @@
 
       var notice = document.createElement('aside');
       notice.setAttribute('aria-label', 'Actualización disponible');
-      notice.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:1200;max-width:620px;margin-inline:auto;padding:16px;background:#FAF5E9;color:#222;border:1px solid #222;box-shadow:0 4px 18px rgba(0,0,0,.2);font:14px/1.5 Arial,sans-serif;';
+      notice.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:var(--z-auth-gate);max-width:620px;margin-inline:auto;padding:16px;background:#FAF5E9;color:#222;border:1px solid #222;box-shadow:0 4px 18px rgba(0,0,0,.2);font:14px/1.5 Arial,sans-serif;';
 
       var message = document.createElement('p');
       message.setAttribute('role', 'status');
