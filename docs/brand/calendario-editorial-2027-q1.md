@@ -1,6 +1,8 @@
 # Calendario editorial · 1.er trimestre de 2027
 
-2 de diciembre de 2026 · Director creativo (Claude) · Tarea D2 del [plan de tres agentes](../superpowers/plans/2026-12-02-web-equipo-tres-agentes.md) · Ejecuta el [brief D1](brief-web-2027-q1.md) · **Estado: propuesto, pendiente de aprobación de Sebastián** (plan §7).
+> **Sustituido el 2 de diciembre de 2026.** Este calendario semanal no se ejecuta. Sebastián decidió que la cadencia es por hitos, no semanal (S-7), y que el cuaderno es una obra completa y navegable con capítulos estables, no una serie de entradas. Lo sustituye [`cuaderno-estructura-2027.md`](cuaderno-estructura-2027.md) (estructura, fuentes, reglas de actualización e imágenes por capítulo), con el texto de la primera versión en [`cuaderno-contenido-v1.md`](cuaderno-contenido-v1.md). Los hitos, fuentes y cuidados de redacción de abajo se reutilizan en esos documentos; las fechas semanales y la regla de sustitución quedan sin efecto. Se conserva como registro de la propuesta.
+
+2 de diciembre de 2026 · Director creativo (Claude) · Tarea D2 del [plan de tres agentes](../superpowers/plans/2026-12-02-web-equipo-tres-agentes.md) · Ejecuta el [brief D1](brief-web-2027-q1.md) · **Estado: sustituido** (ver nota arriba).
 
 **Resumen.** Son doce semanas, del lunes 4 de enero al domingo 28 de marzo de 2027. Cada semana se publica una entrada del cuaderno que une un hito del cultivo con una idea de cocina, y cada dos semanas, una pieza de «Del mundo micelar» (seis en total). Los hitos salen solo de `knowledge_base/CURRENT_OPERATIONS.md`, `LESSONS_LEARNED.md` y `DECISIONS.md`, con su estado al 1 de diciembre de 2026. Ninguna entrada da fecha de inoculación, de colonización ni de cosecha, porque ningún documento las fija.
 
