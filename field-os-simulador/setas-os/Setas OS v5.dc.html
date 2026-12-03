@@ -19,6 +19,41 @@
      registrar no rompe nada: la aplicación sigue funcionando online. -->
 <script>
   if ('serviceWorker' in navigator) {
+    (function () {
+    // A running page keeps its evaluated modules when the worker is replaced.
+    // Offer an explicit reload only to tabs that were already controlled.
+    var hadServiceWorkerController = !!navigator.serviceWorker.controller;
+    var updateNoticeShown = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadServiceWorkerController || updateNoticeShown || !document.body) return;
+      updateNoticeShown = true;
+
+      var notice = document.createElement('aside');
+      notice.setAttribute('aria-label', 'Actualización disponible');
+      notice.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:var(--z-auth-gate);max-width:620px;margin-inline:auto;padding:16px;background:#FAF5E9;color:#222;border:1px solid #222;box-shadow:0 4px 18px rgba(0,0,0,.2);font:14px/1.5 Arial,sans-serif;';
+
+      var message = document.createElement('p');
+      message.setAttribute('role', 'status');
+      message.setAttribute('aria-live', 'polite');
+      message.textContent = 'Hay una nueva versión de Setas OS. Recarga para aplicarla. Los datos de formularios que no hayas guardado podrían perderse.';
+      message.style.cssText = 'margin:0 0 12px;';
+      var actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+      var reloadButton = document.createElement('button');
+      reloadButton.type = 'button';
+      reloadButton.textContent = 'Recargar ahora';
+      reloadButton.style.cssText = 'min-height:44px;padding:10px 14px;background:#222;color:#FAF5E9;border:1px solid #222;font:inherit;font-weight:700;cursor:pointer;';
+      reloadButton.addEventListener('click', function () { window.location.reload(); });
+      var dismissButton = document.createElement('button');
+      dismissButton.type = 'button';
+      dismissButton.textContent = 'Ahora no';
+      dismissButton.style.cssText = 'min-height:44px;padding:10px 14px;background:transparent;color:#222;border:1px solid #222;font:inherit;cursor:pointer;';
+      dismissButton.addEventListener('click', function () { notice.remove(); });
+      actions.append(reloadButton, dismissButton);
+      notice.append(message, actions);
+      document.body.appendChild(notice);
+    });
+    })();
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function (err) {
         // Sin service worker la aplicación funciona igual con señal; sólo se
