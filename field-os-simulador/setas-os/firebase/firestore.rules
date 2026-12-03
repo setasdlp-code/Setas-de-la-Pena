@@ -272,6 +272,118 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Cada evento de traza conserva su autor y sus datos originales. Las
+    // correcciones y liberaciones son eventos nuevos validados por separado.
+    function fechaTraza(valor) {
+      return valor is string && valor.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function fechaHoraTraza(valor) {
+      return valor is string
+        && valor.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}.*$')
+        && valor.size() <= 35;
+    }
+
+    function textoTraza(valor) {
+      return valor is string && valor.size() > 0 && valor.size() <= 2000;
+    }
+
+    function eventoTrazaValido(evento) {
+      return evento is map
+        && evento.keys().hasOnly(['schema', 'id', 'type', 'bagIds', 'actor', 'at', 'data', 'syncedAt'])
+        && evento.schema == 'setas.bolsa-trace.v1'
+        && evento.id is string
+        && evento.id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')
+        && evento.actor is map
+        && evento.actor.keys().hasOnly(['uid', 'name'])
+        && evento.actor.uid == request.auth.uid
+        && textoTraza(evento.actor.name)
+        && fechaHoraTraza(evento.at)
+        && evento.bagIds is list
+        && evento.bagIds.size() <= 100
+        && evento.data is map;
+    }
+
+    function datosTrazaBolsaValidos(evento) {
+      let d = evento.data;
+      return (evento.type == 'tanda'
+          && d.keys().hasOnly(['fecha', 'pelletsKg', 'salvadoKg', 'calG', 'aguaKg', 'ph', 'metodoPh', 'nota'])
+          && fechaTraza(d.fecha))
+        || (evento.type == 'carga'
+          && d.keys().hasOnly(['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId'])
+          && fechaHoraTraza(d.fecha))
+        || (evento.type == 'inoculacion'
+          && d.keys().hasOnly(['fecha', 'spawnLotId']) && fechaTraza(d.fecha)
+          && (!('spawnLotId' in d) || textoTraza(d.spawnLotId)))
+        || (evento.type == 'posicion'
+          && d.keys().hasOnly(['posicion'])
+          && (!('posicion' in d) || textoTraza(d.posicion)))
+        || (evento.type == 'pardeamiento'
+          && d.keys().hasOnly(['fecha', 'observacion']) && fechaTraza(d.fecha) && textoTraza(d.observacion))
+        || (evento.type == 'correccion'
+          && d.keys().hasOnly(['field', 'targetId', 'reason'])
+          && d.field in ['tandaId', 'cargaId']
+          && textoTraza(d.targetId) && textoTraza(d.reason));
+    }
+
+    function datosLiberacionValidos(d) {
+      return d.keys().hasOnly(['cargaId', 'decision', 'fecha', 'nota'])
+        && textoTraza(d.cargaId)
+        && d.decision in ['liberada', 'rechazada']
+        && fechaTraza(d.fecha)
+        && textoTraza(d.nota);
+    }
+
+    function eventoLoteValido(evento) {
+      return eventoTrazaValido(evento)
+        && !('syncedAt' in evento)
+        && ((evento.type == 'liberacion'
+            && evento.bagIds.size() == 0 && role() in ['admin', 'produccion', 'direccion']
+            && datosLiberacionValidos(evento.data))
+          || (evento.bagIds.size() > 0 && datosTrazaBolsaValidos(evento)));
+    }
+
+    function idNuevoDeTraza(ids, siguientes, id) {
+      return ids is map && siguientes is map
+        && !ids.keys().hasAny([id])
+        && siguientes.get(id, false) == true
+        && siguientes.diff(ids).affectedKeys().hasOnly([id]);
+    }
+
+    function historialDeTrazaIntacto() {
+      let previo = resource.data.get('traceEvents', []);
+      let siguiente = request.resource.data.get('traceEvents', []);
+      let ids = resource.data.get('traceEventIds', {});
+      let siguientes = request.resource.data.get('traceEventIds', {});
+      return (siguiente == previo && siguientes == ids)
+        || (siguiente is list && previo is list
+          && siguiente.size() == previo.size() + 1
+          && siguiente == previo.concat([siguiente[previo.size()]])
+          && eventoLoteValido(siguiente[previo.size()])
+          && idNuevoDeTraza(ids, siguientes, siguiente[previo.size()].id));
+    }
+
+    function registroIncubadoraValido(evento, id) {
+      return eventoTrazaValido(evento)
+        && evento.id == id && evento.type == 'sala' && evento.bagIds.size() == 0
+        && evento.data.keys().hasOnly([
+          'salaId', 'fecha', 'aireMin', 'aireMax', 'inkbird', 'nucleo', 'releAlarma', 'observacion', 'accion'
+        ])
+        && textoTraza(evento.data.salaId)
+        && fechaHoraTraza(evento.data.fecha)
+        && evento.syncedAt == request.time;
+    }
+
+    match /registro_incubadora/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && registroIncubadoraValido(request.resource.data, id);
+      // Reintentar un asiento confirmado sólo renueva la marca de sincronización.
+      allow update: if isMember()
+        && registroIncubadoraValido(request.resource.data, id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['syncedAt']);
+      allow delete: if false;
+    }
+
     // El flujo del lote (lifecycleState, revision) lo escribe solo la función de
     // aceptación (functions/accept-field-event.js), igual que en
     // lotes_produccion. Una vez que el lote tiene etapa aceptada, `estado` es su
@@ -283,9 +395,12 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && !('lifecycleState' in request.resource.data)
-        && !('revision' in request.resource.data);
+        && !('revision' in request.resource.data)
+        && !('traceEvents' in request.resource.data)
+        && !('traceEventIds' in request.resource.data);
       allow update: if isMember()
         && transicionIntacta()
+        && historialDeTrazaIntacto()
         && (!('lifecycleState' in resource.data)
             || request.resource.data.get('estado', null) == resource.data.get('estado', null))
         // Pronóstico del Perito congelado al crear el lote (setas.eb-forecast.v1):

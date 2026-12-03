@@ -4418,6 +4418,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const [dayCloseNote,setDayCloseNote]=useState(null);
   const [bitTab,setBitTab]=useState('bit_dash');
   const [bitActiveLoteId,setBitActiveLoteId]=useState(null);
+  const [traceInoculationRequest,setTraceInoculationRequest]=useState(null);
   const applyBitTab=(raw,hasActiveLote=!!bitActiveLoteId)=>{
     const allowed=['bit_dash','bit_bolsas','bit_cosechas','bit_comparador','bit_ficha'];
     const requested=allowed.includes(raw)?raw:'bit_dash';
@@ -8934,20 +8935,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
       return;
     }
     if(action==='inoculate'){
-      // Inocular exige el lote de semilla (ACTION_CATALOG.inoculate.requires):
-      // es la trazabilidad que el lote necesita para todo lo que sigue.
-      setPromptDlg({
-        title:'Inocular',
-        label:'Lote de semilla usado',
-        defaultValue:lote.spawnLotId||'',
-        placeholder:'Ej. SPW-260101-01',
-        confirmLabel:'Registrar inoculación',
-        onSubmit:spawnLotId=>{
-          const conSemilla={...lote,spawnLotId};
-          if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
-          commitSheetAction(buildSheetFor(conSemilla),conSemilla,'inoculate',{spawnLotId});
-        },
-      });
+      if(isMobileViewport){setTraceInoculationRequest({loteId:lote.id,nonce:Date.now()});return;}
+      setPromptDlg({title:'Inocular',label:'Lote de semilla usado',defaultValue:lote.spawnLotId||'',placeholder:'Ej. SPW-260101-01',confirmLabel:'Registrar inoculación',onSubmit:spawnLotId=>{const conSemilla={...lote,spawnLotId};if(spawnLotId!==lote.spawnLotId)updateBitLote(lote.id,{spawnLotId});commitSheetAction(buildSheetFor(conSemilla),conSemilla,'inoculate',{spawnLotId});}});
       return;
     }
     if(action==='close'){requestLotTransition(lote,'closed');return;}
@@ -9393,7 +9382,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // columna, progressive disclosure, sin grids ni tablas horizontales.
   // Responde en orden: qué lote es · en qué estado está · hay algo mal ·
   // qué debo hacer ahora · qué condiciones tiene · qué ha pasado.
-  const BatchDetailMobile = ({ lote, isModal = false }) => {
+  const batchDetailMobileRenderRef=useRef(null);
+  const BatchDetailMobile=useRef(props=>batchDetailMobileRenderRef.current(props)).current;
+  batchDetailMobileRenderRef.current = ({ lote, isModal = false }) => {
     const sheet = buildSheetFor(lote);
     const state = sheet ? sheet.state : loteLifecycleState(lote);
     const stateLabel = sheet ? sheet.stateLabel : (lifecycleLabel[state] || state);
@@ -9591,64 +9582,6 @@ body{margin:0;padding:20px 24px;background:#fff;}
           )}
         </section>
 
-        {batchBolsas.length > 0 && (
-          <section style={{ marginTop: 14 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 8px' }}>
-              <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)', margin: 0 }}>
-                Bolsas ({batchBolsas.length})
-              </h2>
-              <button
-                type="button"
-                className="inv-table-link"
-                onClick={() => goBitTab('bit_bolsas', true)}
-                style={{ fontSize: 11 }}
-              >
-                Ver en tabla →
-              </button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {batchBolsas.map(bolsa => {
-                const cosBolsa = bitCosechas.filter(c => c.bolsaId === bolsa.id);
-                const totalBolsa = cosBolsa.reduce((s, c) => s + (c.pesoFresco || 0), 0);
-                return (
-                  <div key={bolsa.id} className="sdp-task" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 12px' }}>
-                    <div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 13 }}>{bolsa.codigo || bolsa.id}</div>
-                      <div style={{ font: 'var(--t-small)', color: 'var(--text-secondary)' }}>
-                        {bolsa.estado || 'sana'} · {totalBolsa > 0 ? (totalBolsa / 1000).toFixed(3) + ' kg' : '0 kg'}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      className="sdp-btn sdp-btn--secondary sdp-btn--field"
-                      aria-label={`Registrar cosecha para la bolsa ${bolsa.codigo || bolsa.id}`}
-                      onClick={() => {
-                        openHarvestCapture({
-                          bolsaId: bolsa.id,
-                          loteId: lote.id,
-                          codigo: bolsa.codigo || bolsa.id,
-                          flush: cosBolsa.length + 1,
-                          fecha: new Date().toISOString().split('T')[0],
-                          pesoFresco: '',
-                          calidad: '',
-                          observaciones: ''
-                        });
-                        setShowBitCosecha(true);
-                      }}
-                    >
-                      + Cosecha
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        <HarvestQualityPanel mobile summary={lotHarvestQuality(lote, (bitCosechas || []).filter(c => c.loteId === lote.id))} />
-
-        <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
-
         <section style={{ marginTop: 14 }}>
           <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)', margin: '0 0 8px' }}>Historial</h2>
           {events.length === 0 ? (
@@ -9667,6 +9600,31 @@ body{margin:0;padding:20px 24px;background:#fff;}
             </ol>
           )}
         </section>
+
+
+        <BolsaTracePanel lote={lote} bolsas={batchBolsas} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
+          const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
+          openHarvestCapture({bolsaId:bolsa.id,loteId:lote.id,codigo:bolsa.codigo||bolsa.id,flush:cosBolsa.length+1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);
+        }} onEvent={(type,bagIds,data)=>{
+          if(type==='liberacion'&&(!window.SetasFirebase?.auth?.currentUser?.uid||!['produccion','direccion'].includes(operatorRole))) throw Error('Solo producción o dirección puede registrar la decisión de liberación.');
+          const user=window.SetasFirebase?.auth?.currentUser;
+          const event=window.SetasBolsaTrace.makeEvent({type,bagIds,actor:{uid:user?.uid||'operario_local',name:user?.displayName||lote.operador||'Operario'},data:type==='sala'?{...data,salaId:data.salaId||roomId}:data});
+          if(type==='sala'){
+            const key='sdp_registro_incubadora_v1';
+            let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))records=[];writeLocal(key,JSON.stringify([...records,event]));}catch(e){throw Error('No se pudo guardar el registro en este dispositivo.');}
+            encolarSync({type:'crearDocumento',key:'registro_incubadora:'+event.id,args:['registro_incubadora/'+event.id,event]});
+          }else{
+            let current;try{current=SetasPrototype.read(localStorage,'sdp_bit_lotes');const found=current.find(l=>l.id===lote.id);if(!found)throw Error('Lote no encontrado');current=current.map(l=>l.id===lote.id?{...l,traceEvents:[...(l.traceEvents||[]),event]}:l);writeLocal('sdp_bit_lotes',JSON.stringify(current));}catch(e){throw Error('No se pudo guardar la trazabilidad en este dispositivo.');}
+            setBitLotes(current);
+            encolarSync({type:'actualizarLote',key:'traza:'+lote.id+':'+event.id,args:[lote.id,{traceEvents:[event]}]});
+            if(type==='inoculacion'&&traceInoculationRequest?.loteId===lote.id){const conSemilla={...lote,spawnLotId:data.spawnLotId};if(data.spawnLotId!==lote.spawnLotId)updateBitLote(lote.id,{spawnLotId:data.spawnLotId});commitSheetAction(buildSheetFor(conSemilla),conSemilla,'inoculate',{spawnLotId:data.spawnLotId});setTraceInoculationRequest(null);}
+          }
+        }}/>
+
+        <HarvestQualityPanel mobile summary={lotHarvestQuality(lote, (bitCosechas || []).filter(c => c.loteId === lote.id))} />
+
+        <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
+
 
         <section style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {secondaryActions.map(a => (
@@ -9687,7 +9645,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
     );
   };
 
-  const BatchSheetModal = ({ isOpen, onClose, lote }) => {
+  const batchSheetModalRenderRef=useRef(null);
+  const BatchSheetModal=useRef(props=>batchSheetModalRenderRef.current(props)).current;
+  batchSheetModalRenderRef.current = ({ isOpen, onClose, lote }) => {
     if (!isOpen || !lote) return null;
     return (
       <AccessibleModal
@@ -17821,7 +17781,7 @@ interval:
           <BatchSheetModal
             isOpen={showBatchSheetModal}
             onClose={() => { setShowBatchSheetModal(false); setBatchSheetModalLote(null); }}
-            lote={batchSheetModalLote}
+            lote={bitLotes.find(l=>l.id===batchSheetModalLote.id)||batchSheetModalLote}
           />
         )}
 

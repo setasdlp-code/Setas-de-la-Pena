@@ -22,7 +22,8 @@ const stripFoto = (obj) => {
 };
 
 export async function guardarLote(lote) {
-  return setDoc(doc(db, "bitacora_lotes", lote.id), { ...lote, syncedAt: serverTimestamp() });
+  const { traceEvents, traceEventIds, ...data } = lote;
+  return setDoc(doc(db, "bitacora_lotes", lote.id), { ...data, syncedAt: serverTimestamp() }, { merge: true });
 }
 
 // lifecycleEvents es un registro que solo crece. Con dos dispositivos, cada
@@ -33,6 +34,14 @@ export async function actualizarLote(loteId, fields) {
   if (Array.isArray(fields?.lifecycleEvents)) {
     if (fields.lifecycleEvents.length) data.lifecycleEvents = arrayUnion(...fields.lifecycleEvents);
     else delete data.lifecycleEvents;
+  }
+  if ('traceEvents' in data) {
+    if (!Array.isArray(fields.traceEvents) || fields.traceEvents.length !== 1) {
+      throw new Error("La traza se sincroniza un evento a la vez.");
+    }
+    const event = fields.traceEvents[0];
+    data.traceEvents = arrayUnion(event);
+    data.traceEventIds = { [event.id]: true };
   }
   return setDoc(doc(db, "bitacora_lotes", loteId), data, { merge: true });
 }

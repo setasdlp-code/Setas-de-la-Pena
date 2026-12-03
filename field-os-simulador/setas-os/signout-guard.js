@@ -41,6 +41,7 @@
     'sdp_bit_lotes', 'sdp_bit_bolsas', 'sdp_bit_cosechas',
     'sdp_movimientos', 'sdp_compras', 'sdp_proveedores', 'sdp_inv_reservas',
     'sdp_room_cycles', 'sdp_production_readiness', 'sdp_autoclave_qualification_v1', 'sdp_thermal_mapping_v1',
+    'sdp_registro_incubadora_v1',
     'sdp_sync_base_v1', 'sdp_inv_ledger', 'sdp_lotes',
   ]);
 

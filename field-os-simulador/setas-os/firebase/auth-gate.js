@@ -57,6 +57,7 @@ const PROTECTED_APP_SCRIPTS = [
   "../bitacora-model.js",
   // La ficha canónica del lote lee SetasBitacora y SetasOSWorkflow en cada
   // llamada, no al cargar, así que puede ir aquí sin atarse al orden de listas.
+  "../bolsa-trace.js",
   "../batch-sheet.js",
   "../task-engine.js",
   "../day-close.js",

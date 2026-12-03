@@ -30,6 +30,7 @@ export const COLECCIONES = Object.freeze([
   "production_readiness",
   "autoclave_qualification",
   "thermal_mapping",
+  "registro_incubadora",
 ]);
 
 function ref(path) {

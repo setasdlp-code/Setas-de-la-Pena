@@ -1,0 +1,164 @@
+'use strict';
+// Aceptación del flujo de trazabilidad por bolsa: dos bolsas de la misma tanda
+// pasan por cargas distintas y el registro sigue visible tras recargar.
+// Ejecutar: node e2e/bag-trace-acceptance.browser.cjs
+const fs=require('node:fs');
+const path=require('node:path');
+const http=require('node:http');
+const assert=require('node:assert/strict');
+const {chromium,expect}=require('@playwright/test');
+const root=path.resolve(__dirname,'..');
+
+(async()=>{
+ const server=http.createServer((req,res)=>{
+  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const file=path.resolve(root,`.${pathname}`);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
+  let body=fs.readFileSync(file);
+  if(pathname==='/simulador-app.js')body=body.toString().replace(
+   'const { doc, getDoc } = await import("./vendor/firebase/firebase-firestore.js");',
+   'const doc = () => ({}); const getDoc = async () => ({ exists: () => true, data: () => ({ rol: "produccion" }) });'
+  );
+  res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/octet-stream');
+  res.end(body);
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  page.setDefaultTimeout(6000);
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   if(sessionStorage.getItem('bag-trace-fixture-init'))return;
+   sessionStorage.setItem('bag-trace-fixture-init','1');
+   localStorage.setItem('sdp_seeded','1');
+   localStorage.setItem('sdp_lotes','[]');
+   localStorage.setItem('sdp_bit_lotes',JSON.stringify([{
+    id:'PILOTO-BOLSA',codigo:'SHI-PILOTO-01',especie:'Shiitake',sKey:'shiitake',estado:'incubacion',
+    numBolsas:2,fechaMezcla:'2026-12-01',fechaInoculacion:'2026-12-03',operador:'fixture',lifecycleEvents:[]
+   }]));
+   localStorage.setItem('sdp_bit_bolsas',JSON.stringify([
+    {id:'BAG-07',loteId:'PILOTO-BOLSA',codigo:'SHI-PILOTO-01-B07',estado:'sana'},
+    {id:'BAG-08',loteId:'PILOTO-BOLSA',codigo:'SHI-PILOTO-01-B08',estado:'sana'}
+   ]));
+   for(const key of ['sdp_bit_cosechas','sdp_bit_tasks','sdp_sync_queue'])localStorage.setItem(key,'[]');
+   window.SetasFirebase={auth:{currentUser:{uid:'fixture-release',displayName:'Operario fixture'}}};
+  });
+  await page.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  await page.locator('.app-rail-mobile [data-dest="lotes"]').click();
+  const card=page.locator('.panel.sdp-lote[data-lote-id="PILOTO-BOLSA"]').first();
+  await expect(card).toBeVisible();await card.click();
+  const detail=page.locator('[data-testid="ux-v2-batch-detail-mobile"]');
+  await expect(detail).toBeVisible();
+  const trace=detail.getByTestId('bolsa-trace-panel');
+  await expect(trace).toBeVisible();
+
+  const selectBag=async(code)=>{
+   const labels=trace.locator('label');
+   const snapshot=await labels.allInnerTexts();
+   if(!snapshot.some(text=>text.includes(code))) throw Error(`No está ${code}; campos visibles: ${snapshot.join(' | ')}`);
+   const label=labels.filter({hasText:code});
+   await label.locator('input[type="checkbox"]').check();
+  };
+  const enterDate=async(value)=>trace.getByLabel('Fecha',{exact:true}).fill(value);
+  const save=()=>trace.getByRole('button',{name:'Guardar registro',exact:true}).click();
+
+  // La tanda corresponde a las dos bolsas; se registran después cargas distintas.
+  await trace.getByRole('button',{name:'Registrar tanda'}).click();
+  await selectBag('B07');await selectBag('B08');
+  await enterDate('2026-12-01');
+  await trace.getByLabel('Pellets (kg)').fill('4');
+  await trace.getByLabel('Salvado (kg)').fill('0.4');
+  await trace.getByLabel('Cal (g)').fill('40');
+  await trace.getByLabel('Agua (kg)').fill('5');
+  await save();
+
+  const registerLoad=async(code,date)=>{
+   await trace.getByRole('button',{name:'Carga de autoclave'}).click();
+   await expect(trace.getByRole('heading',{name:'Carga de autoclave'})).toBeVisible();
+   await selectBag(code);
+   await enterDate(date);
+   await save();
+  };
+  await registerLoad('B07','2026-12-02T10:00');
+  await registerLoad('B08','2026-12-02T14:00');
+
+  await trace.getByRole('button',{name:'Decisión de liberación'}).click();
+  await expect(trace.getByRole('heading',{name:'Decisión de liberación'})).toBeVisible();
+  await trace.locator('select').nth(0).selectOption({label:'SHI-PILOTO-01-C01'});
+  await trace.locator('select').nth(1).selectOption('liberada');
+  await trace.getByLabel('Fecha',{exact:true}).fill('2026-12-02');
+  await trace.getByLabel('Nota').fill('Liberación fixture de C01');
+  await save();
+  await registerLoad('B07','2026-12-03T10:00'); // C03, posterior a la liberación de C01.
+
+  await trace.getByRole('button',{name:'Inoculación por fecha'}).click();
+  await selectBag('B07');await selectBag('B08');await enterDate('2026-12-03');await save();
+
+  const openBag=async(code)=>trace.getByRole('button',{name:new RegExp(code)}).click();
+  const bag07=trace.getByTestId('bolsa-trace-detail');
+  await openBag('B07');
+  await expect(bag07).toContainText('Tanda:');
+  await expect(bag07).toContainText('Carga real:');
+  await expect(bag07).toContainText('Inoculación: 2026-12-03');
+  await expect(bag07).toContainText('Pendiente de liberación');
+  await bag07.getByRole('button',{name:'Registrar posición'}).click();
+  await trace.getByLabel('Posición').fill('Estante 2, izquierda');await save();
+  await bag07.getByRole('button',{name:'Registrar pardeamiento'}).click();
+  await trace.getByLabel('Observación de pardeamiento').fill('Pardeamiento leve en zona basal');
+  await trace.getByLabel('Fecha',{exact:true}).fill('2026-12-04');await save();
+  await expect(bag07).toContainText('Estante 2, izquierda');
+  await expect(bag07).toContainText('Pardeamiento leve en zona basal');
+  const cargaIds=await page.evaluate(()=>{
+   const events=JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='PILOTO-BOLSA').traceEvents;
+   const cargas=events.filter(e=>e.type==='carga');
+   const release=events.find(e=>e.type==='liberacion');
+   return {c01:cargas[0]?.id,c02:cargas[1]?.id,c03:cargas[2]?.id,released:release?.data?.cargaId};
+  });
+  assert.ok(cargaIds.c01&&cargaIds.c02&&cargaIds.c03,'se registran las tres cargas');
+  assert.equal(cargaIds.released,cargaIds.c01,'C01 queda liberada antes de registrar C03');
+  const firstText=await bag07.innerText();
+  const tanda07=firstText.match(/Tanda: ([^\n]+)/)?.[1];
+  const carga07=firstText.match(/Carga real: ([^\n]+)/)?.[1];
+  assert.ok(tanda07,'B07 debe mostrar su tanda');
+  assert.equal(carga07,'SHI-PILOTO-01-C03 · Pendiente de liberación','B07 debe mostrar C03 pendiente después de liberar C01');
+  await trace.getByRole('button',{name:/B07/}).click();
+  await openBag('B08');
+  const bag08=trace.getByTestId('bolsa-trace-detail');
+  await expect(bag08).toContainText('Pendiente de liberación');
+  const secondText=await bag08.innerText();
+  const tanda08=secondText.match(/Tanda: ([^\n]+)/)?.[1];
+  const carga08=secondText.match(/Carga real: ([^\n]+)/)?.[1];
+  assert.equal(tanda08,tanda07,'B07 y B08 deben pertenecer a la misma tanda');
+  assert.ok(carga08&&carga08!==carga07,'cada bolsa debe mostrar su carga real distinta');
+
+  await page.reload();
+  await page.locator('.app-rail-mobile [data-dest="lotes"]').click();
+  await expect(page.locator('.panel.sdp-lote[data-lote-id="PILOTO-BOLSA"]').first()).toBeVisible();
+  await page.locator('.panel.sdp-lote[data-lote-id="PILOTO-BOLSA"]').first().click();
+  const reopened=page.locator('[data-testid="ux-v2-batch-detail-mobile"]').getByTestId('bolsa-trace-panel');
+  await expect(reopened).toBeVisible();
+  await reopened.getByRole('button',{name:/B07/}).click();
+  const reopenedBag=reopened.getByTestId('bolsa-trace-detail');
+  await expect(reopenedBag).toContainText('2026-12-03');
+  await expect(reopenedBag).toContainText('Pendiente de liberación');
+  await expect(reopenedBag).toContainText('Estante 2, izquierda');
+  await expect(reopenedBag).toContainText('Pardeamiento leve en zona basal');
+  assert.equal((await reopenedBag.innerText()).match(/Carga real: ([^\n]+)/)?.[1],carga07,'la carga de B07 debe sobrevivir a la recarga');
+  const history=reopened.getByRole('heading',{name:'Historial de trazabilidad'}).locator('..').locator('ol');
+  await expect(history).toContainText('carga');
+  await expect(history).toContainText('liberacion');
+  await expect(history).toContainText(cargaIds.c01);
+  await expect(history).toContainText(cargaIds.c03);
+  await reopened.getByRole('button',{name:/B07/}).click();
+  await reopened.getByRole('button',{name:/B08/}).click();
+  const reopenedBag08=reopened.getByTestId('bolsa-trace-detail');
+  await expect(reopenedBag08).toContainText('SHI-PILOTO-01-C02');
+  await expect(reopenedBag08).toContainText('Pendiente de liberación');
+  await expect(reopenedBag08).toContainText(`Tanda: ${tanda07}`);
+  await expect(reopenedBag08).toContainText('Inoculación: 2026-12-03');
+  assert.deepEqual(errors,[]);
+  console.log('OK E2E trazabilidad: B07/C01 liberada/C03 posterior, B08/C02 y mismo tanda; posición, observación e historial sobreviven la recarga.');
+ }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
+})().catch(error=>{console.error(error);process.exitCode=1;});

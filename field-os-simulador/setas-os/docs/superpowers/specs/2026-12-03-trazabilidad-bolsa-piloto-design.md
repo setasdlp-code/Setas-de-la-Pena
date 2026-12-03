@@ -8,13 +8,13 @@ El piloto del lote 1 (DEC-033, ficha DOC-0162) son 30 bolsas de 2,0 kg de sustra
 
 ## Criterio de aceptación
 
-Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario elige **B07** y lee juntos: tanda, carga real, fecha de inoculación, posición y observaciones. Se repite con otra bolsa **de la misma tanda que pasó por una carga distinta**, y la ficha muestra la carga de cada una.
+Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario elige **B07** y lee juntos: tanda, carga real, fecha de inoculación, posición y observaciones. Se repite con otra bolsa **de la misma tanda que pasó por una carga distinta**, y la ficha muestra la carga de cada una. Si B07 vuelve a pasar por una carga pendiente después de una liberada, se muestra la pendiente tras recargar y se conserva la anterior en el historial.
 
 ## Objetivos
 
 1. **Registro de tandas** dentro de la preparación del lote: por tanda real, fecha, pellets kg, salvado kg, cal g, agua kg, pH, método de pH, desvío/nota. Cada bolsa queda asociada a una tanda.
 2. **Pantalla «Carga de autoclave»** (móvil): el operario abre la pantalla con las bolsas delante, marca las que entran y confirma una vez. Cada ciclo productivo recibe **su propio ID**, distinto aunque dos cargas del mismo día usen la misma configuración. Lleva una **referencia opcional a la configuración calificada** del módulo de calificación existente (`autoclave-qualification.js`). Registra lo ocurrido: fecha/hora, presión, tiempo de mantenimiento, indicador, desvío.
-3. **Liberación pendiente visible:** si la carga no tiene configuración calificada, se registra igual y la carga y sus bolsas muestran «pendiente de liberación» en la ficha. No se bloquea.
+3. **Liberación pendiente visible:** toda carga nace pendiente. Una persona autorizada registra la liberación con identidad y fecha. Asociar una configuración conserva el estado actual. La bolsa muestra su carga más reciente y el estado de esa carga, y permite consultar las anteriores.
 4. **Fecha real de inoculación por bolsa:** al inocular, el operario confirma qué bolsas se inocularon ese día; cada una guarda la fecha.
 5. **Corrección en bloque** (opción A) solo para reasignar tanda/carga ya registradas; deja constancia del cambio (antes, después, quién, cuándo) en el historial del lote.
 6. **Ficha de bolsa** en móvil que reúne los cinco datos del criterio.
@@ -60,9 +60,9 @@ Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario eli
 
 ## Decisiones del diseñador (corregibles)
 
-- **Dónde vive el dato:** en la bolsa (`tandaId`, `cargaId`, `inoculadaEn`, `posicion`) y en el lote (`tandas[]`, `cargas[]`, `registroIncubadora[]`), sincronizado con las escrituras existentes de Bitácora. Evita una colección nueva en Firestore. Revisar las reglas de Firestore por si validan campos.
-- **Formato del ID de carga:** `<código de lote>-C<nn>` correlativo por lote.
-- **Fecha de inoculación y división de lotes:** DOC-0162 separa lotes por fecha real de inoculación. La app guarda la fecha por bolsa y, si en un mismo lote aparecen fechas distintas, lo muestra como aviso; no divide el lote automáticamente.
+- **Dónde vive el dato:** eventos con identidad estable en el lote del programa. La ficha de cada bolsa reconstruye su tanda, los pasos físicos por carga, las correcciones, fecha de inoculación, posición y observaciones. Cada entrada de incubadora se guarda en un documento propio de la sala.
+- **Formato del ID de carga:** `UUID` generado durante la captura, también sin conexión. El identificador se conserva en cada reintento.
+- **Fecha de inoculación y división de lotes:** DOC-0162 separa lotes por fecha real de inoculación. El programa agrupa las bolsas inoculadas en lotes identificables por fecha real y mantiene las pendientes en el programa con sus asignaciones originales.
 - **Acceso:** «Carga de autoclave» y «Registrar tanda» se abren desde la ficha del lote en las etapas de preparación/tratamiento térmico; «Inoculación» reutiliza el diálogo existente y añade la selección de bolsas; «Registro de incubadora» desde la ficha en incubación.
 
 ## Respuestas de la revisión del constructor
@@ -70,7 +70,7 @@ Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario eli
 - **Datos previos:** no hay lotes activos (CURRENT_OPERATIONS, 2026-12-01); el piloto empieza limpio. No hace falta importación.
 - **Tanda ↔ bolsa (decisión del diseñador):** las 30 bolsas existen desde la planificación. «Registrar tanda» usa el mismo patrón que la carga: se marcan las bolsas llenadas con esa tanda.
 - **Registro de incubadora (decisión del diseñador):** por incubadora (sala), no por lote, porque varios lotes por fecha de inoculación pueden compartirla. Se guarda como documento por registro mediante `SetasRemoteSyncDB.crearDocumento` en una colección propia; esto revoca, solo para este registro, la preferencia de no crear colecciones.
-- **Varios dispositivos (decisión del diseñador):** `tandas[]` y `cargas[]` se fusionan por `id` al sincronizar (ver `sync-merge.js`), nunca última-escritura-gana sobre el arreglo entero.
+- **Varios dispositivos (decisión del diseñador):** las operaciones de captura se agregan por identidad estable. La prueba cubre dos teléfonos desconectados, orden inverso de sincronización y reintento de la misma operación.
 - Reglas de Firestore: `bitacora_lotes` y `bitacora_bolsas` no validan los campos nuevos; solo bloquean `lifecycleState`/`revision` y `foto`.
 
 ## Para el constructor
