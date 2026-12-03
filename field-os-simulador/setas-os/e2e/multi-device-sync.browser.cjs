@@ -15,7 +15,7 @@ const root=path.resolve(__dirname,'..');
 const {qualifiedJournal}=require('./autoclave-fixture.cjs');
 const AQ_JOURNAL=qualifiedJournal();
 
-const COLECCIONES=['bitacora_lotes','bitacora_bolsas','bitacora_cosechas','inventario_asientos','inventario_movimientos','inventario_compras','inventario_proveedores','inventario_reservas','room_cycles','production_readiness','autoclave_qualification','thermal_mapping'];
+const COLECCIONES=['bitacora_lotes','bitacora_bolsas','bitacora_cosechas','inventario_asientos','inventario_movimientos','inventario_compras','inventario_proveedores','inventario_reservas','room_cycles','production_readiness','autoclave_qualification','thermal_mapping','registro_incubadora'];
 const clone=x=>JSON.parse(JSON.stringify(x));
 
 class FakeFirestore{
