@@ -30,7 +30,7 @@ const PROJECT='e2e-ciclo';
 const UID='op_e2e';
 const clone=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 
-const COLECCIONES=['bitacora_lotes','bitacora_bolsas','bitacora_cosechas','inventario_asientos','inventario_movimientos','inventario_compras','inventario_proveedores','inventario_reservas','room_cycles','production_readiness','autoclave_qualification','thermal_mapping'];
+const COLECCIONES=['bitacora_lotes','bitacora_bolsas','bitacora_cosechas','inventario_asientos','inventario_movimientos','inventario_compras','inventario_proveedores','inventario_reservas','room_cycles','production_readiness','autoclave_qualification','thermal_mapping','registro_incubadora'];
 
 class FakeFirestore{
   constructor(){this.cols=Object.fromEntries([...COLECCIONES,'field_events','contenedores'].map(c=>[c,new Map()]));this.clientWrites=[];}
@@ -46,6 +46,7 @@ class FakeFirestore{
       case 'actualizarLote':{
         const prev=this.cols.bitacora_lotes.get(String(a[0]))||{};
         const f={...a[1]};
+        if(Array.isArray(f.traceEvents)){const ids=new Set((prev.traceEvents||[]).map(e=>e.id));f.traceEvents=[...(prev.traceEvents||[]),...f.traceEvents.filter(e=>!ids.has(e.id))];}
         if(Array.isArray(f.lifecycleEvents)){
           const ids=new Set((prev.lifecycleEvents||[]).map(e=>e.id));
           f.lifecycleEvents=[...(prev.lifecycleEvents||[]),...f.lifecycleEvents.filter(e=>!ids.has(e.id))];
@@ -235,11 +236,13 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
    await avanzar.waitFor({state:'visible'});
    await avanzar.click();
    if(to==='inoculated'){
-    const dlg=page.getByRole('dialog',{name:'Inocular',exact:true});
-    await dlg.getByLabel('Lote de semilla usado').fill('SPW-E2E-01');
-    await dlg.getByRole('button',{name:'Registrar inoculación',exact:true}).click();
+    const panel=page.getByTestId('bolsa-trace-panel');
+    await panel.getByLabel('Lote de semilla usado').fill('SPW-E2E-01');
+    await panel.locator('fieldset input[type=checkbox]').first().check();
+    await panel.getByRole('button',{name:'Guardar registro',exact:true}).click();
    }
    await esperarEtapa(to,estado);
+   if(to==='inoculated') assert.ok((await loteLocal(page,loteId)).traceEvents?.some(e=>e.type==='inoculacion'),'se conserva la fecha por bolsa tras avanzar');
    assert.notEqual(antes,to);
    if(etiqueta[to])await expect(page.locator('body')).toContainText(etiqueta[to]);
   }
