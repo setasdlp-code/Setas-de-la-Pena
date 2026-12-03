@@ -188,7 +188,25 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.origin-actions a[href="/setas"]').count(), 1);
     assert.equal(await page.locator('.origin-actions a[href="/cocina"]').count(), 1);
     assert.equal(await page.locator('.origin-actions a[href="/tecnicas"]').count(), 1);
-    assert.equal(await page.locator('a[href="/shiitake#producto"]').count(), 0, 'no harvest notification on the homepage');
+    assert.equal(await page.locator('.origin-story a[href="/shiitake#producto"]').count(), 1, 'la portada lleva el aviso de primera cosecha (UX-1)');
+    assert.equal((await page.locator('.origin-story a[href="/shiitake#producto"]').innerText()).replace(/\s+/g, ' ').trim(), 'Recibir aviso de la primera cosecha →');
+    const homeText = await page.locator('main').innerText();
+    assert.doesNotMatch(homeText, /cultivadas/i, 'la portada no dice «cultivadas»');
+    assert.doesNotMatch(homeText, /sagrada/i, 'la portada no dice «sagrada»');
+    assert.doesNotMatch(await page.locator('.hero-pena-land img').getAttribute('alt'), /cultiv|sagrad/i);
+    assert.equal(await page.locator('main a').evaluateAll(nodes => nodes.filter(a => /^\/|^#/.test(a.getAttribute('href')) && a.textContent.includes('↗')).length), 0, '↗ solo para enlaces externos');
+    assert.equal(await page.locator('footer a[href="/mundo-micelar"]').innerText().then(t => t.includes('↗')), false, '↗ solo para enlaces externos (pie)');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await visit(page, 'home');
+      const notice = page.locator('.origin-story a[href="/shiitake#producto"]');
+      assert.equal(await notice.isVisible(), true, `aviso visible a ${width}px`);
+      const box = await notice.boundingBox();
+      assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `aviso dentro del ancho y táctil a ${width}px`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `sin desbordamiento a ${width}px`);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await visit(page, 'home');
     // The hero opens with cooking, not traceability (identidad comercial v1.1 §3; voz v2.4).
     assert.equal(await page.locator('.origin-story a[href*="fao.org"]').count(), 0);
     assert.equal(await page.locator('.catalog-intro-copy').count(), 0);
@@ -207,7 +225,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.menu-toggle').evaluate(el => el === document.activeElement), true);
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
-    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Setas de origen cultivadas bajo la sombra de la montaña sagrada de Juaica.');
+    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Shiitake, melena de león y eryngii, desde Tenjo, Cundinamarca.');
     await page.locator('.menu-toggle').click();
     await page.locator('#primary-nav a[href="/setas"]').click();
     await page.waitForURL('**/setas');
