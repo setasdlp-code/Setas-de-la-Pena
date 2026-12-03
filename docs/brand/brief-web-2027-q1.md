@@ -241,7 +241,6 @@ Formato de AGENTS.md §2. Prioridad: **P1**, antes de publicar la v1 del cuadern
 | ID | Decisión | Propuesta del director |
 |---|---|---|
 | S-5 | Aprobación de las gouaches fuera de arepa, sopa y patacones | Revisar con MD-3 solo `posta-melena` y `medallones-limon-eryngii` antes de publicar la v1 |
-| S-6 | Si se fotografía el proceso y si el cuaderno sale también a redes | Fotografía sí, como evidencia fechada; redes solo después de publicar la v1 y al menos un capítulo actualizado por un hito real |
 El detalle de N-1 a N-5 está en la [estructura del cuaderno](cuaderno-estructura-2027.md) §7.
 
 ### 7.3 Tomadas el 3 de diciembre de 2026
@@ -255,3 +254,5 @@ Sebastián aprobó N-1 a N-5 tal como los propuso el director:
 | N-3 | Fuentes internas | Citar identificador y fecha, sin enlace | Como `cultivo.html` |
 | N-4 | Revisión de vigencia | Cada 90 días; la primera el 2 mar 2027 | — |
 | N-5 | «Del mundo micelar» | Publicar cuando estén listas, sin cadencia | UX-7 |
+| S-6 | Documentar el proceso y redes | **Sin fotografía.** El proceso se documenta con (1) gráficas de los registros (sensores, línea de tiempo de hitos, y pesos cuando haya cosecha), cada dato con su estado, y (2) láminas de proceso a tinta en el estilo del cuaderno, una por capítulo; si son generadas con IA, el pie dice «ilustración del proceso», nunca que muestran el cultivo propio. **Redes, después de publicar la v1** | Diseñador: estilo de gráficas y láminas de proceso; UX: gráficas desde los registros |
+| UX-1 | Aviso de primera cosecha en la portada | **Se mantiene** el enlace «Recibir aviso de la primera cosecha →» en la portada; sustituye la regla del 5 nov (#485) que lo excluía | — |
