@@ -134,14 +134,14 @@ Formato de AGENTS.md §2. Prioridad: **P1**, antes de publicar la v1 del cuadern
 - **Scope:** `index.html` (línea 45 y bloque de enlaces). Texto aprobado (S-1): «Shiitake, melena de león y eryngii, desde Tenjo, Cundinamarca.» Mantener «Estamos preparando la primera cosecha.» con el enlace «Recibir aviso de la primera cosecha →» a `/shiitake#producto`, y añadir un enlace «Leer el cuaderno →» a `/cuaderno`. Flechas: → para internos, ↗ solo para externos. Actualizar `check_public_pilot.cjs` (caso `cta-estaticos-piloto`) si cambian los textos fijos.
 - **Owner:** especialista UX (integración); el texto es del director.
 - **Acceptance checks:** desaparecen «cultivadas» y «sagrada» de `index.html` (`grep`); el enlace de aviso y el del cuaderno aparecen en la portada a 320, 390, 768 y 1440 px; verificación §6 del plan en verde, también sobre la exportación.
-- **Requires human approval:** no para el texto (aprobado, S-1). La navegación principal no se toca hasta N-1.
+- **Requires human approval:** no para el texto (aprobado, S-1). La navegación principal se cambia según N-1 (aprobada el 3 dic).
 
 **UX-2 · P1 · Llegar a `/restaurantes` y consultar desde allí**
 - **Goal:** que quien cocina para un servicio encuentre su página y prepare un aviso con los cinco datos.
 - **Scope:** enlace a `/restaurantes` desde la portada y desde `/setas`, fuera de la navegación principal. En `restaurantes.html`, CTA «Preparar aviso para un servicio» hacia `/shiitake?purpose=restaurante#producto` y la pauta de cinco datos de la guía §2. El texto completo de la página llega con D3 (Fase 2); aquí solo el acceso y el CTA.
 - **Owner:** especialista UX.
 - **Acceptance checks:** al menos una página indexable enlaza a `/restaurantes`; el CTA abre `/shiitake` con «Para un servicio» marcado; no aparecen mínimos, frecuencias, muestras ni tiempos de respuesta; `check_public_website.cjs` y `check_public_pilot.cjs` en verde.
-- **Requires human approval:** no para el enlace y el CTA, que siguen la guía §2. Sí para mostrar `/restaurantes` en la navegación principal: sigue abierto (S-1, N-1).
+- **Requires human approval:** no para el enlace y el CTA, que siguen la guía §2. `/restaurantes` se enlaza desde portada y `/setas`, no en la navegación (N-1, aprobada el 3 dic).
 
 **UX-3 · P1 · Reconciliar el CTA de navegación con la documentación**
 - **Goal:** que `docs/public-website.md` describa la web real.
@@ -155,7 +155,7 @@ Formato de AGENTS.md §2. Prioridad: **P1**, antes de publicar la v1 del cuadern
 - **Scope:** `cuaderno.html` con el texto de [`cuaderno-contenido-v1.md`](cuaderno-contenido-v1.md) y la forma de la [estructura](cuaderno-estructura-2027.md) §2: índice al principio; un ancla por capítulo (ids de la estructura §3); cabecera de capítulo con número, título, estado del capítulo («Abierto» / «En espera») y «revisado el»; hitos con fecha → hito → estado → pendiente → fuente; bloque «Por documentar cuando ocurra»; «Registro de cambios»; fuentes únicas al pie (`#fuente-n`). Alta en el servidor local, el exportador, el sitemap y los `check_*` que listan páginas. En `especies/shiitake.html#registro`, dejar el registro de lote vacío y añadir «Leer el cuaderno del cultivo →» a `/cuaderno#punto-de-partida`. Enlazar el cuaderno desde la portada (UX-1), `/cultivo` (UX-6) y las tres fichas (a su capítulo de cocina).
 - **Owner:** especialista UX; componente visual del diseñador (MD-1).
 - **Acceptance checks:** los 14 capítulos y sus anclas existen; el estado de cada dato se lee como palabra, no solo como color; sin JavaScript todo el texto se lee; se ve a 320 y 1440 px; ninguna fuente aparece dos veces con números distintos; `grep` sin «premium», «gourmet», tuteo ni «cosechad»; verificación §6 en verde, también sobre la exportación.
-- **Requires human approval:** no para crear la página (S-2 aprobada). Sí para N-2 y N-3 antes de fusionar, y para N-1 si entra en la navegación.
+- **Requires human approval:** no para crear la página (S-2 aprobada). N-1, N-2 y N-3 aprobadas el 3 dic: «Cuaderno» entra en la navegación.
 
 **UX-5 · P2 · Activar Cloudflare Web Analytics**
 - **Goal:** contar las visitas de §5.
@@ -242,10 +242,16 @@ Formato de AGENTS.md §2. Prioridad: **P1**, antes de publicar la v1 del cuadern
 |---|---|---|
 | S-5 | Aprobación de las gouaches fuera de arepa, sopa y patacones | Revisar con MD-3 solo `posta-melena` y `medallones-limon-eryngii` antes de publicar la v1 |
 | S-6 | Si se fotografía el proceso y si el cuaderno sale también a redes | Fotografía sí, como evidencia fechada; redes solo después de publicar la v1 y al menos un capítulo actualizado por un hito real |
-| N-1 | Navegación principal: `/cuaderno` y `/restaurantes` (resto abierto de S-1) | Añadir «Cuaderno» como quinto elemento; `/restaurantes` desde portada y `/setas` |
-| N-2 | ¿Las marcas y modelos de equipo cuentan como «proveedores por nombre»? | No nombrar a quien vende insumos; modelos de equipo solo en el cuerpo. La v1 los omite hasta decidir |
-| N-3 | Fuentes internas: ¿enlazar el documento de la base de conocimiento o solo citarlo? | Citar identificador y fecha, sin enlace, como `cultivo.html` [7] |
-| N-4 | Revisión de vigencia del cuaderno cada 90 días, aunque no haya hitos | Sí; la primera, el 2 mar 2027 |
-| N-5 | Piezas de «Del mundo micelar» sin cadencia fija | Publicarlas cuando estén listas, en el bloque de UX-7 |
-
 El detalle de N-1 a N-5 está en la [estructura del cuaderno](cuaderno-estructura-2027.md) §7.
+
+### 7.3 Tomadas el 3 de diciembre de 2026
+
+Sebastián aprobó N-1 a N-5 tal como los propuso el director:
+
+| ID | Decisión | Aprobado | Efecto |
+|---|---|---|---|
+| N-1 | Navegación principal | «Cuaderno» como quinto elemento; `/restaurantes` enlazada desde portada y `/setas` | UX-2 y UX-4 sin aprobación pendiente |
+| N-2 | Marcas de equipo | No se nombra a quien vende insumos; modelos de equipo solo en el cuerpo del texto | La v1 puede incluir modelos en el cuerpo |
+| N-3 | Fuentes internas | Citar identificador y fecha, sin enlace | Como `cultivo.html` |
+| N-4 | Revisión de vigencia | Cada 90 días; la primera el 2 mar 2027 | — |
+| N-5 | «Del mundo micelar» | Publicar cuando estén listas, sin cadencia | UX-7 |
