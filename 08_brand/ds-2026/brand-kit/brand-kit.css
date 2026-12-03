@@ -217,3 +217,9 @@ code { font: 400 13px/1.5 var(--font-mono); }
 .illustration-captions { margin-top: 32px; }
 .illustration-captions h3 { font: var(--t-body); font-weight: 600; }
 @media (max-width: 620px) { .illustration-captions { grid-template-columns: 1fr; gap: 24px; } }
+
+/* Gráficas de registros (guía §9, 3 dic 2026) */
+.process-system .section-intro { margin-top: 12px; }
+.record-chart { margin: 24px 0 0; }
+.record-chart img { display: block; width: 100%; height: auto; border-top: var(--rule-hairline); border-bottom: var(--rule-hairline); }
+.record-chart figcaption { margin-top: 8px; color: var(--ink-muted); }

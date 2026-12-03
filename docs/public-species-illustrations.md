@@ -47,3 +47,7 @@ No se encontró una estampa histórica de shiitake con reutilización verificada
 ## Láminas completas de shiitake y eryngii (1 dic 2026)
 
 `assets/species-plates/shiitake.webp` (1122 × 1402) y `eryngii.webp` (1254 × 1254), con sus versiones de 600 px, se convierten sin retocar de `outputs/imagenes-alpha/shiitake-alpha.png` y `outputs/imagenes-alpha/seta-de-cardo-alpha.png` (añadidas en `03c567c`). Como la de melena, su origen y licencia no figuran en el repositorio: hay que confirmarlos antes de publicar las fichas fuera del equipo.
+
+## Maqueta de gráfica de registros (3 dic 2026)
+
+`08_brand/ds-2026/brand-kit/assets/grafica-registro-ejemplo.svg` (960 × 660): SVG dibujado por código por el diseñador de marca (Claude) el 3 dic 2026, sin IA de imagen ni material de terceros. Los datos son inventados y la propia imagen lo rotula «Datos de ejemplo · no son registros del cultivo». Sirve solo como referencia de estilo en el manual (guía §9, «Gráficas de registros»); no se publica en la web. Las láminas de proceso que se generen a partir de [`brand/laminas-proceso-encargos.md`](brand/laminas-proceso-encargos.md) se registran aquí, una entrada por lámina, con modelo, prompt completo, fecha y aprobación.
