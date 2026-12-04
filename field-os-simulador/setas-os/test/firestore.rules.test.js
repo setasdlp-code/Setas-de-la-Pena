@@ -449,3 +449,75 @@ describe('firestore.rules · ciclo de aprendizaje de producción', function () {
     await assertFails(setDoc(doc(anon, 'room_cycles/RC2'), { id: 'RC2' }));
   });
 });
+
+describe('firestore.rules · trazabilidad por bolsa', function () {
+  this.timeout(20000);
+  let env;
+  let lot;
+  let member;
+  let production;
+  const { arrayUnion, serverTimestamp } = require('firebase/firestore');
+  const { makeEvent } = require('../bolsa-trace.js');
+  const capture = (type, uid, data, bagIds = []) => makeEvent({
+    type, actor: { uid, name: uid }, bagIds, data,
+  });
+
+  const append = (ref, event) => setDoc(ref, {
+    traceEvents: arrayUnion(event), traceEventIds: { [event.id]: true },
+  }, { merge: true });
+
+  before(async () => {
+    env = await initializeTestEnvironment({
+      projectId: PROJECT_ID,
+      firestore: { rules: fs.readFileSync(RULES_PATH, 'utf8'), host: '127.0.0.1', port: 8080 },
+    });
+    member = env.authenticatedContext('operador_1').firestore();
+    production = env.authenticatedContext('u1').firestore();
+  });
+
+  beforeEach(async () => {
+    await registrarOperadores(env);
+    await env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'usuarios/u1'), { rol: 'produccion' }));
+    lot = doc(member, 'bitacora_lotes/programa-1');
+    await assertSucceeds(setDoc(lot, { id: 'programa-1' }));
+  });
+
+  afterEach(async () => env.clearFirestore());
+  after(async () => { if (env) await env.cleanup(); });
+
+  it('anexa un evento propio, admite reintentos y preserva prefijo e identidad', async () => {
+    const fecha = '2026-12-03';
+    const tanda = capture('tanda', 'operador_1', { fecha, ph: 0 }, ['B07']);
+    const ciclo = capture('carga', 'operador_1', { fecha: fecha + 'T08:00', presion: 0 }, ['B07']);
+    await assertSucceeds(append(lot, tanda));
+    await assertSucceeds(append(lot, tanda));
+    await assertFails(setDoc(lot, { traceEvents: [ciclo, tanda], traceEventIds: { [ciclo.id]: true } }, { merge: true }));
+    await assertFails(append(lot, { ...ciclo, actor: { uid: 'u1', name: 'u1' } }));
+    await assertSucceeds(append(lot, ciclo));
+    await assertFails(setDoc(lot, { traceEvents: [tanda] }, { merge: true }));
+    await assertFails(append(lot, { ...ciclo, data: { ...ciclo.data, presion: 5 } }));
+  });
+
+  it('exige un responsable autorizado y su fecha para una decisión nueva', async () => {
+    const fecha = '2026-12-03';
+    const ciclo = capture('carga', 'operador_1', { fecha: fecha + 'T08:00' }, ['B07']);
+    await assertSucceeds(append(lot, ciclo));
+    const data = { cargaId: ciclo.id, decision: 'liberada', fecha, nota: 'Evidencia revisada' };
+    await assertFails(append(lot, capture('liberacion', 'operador_1', data)));
+    const authLot = doc(production, 'bitacora_lotes/programa-1');
+    const decision = capture('liberacion', 'u1', data);
+    await assertFails(append(authLot, { ...decision, data: { ...data, fecha: '' } }));
+    await assertSucceeds(append(authLot, decision));
+    const inoculation = capture('inoculacion', 'operador_1', { fecha, spawnLotId: 'SP-1' }, ['B07']);
+    await assertSucceeds(append(lot, inoculation));
+  });
+
+  it('mantiene el registro de una sala y permite reintentar la creación', async () => {
+    const data = { salaId: 'INC-1', fecha: '2026-12-03T08:00', aireMin: 0 };
+    const recording = capture('sala', 'operador_1', data);
+    const ref = doc(member, 'registro_incubadora', recording.id);
+    await assertSucceeds(setDoc(ref, { ...recording, syncedAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(ref, { ...recording, syncedAt: serverTimestamp() }));
+    await assertFails(setDoc(ref, { ...recording, data: { ...data, aireMin: 1 }, syncedAt: serverTimestamp() }));
+  });
+});

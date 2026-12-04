@@ -53,6 +53,13 @@ No conectar su circuito de aire con CloudLab 844. Una falla o contaminación en 
 | Humidificador | VIVOSUN H05 | Activo en modo manual |
 | Sensor de respaldo | Inkbird IBS-TH2 Plus | Activo |
 | Automatización | ESP32 / SHT3x / H4; sensor NDIR de CO₂ por aprobar | Comisionamiento pendiente |
+| Luz incluida en el kit | LED blanca, 6500 K anunciados | Presencia/modelo de lámpara instalada por verificar; intensidad y temporizador por medir/verificar |
+
+# Iluminación del kit
+
+El listado del kit Terra Fungus con luz y temporizador especifica LED blanca de 6500 K. Se usará esta lámpara de la Martha como condición de referencia blanca para el ensayo frente a luz azul, después de verificar en sitio que corresponde a la unidad instalada. Registrar intensidad a la altura de los bloques (preferiblemente PPFD; si no, lux como medida comparativa), uniformidad por estante y fotoperiodo real. Kelvin describe la apariencia cromática de una fuente blanca; no determina por sí solo la dosis de luz recibida por los bloques.
+
+**Fuente de ficha:** [Terra Fungus MGT_4t_Light, kit anunciado con LED 6500 K](https://www.amazon.com/Mushroom-Tent-Light-Monotub/dp/B0DY89RZQZ). El dato está confirmado en el título/listado consultado, pero no se ha verificado contra etiqueta, manual o medición de la lámpara que está en Tenjo.
 
 # VIVOSUN H05
 

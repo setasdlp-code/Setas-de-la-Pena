@@ -19,6 +19,10 @@ related_documents:
 status: active
 ---
 
+## Actualización propuesta 2026-12-01 — DEC-034
+
+[DOC-0162 — ficha operativa de 30 bolsas](ficha_piloto_shiitake_30_bolsas_v1.md) propone reemplazar, al aprobar este PR, las duraciones fijas de 14 días y 72 h por una prueba de frío nocturno y carga representativa, reutilizando evidencia previa. Se mantienen seguridad eléctrica, pruebas de fallos, control local y ciclo térmico cualificado. La revisión de DEC-023 se resuelve con un único testigo independiente de núcleo sin mapa ni programación adicional, si es apto. Las fases, duraciones y sondas descritas abajo son el diseño anterior de calificación extendida, útil para escala y contingencias; no son una segunda ruta de liberación del lote. El muestreo F-04 propuesto es 5 s, timeout 30 s, control cada 5 s, objetivos de banco ≤15 s desde evento físico y ≤40 s desde última lectura válida ante desconexión. No se atribuye latencia sin medición.
+
 # Alcance y estado
 
 Protocolo de campo del piloto de 30 bloques de 2,0 kg de *Lentinula edodes* en la incubadora nueva (80 × 60 × 100 cm, terraza de Tenjo). Fuente: la spec `docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md` (secciones 5 a 7). El firmware está en `esphome/incubadora_piloto.yaml` y es **banco de pruebas, no comisionado**.
@@ -29,7 +33,7 @@ Este protocolo solo ordena las compuertas y los ensayos. No fija ningún setpoin
 
 # Relación con el primer microlote en pellets (2026-10-28)
 
-Este documento conserva su alcance original de **ensayo de incubadora de 30 bloques × 2,0 kg**; sigue pendiente de las compuertas y de la especificación DOC-0122. El manual Monte Jongas se ha incorporado como **otro ensayo inicial de siembra de 4 × 2,75 kg finales** (4 bolsas con 2,5 kg de sustrato + 250 g spawn de grano) en `shiitake_microlote_pellets_sop_v1.md` y `../02_substrates/shiitake_pellets_microlote_receta_v1.md`. Son cargas y objetivos distintos; la receta no cambia automáticamente `setpoint_c`, `histeresis_c`, el tamaño de bloque ni las compuertas de este piloto de incubación. Cualquier transferencia requiere versión nueva de la especificación y validación de carga.
+DEC-033 y DOC-0122 v2 aprueban el lote 1 de 30 bloques × 2,0 kg antes de spawn. El ensayo histórico de cuatro bolsas no es el lote 1. DOC-0162/DEC-034 propone una hoja de ejecución escalada, pero sigue pendiente de aprobación. Hasta resolverla, no usar las instrucciones históricas de cuatro bolsas ni la ficha propuesta como autorización de preparación o inoculación. Cada carga térmica requiere validación; no calificar ni cargar 30 bloques hasta documentar la revisión exigida por DEC-023 y cerrar las compuertas aplicables.
 
 # 1. Compuertas físicas previas
 
@@ -80,14 +84,14 @@ Con la variante por aire (DEC-023), estos ensayos se ejecutan primero en banco, 
 
 | Ensayo | Cómo se provoca | Resultado esperado | Cubre |
 |---|---|---|---|
-| Sensor de aire desconectado | Desconectar el SHT45 con el calefactor encendido | Dentro de ~2 min (`timeout` de 120 s) `alarma_sensor_invalido` y relé en OFF | Sensor inválido |
+| Sensor de aire desconectado | Desconectar el SHT45 con el calefactor encendido | Con el firmware propuesto DEC-034: objetivo ≤40 s desde la última lectura válida (`timeout` 30 s, evaluación 5 s, margen de ejecución); alarma y contacto abierto. Medir en banco | Sensor inválido |
 | Sonda de núcleo desconectada | Desconectar la sonda de núcleo | Aplazado por DEC-023 (sin sonda). Con sonda: igual que arriba | Sensor inválido |
-| Sensor congelado | Si es posible, detener las lecturas sin desconectar (por ejemplo bloqueando el bus) | El `timeout` publica NaN y el relé queda OFF | Caso límite 1 |
+| Sensor sin actualizaciones | Si es posible, detener las publicaciones sin desconectar | El `timeout` publica NaN y el relé queda OFF. No detecta necesariamente un valor erróneo que se sigue publicando; testigo y corte independiente | Caso límite 1 |
 | Ventilador detenido | Detener el ventilador con el calefactor encendido | Con el tacómetro bajo `fan_min_rpm` (500, a validar), `alarma_ventilador` y relé en OFF | Interbloqueo |
 | Arranque lento del ventilador | Reiniciar el ESP32 con el ventilador parado y arrancarlo después | Sin alarma falsa durante `fan_arranque_gracia_s` (20 s); el termostato arranca en OFF | Caso límite 3 |
 | Corte y retorno de energía | Cortar la energía con el calefactor encendido y restablecerla | El relé y el termostato arrancan en OFF aunque el modo HEAT estuviera guardado. Tras `arranque_estabilizacion_s` (90 s), sin alarmas y con "Calefacción habilitada" encendida, el control se reanuda solo (spec §7). Con alguna alarma tras la estabilización, queda apagado y la habilitación se apaga | Caso límite 2 y spec §7 |
 | Núcleo sobre el límite | Calentar la sonda de núcleo por encima de 28 °C (agua tibia) | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_sobretemp_nucleo` y relé en OFF en cuanto el valor filtrado (EMA α = 0,1, lectura cada 30 s) cruza 28 °C; un salto sostenido de unos 4 °C tarda unos 3–4 min | Sobretemperatura |
-| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, provisional) | `alarma_sobretemp_aire`, indicador local y relé en OFF en ≤ 10 s | Sobretemperatura del aire |
+| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, DEC-033) | `alarma_sobretemp_aire`, indicador local y contacto abierto. Registrar latencia desde el cruce físico, lectura publicada, alarma y apertura del contacto. DEC-034 propone ≤15 s desde cruce físico y ≤5 s más ejecución desde la lectura que lo detecta; son criterios de banco no medidos. Mantener No-Go hasta revisión técnica y evidencia de banco. | Sobretemperatura del aire |
 | Núcleo sobre el aire | Núcleo más de 5 °C sobre el aire | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_dt_nucleo_aire` y relé en OFF | Diferencia núcleo–aire |
 | Pérdida de red / Home Assistant | Apagar el router con el calefactor encendido | El control local sigue regulando y el ESP32 no se reinicia aunque pasen más de 15 min sin red (`reboot_timeout: 0s`); al volver la red se retoma el histórico | Control sin red |
 | Dirección DS18B20 duplicada | Poner la misma dirección en dos sondas del YAML | Aplazado por DEC-023: el YAML por aire no tiene sondas ni esa prueba. Con sondas: la prueba `test_direcciones_ds18b20_distintas` falla | Caso límite 4 |
@@ -115,7 +119,7 @@ python3 esphome/analyze_incubation_log.py registro.csv
 ```
 
 3. Leer el resultado: cada criterio (`dt_mapa`, `nucleo_max`, `dt_nucleo_aire`) trae `valor`, `umbral` y `veredicto` (`pasa`, `no_pasa`, `insuficiente` o `sin_sensor`).
-   - `sin_sensor` (con `valor` nulo) significa que el registro no trae esas columnas: es lo esperado con DEC-023 y no es un "pasa". El JSON trae además `t_aire_min` y `t_aire_max`, descriptivos y sin veredicto, porque no hay banda de lote aprobada.
+   - `sin_sensor` (con `valor` nulo) significa que el registro no trae esas columnas: es lo esperado con DEC-023 y no es un "pasa". El JSON trae además `t_aire_min` y `t_aire_max`, descriptivos y sin veredicto, porque el analizador no implementa el veredicto para la banda piloto aprobada por DEC-033.
    - `insuficiente` significa que hay menos de 30 intervalos válidos, o que la cobertura es menor que 0,9, o que no hay datos: no es un "pasa". La cobertura es el menor de dos valores: filas válidas sobre filas presentes, e intervalos de 60 s con dato sobre los esperados entre la primera y la última fila. El JSON trae `hueco_max_s`. Se corrige el registro (huecos, sensor caído) y se repite la fase.
    - Un intervalo es válido si su `timestamp` se lee y las temperaturas presentes en el registro (con DEC-023, solo `t_aire`) son numéricas y finitas.
 4. Guardar el JSON junto a la hoja de registro del lote.
@@ -163,3 +167,7 @@ El lote 1 usa una cepa no identificada (DEC-019). Además de la incubación, el 
 | Observaciones | |
 
 Cada fila de la hoja se llena en el momento del evento; lo que no se midió se deja en blanco, no se estima.
+
+## Adenda de auditoría — 2026-12-01 (sin nueva aprobación de parámetros)
+
+Los 30 bloques son unidades de observación biológica; la cámara es la unidad de intervención cuando se modifica el ambiente y las cargas térmicas son grupos de proceso. Registrar posición, `thermal_cycle_id`, lote de spawn y fecha; no tratar los 30 como réplicas independientes de una comparación ambiental. La revisión DEC-023, la prueba física del firmware y las compuertas G1–G4 siguen abiertas. Véase [paquete consultivo de remediación](../../docs/audits/pilot_audit_remediation_2026-12-01.md).

@@ -87,12 +87,13 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 #### Sensirion SCD30
 - Interfaz I²C; dirección 0x61.
 - Componente ESPHome: `scd30`.
-- Estrategia de altitud: `altitude_compensation: 2600` (o corrección barométrica en tiempo real; nunca ambas sumadas).
+- Estrategia de altitud: `altitude_compensation: 2600m` (o corrección barométrica en tiempo real; nunca ambas sumadas).
+- Desactivar la autocalibración del SCD30 con `automatic_self_calibration: false`, según [documentación ESPHome del componente](https://esphome.io/components/sensor/scd30/). La opción `automatic_baseline_calibration` del apartado siguiente corresponde al MH-Z19C, no al SCD30. `cloudlab_esp32.yaml` ya aplica la configuración del SCD30; el montaje mínimo de incubación (DEC-034, propuesta) prescinde de ese sensor.
 
 #### EC Buying MH-Z19C
 - Interfaz UART serial (pines hardware UART2: GPIO16 RX, GPIO17 TX).
 - Componente ESPHome: `mhz19`.
-- **Regla crítica CANON §7:** Desactivar calibración automática de línea base (`automatic_baseline_calibration: false`). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala.
+- **Regla crítica CANON §7:** Desactivar calibración automática de línea base (`automatic_self_calibration: false` para ESPHome SCD30; ver `cloudlab_esp32.yaml`). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala.
 - **Factor de altitud para Tenjo:** A 2.600 m s.n.m. (~75 kPa vs 101,3 kPa al nivel del mar), la densidad molecular de gas es menor. La lectura de ppm óptico debe multiplicarse en ESPHome por un factor de calibración barométrica:
   $$f_{altitud} = \frac{1013,25\ \text{hPa}}{740\ \text{hPa}} \approx 1,369$$
 - Trayecto de muestreo protegido de condensación directa mediante tubo desecante o cámara de mezcla.

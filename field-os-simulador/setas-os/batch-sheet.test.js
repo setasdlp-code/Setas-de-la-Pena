@@ -75,6 +75,25 @@ test('los días en la etapa se cuentan desde la última transición, no desde la
   assert.equal(build().daysInStage, 55); // sin transiciones, cae a la inoculación
 });
 
+test('el historial lee transiciones actuales desde payload y conserva compatibilidad con eventos legados', () => {
+  const events = [
+    {
+      id: 'evt-current', type: 'batch_state_transition', batchId: 'LOTE_1',
+      at: '2026-09-06T08:00:00-05:00', payload: { from: 'inoculated', to: 'incubation' },
+    },
+    {
+      id: 'evt-legacy', type: 'batch_state_transition', batchId: 'LOTE_1',
+      at: '2026-09-05T08:00:00-05:00', from: 'maturation', to: 'incubation',
+    },
+  ];
+  const s = build({ events });
+  const transitions = s.timeline.filter(event => event.type === 'batch_state_transition');
+
+  assert.equal(s.daysInStage, 1);
+  assert.equal(transitions.find(event => event.eventId === 'evt-current').title, 'Transición Inoculado → Incubación');
+  assert.equal(transitions.find(event => event.eventId === 'evt-legacy').title, 'Transición Maduración → Incubación');
+});
+
 test('los estados legados se mapean al ciclo de vida canónico y nunca inventan nombres', () => {
   assert.equal(sheetApi.normalizeLifecycleState('incubacion'), 'incubation');
   assert.equal(sheetApi.normalizeLifecycleState('fructificacion'), 'fruiting');
