@@ -29,6 +29,7 @@ BREADCRUMBS = {
     "cocina.html": [HOME, ("Recetas", "/cocina")],
     "restaurantes.html": [HOME, ("Restaurantes", "/restaurantes")],
     "mundo-micelar.html": [HOME, ("El mundo micelar", "/mundo-micelar")],
+    "cuaderno.html": [HOME, ("El cuaderno", "/cuaderno")],
     "shiitake.html": [HOME, ("Shiitake", "/shiitake")],
     "recetas.html": [HOME, ("Recetas", "/cocina"), ("Recetas con shiitake", "/recetas")],
     "recetas-eryngii.html": [HOME, ("Recetas", "/cocina"), ("Recetas con eryngii", "/recetas-eryngii")],

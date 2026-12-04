@@ -1,6 +1,6 @@
 # Setas de la Peña — Identidad comercial v1.2
 
-Edición: **12 de octubre de 2026**; voz comercial revisada el **30 de octubre de 2026**; comportamiento antes de la primera cosecha añadido el **1 de noviembre de 2026** ([estrategia](brand/brand-strategy-2026-11-01.md)). Público: **personas que cocinan, en cocinas profesionales y en casa**.
+Edición: **12 de octubre de 2026**; voz comercial revisada el **30 de octubre de 2026**; comportamiento antes de la primera cosecha añadido el **1 de noviembre de 2026** ([estrategia](brand/brand-strategy-2026-11-01.md)); sistema de ilustración (§9) añadido el **2 de diciembre de 2026**; gráficas de registros y láminas de proceso (§9) añadidas el **3 de diciembre de 2026** (decisión S-6). Público: **personas que cocinan, en cocinas profesionales y en casa**.
 
 [Manual visual](../08_brand/ds-2026/brand-kit/index.html) · [Investigación y decisiones](brand/competitive-research-2026-10.md) · [Recursos](../08_brand/ds-2026/brand-kit/README.md) · [DS vigente](../08_brand/ds-2026/DESIGN_SYSTEM.md)
 
@@ -107,7 +107,7 @@ Gaya + IBM es la combinación de marca. Bricolage y Libre siguen como exploracio
 
 Los titulares usan Gaya Patched, que ya está cableada en el sitio: `--font-editorial` resuelve a `'Gaya Patched', 'Gaya', 'Iowan Old Style', Georgia, serif` (`08_brand/ds-2026/tokens/fonts.css`), `fonts.css` declara los diez cortes de la familia y el exportador público los convierte a WOFF2. Comprobado el 8 nov 2026: el `h1` de `shiitake.html` se renderiza en Gaya Patched. La pila de respaldo solo actúa si un soporte no puede cargar la fuente.
 
-**Licencia de Gaya (estado a 8 nov 2026): en trámite.** Sebastián confirmó que se obtendrá. Los archivos del repo son la versión de prueba de la fundición WrittenShape, y `SOURCES.md` registra qué falta anotar (alcance, comprobante, fecha). Mientras se obtiene, Gaya Patched se usa como acordado en diseño, maquetas, la web de revisión (hoy `noindex`) y piezas de trabajo. **La licencia debe estar anotada en `SOURCES.md` antes de:** abrir el sitio al índice o lanzarlo, imprimir, empacar, o distribuir los archivos de fuente fuera del equipo. Este párrafo se actualiza cuando la licencia exista.
+**Licencia de Gaya (estado a 8 nov 2026): en trámite.** Sebastián confirmó que se obtendrá. Los archivos del repo son la versión de prueba de Out of the Dark Typefaces GmbH (Zúrich; antes se atribuía por error a WrittenShape), y `SOURCES.md` registra qué falta anotar (alcance, comprobante, fecha). Mientras se obtiene, Gaya Patched se usa como acordado en diseño, maquetas, la web de revisión (hoy `noindex`) y piezas de trabajo. **La licencia debe estar anotada en `SOURCES.md` antes de:** abrir el sitio al índice o lanzarlo, imprimir, empacar, o distribuir los archivos de fuente fuera del equipo. Este párrafo se actualiza cuando la licencia exista.
 
 | Token | Hex | Función |
 | --- | --- | --- |
@@ -129,9 +129,9 @@ Cuerpo mínimo 16 px, acciones de al menos 44 px y foco visible. Comprobar contr
 
 **Cocina:** gouache con lápiz sobre papel, plato completo e ingredientes reconocibles. Reutilizar las tres piezas aprobadas: arepa, sopa y patacones. Rotularlas y conservar su procedencia en `assets/illustrations/culinary/sources.json`.
 
-**Fotografía:** excepcional y propia; útil para demostrar producto, presentación o proceso. Acompañar evidencia con fecha y contexto. No simular la finca o cosecha con stock.
+**Fotografía:** excepcional y propia; útil para demostrar producto o presentación. Acompañar evidencia con fecha y contexto. No simular la finca o cosecha con stock. **El proceso de cultivo no se documenta con fotografía** (decisión S-6 de Sebastián, 3 dic 2026): se documenta con gráficas de los registros y láminas de proceso a tinta (§9).
 
-Un protagonista por pieza, jerarquía generosa, márgenes amplios, superficies planas y filetes finos. Bordes rectos, sin sombras flotantes, degradados decorativos, sellos inventados o envejecimiento artificial. Grabado para reconocer; gouache para imaginar una preparación.
+Un protagonista por pieza, jerarquía generosa, márgenes amplios, superficies planas y filetes finos. Bordes rectos, sin sombras flotantes, degradados decorativos, sellos inventados o envejecimiento artificial. Grabado para reconocer; gouache para imaginar una preparación. Cuándo usar cada familia de imagen, cómo encuadrarla y cómo escribir su pie: §9.
 
 ### Gramática recurrente: lámina, nota, plato y registro
 
@@ -180,3 +180,127 @@ Especie: grabado micológico; cocina: gouache con lápiz
 Datos comerciales: solo confirmados
 Kit: 08_brand/ds-2026/brand-kit/
 ```
+
+## 9. Sistema de ilustración
+
+Añadido el 2 dic 2026 (tarea M2). Las fichas de especie combinan tres familias de imagen. Esta sección dice cuándo se usa cada una, cómo se encuadra y qué dice su pie. La procedencia de cada imagen se anota en [`public-species-illustrations.md`](public-species-illustrations.md).
+
+### Tres familias
+
+| Familia | Para qué | Dónde | Ejemplo vigente |
+| --- | --- | --- | --- |
+| **Lámina a color** | Reconocer la especie: silueta completa, corte, cara inferior, esporas | Cabecera de la ficha (lámina con rótulos numerados), manual y empaque | `assets/species-plates/*.webp` |
+| **Grabado histórico de dominio público** | Contar la historia del nombre, de la cultura o de la ciencia con una obra que existió | Tarjeta principal de «Del mundo micelar»; cuaderno | Yoshitoshi, *Benkei* (1890), en melena; Dumée y Bessin, lám. 30 (1912), en eryngii |
+| **Ilustración generada con IA, rotulada** | Evocar un relato cuando no existe una obra histórica reutilizable | Igual que el grabado, solo como último recurso | `shiitake-viento.webp` (1 dic 2026) |
+
+La gouache culinaria (§6) es una cuarta familia, para el plato. No se mezcla con estas tres dentro de una tarjeta de especie.
+
+**Orden de preferencia para una historia:** grabado histórico con dominio público verificable → lámina propia → ilustración con IA rotulada. La IA se usa solo si se buscó una obra histórica y no hay una reutilizable. La búsqueda se anota en `public-species-illustrations.md`, como en shiitake.
+
+**Para identificar la especie** solo vale la lámina: ni el grabado histórico ni la IA. El grabado puede ser impreciso, porque su tema era otro, y la IA no es evidencia.
+
+### Encuadre
+
+- **Lámina con rótulos (cabecera de ficha):** 4:5 (1122 × 1402) o 1:1 (1254 × 1254). `object-fit: contain`, sin recortar la silueta y sobre papel `paper-100`. Los rótulos son números en IBM Plex Mono que remiten a la tarjeta de esa parte. La lámina no lleva texto incrustado: los rótulos van en HTML.
+- **Tarjeta de historia:** 3:2 (p. ej. 1590 × 1060 o 1536 × 1024). Un grabado se recorta a un detalle que muestre de qué habla el texto, como los pompones de la *yuigesa* o la seta entre las hojas del cardo, y el pie dice «detalle». No se recorta la firma ni el sello de un grabado si caben. Se deja sin rótulos.
+- **Mismo tratamiento en las tres familias:** sin marco, sombra, viñeteado, filtro sepia ni envejecimiento artificial. El grabado no se recolorea. La lámina no se pone sobre un fondo de otro color.
+
+### El pie
+
+El pie va en la nota de la tarjeta (`.card-note`) o en el `figcaption`, siempre visible, en IBM Plex Sans y en voz de la guía (§3).
+
+**Grabado histórico:** autor (y grabador o ilustrador si es otra persona), *título de la obra*, fecha, «detalle» si es un recorte, institución con enlace y licencia.
+
+> Tsukioka Yoshitoshi, *Ichikawa Danjūrō IX como Musashibō Benkei en «Kanjinchō»* (1890), detalle del tríptico. Art Institute of Chicago ↗, dominio público (CC0).
+
+**Generada con IA:** empieza por «Ilustración contemporánea generada con IA». Dice en qué se inspira y qué **no** muestra.
+
+> Ilustración contemporánea generada con IA, inspirada en el grabado japonés. El bosque, el viento y las esporas evocan el relato; no son un dibujo científico ni identifican la madera.
+
+**Lámina a color:** «Ilustración de especie. No es una guía de recolección.» Si la lámina es encargada: «Lámina de [autor] para Setas de la Peña, [año]». Si está generada con IA: «Lámina generada con IA. No es una guía de recolección.»
+
+El texto alternativo describe lo que se ve, no repite el pie: «Grabado japonés: el actor … con grandes pompones blancos sobre el pecho».
+
+### Qué no hacer
+
+- Presentar una imagen de IA como grabado antiguo, lámina científica o fotografía, o pedirle firma, sello o caligrafía que imiten una obra real.
+- Usar un grabado o una IA para identificar la especie, o para sugerir cosecha, lote, producto o beneficios.
+- Mezclar dos familias en una misma tarjeta, o un grabado y una IA uno junto al otro sin pie que los distinga.
+- Fechar mal una obra para acercarla al relato: el pie dice la fecha de la obra (Dumée, 1912), no la del hecho que cuenta (1815).
+- Recolorear, viñetear o «envejecer» cualquiera de las tres familias.
+
+### Gráficas de registros
+
+Añadido el 3 dic 2026 por la decisión S-6 de Sebastián ([brief](brand/brief-web-2027-q1.md) §7.3): el proceso de cultivo se documenta sin fotografía. Hay tres gráficas, y solo con datos que ya estén en un registro (`knowledge_base/` o Setas OS): **sensores** (temperatura, humedad y CO₂ de la incubadora y las cámaras), **línea de tiempo de hitos** (los H-01 a H-18 del [cuaderno](brand/cuaderno-estructura-2027.md) §4) y **pesos por lote**, solo cuando exista una cosecha registrada (H-10). Antes de eso no se dibuja ningún eje de kilos, ni vacío ni proyectado. Maqueta de referencia con datos de ejemplo: [`grafica-registro-ejemplo.svg`](../08_brand/ds-2026/brand-kit/assets/grafica-registro-ejemplo.svg), en el manual (§05).
+
+**El estado del dato se dice en palabra y se refuerza con el trazo.** El trazo nunca va solo, y el color no distingue estados.
+
+| Estado | Serie continua | Dato puntual o hito | Rótulo junto al dato |
+| --- | --- | --- | --- |
+| Medido | Línea continua, 2 px | Punto relleno, Ø 9 px | «· medido» |
+| Observado | — (una observación no es una serie) | Punto hueco, contorno de 2 px | «· observado» |
+| Estimado | Línea discontinua, 2 px, trazo 6 / hueco 4 | Rango como segmento discontinuo de inicio a fin, nunca un punto | «· estimado» y de dónde sale («rango de literatura») |
+| Por confirmar | Línea punteada, 1 px, `ink-500` (trazo 1 / hueco 3) | Sin posición en el eje si no tiene fecha: va en una caja punteada «sin fecha», fuera del eje | «· por confirmar» |
+| Por medir / sin dato | **Hueco en la línea**: no se interpola ni se une | Ninguna marca | «sin dato · 40–46 h» o «por medir» |
+
+Un parámetro aprobado sin ejecutar, como el aire a 22 °C ± 0,5 del piloto, es una consigna y no una lectura: banda de `paper-200` con bordes punteados de 1 px y rótulo «parámetro piloto · por confirmar».
+
+**Paleta (tokens DS-2026, sin colores nuevos):**
+
+| Uso | Token |
+| --- | --- |
+| Fondo | `paper-100` (`#FAF8F3`); en el panel, `paper-50` |
+| Serie principal | `moss-700` (`#2E3B2F`) |
+| Segunda serie (otro sensor u otra variable) | `slate-500` (`#4E6A7A`) |
+| Tercera serie, si es imprescindible | `bark-700` (`#594631`) |
+| Ejes, marcas, rótulos secundarios, bordes de banda | `ink-500` (`#6B5B4A`) |
+| Rejilla y banda de parámetro | `paper-200` (`#EFE9DE`) |
+| Título y rótulos de dato | `ink-900` (`#1A1410`) |
+| Un único aviso por gráfica (p. ej. un límite de seguridad o el rótulo «Datos de ejemplo») | `coral-700` para texto; `coral-500` solo para una línea, nunca para texto pequeño |
+
+Como máximo tres series por gráfica; si hacen falta más, se divide en paneles con el mismo eje. `sand-500` y los tintes no se usan para líneas (contraste insuficiente sobre papel).
+
+**Tipografía:** título de la gráfica en IBM Plex Sans 600 (18–22 px); una línea de qué se midió y cada cuánto en IBM Plex Sans 400 (15 px, `ink-500`); valores de eje, unidades, rótulos de serie y estado en IBM Plex Mono (13 px como mínimo al tamaño de lectura). Gaya no entra en las gráficas. Sin cursivas salvo un nombre científico.
+
+**Trazo:** series de 2 px con uniones redondeadas; ejes, marcas y bordes de 1 px; rejilla horizontal de 1 px en `paper-200` y sin rejilla vertical; sin sombras, degradados, 3D, áreas rellenas bajo la curva ni suavizado que invente valores entre lecturas.
+
+**Ejes y unidades:**
+- La unidad va una sola vez, en la cabecera del eje: «°C», «% HR», «ppm CO₂», «kg».
+- Eje de tiempo en horas o días desde un origen dicho («horas desde el inicio del registro», «días desde la inoculación») o en fechas del registro («12 ene 2027»). Nunca fechas futuras ni proyecciones.
+- El eje de temperatura y humedad no empieza en cero si eso aplana la lectura: el rango cubre los datos y la banda de parámetro, con números redondos. El de kilos sí empieza en cero.
+- Rótulos directos junto a cada serie, en vez de leyenda, siempre que quepan. La leyenda de trazos va al pie.
+
+**Nota de fuente y fecha (obligatoria, al pie de la gráfica):** instrumento («sensor de aire de la incubadora», sin marca en titulares, N-2), documento de origen con identificador y fecha (N-3: «Documentación de Setas de la Peña · DOC-0123»), intervalo de lectura, fecha de exportación y qué falta. Ejemplo: «Fuente: sensor de aire de la incubadora, lectura cada 10 min, exportada el 14 ene 2027 · Documentación de Setas de la Peña, DOC-0123 · Sin dato entre las 40 y las 46 h.»
+
+**En la web:** la gráfica va en un `figure` con `figcaption` visible (la nota de fuente) y una tabla o lista con los mismos datos y su estado, para lectores de pantalla y para quien quiera las cifras. El título y la nota van en HTML; dentro del SVG, solo ejes y rótulos. El texto alternativo resume qué muestra («El aire se mantuvo entre 21,7 y 22,4 °C durante 72 h, con un hueco de 6 h sin dato»), no la describe trazo a trazo. La construcción desde los registros es encargo de UX.
+
+**Qué no hacer:**
+- Dibujar datos que no estén en un registro, rellenar huecos con interpolación o con datos de otra fuente, o mezclar medido y estimado en una misma línea sin cambio de trazo y rótulo.
+- Distinguir estados solo por color, o solo por trazo sin la palabra.
+- Proyectar cosechas, kilos, rendimientos o fechas futuras; dibujar un eje de kilos antes de H-10; usar la gráfica como argumento de venta.
+- Usar semáforos (verde/rojo) o íconos de «aprobado» que sugieran certificación o sello.
+- Publicar datos de ejemplo sin el rótulo «Datos de ejemplo» en `coral-700` en la cabecera.
+- Cortar el eje para exagerar una variación, o cambiar la escala entre paneles que se comparan.
+
+### Láminas de proceso
+
+Añadido el 3 dic 2026 por la decisión S-6. Una lámina por capítulo del [cuaderno](brand/cuaderno-estructura-2027.md) que ilustra **lo que la base de conocimiento documenta** del proceso: un equipo identificado, un material, un gesto de trabajo. Los encargos y prompts de cada capítulo están en [`laminas-proceso-encargos.md`](brand/laminas-proceso-encargos.md).
+
+**Técnica.** Tinta sobre papel, en la familia de la lámina de especie (§9, «Tres familias»): plumilla fina con trazo de contorno y sombreado por rayado y punteado, al estilo de un cuaderno de campo. Una sola tinta parda oscura (cercana a `bark-700` / `ink-700`), sin otro color; como mucho una aguada ligera del mismo tono para separar volúmenes. Es el color de la tinta, no un filtro sepia sobre la imagen (§9, «Encuadre»). Fondo de papel blanco cálido liso que funde con `paper-100`, sin textura de papel envejecido. A diferencia de la lámina de especie, no identifica una especie: muestra un objeto o un paso.
+
+**Encuadre.** 3:2 (1536 × 1024), como la tarjeta de historia, para que la lámina abra el capítulo. Un protagonista centrado, completo y sin recortar, con margen amplio; vista frontal o tres cuartos, a la altura de una mesa de trabajo. Sin escenario: ni paredes, ni ventanas, ni paisaje, ni la casa de Bogotá. Sin texto incrustado: si hace falta señalar partes, van números en IBM Plex Mono en HTML, como en la lámina de especie. Sin personas reconocibles; si un gesto lo exige, solo manos y antebrazos, con guantes cuando el paso es en limpio.
+
+**Pie obligatorio** (`figcaption`, IBM Plex Sans, siempre visible):
+
+- Generada con IA: **«Ilustración del proceso, generada con IA.»** y qué **no** muestra. Ejemplo: «Ilustración del proceso, generada con IA. Un esterilizador a presión sobre una estufa de gas; no es el equipo de la finca ni muestra un ciclo validado.»
+- Dibujada por una persona: «Ilustración del proceso. Lámina de [autor] para Setas de la Peña, [año].» y la misma advertencia de qué no muestra.
+- El pie nunca dice ni sugiere «nuestro cultivo», «nuestro laboratorio», «el lote 1» ni una fecha de cosecha.
+
+Cada lámina se registra en [`public-species-illustrations.md`](public-species-illustrations.md) con origen, fecha, modelo y prompt (si es IA) y capítulo. Se guardan en `assets/illustrations/proceso/`.
+
+**Qué no hacer:**
+- Presentar la lámina como fotografía o como registro del cultivo propio, o colocarla junto a una gráfica de modo que parezca su ilustración literal.
+- Dibujar equipos, cantidades o escenas que no estén en la base de conocimiento (un rack de bloques fructificando, una nave de cultivo, una cabina de flujo laminar que aún no existe).
+- Mostrar setas cosechadas, cajas, bandejas de venta, etiquetas, lotes numerados, sellos, códigos QR o marcas de fabricante legibles.
+- Pedir al modelo firma, monograma, caligrafía, letras, números o marco; mezclar la lámina con gouache, color o grabado histórico en la misma tarjeta.
+- Envejecer, viñetear, manchar o teñir el papel; añadir hojas, flores o motivos decorativos.

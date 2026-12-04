@@ -60,14 +60,14 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     const page = await context.newPage();
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
-      for (const file of ['index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'shiitake.html', 'recetas.html', 'recetas-eryngii.html', 'recetas-melena.html', 'recetas-encurtidos.html', 'typography.html', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html']) {
+      for (const file of ['index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'cuaderno.html', 'shiitake.html', 'recetas.html', 'recetas-eryngii.html', 'recetas-melena.html', 'recetas-encurtidos.html', 'typography.html', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html']) {
         await visit(page, file);
         const metrics = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth, brokenImages: [...document.images].filter(img => !img.complete || img.naturalWidth === 0).map(img => img.getAttribute('src')), pairing: document.documentElement.dataset.pairing }));
         assert.ok(metrics.content <= width, `${file} overflow at ${width}`);
         assert.deepEqual(metrics.brokenImages, []);
         if (file !== 'typography.html') assert.equal(metrics.pairing, 'mono');
-        if (['setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'shiitake.html', 'recetas.html', 'recetas-melena.html', 'recetas-eryngii.html', 'recetas-encurtidos.html'].includes(file)) {
-          assert.equal(await page.locator('#primary-nav a').count(), 4, 'brief shared navigation');
+        if (['setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'cuaderno.html', 'shiitake.html', 'recetas.html', 'recetas-melena.html', 'recetas-eryngii.html', 'recetas-encurtidos.html'].includes(file)) {
+          assert.equal(await page.locator('#primary-nav a').count(), 5, 'brief shared navigation (N-1: Cuaderno es el quinto)');
           assert.equal(await page.locator('#primary-nav .nav-inquiry').count(), 0);
           if (file.startsWith('recetas')) {
             assert.equal(await page.locator('.recipe-status').count(), 1);
@@ -188,7 +188,25 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.origin-actions a[href="/setas"]').count(), 1);
     assert.equal(await page.locator('.origin-actions a[href="/cocina"]').count(), 1);
     assert.equal(await page.locator('.origin-actions a[href="/tecnicas"]').count(), 1);
-    assert.equal(await page.locator('a[href="/shiitake#producto"]').count(), 0, 'no harvest notification on the homepage');
+    assert.equal(await page.locator('.origin-story a[href="/shiitake#producto"]').count(), 1, 'la portada lleva el aviso de primera cosecha (UX-1)');
+    assert.equal((await page.locator('.origin-story a[href="/shiitake#producto"]').innerText()).replace(/\s+/g, ' ').trim(), 'Recibir aviso de la primera cosecha →');
+    const homeText = await page.locator('main').innerText();
+    assert.doesNotMatch(homeText, /cultivadas/i, 'la portada no dice «cultivadas»');
+    assert.doesNotMatch(homeText, /sagrada/i, 'la portada no dice «sagrada»');
+    assert.doesNotMatch(await page.locator('.hero-pena-land img').getAttribute('alt'), /cultiv|sagrad/i);
+    assert.equal(await page.locator('main a').evaluateAll(nodes => nodes.filter(a => /^\/|^#/.test(a.getAttribute('href')) && a.textContent.includes('↗')).length), 0, '↗ solo para enlaces externos');
+    assert.equal(await page.locator('footer a[href="/mundo-micelar"]').innerText().then(t => t.includes('↗')), false, '↗ solo para enlaces externos (pie)');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await visit(page, 'home');
+      const notice = page.locator('.origin-story a[href="/shiitake#producto"]');
+      assert.equal(await notice.isVisible(), true, `aviso visible a ${width}px`);
+      const box = await notice.boundingBox();
+      assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `aviso dentro del ancho y táctil a ${width}px`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `sin desbordamiento a ${width}px`);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await visit(page, 'home');
     // The hero opens with cooking, not traceability (identidad comercial v1.1 §3; voz v2.4).
     assert.equal(await page.locator('.origin-story a[href*="fao.org"]').count(), 0);
     assert.equal(await page.locator('.catalog-intro-copy').count(), 0);
@@ -207,7 +225,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.menu-toggle').evaluate(el => el === document.activeElement), true);
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
-    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Setas de origen cultivadas bajo la sombra de la montaña sagrada de Juaica.');
+    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Shiitake, melena de león y eryngii, desde Tenjo, Cundinamarca.');
     await page.locator('.menu-toggle').click();
     await page.locator('#primary-nav a[href="/setas"]').click();
     await page.waitForURL('**/setas');
@@ -464,14 +482,14 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     report.checks.push({ type: 'recipe-navigation-keyboard-print', result: 'passed', covers: ['three home recipe links', 'hash opens recipe', 'keyboard toggles instructions', 'shortcut reopens same hash', 'print expands and restores instructions'] });
 
     const brokenLinks = [];
-    for (const file of ['index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'shiitake.html', 'recetas.html', 'recetas-eryngii.html', 'recetas-melena.html', 'recetas-encurtidos.html', 'typography.html', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html']) {
+    for (const file of ['index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'cuaderno.html', 'shiitake.html', 'recetas.html', 'recetas-eryngii.html', 'recetas-melena.html', 'recetas-encurtidos.html', 'typography.html', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html']) {
       await visit(page, file);
       const ids = await page.locator('[id]').evaluateAll(elements => elements.map(el => el.id));
       assert.equal(ids.length, new Set(ids).size, `${file} duplicate IDs`);
       const links = await page.locator('a[href]').evaluateAll(links => [...new Set(links.map(el => el.href))]);
       for (const link of links.filter(link => link.startsWith(base))) {
         const url = new URL(link);
-        const cleanSources = { '/': 'design-system.html', '/home': 'index.html', '/setas': 'setas.html', '/cocina': 'cocina.html', '/tecnicas': 'tecnicas.html', '/cultivo': 'cultivo.html', '/restaurantes': 'restaurantes.html', '/mundo-micelar': 'mundo-micelar.html', '/shiitake': 'shiitake.html', '/recetas': 'recetas.html', '/recetas-eryngii': 'recetas-eryngii.html', '/recetas-melena': 'recetas-melena.html', '/recetas-encurtidos': 'recetas-encurtidos.html', '/manual': 'manual.html', '/typography': 'typography.html', '/despensa': 'despensa.html', '/fichas': 'fichas.html', ...Object.fromEntries(['shiitake', 'melena-de-leon', 'eryngii'].map(slug => [`/especies/${slug}`, `especies/${slug}.html`])) };
+        const cleanSources = { '/': 'design-system.html', '/home': 'index.html', '/setas': 'setas.html', '/cocina': 'cocina.html', '/tecnicas': 'tecnicas.html', '/cultivo': 'cultivo.html', '/restaurantes': 'restaurantes.html', '/mundo-micelar': 'mundo-micelar.html', '/cuaderno': 'cuaderno.html', '/shiitake': 'shiitake.html', '/recetas': 'recetas.html', '/recetas-eryngii': 'recetas-eryngii.html', '/recetas-melena': 'recetas-melena.html', '/recetas-encurtidos': 'recetas-encurtidos.html', '/manual': 'manual.html', '/typography': 'typography.html', '/despensa': 'despensa.html', '/fichas': 'fichas.html', ...Object.fromEntries(['shiitake', 'melena-de-leon', 'eryngii'].map(slug => [`/especies/${slug}`, `especies/${slug}.html`])) };
         const filePath = path.join(root, cleanSources[url.pathname] || decodeURIComponent(url.pathname));
         if (!fs.existsSync(filePath)) { brokenLinks.push(link); continue; }
         if (url.hash && filePath.endsWith('.html') && !fs.readFileSync(filePath, 'utf8').includes(`id="${decodeURIComponent(url.hash.slice(1))}"`)) brokenLinks.push(link);
@@ -836,7 +854,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     await chefContext.close();
     report.checks.push({ type: 'chef-journey', result: 'passed', covers: ['chef entry to recipe', '×3 transfers 900 g', 'restaurant purpose retained', 'reviewed message', 'no WhatsApp without phone', 'invalid purpose uses home default'] });
     assert.deepEqual(report.browserErrors, []);
-    report.sources = ['commercial-navigation.js', 'recipe-showcase.js', 'public-minimal.css', 'species-recipes.js', 'index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'public-pages.css', 'home-navigation.js', 'shiitake.html', 'shiitake.js', 'website.js', 'website.css', 'species-editorial.css', 'editorial.js', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html', 'home-catalog.css', 'commercial.css', 'commercial-data.js', 'recetas.html', 'recetas.js', 'recipe-data.js', 'typography.html', 'typography-trials.css', 'typography-trials.js'].map(file => ({ file, sha256: sha(path.join(root, file)) }));
+    report.sources = ['commercial-navigation.js', 'recipe-showcase.js', 'public-minimal.css', 'species-recipes.js', 'index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'cuaderno.html', 'public-pages.css', 'home-navigation.js', 'shiitake.html', 'shiitake.js', 'website.js', 'website.css', 'species-editorial.css', 'editorial.js', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html', 'home-catalog.css', 'commercial.css', 'commercial-data.js', 'recetas.html', 'recetas.js', 'recipe-data.js', 'typography.html', 'typography-trials.css', 'typography-trials.js'].map(file => ({ file, sha256: sha(path.join(root, file)) }));
     fs.writeFileSync(path.join(out, 'audit.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify({ result: 'passed', checks: report.checks.length, renders: report.renders.length, browserErrors: report.browserErrors.length, auditDirectory: out }));
   } finally { await browser.close(); }

@@ -48,11 +48,29 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
+          // Phone reading length: compact cards and recipe keep the sheet under 7.100 px at 390 px (was 7.256-7.899).
+          if (width === 390) {
+            const height = await page.evaluate(() => document.body.scrollHeight);
+            assert.ok(height <= 7100, `${slug} is ${height}px tall at 390px`);
+          }
           const call = page.locator('.plate-call').nth(1);
           const part = await call.getAttribute('data-part');
           await call.click();
           assert.equal(await page.locator(`#uso-${part}`).evaluate(n => n.classList.contains('is-active')), true, 'callout highlights its row');
           assert.equal(await call.evaluate(n => n.classList.contains('is-active')), true);
+          // The row the label points to must be on screen and below the fixed chapter bar, not hidden under it.
+          const row = await page.locator(`#uso-${part}`).evaluate(node => {
+            const toc = document.querySelector('.editorial-toc').getBoundingClientRect();
+            const box = node.getBoundingClientRect();
+            return { top: box.top, bottom: box.bottom, tocBottom: toc.bottom, visible: box.bottom > 0 && box.top < innerHeight };
+          });
+          assert.ok(row.visible && row.top >= row.tocBottom - 1, `${slug} #uso-${part} hidden by the bar at ${width}: ${JSON.stringify(row)}`);
+          // Grey numbers lead to the story card about that part (or the closest topic), never to a section heading.
+          const tagTargets = await page.locator('.plate-tag').evaluateAll(tags => tags.map(tag => {
+            const target = document.getElementById(decodeURIComponent(tag.getAttribute('href').slice(1)));
+            return { href: tag.getAttribute('href'), inCards: !!target && target.matches('article') && !!target.closest('.micelar-cards') };
+          }));
+          tagTargets.forEach(tag => assert.ok(tag.inCards, `${slug} plate-tag ${tag.href} must point to an article inside .micelar-cards`));
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
           assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);

@@ -184,9 +184,12 @@ titulares de la marca y que la licencia se obtendrá (ver `docs/brand-guidelines
 sustituye una licencia.
 
 **Procedencia de los archivos**
-- Gaya es una familia de la fundición WrittenShape (Raphaël de La Morinerie, 2021),
-  según `fonts/INSTALAR.md`, que la describe como **trial mientras se compra la
-  licencia oficial**.
+- Gaya es una familia de **Out of the Dark Typefaces GmbH** (Zúrich), diseñada por
+  Raphaël de La Morinerie. Lo dicen los propios `.otf` en su tabla de nombres
+  (copyright «© 2026, out of the Dark Typefaces GmbH», fabricante y URL
+  `outofthedark.swiss`, licencia `outofthedark.swiss/dokumente/EULA_OutOfTheDark.pdf`).
+  La atribución anterior a WrittenShape era un error (corregido el 2 dic 2026).
+  `fonts/INSTALAR.md` la describe como **trial mientras se compra la licencia oficial**.
 - La familia declarada son diez archivos: Thin, Light, Medium, Bold y Black, con sus
   itálicas (`tokens/fonts.css`; commit `b794ab65`). No existe corte Regular 400.
 - `GayaPatched-Regular.otf` y `GayaPatched-Italic.otf` siguen en `assets/fonts/`
@@ -205,7 +208,7 @@ correo de la fundición. Completar al obtenerla:
 
 | Campo | Valor |
 |---|---|
-| Fundición / titular de derechos | WrittenShape (según `fonts/INSTALAR.md`) |
+| Fundición / titular de derechos | Out of the Dark Typefaces GmbH (tabla de nombres de los `.otf`) |
 | Licencia adquirida (nombre y alcance: desktop, web, app, empaque) | en trámite |
 | Número de pedido o comprobante | por anotar |
 | Fecha | por anotar |
