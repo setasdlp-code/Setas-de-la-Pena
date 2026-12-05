@@ -50,8 +50,8 @@ test('el benchmark del repo: Zhou incluida, H-B fuera de límites por presets de
   const hb = out.variants.find((v) => v.key === 'H-B');
   assert.equal(hb.limits.withinLimits, false);
   assert.ok(hb.limits.presetShiftsOverLimit.some((s) => s.id === 'nameko_balanceado'));
-  // Con shiitake 45–85 % (eb-heuristic-5) H-B sobreestima el roble 80/20 de El Sebaaly.
-  assert.deepEqual(hb.limits.treatmentsWorsened.map((t) => t.id), ['sebaaly2024-roble-80-20']);
+  // Con ajuste por oleadas (flush-model.js) H-B no empeora ningún tratamiento.
+  assert.deepEqual(hb.limits.treatmentsWorsened, []);
   assert.ok(out.header.includes('No valida'));
 });
 

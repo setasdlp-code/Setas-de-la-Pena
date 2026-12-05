@@ -23,6 +23,7 @@ const catalog = require('./substrate-catalog.js');
 const { analyze } = require('./substrate-analysis.js');
 const scoring = require('./scoring.js');
 const { evaluateFixture } = require('./ground-truth-regression.js');
+const { flushFactor } = require('./flush-model.js');
 
 const EXIT = { OK: 0, NO_BENCHMARK: 1, OPERATIONAL: 2, DIRTY: 3 };
 const HEADER = 'Benchmark exploratorio de literatura. No valida ni aprueba cambios.';
@@ -82,8 +83,12 @@ const evaluateVariant = (key, entries, ings) => {
     }
     const an = v.analyze(e.recipe, e.sKey, ings);
     const band = visibleBand(an);
-    rows.push({ id: e.id, study: e.study, reported: e.ebReported, predicted: r.predictedEB, error: r.absErrorEB,
-      band: { low: band.low, high: band.high }, inBand: e.ebReported >= band.low && e.ebReported <= band.high });
+    // Ajuste por oleadas cosechadas (flush-model.js) cuando el estudio las declara.
+    const f = flushFactor(e.sKey, e.flushes) ?? 1;
+    const predicted = r.predictedEB * f;
+    const low = Math.round(band.low * f), high = Math.round(band.high * f);
+    rows.push({ id: e.id, study: e.study, reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
+      flushFactor: f, band: { low, high }, inBand: e.ebReported >= low && e.ebReported <= high });
   }
   const byStudy = {};
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r.error); });
