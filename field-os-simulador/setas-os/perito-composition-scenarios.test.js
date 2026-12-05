@@ -48,7 +48,7 @@ test('estimates suppress automatic recipe changes while retaining diagnosis and 
  assert.ok(opt.items.length>0);
  assert.ok(opt.items.every(i=>!i.apply&&!i.comboApply));
  assert.ok(opt.items.some(i=>i.label==='Composición provisional'));
- assert.equal(analyze([{id:'aserrin_roble',p:79},{id:'salvado_trigo',p:20},{id:'carbonato_calcio',p:1}],'shiitake').eb,32.19059784822437); // eb-heuristic-3: rango EB shiitake de la KB (30–60 %)
+ assert.equal(analyze([{id:'aserrin_roble',p:79},{id:'salvado_trigo',p:20},{id:'carbonato_calcio',p:1}],'shiitake').eb,47.85479713096583); // eb-heuristic-5: rango EB shiitake 45–85 %
 });
 test('saved prediction and production records keep detached evidence, parameters and model version',()=>{
  const inputRecipe=structuredClone(recipe),ings=structuredClone(INGS);

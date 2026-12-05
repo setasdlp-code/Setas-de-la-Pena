@@ -53,7 +53,7 @@ const TABLE = {
   // EB de la KB (aprobado 2026-12-05): literatura internacional, no meta local.
   p_ostreatus_gris: { defaultClass: 'bag_supplemented', classes: OSTREATUS_CLASSES, common: { eb: kb({ baseline: 80, optimal: 130 }, 'kb_ostreatus') } },
   p_djamor_rosa: { common: { eb: kb({ baseline: 35, optimal: 75 }, 'kb_djamor') } },
-  shiitake: { common: { eb: kb({ baseline: 30, optimal: 60 }, 'kb_lentinula') } },
+  shiitake: { common: { eb: kb({ baseline: 45, optimal: 85 }, 'kb_lentinula') } },
   p_ostreatus_blanco: { defaultClass: 'bag_supplemented', classes: OSTREATUS_CLASSES },
   enoki: { common: { cn: lit({ min: 25, max: 40, ideal: 27 }, ['han2024'], 'high') } },
   reishi: { common: { ph: kb({ min: 4.2, max: 5.3 }, 'kb_ganoderma'), moisture: kb({ min: 65, max: 70, ideal: 67 }, 'kb_ganoderma'), eb: kb({ baseline: 5, optimal: 20 }, 'kb_ganoderma') } },

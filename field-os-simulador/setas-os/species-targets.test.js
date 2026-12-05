@@ -61,8 +61,8 @@ test('resolveTargets: especie sin registros → todo legacy_unverified y fallbac
   assert.equal(r.fallback, true);
   for (const k of ['cn', 'nPct', 'ph', 'moisture', 'supplementationMaxPct']) assert.equal(r[k].source, 'legacy_unverified', k);
   assert.deepEqual([r.cn.min, r.cn.max, r.cn.ideal], [35, 70, 50]);
-  // EB de shiitake desde la KB (aprobado 2026-12-05): 30–60 % hasta datos propios.
-  assert.equal(r.eb.source, 'kb'); assert.deepEqual([r.eb.baseline, r.eb.optimal], [30, 60]);
+  // EB de shiitake desde la KB (aprobado 2026-12-05): 45–85 % (investigacion_eb_shiitake_2026-12-05).
+  assert.equal(r.eb.source, 'kb'); assert.deepEqual([r.eb.baseline, r.eb.optimal], [45, 85]);
 });
 test('resolveTargets: enoki C:N con literatura (Han 2024) y reishi pH/humedad desde KB', () => {
   const e = T.resolveTargets({ speciesId: 'enoki', substrateClass: 'bag_supplemented', legacySpp: LEGACY });

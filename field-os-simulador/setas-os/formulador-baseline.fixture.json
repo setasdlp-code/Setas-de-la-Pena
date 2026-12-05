@@ -129,9 +129,9 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 31.9,
-      "ebLow": 26,
-      "ebHigh": 38,
+      "eb": 47.4,
+      "ebLow": 39,
+      "ebHigh": 56,
       "cn": 76.6,
       "avgN": 0.6,
       "cost": 3439.1,
@@ -140,9 +140,9 @@
     "score": {
       "score": 49,
       "eb": {
-        "low": 17,
-        "high": 47,
-        "central": 32,
+        "low": 32,
+        "high": 62,
+        "central": 47,
         "confidence": "low"
       }
     },
@@ -181,10 +181,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -6.4,
+        "deltaEb": -9.2,
         "deltaEbRange": [
-          -36.4,
-          23.6
+          -39.2,
+          20.8
         ]
       },
       {
