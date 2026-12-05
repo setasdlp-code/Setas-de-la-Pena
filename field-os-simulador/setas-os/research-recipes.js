@@ -12,6 +12,7 @@
       title: 'Aserrín de acacia, tusa y salvado de arroz',
       publicationDate: '2026-03-24',
       phase: 'Incubación de micelio; no evaluó fructificación',
+      evidenceLevel: 'Estudio primario revisado por pares; un aislado silvestre; mide colonización, no rendimiento ni fructificación.',
       ingredients: Object.freeze([
         Object.freeze({ name: 'Aserrín de acacia', pct: 69 }),
         Object.freeze({ name: 'Tusa de maíz', pct: 15 }),
@@ -34,18 +35,25 @@
       title: 'Paja de jengibre al 15% en mezcla con cascarilla de algodón',
       publicationDate: '2026-03-05',
       phase: 'Incubación y dos flushes de fructificación',
+      evidenceLevel: 'Estudio primario revisado por pares; tres cepas de H. erinaceus y diez bolsas por tratamiento y cepa; respuesta dependiente de cepa.',
       ingredients: Object.freeze([
         Object.freeze({ name: 'Cascarilla de algodón', pct: 83 }),
         Object.freeze({ name: 'Paja de jengibre', pct: 15 }),
         Object.freeze({ name: 'Yeso', pct: 1 }),
         Object.freeze({ name: 'Superfosfato de calcio', pct: 1 }),
       ]),
-      formulaBasis: 'La publicación indica 15% de paja y lista cascarilla de algodón, yeso y superfosfato de calcio; 83% de cascarilla es el balance aritmético para completar 100%. La base húmeda/seca no se transfiere al formulador.',
-      method: 'Tres cepas seleccionadas de H. erinaceus; diez bolsas por tratamiento y cepa. Esterilización reportada a 121 °C por 3 h. La sección de optimización no lista salvado de trigo en la variante con jengibre, aunque el control convencional sí llevaba 8%; se conserva esa diferencia del método publicado.',
+      controlIngredients: Object.freeze([
+        Object.freeze({ name: 'Cascarilla de algodón', pct: 90 }),
+        Object.freeze({ name: 'Salvado de trigo', pct: 8 }),
+        Object.freeze({ name: 'Yeso', pct: 1 }),
+        Object.freeze({ name: 'Superfosfato de calcio', pct: 1 }),
+      ]),
+      formulaBasis: 'La variante optimizada indica 15% de paja, 1% de yeso y 1% de superfosfato; 83% de cascarilla es el balance aritmético. El control publicado era 90% cascarilla, 8% salvado de trigo, 1% yeso y 1% superfosfato. La base húmeda/seca no está explicitada para transferirla al formulador.',
+      method: 'Tres cepas seleccionadas de H. erinaceus; diez bolsas por tratamiento y cepa. Esterilización reportada a 121 °C y 0,12–0,14 MPa durante 3 h. El método lista salvado de trigo (8%) en el control pero lo omite en las variantes con paja; esa diferencia confunde la comparación y no permite atribuir todo el cambio a la paja.',
       testedConditions: 'Incubación: 25 °C y 60–70% HR. Fructificación: 23–26 °C, 87–93% HR y 700–1000 ppm CO₂. El artículo describe dos cosechas entre los días 22 y 40.',
-      observedResult: 'Para la cepa H9, la BE pasó de 45,69% en el control a 54,85% con 15% de paja de jengibre (+9,16 puntos). La velocidad de crecimiento micelial disminuyó con la adición; FRAP también bajó en las tres cepas. El resultado y la respuesta sensorial fueron dependientes de cepa.',
-      limitation: 'La materia prima basal fue cascarilla de algodón y el residuo fue paja de jengibre caracterizada en China. Ni los ingredientes ni el régimen ambiental son equivalentes al piloto de Tenjo; no usar como receta de producción.',
-      nextStep: 'Solo si hay un residuo local constante: ensayo pequeño contra control concurrente, misma cepa y proceso. Medir colonización, contaminación, BE, rendimiento vendible por flush y morfología.',
+      observedResult: 'Con 15% de paja, la BE de H9 subió de 45,69% a 54,85% (+9,16 puntos porcentuales); H4 subió 1,23% y H10 bajó significativamente 8,87%. El crecimiento micelial disminuyó al aumentar la paja. La capacidad antioxidante FRAP descendió en las tres cepas (H4 −132,34%, H9 −30,22%, H10 −108,71%). La calidad global mejoró para H4, no para H9/H10.',
+      limitation: 'La materia prima basal fue cascarilla de algodón y paja de jengibre caracterizada en China. La omisión de 8% de salvado en el tratamiento frente al control es un factor de confusión; las respuestas también divergen entre H4, H9 y H10. Los ingredientes, cepas y ambiente no equivalen al piloto de Tenjo; no usar como receta de producción.',
+      nextStep: 'Si se evalúa un residuo local constante, comparar control y sustitución en la misma cepa, manteniendo iguales salvado, minerales, humedad, masa y ciclo térmico. Registrar temperatura del núcleo, colonización, contaminación, BE y kg vendibles por flush; no combinar variables.',
       sourceLabel: 'Zhang et al. (2026), Foods 15(5), 898. Publicado el 5 de marzo de 2026.',
       sourceUrl: 'https://doi.org/10.3390/foods15050898',
     }),
@@ -86,8 +94,18 @@
       });
       article.append(list);
 
+      if (recipe.controlIngredients) {
+        article.append(element(doc, 'p', 'Fórmula de control reportada'));
+        const controlList = element(doc, 'ul');
+        recipe.controlIngredients.forEach(item => {
+          controlList.append(element(doc, 'li', item.name + ': ' + item.pct + '%'));
+        });
+        article.append(controlList);
+      }
+
       [
         ['Base de la fórmula', recipe.formulaBasis],
+        ['Calidad y alcance de evidencia', recipe.evidenceLevel],
         ['Sistema y método', recipe.method],
         ['Condiciones reportadas', recipe.testedConditions],
         ['Resultado', recipe.observedResult],
