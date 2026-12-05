@@ -200,7 +200,7 @@
   .rail-flyout-item:hover { color:var(--ink-1); }
   .rail-flyout-item.on { color:var(--ink-0); background:var(--paper-2); }
   .rail-flyout-item.on::before { content:''; position:absolute; left:-8px; top:8px; bottom:8px; width:3px; background:var(--accent-terracotta); }
-  .workspace-subnav { position:sticky; top:0; z-index:var(--z-sticky-subnav); display:flex; align-items:center; gap:4px; min-height:45px; padding:0 26px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:color-mix(in oklab, var(--paper-1) 94%, transparent); border-bottom:1px solid var(--border-soft); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .workspace-subnav { position:sticky; top:0; z-index:var(--z-sticky-subnav); display:flex; align-items:center; gap:4px; min-height:45px; padding:0 26px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:var(--paper-1); border-bottom:1px solid var(--border-soft); }
   .workspace-subnav::-webkit-scrollbar { display:none; }
   .workspace-tab { flex:none; min-height:44px; padding:8px 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--text-metadata); cursor:pointer; font:var(--t-label); white-space:nowrap; transition:color .15s ease, border-color .15s ease, transform .12s cubic-bezier(.32,.72,.36,1); }
   .workspace-tab:hover { color:var(--ink-1); }
@@ -467,7 +467,7 @@
       <!-- SESSION HOME (ledger) -->
       <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
       <div style="animation:fos-screen .4s cubic-bezier(.32,.72,.36,1);min-height:100vh;display:flex;flex-direction:column;">
-        <div style="position:sticky;top:0;z-index:var(--z-sticky-header);background:color-mix(in oklab, var(--paper-1) 84%, transparent);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1);padding:16px 26px 12px;border-bottom:1px solid var(--border-soft);">
+        <div style="position:sticky;top:0;z-index:var(--z-sticky-header);background:var(--paper-1);padding:16px 26px 12px;border-bottom:1px solid var(--border-soft);">
           <div class="col" style="display:flex;align-items:center;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:9px;">
               <span style="width:9px;height:9px;border-radius:50%;background:var(--accent-olive);"></span>
