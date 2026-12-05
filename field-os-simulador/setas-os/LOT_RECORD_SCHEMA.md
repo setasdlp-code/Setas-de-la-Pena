@@ -278,3 +278,23 @@ diseño — un campo obligatorio que estorba se llena con cualquier cosa.
 
 Las ventanas por etapa no se capturan: se derivan de los eventos
 `batch_state_transition` que `batch-sheet.js` ya escribe.
+
+### Proceso del sustrato (2026-12-05)
+
+En el alta de «Nueva prueba experimental», todos opcionales y validados por
+rango físico (`captureError`), guardados en el lote por `normalizeTrialCapture`
+(`bitacora-model.js`):
+
+| Campo | Qué es | Rango aceptado |
+|---|---|---|
+| `humedad` | Humedad medida % | 0–100 |
+| `phMedido` | pH medido tras la mezcla | 0–14 |
+| `densidadKgL` | Densidad aparente del sustrato, kg/L | 0–2 |
+| `esterilPsig` | Presión del ciclo, psig | 0–30 |
+| `esterilTempC` | Temperatura medida en el ciclo, °C | 0–135 |
+| `esterilMin` | Minutos a temperatura (entero) | 0–600 |
+
+Vacío se guarda como `null` (no medido), nunca como cero ni con el valor del
+modelo. Los rangos son límites físicos de captura, no umbrales agronómicos.
+Contaminación (estado `contaminada` por bolsa) y oleadas (`flush` por cosecha)
+ya se registraban. Estos campos aún no se proyectan a `setas.lot-record.v1`.
