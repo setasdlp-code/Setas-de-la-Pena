@@ -16,8 +16,8 @@
       "eb": 58.1,
       "ebLow": 40,
       "ebHigh": 77,
-      "cn": 72.1,
-      "avgN": 0.7,
+      "cn": 71.4,
+      "avgN": 0.8,
       "cost": 2954.5,
       "suppEffectiveP": 20
     },
@@ -41,25 +41,25 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 27.3,
+        "deltaEb": 23.7,
         "deltaEbRange": [
-          -4.7,
-          59.3
+          -7.8,
+          55.2
         ]
       },
       {
         "icon": "↑N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>18.4%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Lombricompost</b> a <b>19.1%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "estierc_gallina_deshid",
-          "value": 18.4
+          "id": "lombricompost",
+          "value": 19.1
         },
-        "deltaEb": 26.1,
+        "deltaEb": 17.5,
         "deltaEbRange": [
-          -5.9,
-          58.1
+          -13,
+          48
         ]
       },
       {
@@ -318,8 +318,8 @@
       "eb": 59.1,
       "ebLow": 40,
       "ebHigh": 78,
-      "cn": 86.7,
-      "avgN": 0.6,
+      "cn": 83.9,
+      "avgN": 0.7,
       "cost": 1846.6,
       "suppEffectiveP": 15
     },
@@ -343,10 +343,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 32.6,
+        "deltaEb": 30.6,
         "deltaEbRange": [
-          -0.9,
-          66.1
+          -2.4,
+          63.6
         ]
       },
       {
@@ -358,10 +358,10 @@
           "id": "sms",
           "value": 20
         },
-        "deltaEb": 3.9,
+        "deltaEb": 7.3,
         "deltaEbRange": [
-          -26.1,
-          33.9
+          -22.7,
+          37.3
         ]
       },
       {
@@ -373,10 +373,10 @@
           "id": "harina_pescado",
           "delta": 8
         },
-        "deltaEb": 20.1,
+        "deltaEb": 15.4,
         "deltaEbRange": [
-          -10.9,
-          51.1
+          -14.6,
+          45.4
         ]
       },
       {
@@ -441,20 +441,20 @@
       }
     ],
     "analyze": {
-      "eb": 49.3,
-      "ebLow": 30,
-      "ebHigh": 69,
-      "cn": 51.3,
-      "avgN": 0.9,
+      "eb": 51.9,
+      "ebLow": 31,
+      "ebHigh": 73,
+      "cn": 52.6,
+      "avgN": 1,
       "cost": 3295.5,
       "suppEffectiveP": 30
     },
     "score": {
       "score": 36,
       "eb": {
-        "low": 34,
-        "high": 64,
-        "central": 49,
+        "low": 37,
+        "high": 67,
+        "central": 52,
         "confidence": "low"
       }
     },
@@ -463,31 +463,31 @@
       {
         "icon": "↓C:N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>18%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>15.7%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "harina_alfalfa",
-          "value": 18
+          "id": "estierc_gallina_deshid",
+          "value": 15.7
         },
-        "deltaEb": 28.6,
+        "deltaEb": 22.1,
         "deltaEbRange": [
-          -1.9,
-          59.1
+          -7.9,
+          52.1
         ]
       },
       {
         "icon": "→N+",
         "priority": "warning",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>16.4%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>11.6%</b> (nuevo)",
         "apply": {
           "mode": "set",
           "id": "harina_alfalfa",
-          "value": 16.4
+          "value": 11.6
         },
-        "deltaEb": 27.5,
+        "deltaEb": 11.7,
         "deltaEbRange": [
-          -3,
-          58
+          -18.3,
+          41.7
         ]
       },
       {
@@ -514,10 +514,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -1.3,
+        "deltaEb": -1,
         "deltaEbRange": [
-          -31.3,
-          28.7
+          -31,
+          29
         ]
       },
       {
