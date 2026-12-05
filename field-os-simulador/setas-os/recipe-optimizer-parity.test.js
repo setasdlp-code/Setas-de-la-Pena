@@ -146,9 +146,23 @@ for (const targetKey of ['p_ostreatus_gris', 'shiitake']) {
           profileKey,
         }).map(s => scenarios.canonicalRecipeKey(s.recipe))
       );
+      // Divergencia deliberada (aprobada 2026-12-05): el legacy siembra CaCO₃ al
+      // 3 %; el motor actual al 1 % (KB supplementation.md: 0,5–1 %). Para esas
+      // recetas la cobertura se compara por estructura (mismos ingredientes),
+      // no por porcentajes, que cambian al redistribuir los 2 puntos.
+      const structureKey = recipe => recipe.map(r => r.id).sort().join('+');
+      const seedStructures = new Set(
+        scenarios.generateStructuralSeeds({ targetKey, ingredients: INGS, spp: SPP, useStock: false, profileKey })
+          .map(s => structureKey(s.recipe))
+      );
       for (const row of legacyOut.results) {
         const key = scenarios.canonicalRecipeKey(row.recipe);
-        assert.ok(seedKeys.has(key), `legacy top-12 recipe missing from structural universe: ${key}`);
+        const legacyCarbonate = row.recipe.some(r => r.id === 'carbonato_calcio' && Math.abs(Number(r.p) - 3) < 0.01);
+        if (legacyCarbonate) {
+          assert.ok(seedStructures.has(structureKey(row.recipe)), `legacy top-12 structure missing from structural universe: ${key}`);
+        } else {
+          assert.ok(seedKeys.has(key), `legacy top-12 recipe missing from structural universe: ${key}`);
+        }
       }
 
       // Quality gate: hybrid may legitimately reorder or improve candidates,

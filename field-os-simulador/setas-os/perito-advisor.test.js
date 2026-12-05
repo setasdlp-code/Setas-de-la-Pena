@@ -88,3 +88,11 @@ test('el plan nunca pasa carbonato de 1 % ni yeso de 2 %', () => {
   const r = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 85 }, { id: 'salvado_trigo', p: 15 }], sKey: SK, allowedIds: ['paja_trigo', 'salvado_trigo', 'carbonato_calcio', 'yeso'] });
   r.recipe.forEach((x) => { if (A.KB_ADDITIVE_MAX_PCT[x.id]) assert.ok(x.p <= A.KB_ADDITIVE_MAX_PCT[x.id], `${x.id} ${x.p}`); });
 });
+
+test('topes KB: el generador y el asesor usan el mismo mapa', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const m = src.match(/const KB_ADDITIVE_MAX_PCT=(\{[^}]*\})/);
+  assert.ok(m);
+  assert.deepEqual(Function(`return ${m[1]}`)(), A.KB_ADDITIVE_MAX_PCT);
+  assert.equal(require('./perito-scenarios.js').SEED_CARBONATE_PCT, A.KB_ADDITIVE_MAX_PCT.carbonato_calcio);
+});

@@ -23,7 +23,10 @@
   const Z_VALUE_SPORES = 10.0;         // °C para endosporas bacterianas
   const PSI_TO_KPA = 6.894757;
   const KPA_TO_PSI = 1 / PSI_TO_KPA;
-  const TARGET_F0_MIN = 12.0;          // Minutos F0 para esterilidad comercial (reducción 6D-8D)
+  // Referencia de alimentos enlatados (6D–8D). knowledge_base/02_substrates/sterilization.md
+  // prohíbe usar F0 como criterio automático de aprobación de sustrato: aquí solo
+  // clasifica la simulación, nunca aprueba un lote.
+  const TARGET_F0_MIN = 12.0;
   const D_STEAROTHERMOPHILUS_121 = 1.8; // Valor D (minutos) a 121.1°C
   const D_SUBTILIS_121 = 0.6;           // Valor D (minutos) a 121.1°C
 
@@ -246,7 +249,7 @@
         peakCoreTemp: maxSim.peakCoreTemp,
         isSterile: false,
         isAchievable: false,
-        warning: `El F0 objetivo (${targetF0}) es inalcanzable a ${maxSim.gaugePressurePsi} psi (temperatura de vapor ${maxSim.steamTemp}°C) en un ciclo de hasta 240 min. A 2.600 msnm se requiere un mínimo de ${minReqPsi} psi para alcanzar 121.1°C y lograr esterilidad comercial en tiempos industriales.`,
+        warning: `El F0 objetivo (${targetF0}) es inalcanzable a ${maxSim.gaugePressurePsi} psi (temperatura de vapor ${maxSim.steamTemp}°C) en un ciclo de hasta 240 min. Con la presión ambiente simulada se necesitarían ${minReqPsi} psig teóricos para vapor a 121.1°C; valor no validado en el equipo (PQ-1 pendiente).`,
       };
     }
 
@@ -306,18 +309,18 @@
     const isOverprocessed = f0 >= 35.0;
 
     if (f0 >= 15.0) {
-      verdict = 'ESTERILIZACIÓN COMPLETA (MARGEN ROBUSTO)';
+      verdict = 'F0 SIMULADO ALTO (≥15)';
       badge = '🟢';
       riskLevel = 'seguro';
-      recommendations.push('Ciclo óptimo para sustrato altamente suplementado (>20% salvado/soya). Inocuidad garantizada.');
+      recommendations.push('Estimación del modelo, no aprobación del lote: F0 no es criterio de aprobación de sustrato (KB sterilization.md). Confirmar con temperatura de núcleo registrada y control de contaminación.');
       if (isOverprocessed) {
         recommendations.push('Alerta nutricional: F0 acumulado elevado (>35 min). Posible caramelización de azúcares y formación de complejos de Maillard. Evaluar reducir meseta en 10-15 min en próximos ciclos.');
       }
     } else if (f0 >= TARGET_F0_MIN) {
-      verdict = 'ESTERILIZACIÓN COMERCIAL ADECUADA';
+      verdict = 'F0 SIMULADO EN REFERENCIA DE ALIMENTOS (12–15)';
       badge = '🟢';
       riskLevel = 'seguro';
-      recommendations.push('Cumple con el estándar de 6D de reducción de G. stearothermophilus. Proceder a enfriamiento.');
+      recommendations.push('El modelo alcanza la referencia 6D de alimentos para G. stearothermophilus; no está validada para sustrato. No aprueba el lote: confirmar con temperatura de núcleo registrada.');
     } else if (f0 >= 6.0) {
       verdict = 'SUB-ESTERILIZADO (RIESGO MODERADO)';
       badge = '🟡';

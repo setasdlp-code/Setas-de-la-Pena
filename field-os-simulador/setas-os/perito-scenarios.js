@@ -16,6 +16,11 @@
   // cualquier base_carbono presente, sin importar su %, hacía que esas 8
   // variantes de la misma receta contaran como 4-8 "grupos diversos".
   const DOMINANT_BASE_MIN_PCT = 15;
+  // Carbonato de calcio en las semillas: 1 % del peso seco, el máximo de la
+  // dosis documentada (knowledge_base/02_substrates/supplementation.md, Tabla
+  // de suplementos: CaCO₃ 0,5–1 %). Antes era 3 %, sin fuente (auditoría
+  // docs/research/auditoria_kb_app_suplementos_2026-12-05.md; aprobado 2026-12-05).
+  const SEED_CARBONATE_PCT = 1;
   const dominantBaseKey = (recipe, roleById, threshold = DOMINANT_BASE_MIN_PCT) => (recipe || [])
     .filter((r) => roleById.get(r.id) === 'base_carbono' && Number(r.p) >= threshold)
     .map((r) => r.id).sort().join('+') || 'sin_base';
@@ -350,7 +355,7 @@
     const profile = resolveProfile({ profileKey, species: sp, maxSupp });
     const suppLimit = profile.maxSupp;
     const aerOpts = [null, ...aers.slice(0, 2)];
-    const calOpts = calAvail ? [0, 3] : [0];
+    const calOpts = calAvail ? [0, SEED_CARBONATE_PCT] : [0];
     const yesoOpts = yesoAvail ? [0, 2] : [0];
     const tried = new Set();
     const seeds = [];
@@ -456,7 +461,7 @@
           if (b1.id === supp.id || b2.id === supp.id) return;
           aerOpts.forEach(aer => {
             const aerP = aer ? 10 : 0;
-            const calP = calAvail ? 3 : 0;
+            const calP = calAvail ? SEED_CARBONATE_PCT : 0;
             const yesoP = yesoAvail ? 2 : 0;
             const fixedPct = calP + yesoP + aerP;
             const remaining = 100 - fixedPct;
@@ -538,7 +543,7 @@
 
           aerOpts.forEach(aer => {
             const aerP = aer ? 10 : 0;
-            const calP = calAvail ? 3 : 0;
+            const calP = calAvail ? SEED_CARBONATE_PCT : 0;
             const yesoP = yesoAvail ? 2 : 0;
             const fixedPct = calP + yesoP + aerP;
             const remaining = 100 - fixedPct;
@@ -712,7 +717,7 @@
     };
 
     const aerOpts = [null, ...aers.slice(0, 2)];
-    const calOpts = calAvail ? [0, 3] : [0];
+    const calOpts = calAvail ? [0, SEED_CARBONATE_PCT] : [0];
     const yesoOpts = yesoAvail ? [0, 2] : [0];
     const tried = new Set();
     const seeds = [];
@@ -1890,6 +1895,7 @@
 
   const api = {
     SCENARIO_PROFILES,
+    SEED_CARBONATE_PCT,
     normalizeRecipe,
     canonicalRecipeKey,
     recipeDistance,

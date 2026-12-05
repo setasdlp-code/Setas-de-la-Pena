@@ -28,8 +28,8 @@
   // carbonato. Rol ausente del mapa: sin tope propio.
   const ROLE_MAX_PCT = { aditivo_ph: 5, aditivo_estructura: 5, aditivo_micronutriente: 3, aditivo_arrancador: 5 };
   // Dosis documentadas en knowledge_base/02_substrates/supplementation.md;
-  // prevalecen sobre el tope de rol. El generador de Escenarios todavía usa
-  // 3 % de carbonato en sus semillas (perito-scenarios.js): pendiente de aprobación.
+  // prevalecen sobre el tope de rol. Igual a KB_ADDITIVE_MAX_PCT del generador
+  // (simulador-app.jsx, hybridIngredientCaps); test de paridad.
   const KB_ADDITIVE_MAX_PCT = { carbonato_calcio: 1, yeso: 2 };
   const MIN_MINERAL_PCT = 0.6;
   // Penalización por punto porcentual movido: entre dos correcciones que dejan

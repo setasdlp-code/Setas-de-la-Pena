@@ -2297,6 +2297,10 @@ const hybridRoleCaps=sp=>({
   aireador:30,
 });
 const hybridIngredientCaps=(ings,sp)=>{
+  // Dosis máximas documentadas en knowledge_base/02_substrates/supplementation.md
+  // (CaCO₃ 0,5–1 %, yeso 1–2 % del peso seco); prevalecen sobre el tope de rol.
+  // Aprobado 2026-12-05. Mismo mapa que KB_ADDITIVE_MAX_PCT en perito-advisor.js.
+  const KB_ADDITIVE_MAX_PCT={carbonato_calcio:1,yeso:2};
   const caps={};const suppMax=Number(sp?.supplementation_max)||20;
   (ings||[]).forEach(g=>{
     if(g.role==='suplemento_n'||g.role==='suplemento_medio') caps[g.id]=suppMax;
@@ -2304,6 +2308,7 @@ const hybridIngredientCaps=(ings,sp)=>{
     else if(g.role==='aditivo_estructura') caps[g.id]=15;
     else if(g.role==='aditivo_micronutriente') caps[g.id]=5;
     else if(g.role==='aireador') caps[g.id]=30;
+    if(Number.isFinite(KB_ADDITIVE_MAX_PCT[g.id])) caps[g.id]=KB_ADDITIVE_MAX_PCT[g.id];
   });
   return caps;
 };
@@ -16866,7 +16871,8 @@ interval:
                 moisturePct: autoclaveMoisturePct,
                 ambientPressureKpa: 74.5,
               })
-            : { f0Total: 15, isSterile: true, verdict: 'ESTERILIZACIÓN ADECUADA', riskLevel: 'seguro', steamTemp: 121.1, peakCoreTemp: 118, logReductionStearothermophilus: 8, recommendations: [] };
+            // Sin motor no hay dictamen: nunca presentar un ciclo como adecuado por defecto.
+            : { f0Total: 0, isSterile: false, verdict: 'SIN DICTAMEN: motor de esterilización no disponible', riskLevel: 'alto', steamTemp: 0, peakCoreTemp: 0, logReductionStearothermophilus: 0, recommendations: [] };
 
           const comp15 = typeof engineCalcTimeCompFactorAt15Psi === 'function'
             ? engineCalcTimeCompFactorAt15Psi(74.5)
@@ -17036,7 +17042,7 @@ interval:
                   <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 18, fontWeight: 700, color: cycle.logReductionStearothermophilus >= 6 ? 'var(--moss-800)' : 'var(--accent-rust)' }}>
                     {cycle.logReductionStearothermophilus} D
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--ink-2)' }}>Meta esterilidad: ≥ 6D (D₁₂₁=1.8 min)</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-2)' }}>Referencia de alimentos: ≥ 6D (D₁₂₁=1.8 min); no aprueba el lote</div>
                 </div>
 
                 <div className="climate-kpi-card" style={{ padding: 10 }}>
