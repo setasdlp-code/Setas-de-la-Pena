@@ -546,9 +546,19 @@
   <script type="module">
     import { initializeApp } from "../vendor/firebase/firebase-app.js";
     import { getFirestore, doc, getDoc, collection, getDocs, query, orderBy } from "../vendor/firebase/firebase-firestore.js";
-    import { firebaseConfig } from "../firebase/firebase-config.js";
+    import * as firebaseAppCheck from "../vendor/firebase/firebase-app-check.js";
+    import { appCheckSiteKey, firebaseConfig } from "../firebase/firebase-config.js";
+    import { startAppCheck } from "../firebase/app-check.js";
 
     const app = initializeApp(firebaseConfig);
+    // App Check antes de Firestore: con App Check aplicado en Cloud Firestore,
+    // una lectura sin token se rechaza y esta página pública queda vacía.
+    startAppCheck(app, firebaseAppCheck, {
+      siteKey: appCheckSiteKey,
+      hostname: location.hostname,
+      globalObj: self,
+      storage: (() => { try { return localStorage; } catch { return null; } })(),
+    });
     const db = getFirestore(app);
 
     const PERFILES_GASTRONOMICOS = {

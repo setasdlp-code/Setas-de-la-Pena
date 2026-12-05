@@ -3086,6 +3086,9 @@ const getFieldCallableTransport = () => {
       if (!user) return Promise.reject(new Error('sin sesión activa'));
       return user.getIdToken();
     },
+    // acceptFieldEvent exige App Check; sin SDK de Functions, la cabecera la
+    // pone el transporte con este token.
+    getAppCheckToken: typeof fb.getAppCheckToken === 'function' ? fb.getAppCheckToken : undefined,
   });
   return _fieldCallable;
 };

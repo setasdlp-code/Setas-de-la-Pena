@@ -89,3 +89,37 @@ test('sin token guardado, o si localStorage falla, vuelve a true', () => {
     assert.equal(g.FIREBASE_APPCHECK_DEBUG_TOKEN, true);
   }
 });
+
+test('trace.html inicia App Check antes de Firestore', () => {
+  // Página pública de trazabilidad: con App Check aplicado en Cloud Firestore,
+  // sin token las lecturas se rechazan y la página queda vacía.
+  const src = fs.readFileSync(path.join(__dirname, 'public', 'trace.html'), 'utf8');
+  assert.match(src, /import \* as firebaseAppCheck from "\.\.\/vendor\/firebase\/firebase-app-check\.js"/);
+  assert.match(src, /import \{ startAppCheck \} from "\.\.\/firebase\/app-check\.js"/);
+  assert.match(src, /appCheckSiteKey/);
+  const app = src.indexOf('initializeApp(firebaseConfig)');
+  const check = src.indexOf('startAppCheck(app, firebaseAppCheck');
+  const db = src.indexOf('getFirestore(app)');
+  assert.ok(app > 0 && check > app && db > check, 'orden: initializeApp → startAppCheck → getFirestore');
+});
+
+test('el bootstrap expone getAppCheckToken para las llamadas sin SDK', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'firebase', 'firebase-auth-bootstrap.js'), 'utf8');
+  assert.match(src, /const appCheck = startAppCheck\(app, firebaseAppCheck/);
+  assert.match(src, /firebaseAppCheck\.getToken\(appCheck, false\)/);
+  const exposed = src.slice(src.indexOf('window.SetasFirebase = {'), src.indexOf('window.dispatchEvent'));
+  assert.match(exposed, /\bgetAppCheckToken,/);
+});
+
+test('el transporte de acceptFieldEvent recibe el token de App Check', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const start = src.indexOf('mod.createCallableTransport({');
+  const call = src.slice(start, src.indexOf('});', start));
+  assert.ok(start > 0);
+  assert.match(call, /getAppCheckToken: typeof fb\.getAppCheckToken === 'function'/);
+});
+
+test('acceptFieldEvent exige App Check', () => {
+  const src = fs.readFileSync(path.join(__dirname, 'functions', 'index.js'), 'utf8');
+  assert.match(src, /exports\.acceptFieldEvent = onCall\(\{ enforceAppCheck: true \}/);
+});

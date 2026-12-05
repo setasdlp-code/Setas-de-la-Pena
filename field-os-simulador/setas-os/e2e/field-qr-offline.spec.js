@@ -158,6 +158,7 @@ test('offline → confirmación explícita → reinicio → reconexión → exac
     const transport = window.SetasFieldEventCallableTransport.createCallableTransport({
       projectId: fb.app.options.projectId,
       getIdToken: () => fb.auth.currentUser.getIdToken(),
+      getAppCheckToken: fb.getAppCheckToken,
     });
     const engine = window.SetasFieldEventSync.createSyncEngine({
       db, accountId: fb.auth.currentUser.uid, transport,

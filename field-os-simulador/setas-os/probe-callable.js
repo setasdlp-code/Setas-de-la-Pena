@@ -37,6 +37,7 @@ const path = require('path');
     const transport = mod.createCallableTransport({
       projectId,
       getIdToken: () => user.getIdToken(),
+      getAppCheckToken: fb.getAppCheckToken,
     });
 
     const fakeBatchId = `probe-nonexistent-${Date.now()}`;

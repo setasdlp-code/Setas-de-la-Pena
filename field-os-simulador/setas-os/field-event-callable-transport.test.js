@@ -136,3 +136,49 @@ test('no duplica el código cuando el servidor ya lo antepuso al mensaje', async
     return true;
   });
 });
+
+// acceptFieldEvent exige App Check (enforceAppCheck). Sin SDK de Functions, la
+// cabecera la pone este transporte.
+const captureHeaders = () => {
+  const seen = {};
+  const fetchImpl = async (url, init) => {
+    seen.headers = init.headers;
+    return { ok: true, status: 200, json: async () => ({ result: RECEIPT }) };
+  };
+  return { seen, fetchImpl };
+};
+
+test('envía el token de App Check en X-Firebase-AppCheck', async () => {
+  const { seen, fetchImpl } = captureHeaders();
+  const transport = make(fetchImpl, { getAppCheckToken: async () => 'appcheck_xyz' });
+  await transport(envelope);
+  assert.equal(seen.headers['X-Firebase-AppCheck'], 'appcheck_xyz');
+  assert.equal(seen.headers.Authorization, 'Bearer token_abc');
+});
+
+test('sin getAppCheckToken no envía la cabecera', async () => {
+  const { seen, fetchImpl } = captureHeaders();
+  await make(fetchImpl)(envelope);
+  assert.equal('X-Firebase-AppCheck' in seen.headers, false);
+});
+
+test('si App Check falla la petición sale igual y decide la función', async () => {
+  for (const getAppCheckToken of [async () => { throw new Error('recaptcha'); }, async () => null, async () => '']) {
+    const { seen, fetchImpl } = captureHeaders();
+    const receipt = await make(fetchImpl, { getAppCheckToken })(envelope);
+    assert.deepEqual(receipt, RECEIPT);
+    assert.equal('X-Firebase-AppCheck' in seen.headers, false);
+  }
+});
+
+test('el 401 de App Check exigido es reintentable, no terminal', async () => {
+  // Forma del error del protocolo callable cuando falta o no vale el token.
+  const transport = make(okFetch(
+    { error: { message: 'Unauthenticated', status: 'UNAUTHENTICATED' } },
+    { ok: false, status: 401 }
+  ), { getAppCheckToken: async () => null });
+  await assert.rejects(transport(envelope), (err) => {
+    assert.equal(err.code, 'network_error');
+    return true;
+  });
+});

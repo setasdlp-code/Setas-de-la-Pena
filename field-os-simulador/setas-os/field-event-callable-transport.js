@@ -11,6 +11,12 @@
  * La función lanza HttpsError con el código del contrato en `details.code`.
  * Ese código es lo que decide si el motor reintenta o da el evento por
  * terminado, así que se propaga tal cual en vez de inferirlo del mensaje.
+ *
+ * App Check: la función exige token (enforceAppCheck). El SDK de Functions lo
+ * añadiría solo; aquí, sin SDK, va a mano en la cabecera X-Firebase-AppCheck.
+ * Si no se puede obtener, la petición sale igual y es la función quien decide:
+ * con App Check exigido responde 401 sin código del contrato, que el motor
+ * trata como transporte y reintenta, así que no se pierde el evento.
  */
 
 (function () {
@@ -41,9 +47,10 @@
    * @param {() => Promise<string>} deps.getIdToken  token de la sesión actual
    * @param {string} deps.projectId
    * @param {string} [deps.region]
+   * @param {() => Promise<string|null>} [deps.getAppCheckToken]  token de App Check
    * @param {Function} [deps.fetchImpl]  inyectable para pruebas
    */
-  const createCallableTransport = ({ getIdToken, projectId, region = DEFAULT_REGION, fetchImpl }) => {
+  const createCallableTransport = ({ getIdToken, projectId, region = DEFAULT_REGION, getAppCheckToken, fetchImpl }) => {
     if (typeof getIdToken !== 'function') throw new Error('getIdToken es obligatorio');
     if (!projectId) throw new Error('projectId es obligatorio');
 
@@ -52,17 +59,30 @@
 
     const url = endpointFor(projectId, region);
 
+    const appCheckToken = async () => {
+      if (typeof getAppCheckToken !== 'function') return null;
+      try {
+        const token = await getAppCheckToken();
+        return typeof token === 'string' && token ? token : null;
+      } catch (e) {
+        return null;
+      }
+    };
+
     return async function transport(envelope) {
       let token;
       let response;
       try {
         token = await getIdToken();
+        const headers = {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        };
+        const appCheck = await appCheckToken();
+        if (appCheck) headers['X-Firebase-AppCheck'] = appCheck;
         response = await doFetch(url, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
+          headers,
           body: JSON.stringify({ data: envelope }),
         });
       } catch (err) {

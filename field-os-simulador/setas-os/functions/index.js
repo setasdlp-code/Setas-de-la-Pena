@@ -32,7 +32,11 @@ const HTTPS_STATUS = Object.freeze(Object.assign(Object.create(null), {
   unknown_role: 'permission-denied',
 }));
 
-exports.acceptFieldEvent = onCall(async (request) => {
+// enforceAppCheck: sin token de App Check válido la llamada se rechaza con 401
+// antes de llegar al handler. El cliente lo envía en X-Firebase-AppCheck
+// (field-event-callable-transport.js); el 401 es reintentable allí, así que un
+// cliente aún sin token no pierde eventos, solo los deja en cola.
+exports.acceptFieldEvent = onCall({ enforceAppCheck: true }, async (request) => {
   try {
     return await acceptFieldEvent(request.data, request.auth);
   } catch (err) {
