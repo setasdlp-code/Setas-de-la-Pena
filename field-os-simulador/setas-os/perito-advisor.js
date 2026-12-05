@@ -20,13 +20,18 @@
   const round1 = (v) => Math.round(v * 10) / 10;
   const round2 = (v) => Math.round(v * 100) / 100;
 
-  const MODEL_NOTE = 'Estimación del modelo heurístico (analyze), sin validación de campo. No cambia el orden de los Escenarios.';
+  const MODEL_NOTE = 'Estimación del modelo heurístico (analyze), sin validación de campo. Costo: insumos de catálogo por kg seco, sin semilla, energía ni mano de obra. No cambia el orden de los Escenarios.';
   const SEVERITY_WEIGHT = { error: 3, warning: 1 };
-  const DELTAS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
+  const DELTAS = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
   // Tope de % por rol para una corrección: un aditivo mineral se dosifica en
   // pocos puntos (diagnose() pide 2–4 %); no se "corrige" el C:N con 15 % de
   // carbonato. Rol ausente del mapa: sin tope propio.
   const ROLE_MAX_PCT = { aditivo_ph: 5, aditivo_estructura: 5, aditivo_micronutriente: 3, aditivo_arrancador: 5 };
+  // Dosis documentadas en knowledge_base/02_substrates/supplementation.md;
+  // prevalecen sobre el tope de rol. El generador de Escenarios todavía usa
+  // 3 % de carbonato en sus semillas (perito-scenarios.js): pendiente de aprobación.
+  const KB_ADDITIVE_MAX_PCT = { carbonato_calcio: 1, yeso: 2 };
+  const MIN_MINERAL_PCT = 0.6;
   // Penalización por punto porcentual movido: entre dos correcciones que dejan
   // la receta igual de bien, gana la que menos altera lo que el operario armó.
   const MOVE_COST_PER_PP = 0.03;
@@ -59,7 +64,7 @@
       else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH estimado ${fmt1(an.avgPh)} sobre ${ph.max}`);
     }
     if (an.baseP < 50) push('base_low', 'warning', (50 - an.baseP) / 50, `Base de carbono ${fmtPct(an.baseP)}, mínimo 50 %`);
-    if (an.addP < 2) push('no_minerals', 'warning', (2 - an.addP) / 2, `Minerales ${fmtPct(an.addP)}, se esperan 2–4 %`);
+    if (an.addP < MIN_MINERAL_PCT) push('no_minerals', 'warning', (MIN_MINERAL_PCT - an.addP) / MIN_MINERAL_PCT, `Minerales ${fmtPct(an.addP)}: mínimo funcional 0,6 % (carbonato 0,5–1 % o yeso 1–2 %)`);
     if (an.cafeP > 30) push('cafe_over', 'error', (an.cafeP - 30) / 30, `Borra de café ${fmtPct(an.cafeP)}, máximo 30 %`);
     if (an.eucPct > 20) push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
     if (an.pescPct > 3) push('pesc_over', 'error', (an.pescPct - 3) / 3, `Harina de pescado ${fmtPct(an.pescPct)}, máximo 3 %`);
@@ -127,7 +132,7 @@
       const targets = new Set();
       DELTAS.forEach((d) => { targets.add(cur + d); if (cur - d >= 0) targets.add(cur - d); });
       if (cur > 0) targets.add(0);
-      const cap = ROLE_MAX_PCT[roleOf(id)];
+      const cap = Number.isFinite(KB_ADDITIVE_MAX_PCT[id]) ? KB_ADDITIVE_MAX_PCT[id] : ROLE_MAX_PCT[roleOf(id)];
       targets.forEach((to) => {
         const delta = to - cur;
         if (!delta) return;
@@ -293,7 +298,7 @@
     return { status: options.length ? 'ok' : 'none', removed: { id: removeId, name: byId.get(removeId)?.name || removeId, p: row.p }, sameRole: sameRole.length > 0, options, note: MODEL_NOTE };
   };
 
-  const api = { MODEL_NOTE, ROLE_MAX_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes };
+  const api = { MODEL_NOTE, ROLE_MAX_PCT, KB_ADDITIVE_MAX_PCT, MIN_MINERAL_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasPeritoAdvisor = api;
 })();

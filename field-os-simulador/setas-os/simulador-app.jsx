@@ -476,6 +476,8 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
   const nameOf=id=>(ings||[]).find(g=>g.id===id)?.name||id;
+  // Banda de EB de escala B, la misma que muestran todas las vistas (ebBandFor).
+  const bandOf=rec=>{const b=ebBandFor(analyze(rec,sKey,ings,spp));return b?`${b.low}–${b.high} %`:'—';};
   const runPlan=()=>setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
@@ -497,7 +499,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
         {plan.issuesBefore.length>0&&<ul className="adv-list">{plan.issuesBefore.map(i=>{const open=plan.issuesAfter.some(x=>x.code===i.code);return <li key={i.code}>{open?'Pendiente':'Resuelto'}: {i.label}</li>;})}</ul>}
         {plan.steps.length>0&&(<>
           <ol className="adv-steps">{plan.steps.map((st,i)=><li key={i}><strong>{st.text}</strong><br/><AdvisorMetrics m={st.after}/></li>)}</ol>
-          <p className="adv-sum">Resultado: EB est. {advSigned(plan.ebDelta)} pts · costo de catálogo {advCOP(plan.costDelta)}/kg seco.</p>
+          <p className="adv-sum">EB estimada: {bandOf(recipe)} → <strong>{bandOf(plan.recipe)}</strong> (centro {advSigned(plan.ebDelta)} pts) · costo de insumos {advCOP(plan.costDelta)}/kg seco.</p>
           <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
         </>)}
         <p className="adv-note">{plan.note}</p>
@@ -506,7 +508,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
         {subs.status!=='ok'?<div className="dtxt">No hay sustituto de {nameOf(removeId)} que deje la receta sin problemas críticos{onlyStock?' con lo que hay en Bodega':''}.</div>:(<>
           <div className="dtxt">Sustitutos de {subs.removed.name} ({Math.round(subs.removed.p)} %){subs.sameRole?'':'; ninguno del mismo rol, se muestran de otro rol'}:</div>
           <ul className="adv-steps">{subs.options.map(o=><li key={o.id}>
-            <strong>{o.name}</strong> · EB est. {advSigned(o.ebDelta)} pts · costo de catálogo {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
+            <strong>{o.name}</strong> · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebDelta)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
             {o.adjustments.length>0&&<div className="adv-adj">Ajuste: {o.adjustments.map(a=>a.text).join(' ')}</div>}
             <div><AdvisorMetrics m={o.metrics}/>{' '}<button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-sub">Usar</button></div>
           </li>)}</ul>

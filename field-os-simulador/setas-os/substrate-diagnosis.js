@@ -41,7 +41,8 @@ const diagnose=(a,sKey)=>{
     }
   }
   if(baseP<50) s.push({t:'warning',i:'↓',tx:`Base carbono baja (${baseP.toFixed(0)}%). Mínimo 50%.`});
-  if(addP<2) s.push({t:'warning',i:'!',tx:`Sin minerales. Agregar 2–4% carbonato/yeso.`});
+  // KB supplementation.md: mínimo funcional ≥0,6 % de CaCO₃ o CaSO₄; dosis 0,5–1 % carbonato, 1–2 % yeso.
+  if(addP<0.6) s.push({t:'warning',i:'!',tx:`Sin minerales (${addP.toFixed(1)}%). Agregar 0,5–1% carbonato de calcio o 1–2% yeso (mínimo funcional 0,6%).`});
   if(cafeP>30) s.push({t:'error',i:'!',tx:`Borra café ${cafeP.toFixed(0)}% — compactación. Máx 30%.`});
   if(eucPct>20) s.push({t:'warning',i:'!',tx:`Aserín de eucalipto ${eucPct.toFixed(0)}% — aceites esenciales (cineol, terpineol) reducen colonización 20–35%. Máximo recomendado: 20%.`});
   if(pescPct>3) s.push({t:'error',i:'!',tx:`Harina de pescado ${pescPct.toFixed(0)}% supera el 3% — riesgo elevado de ácaros y Sciaridae por olor. Reducir a ≤3% o eliminar.`});
