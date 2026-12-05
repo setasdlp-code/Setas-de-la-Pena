@@ -2334,6 +2334,9 @@ const runHybridRecipeSearch=({
   spp=SPP,
   // Todas las candidatas permitidas (vista Mejor con Bodega); no altera ranked.
   includePool=false,
+  // Kg secos del lote real: el costo FIFO se asigna sobre esta masa. Sin dato,
+  // perito-scenarios usa 1 kg (comportamiento anterior).
+  batchDryKg=null,
 })=>{
   const engine=globalThis.SetasPeritoScenarios;
   if(!engine?.searchScenarios) throw new Error('SetasPeritoScenarios no disponible');
@@ -2363,7 +2366,7 @@ const runHybridRecipeSearch=({
   };
   return engine.searchScenarios({
     recipe,
-    context:{sKey:targetKey,spp,stockIds},
+    context:{sKey:targetKey,spp,stockIds,...(Number(batchDryKg)>0?{batchDryKg:Number(batchDryKg)}:{})},
     searchMode:'hybrid',
     targetKey,
     spp,
@@ -4516,7 +4519,10 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     'bit-codigo':[bitNuevoForm.codigo,{required:true},'text'], 'bit-especie':[bitNuevoForm.especie,{required:true},'text'],
     'bit-bags':[bitNuevoForm.numBolsas,{required:true,min:1,integer:true}],
     'bit-wet-kg':[bitNuevoForm.pesoHumedo,{min:0}], 'bit-spawn':[bitNuevoForm.spawnPct,{min:0,max:100}],
-    'bit-moisture':[bitNuevoForm.humedad,{min:0,max:100}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
+    'bit-moisture':[bitNuevoForm.humedad,{min:0,max:100}],
+    'bit-ph':[bitNuevoForm.phMedido,{min:0,max:14}], 'bit-density':[bitNuevoForm.densidadKgL,{min:0,max:2}],
+    'bit-steril-psig':[bitNuevoForm.esterilPsig,{min:0,max:30}], 'bit-steril-temp':[bitNuevoForm.esterilTempC,{min:0,max:135}],
+    'bit-steril-min':[bitNuevoForm.esterilMin,{min:0,max:600,integer:true}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
     'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:'',{required:true},'text'],
     'harvest-flush':[bitCosechaForm.flush,{required:true,min:1,integer:true}],
     'harvest-date':[bitCosechaForm.fecha,{required:true},'text'],
@@ -5789,9 +5795,12 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         ingredients:INGS,
         profileKey:optProfile||'produccion',
         spp:SetasSpeciesTargetsApi.applyToSpp(SPP,sKey,[],INGS),
+        batchDryKg:(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100),
       });
-      const cand=[...(r.recommended||[]),...(r.ranked||[]),...(r.pareto||[]),r.best]
-        .find(c=>c?.evaluation?.allowed&&c.recipe?.length);
+      // Primero el mejor puntuado (ranked[0]); antes se tomaba recommended[0],
+      // que en receta vacía nunca coincidía con él. Nunca un Escenario 'critical'.
+      const cand=[...(r.ranked||[]),...(r.recommended||[]),...(r.pareto||[]),r.best]
+        .find(c=>c?.evaluation?.allowed&&c.evaluation?.status!=='critical'&&c.recipe?.length);
       if(!cand||!cand.recipe||!cand.recipe.length){
         setNoticeDlg({
           title:'Sin combinación viable con stock actual',
@@ -11410,7 +11419,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
                     <div>
                       <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Datos del experimento</div>
-                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
+                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['pH medido',lote.phMedido??'no medido'],['Densidad',lote.densidadKgL!=null?lote.densidadKgL+' kg/L':'no medida'],['Esterilización',lote.esterilMin!=null||lote.esterilTempC!=null?`${lote.esterilPsig??'?'} psig · ${lote.esterilTempC??'?'} °C · ${lote.esterilMin??'?'} min`:'no registrada'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
                     </div>
                     <div>
                       <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Resultados</div>
@@ -15137,6 +15146,17 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 <div><label className="inv-label" htmlFor="bit-wet-kg">kg húmedo/bolsa medidos · opcional</label><input id="bit-wet-kg" aria-invalid={!!captureErrors["bit-wet-kg"]} aria-describedby={captureErrors["bit-wet-kg"]?"bit-wet-kg-error":undefined} onBlur={()=>validateCaptureField("bit-wet-kg")} name="wetKgPerBag" type="number" className="inv-input" min={0} step={0.1} value={bitNuevoForm.pesoHumedo??''} onChange={e=>setBitNuevoForm(p=>({...p,pesoHumedo:e.target.value}))}/>{captureErrorNode("bit-wet-kg")}</div>
                 <div><label className="inv-label" htmlFor="bit-spawn">% spawn confirmado · opcional</label><input id="bit-spawn" aria-invalid={!!captureErrors["bit-spawn"]} aria-describedby={captureErrors["bit-spawn"]?"bit-spawn-error":undefined} onBlur={()=>validateCaptureField("bit-spawn")} name="spawnPercent" type="number" className="inv-input" min={0} max={100} value={bitNuevoForm.spawnPct??''} onChange={e=>setBitNuevoForm(p=>({...p,spawnPct:e.target.value}))}/>{captureErrorNode("bit-spawn")}</div>
                 <div><label className="inv-label" htmlFor="bit-moisture">Humedad medida % · opcional</label><input id="bit-moisture" aria-invalid={!!captureErrors["bit-moisture"]} aria-describedby={captureErrors["bit-moisture"]?"bit-moisture-error":undefined} onBlur={()=>validateCaptureField("bit-moisture")} name="moisturePercent" type="number" className="inv-input" min={0} max={100} value={bitNuevoForm.humedad??''} onChange={e=>setBitNuevoForm(p=>({...p,humedad:e.target.value}))}/>{captureErrorNode("bit-moisture")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-ph">pH medido tras mezcla · opcional</label><input id="bit-ph" aria-invalid={!!captureErrors["bit-ph"]} aria-describedby={captureErrors["bit-ph"]?"bit-ph-error":undefined} onBlur={()=>validateCaptureField("bit-ph")} type="number" step="0.1" className="inv-input" min={0} max={14} value={bitNuevoForm.phMedido??''} onChange={e=>setBitNuevoForm(p=>({...p,phMedido:e.target.value}))}/>{captureErrorNode("bit-ph")}</div>
+                <div><label className="inv-label" htmlFor="bit-density">Densidad aparente kg/L · opcional</label><input id="bit-density" aria-invalid={!!captureErrors["bit-density"]} aria-describedby={captureErrors["bit-density"]?"bit-density-error":undefined} onBlur={()=>validateCaptureField("bit-density")} type="number" step="0.01" className="inv-input" min={0} max={2} value={bitNuevoForm.densidadKgL??''} onChange={e=>setBitNuevoForm(p=>({...p,densidadKgL:e.target.value}))}/>{captureErrorNode("bit-density")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-steril-psig">Esterilización: presión psig · opcional</label><input id="bit-steril-psig" aria-invalid={!!captureErrors["bit-steril-psig"]} aria-describedby={captureErrors["bit-steril-psig"]?"bit-steril-psig-error":undefined} onBlur={()=>validateCaptureField("bit-steril-psig")} type="number" step="0.5" className="inv-input" min={0} max={30} value={bitNuevoForm.esterilPsig??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilPsig:e.target.value}))}/>{captureErrorNode("bit-steril-psig")}</div>
+                <div><label className="inv-label" htmlFor="bit-steril-temp">Temperatura medida °C · opcional</label><input id="bit-steril-temp" aria-invalid={!!captureErrors["bit-steril-temp"]} aria-describedby={captureErrors["bit-steril-temp"]?"bit-steril-temp-error":undefined} onBlur={()=>validateCaptureField("bit-steril-temp")} type="number" step="0.5" className="inv-input" min={0} max={135} value={bitNuevoForm.esterilTempC??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilTempC:e.target.value}))}/>{captureErrorNode("bit-steril-temp")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-steril-min">Minutos a temperatura · opcional</label><input id="bit-steril-min" aria-invalid={!!captureErrors["bit-steril-min"]} aria-describedby={captureErrors["bit-steril-min"]?"bit-steril-min-error":undefined} onBlur={()=>validateCaptureField("bit-steril-min")} type="number" step="1" className="inv-input" min={0} max={600} value={bitNuevoForm.esterilMin??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilMin:e.target.value}))}/>{captureErrorNode("bit-steril-min")}</div>
               </div>
               <div className="inv-row inv-row-2" style={{marginBottom:12}}>
                 <div><label className="inv-label" htmlFor="bit-treatment">Tratamiento</label><select id="bit-treatment" aria-invalid={!!captureErrors["bit-treatment"]} aria-describedby={captureErrors["bit-treatment"]?"bit-treatment-error":undefined} onBlur={()=>validateCaptureField("bit-treatment")} name="treatment" className="inv-input" value={bitNuevoForm.tratamiento||''} onChange={e=>setBitNuevoForm(p=>({...p,tratamiento:e.target.value}))}><option value="">—</option>{['Pasteurización','Autoclave','Cal hidratada (CWLP)','Sin tratamiento'].map(t=><option key={t} value={t}>{t}</option>)}</select>{captureErrorNode("bit-treatment")}</div>

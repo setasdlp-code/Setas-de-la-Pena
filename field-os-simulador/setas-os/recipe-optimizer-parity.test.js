@@ -230,7 +230,10 @@ test('searchScenarios diversifica el ranked del beam en vez de dejar que un solo
   const roleById = new Map(diverseINGS.map(g => [g.id, g.role]));
   const groupCounts = new Map();
   out.ranked.forEach(c => {
-    const k = c.recipe.filter(r => roleById.get(r.id) === 'base_carbono').map(r => r.id).sort().join('+');
+    // Misma clave de grupo que usa searchScenarios: solo bases ≥15 % de la receta
+    // (dominantBaseKey). Contar cualquier base presente separaba recetas con un
+    // relleno menor distinto como si fueran combinaciones diferentes.
+    const k = scenarios.dominantBaseKey(c.recipe, roleById);
     groupCounts.set(k, (groupCounts.get(k) || 0) + 1);
   });
   assert.ok(out.ranked.length > 0, 'esperaba al menos un resultado');

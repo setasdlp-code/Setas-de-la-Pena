@@ -74,9 +74,15 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     const nF=Math.max(0,1-Math.pow(Math.abs(avgN-nI)/Math.max(0.01,(nMax-nMin)/2),1.5));
     eb=sp.eb_baseline+(sp.eb_optimal-sp.eb_baseline)*(cF*.6+nF*.4);
     const needsAutoclave=suppEffectiveP>sp.supplementation_max;
-    const nThresh=needsAutoclave?nMax*1.2:nMax*1.15;
-    if(avgN>nThresh&&!needsAutoclave){trichoderma=true;eb*=.45;}
-    else if(avgN>nThresh&&needsAutoclave){eb*=.80;}
+    // N excesivo castiga igual con o sin sobre-suplementación (aprobado 2026-12-05,
+    // peritaje_modelo_eb_2026-12-05.md): antes, con exceso de suplemento el umbral
+    // subía a ×1,2 y el castigo bajaba a ×0,80, de modo que la receta con MÁS
+    // suplemento salía mejor que la misma con menos (×0,45). needsAutoclave solo
+    // dice que la receta exige autoclave, no que se haya esterilizado. La bandera
+    // trichoderma se conserva solo sin sobre-suplementación: con ella la receta ya
+    // queda en la ruta de autoclave obligatoria (supp_over).
+    const nThresh=nMax*1.15;
+    if(avgN>nThresh){eb*=.45;if(!needsAutoclave) trichoderma=true;}
     else if(needsAutoclave) eb*=.85;
     if(incompat.length) eb*=.9;
     if(tot<EB_PENALTY_BALANCE_BAND.min||tot>EB_PENALTY_BALANCE_BAND.max) eb*=.95;
@@ -126,7 +132,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-3'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05)
+const EB_MODEL_VERSION = 'eb-heuristic-4'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05)
 const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;

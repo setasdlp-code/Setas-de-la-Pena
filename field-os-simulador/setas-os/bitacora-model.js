@@ -150,6 +150,11 @@
   const normalizeTrialCapture = form => ({...form,
     numBolsas:captureNumber(form.numBolsas),pesoHumedo:captureNumber(form.pesoHumedo),
     peseSeco:captureNumber(form.peseSeco),spawnPct:captureNumber(form.spawnPct),humedad:captureNumber(form.humedad),
+    // Medidos por lote (2026-12-05): pH tras mezcla, densidad aparente y ciclo
+    // térmico real. Vacío = no medido; nunca se rellenan con valores del modelo.
+    phMedido:captureNumber(form.phMedido),densidadKgL:captureNumber(form.densidadKgL),
+    esterilPsig:captureNumber(form.esterilPsig),esterilTempC:captureNumber(form.esterilTempC),
+    esterilMin:captureNumber(form.esterilMin),
     fechaMezcla:form.fechaMezcla||null,fechaInoculacion:form.fechaInoculacion||null,
     tratamiento:form.tratamiento||null
   });

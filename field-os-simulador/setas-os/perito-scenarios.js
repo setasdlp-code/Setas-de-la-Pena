@@ -1354,15 +1354,30 @@
     };
   };
 
+  // Desempate (2026-12-05, aprobado): a igual score y utilidad gana la de menor
+  // costo y, después, la de mayor EB estimada; el nombre de la receta queda solo
+  // como último criterio determinista. Antes el empate exacto en el tope (18 de
+  // 22 búsquedas medidas) se resolvía por orden alfabético.
+  const tieBreak = (a, b) => {
+    const ca = Number(a.evaluation?.analysis?.cost), cb = Number(b.evaluation?.analysis?.cost);
+    if (Number.isFinite(ca) && Number.isFinite(cb) && Math.abs(ca - cb) >= 1) return ca - cb;
+    const ea = Number(a.evaluation?.analysis?.eb), eb = Number(b.evaluation?.analysis?.eb);
+    if (Number.isFinite(ea) && Number.isFinite(eb) && Math.abs(ea - eb) >= 0.1) return eb - ea;
+    return canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+  };
+
   const candidateSort = (a, b) =>
     Number(b.evaluation?.score || 0) - Number(a.evaluation?.score || 0) ||
     b.utility - a.utility ||
-    canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+    tieBreak(a, b);
 
   const utilitySort = (a, b) =>
     b.utility - a.utility ||
     Number(b.evaluation?.score || 0) - Number(a.evaluation?.score || 0) ||
-    canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+    tieBreak(a, b);
+
+  // Un Escenario que el propio scoring marca 'critical' no se recomienda.
+  const isRecommendable = c => c?.evaluation?.status !== 'critical';
 
   const applyForceLowRisk = (candidates, forceLowRisk) => {
     if (!forceLowRisk) return candidates;
@@ -1779,7 +1794,11 @@
       if (count < RANKED_PER_GROUP_CAP) { rankedGroupCounts.set(k, count + 1); rankedDiverse.push(c); }
       else rankedLeftovers.push(c);
     });
-    const ranked = rankedDiverse.concat(rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
+    // Tope estricto de RANKED_PER_GROUP_CAP por combinación de bases: rellenar con
+    // los sobrantes dejaba pasar un cuarto resultado del mismo grupo cuando había
+    // menos de RANKED_LIMIT grupos distintos. Solo si no hay ninguno diverso se
+    // recurre a los sobrantes.
+    const ranked = (rankedDiverse.length ? rankedDiverse : rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
     const viable = allowed.filter(c => dimensionVector(c.evaluation).safety >= 60);
     const pareto = paretoFront(viable).sort(utilitySort);
 
@@ -1837,9 +1856,10 @@
     attachDiff(baseline);
 
     const coformPool = structuralCandidates.filter(c => c.evaluation?.allowed);
-    const poolToRecommend = (isPartial && coformPool.length >= 3)
+    // Recomendados: nunca un Escenario 'critical' (antes 10 de 45 lo eran).
+    const poolToRecommend = ((isPartial && coformPool.length >= 3)
       ? coformPool.sort(candidateSort)
-      : pareto;
+      : pareto).filter(isRecommendable);
 
     const RECOMMENDED_LIMIT = 5;
     const recommended = selectRecommended(poolToRecommend, {
@@ -1871,7 +1891,7 @@
       pareto,
       recommended,
       ...(includePool ? { pool: baseline.evaluation?.allowed ? [baseline, ...allowed] : allowed.slice() } : {}),
-      best: pareto[0] || ranked[0] || baseline,
+      best: pareto.find(isRecommendable) || ranked.find(isRecommendable) || pareto[0] || ranked[0] || baseline,
       lockedIds: [...locked],
       profile: {
         profileKey: profile.profileKey,
