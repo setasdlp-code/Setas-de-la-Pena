@@ -1,0 +1,85 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const A = require('./perito-advisor.js');
+const { analyze } = require('./substrate-analysis.js');
+const { INGS } = require('./substrate-catalog.js');
+
+const SK = 'p_ostreatus_gris';
+const roleOf = (id) => INGS.find((g) => g.id === id)?.role;
+const codes = (an) => A.detectIssues(an).map((i) => i.code).sort();
+
+test('receta vacía: status empty, sin pasos', () => {
+  const r = A.planCorrections({ recipe: [], sKey: SK });
+  assert.equal(r.status, 'empty');
+  assert.deepEqual(r.steps, []);
+});
+
+test('cada paso queda verificado por analyze() y la receta suma 100', () => {
+  const r = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 70 }, { id: 'borra_cafe', p: 30 }], sKey: SK });
+  assert.ok(r.issuesBefore.some((i) => i.code === 'supp_over'));
+  assert.ok(r.steps.length > 0);
+  assert.ok(!r.issuesAfter.some((i) => i.severity === 'error'), 'no quedan críticos');
+  const total = r.recipe.reduce((s, x) => s + x.p, 0);
+  assert.ok(Math.abs(total - 100) < 0.05, `total ${total}`);
+  assert.deepEqual(codes(analyze(r.recipe, SK)), r.issuesAfter.map((i) => i.code).sort());
+  r.steps.forEach((s) => assert.ok(s.resolves.length > 0 || s.introduces.length === 0));
+});
+
+test('los aditivos minerales respetan su tope por rol', () => {
+  const r = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 85 }, { id: 'salvado_trigo', p: 15 }], sKey: SK });
+  r.recipe.forEach((x) => {
+    const cap = A.ROLE_MAX_PCT[roleOf(x.id)];
+    if (Number.isFinite(cap)) assert.ok(x.p <= cap, `${x.id} ${x.p} > ${cap}`);
+  });
+  assert.ok(!r.issuesAfter.some((i) => i.code === 'no_minerals'));
+});
+
+test('allowedIds limita los insumos nuevos a los de Bodega', () => {
+  const allowed = ['paja_trigo', 'borra_cafe', 'carbonato_calcio'];
+  const r = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 70 }, { id: 'borra_cafe', p: 30 }], sKey: SK, allowedIds: allowed });
+  r.recipe.forEach((x) => assert.ok(allowed.includes(x.id), x.id));
+});
+
+test('receta sin problemas: status ok y no propone cambios', () => {
+  const plan = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 70 }, { id: 'borra_cafe', p: 30 }], sKey: SK });
+  const again = A.planCorrections({ recipe: plan.recipe, sKey: SK });
+  if (!plan.issuesAfter.length) {
+    assert.equal(again.status, 'ok');
+    assert.deepEqual(again.steps, []);
+  }
+});
+
+test('determinista', () => {
+  const args = { recipe: [{ id: 'paja_trigo', p: 60 }, { id: 'borra_cafe', p: 40 }], sKey: SK };
+  assert.deepEqual(A.planCorrections(args), A.planCorrections(args));
+});
+
+test('nota de modelo presente: no se presenta como medición', () => {
+  const r = A.planCorrections({ recipe: [{ id: 'paja_trigo', p: 100 }], sKey: SK });
+  assert.match(r.note, /sin validación de campo/);
+});
+
+test('suggestSubstitutes: insumo ausente de la receta', () => {
+  const r = A.suggestSubstitutes({ recipe: [{ id: 'paja_trigo', p: 100 }], sKey: SK, removeId: 'kikuyo' });
+  assert.equal(r.status, 'not_in_recipe');
+});
+
+test('suggestSubstitutes: opciones sin críticos, sin el insumo retirado, compatibles', () => {
+  const recipe = [{ id: 'paja_trigo', p: 80 }, { id: 'salvado_trigo', p: 15 }, { id: 'carbonato_calcio', p: 5 }];
+  const r = A.suggestSubstitutes({ recipe, sKey: SK, removeId: 'paja_trigo', limit: 4 });
+  assert.equal(r.status, 'ok');
+  assert.ok(r.options.length > 0 && r.options.length <= 4);
+  r.options.forEach((o) => {
+    assert.ok(!o.recipe.some((x) => x.id === 'paja_trigo'));
+    assert.ok(!o.issues.some((i) => i.severity === 'error'));
+    assert.deepEqual(codes(analyze(o.recipe, SK)), o.issues.map((i) => i.code).sort());
+  });
+});
+
+test('suggestSubstitutes respeta allowedIds', () => {
+  const recipe = [{ id: 'paja_trigo', p: 80 }, { id: 'salvado_trigo', p: 15 }, { id: 'carbonato_calcio', p: 5 }];
+  const allowed = ['salvado_trigo', 'carbonato_calcio', 'paja_avena', 'paja_cebada'];
+  const r = A.suggestSubstitutes({ recipe, sKey: SK, removeId: 'paja_trigo', allowedIds: allowed });
+  r.options.forEach((o) => o.recipe.forEach((x) => assert.ok(allowed.includes(x.id), x.id)));
+});

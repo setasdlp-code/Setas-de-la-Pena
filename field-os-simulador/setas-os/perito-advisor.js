@@ -1,0 +1,299 @@
+'use strict';
+// ── perito-advisor.js — correcciones cuantificadas y sustitutos ──────────
+//
+// diagnose() (substrate-diagnosis.js) dice QUÉ está fuera de rango y da una
+// instrucción genérica ("Agregar base carbono"). Este módulo responde a la
+// pregunta siguiente del operario: CUÁNTO mover y DE QUÉ insumo, con los
+// insumos que hay, y qué pasa si falta uno.
+//
+// Cada propuesta se verifica volviendo a correr analyze() sobre la receta
+// modificada: no se afirma que una corrección resuelve un problema sin que el
+// mismo modelo lo confirme. Las cifras (C:N, N, pH, EB, costo) son las del
+// modelo heurístico de analyze(); no son medición de campo.
+//
+// Límites (ADR-0004): no puntúa Escenarios, no toca scoring.js ni
+// perito-scenarios.js, no cambia ranking ni selección. Ordena correcciones
+// para una receta que el operario ya eligió; nada más.
+//
+// Módulo puro, mismo patrón UMD que generator-presentation.js.
+(function () {
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const round2 = (v) => Math.round(v * 100) / 100;
+
+  const MODEL_NOTE = 'Estimación del modelo heurístico (analyze), sin validación de campo. No cambia el orden de los Escenarios.';
+  const SEVERITY_WEIGHT = { error: 3, warning: 1 };
+  const DELTAS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15];
+  // Tope de % por rol para una corrección: un aditivo mineral se dosifica en
+  // pocos puntos (diagnose() pide 2–4 %); no se "corrige" el C:N con 15 % de
+  // carbonato. Rol ausente del mapa: sin tope propio.
+  const ROLE_MAX_PCT = { aditivo_ph: 5, aditivo_estructura: 5, aditivo_micronutriente: 3, aditivo_arrancador: 5 };
+  // Penalización por punto porcentual movido: entre dos correcciones que dejan
+  // la receta igual de bien, gana la que menos altera lo que el operario armó.
+  const MOVE_COST_PER_PP = 0.03;
+
+  const fmt1 = (v) => (Number.isFinite(v) ? round1(v).toLocaleString('es-CO') : '—');
+  const fmtPct = (v) => `${fmt1(v)} %`;
+
+  // ── Problemas detectables, mismos umbrales que diagnose() ──
+  // magnitude: distancia relativa fuera de rango, para preferir la corrección
+  // que más se acerca aunque todavía no entre.
+  const detectIssues = (an) => {
+    if (!an) return [];
+    const out = [];
+    const push = (code, severity, magnitude, label) => out.push({ code, severity, magnitude: Math.max(0, magnitude), label });
+    const sp = an.sp;
+    if (an.tot < 95) push('total_low', 'error', (95 - an.tot) / 5, `Total ${fmtPct(an.tot)}: faltan ${fmt1(100 - an.tot)} puntos`);
+    else if (an.tot > 105) push('total_high', 'error', (an.tot - 105) / 5, `Total ${fmtPct(an.tot)}: sobran ${fmt1(an.tot - 100)} puntos`);
+    if (sp) {
+      const cn = sp.cn_optimal || {};
+      if (Number.isFinite(cn.min) && an.cn < cn.min) push('cn_low', 'warning', (cn.min - an.cn) / Math.max(1, cn.min), `C:N ${fmt1(an.cn)} bajo el rango ${cn.min}–${cn.max}`);
+      else if (Number.isFinite(cn.max) && an.cn > cn.max) push('cn_high', 'warning', (an.cn - cn.max) / Math.max(1, cn.max), `C:N ${fmt1(an.cn)} sobre el rango ${cn.min}–${cn.max}`);
+      const n = sp.n_optimal || {};
+      if (an.trichoderma) push('trichoderma', 'error', (an.avgN - (n.max || an.avgN)) / Math.max(0.1, n.max || 1), `N ${fmt1(an.avgN)} % en zona de riesgo alto de contaminación sin autoclave`);
+      else if (Number.isFinite(n.min) && an.avgN < n.min) push('n_low', 'warning', (n.min - an.avgN) / Math.max(0.1, n.min), `N ${round2(an.avgN)} % bajo el rango ${n.min}–${n.max} %`);
+      else if (Number.isFinite(n.max) && an.avgN > n.max) push('n_high', 'warning', (an.avgN - n.max) / Math.max(0.1, n.max), `N ${round2(an.avgN)} % sobre el rango ${n.min}–${n.max} %`);
+      const suppEff = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : an.suppP;
+      if (Number.isFinite(sp.supplementation_max) && suppEff > sp.supplementation_max) push('supp_over', 'error', (suppEff - sp.supplementation_max) / Math.max(1, sp.supplementation_max), `Suplementación efectiva ${fmtPct(suppEff)} sobre el tope ${sp.supplementation_max} % (exige autoclave)`);
+      const ph = sp.ph_optimal;
+      if (ph && an.avgPh < ph.min) push('ph_low', 'error', ph.min - an.avgPh, `pH estimado ${fmt1(an.avgPh)} bajo ${ph.min}`);
+      else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH estimado ${fmt1(an.avgPh)} sobre ${ph.max}`);
+    }
+    if (an.baseP < 50) push('base_low', 'warning', (50 - an.baseP) / 50, `Base de carbono ${fmtPct(an.baseP)}, mínimo 50 %`);
+    if (an.addP < 2) push('no_minerals', 'warning', (2 - an.addP) / 2, `Minerales ${fmtPct(an.addP)}, se esperan 2–4 %`);
+    if (an.cafeP > 30) push('cafe_over', 'error', (an.cafeP - 30) / 30, `Borra de café ${fmtPct(an.cafeP)}, máximo 30 %`);
+    if (an.eucPct > 20) push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
+    if (an.pescPct > 3) push('pesc_over', 'error', (an.pescPct - 3) / 3, `Harina de pescado ${fmtPct(an.pescPct)}, máximo 3 %`);
+    if (an.densaP > 60 && an.airP < 10) push('anaerobic', 'error', (10 - an.airP) / 10, `Riesgo de anaerobiosis: ${fmtPct(an.densaP)} denso con ${fmtPct(an.airP)} aireador`);
+    else if (an.densaP > 40 && an.airP < 8) push('dense', 'warning', (8 - an.airP) / 8, `Estructura densa: ${fmtPct(an.densaP)} fino con ${fmtPct(an.airP)} aireador`);
+    if ((an.incompat || []).length) push('incompat', 'warning', an.incompat.length, `No ideales para la especie: ${an.incompat.join(', ')}`);
+    return out;
+  };
+
+  const penaltyOf = (issues) => issues.reduce((s, i) => s + (SEVERITY_WEIGHT[i.severity] || 1) * (1 + Math.min(3, i.magnitude)), 0);
+
+  const snapshot = (an) => ({
+    cn: round1(an.cn), avgN: round2(an.avgN), avgPh: round1(an.avgPh),
+    eb: round1(an.eb), ebLow: an.ebLow, ebHigh: an.ebHigh, cost: Math.round(an.cost),
+  });
+
+  const cleanRecipe = (recipe) => (recipe || [])
+    .map((r) => ({ id: r.id, p: Math.max(0, Number(r.p) || 0) }))
+    .filter((r) => r.id && r.p > 0);
+
+  const setPct = (recipe, id, p) => {
+    const next = recipe.map((r) => ({ ...r }));
+    const row = next.find((r) => r.id === id);
+    if (row) row.p = p; else next.push({ id, p });
+    return next.filter((r) => r.p > 0.0001).map((r) => ({ ...r, p: round2(r.p) }));
+  };
+
+  // Insumo que absorbe el cambio para que el total siga en 100: la base de
+  // carbono más grande distinta del insumo movido; si no hay, el mayor insumo.
+  const pickDonor = (recipe, movedId, roleOf) => {
+    const others = recipe.filter((r) => r.id !== movedId);
+    const bases = others.filter((r) => roleOf(r.id) === 'base_carbono');
+    const pool = bases.length ? bases : others;
+    return pool.slice().sort((a, b) => b.p - a.p || String(a.id).localeCompare(String(b.id)))[0] || null;
+  };
+
+  const candidateIds = ({ recipe, sKey, ings, allowedIds }) => {
+    const inRecipe = new Set(recipe.map((r) => r.id));
+    const allowed = allowedIds ? new Set(allowedIds) : null;
+    return ings
+      .filter((g) => inRecipe.has(g.id) || (
+        (!allowed || allowed.has(g.id))
+        && (!sKey || (g.cs || []).includes(sKey) || !(g.cn > 0))
+      ))
+      .map((g) => g.id);
+  };
+
+  const describeMove = (m, nameOf) => {
+    const verb = m.from === 0 ? 'Agregar' : m.to === 0 ? 'Retirar' : m.to > m.from ? 'Subir' : 'Bajar';
+    const main = m.from === 0
+      ? `${verb} ${nameOf(m.id)} ${fmtPct(m.to)}`
+      : m.to === 0 ? `${verb} ${nameOf(m.id)} (${fmtPct(m.from)})`
+        : `${verb} ${nameOf(m.id)} de ${fmtPct(m.from)} a ${fmtPct(m.to)}`;
+    const donor = m.donor ? `; ${nameOf(m.donor.id)} pasa de ${fmtPct(m.donor.from)} a ${fmtPct(m.donor.to)}` : '';
+    return `${main}${donor}.`;
+  };
+
+  // Una corrección = mover un insumo y compensar con el donante.
+  const enumerateMoves = (recipe, ids, roleOf) => {
+    const moves = [];
+    const total = recipe.reduce((s, r) => s + r.p, 0);
+    const offBalance = Math.abs(total - 100) > 0.5;
+    ids.forEach((id) => {
+      const cur = recipe.find((r) => r.id === id)?.p || 0;
+      const targets = new Set();
+      DELTAS.forEach((d) => { targets.add(cur + d); if (cur - d >= 0) targets.add(cur - d); });
+      if (cur > 0) targets.add(0);
+      const cap = ROLE_MAX_PCT[roleOf(id)];
+      targets.forEach((to) => {
+        const delta = to - cur;
+        if (!delta) return;
+        if (Number.isFinite(cap) && delta > 0 && to > cap) return;
+        const donor = pickDonor(recipe, id, roleOf);
+        if (offBalance || !donor) {
+          // Sin donante o con el total ya desbalanceado: mover solo el insumo.
+          moves.push({ id, from: round2(cur), to: round2(to), donor: null, next: setPct(recipe, id, to) });
+          return;
+        }
+        const donorTo = donor.p - delta;
+        if (donorTo < 0) return;
+        moves.push({
+          id, from: round2(cur), to: round2(to),
+          donor: { id: donor.id, from: round2(donor.p), to: round2(donorTo) },
+          next: setPct(setPct(recipe, id, to), donor.id, donorTo),
+        });
+      });
+    });
+    return moves;
+  };
+
+  const resolveDeps = ({ ings, spp, analyze }) => {
+    let catalog = null;
+    if ((!ings || !spp) && typeof require !== 'undefined') catalog = require('./substrate-catalog.js');
+    let an = analyze;
+    if (!an) {
+      const mod = (typeof globalThis !== 'undefined' && globalThis.SetasSubstrateAnalysis)
+        || (typeof require !== 'undefined' ? require('./substrate-analysis.js') : null);
+      an = mod.analyze;
+    }
+    const I = ings || catalog?.INGS || [];
+    const S = spp || catalog?.SPP || {};
+    return { ings: I, spp: S, analyze: (rec, sKey) => an(rec, sKey, I, S) };
+  };
+
+  const compareCandidates = (a, b) => a.penalty - b.penalty
+    || Math.abs(a.move.to - a.move.from) - Math.abs(b.move.to - b.move.from)
+    || b.an.eb - a.an.eb
+    || a.an.cost - b.an.cost
+    || String(a.move.id).localeCompare(String(b.move.id));
+
+  /**
+   * planCorrections — plan de hasta maxSteps movimientos, cada uno verificado
+   * con analyze(). Codicioso: en cada paso elige el movimiento que más reduce
+   * la penalización de problemas sin introducir un problema crítico nuevo; a
+   * igualdad, el de menor cambio en puntos porcentuales.
+   */
+  const planCorrections = ({ recipe, sKey, ings, spp, analyze, allowedIds = null, maxSteps = 4 } = {}) => {
+    const deps = resolveDeps({ ings, spp, analyze });
+    const byId = new Map(deps.ings.map((g) => [g.id, g]));
+    const roleOf = (id) => byId.get(id)?.role;
+    const nameOf = (id) => byId.get(id)?.name || id;
+    let current = cleanRecipe(recipe);
+    const start = current.length ? deps.analyze(current, sKey) : null;
+    if (!start) return { status: 'empty', steps: [], issuesBefore: [], issuesAfter: [], recipe: current, note: MODEL_NOTE };
+    const issuesBefore = detectIssues(start);
+    let an = start;
+    let issues = issuesBefore;
+    const steps = [];
+    for (let step = 0; step < maxSteps && issues.length; step += 1) {
+      const pen = penaltyOf(issues);
+      const errorCodes = new Set(issues.filter((i) => i.severity === 'error').map((i) => i.code));
+      const ids = candidateIds({ recipe: current, sKey, ings: deps.ings, allowedIds });
+      let best = null;
+      enumerateMoves(current, ids, roleOf).forEach((move) => {
+        const nextAn = deps.analyze(move.next, sKey);
+        if (!nextAn) return;
+        const nextIssues = detectIssues(nextAn);
+        const newErrors = nextIssues.filter((i) => i.severity === 'error' && !errorCodes.has(i.code));
+        if (newErrors.length) return;
+        const issuePenalty = penaltyOf(nextIssues);
+        if (issuePenalty >= pen - 1e-9) return;
+        const penalty = issuePenalty + MOVE_COST_PER_PP * Math.abs(move.to - move.from);
+        const cand = { move, an: nextAn, issues: nextIssues, penalty };
+        if (!best || compareCandidates(cand, best) < 0) best = cand;
+      });
+      if (!best) break;
+      const beforeCodes = new Set(issues.map((i) => i.code));
+      const afterCodes = new Set(best.issues.map((i) => i.code));
+      steps.push({
+        id: best.move.id,
+        name: nameOf(best.move.id),
+        from: best.move.from,
+        to: best.move.to,
+        donor: best.move.donor ? { ...best.move.donor, name: nameOf(best.move.donor.id) } : null,
+        text: describeMove(best.move, nameOf),
+        resolves: [...beforeCodes].filter((c) => !afterCodes.has(c)),
+        introduces: [...afterCodes].filter((c) => !beforeCodes.has(c)),
+        before: snapshot(an),
+        after: snapshot(best.an),
+      });
+      current = best.move.next;
+      an = best.an;
+      issues = best.issues;
+    }
+    const resolvedAll = issues.length === 0;
+    return {
+      status: !issuesBefore.length ? 'ok' : !steps.length ? 'no_fix' : resolvedAll ? 'resolved' : 'partial',
+      issuesBefore,
+      issuesAfter: issues,
+      steps,
+      recipe: current,
+      before: snapshot(start),
+      after: snapshot(an),
+      ebDelta: round1(an.eb - start.eb),
+      costDelta: Math.round(an.cost - start.cost),
+      note: MODEL_NOTE,
+    };
+  };
+
+  /**
+   * suggestSubstitutes — si falta `removeId`, qué insumo puede ocupar su lugar.
+   * Prueba cada insumo compatible del mismo rol (o cualquier rol si el mismo
+   * rol no da opciones) en el mismo %, y luego una corrección de un paso.
+   */
+  const suggestSubstitutes = ({ recipe, sKey, removeId, ings, spp, analyze, allowedIds = null, limit = 5, fixSteps = 1 } = {}) => {
+    const deps = resolveDeps({ ings, spp, analyze });
+    const byId = new Map(deps.ings.map((g) => [g.id, g]));
+    const base = cleanRecipe(recipe);
+    const row = base.find((r) => r.id === removeId);
+    if (!row) return { status: 'not_in_recipe', options: [], note: MODEL_NOTE };
+    const role = byId.get(removeId)?.role;
+    const ref = deps.analyze(base, sKey);
+    const allowed = allowedIds ? new Set(allowedIds) : null;
+    const pool = deps.ings.filter((g) => g.id !== removeId
+      && (!allowed || allowed.has(g.id))
+      && (!sKey || (g.cs || []).includes(sKey) || !(g.cn > 0)));
+    const sameRole = pool.filter((g) => g.role === role);
+    const tryPool = sameRole.length ? sameRole : pool;
+    const restAllowed = allowedIds ? [...allowedIds].filter((id) => id !== removeId) : null;
+    const options = tryPool.map((g) => {
+      const swapped = cleanRecipe(base.filter((r) => r.id !== removeId)
+        .concat([{ id: g.id, p: row.p }])
+        .reduce((acc, r) => {
+          const hit = acc.find((x) => x.id === r.id);
+          if (hit) hit.p += r.p; else acc.push({ ...r });
+          return acc;
+        }, []));
+      const plan = planCorrections({ recipe: swapped, sKey, ings: deps.ings, spp: deps.spp, analyze, allowedIds: restAllowed, maxSteps: fixSteps });
+      const finalAn = deps.analyze(plan.recipe, sKey);
+      if (!finalAn) return null;
+      const issues = detectIssues(finalAn);
+      return {
+        id: g.id,
+        name: g.name,
+        recipe: plan.recipe,
+        adjustments: plan.steps,
+        issues,
+        penalty: penaltyOf(issues),
+        metrics: snapshot(finalAn),
+        ebDelta: ref ? round1(finalAn.eb - ref.eb) : null,
+        costDelta: ref ? Math.round(finalAn.cost - ref.cost) : null,
+      };
+    }).filter(Boolean)
+      .filter((o) => !o.issues.some((i) => i.severity === 'error'))
+      .sort((a, b) => a.penalty - b.penalty
+        || a.adjustments.length - b.adjustments.length
+        || b.metrics.eb - a.metrics.eb
+        || a.metrics.cost - b.metrics.cost
+        || a.id.localeCompare(b.id))
+      .slice(0, limit);
+    return { status: options.length ? 'ok' : 'none', removed: { id: removeId, name: byId.get(removeId)?.name || removeId, p: row.p }, sameRole: sameRole.length > 0, options, note: MODEL_NOTE };
+  };
+
+  const api = { MODEL_NOTE, ROLE_MAX_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof globalThis !== 'undefined') globalThis.SetasPeritoAdvisor = api;
+})();

@@ -459,6 +459,63 @@ const SetasSpeciesTargetsApi=(typeof SetasSpeciesTargets!=='undefined'?SetasSpec
 // Presentación de Escenarios del generador (duplicados, «No ejecutar», búsquedas
 // vacías, insumos sin precio). No puntúa ni reordena: eso es del Perito.
 const SetasGeneratorPresentationApi=(typeof SetasGeneratorPresentation!=='undefined'?SetasGeneratorPresentation:(typeof require!=='undefined'?require('./generator-presentation.js'):null));
+// Correcciones cuantificadas y sustitutos del Perito (perito-advisor.js). Cada
+// propuesta está verificada con analyze(); no puntúa ni reordena Escenarios.
+const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPeritoAdvisor:(typeof require!=='undefined'?require('./perito-advisor.js'):null));
+const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
+const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
+const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
+const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
+  const [onlyStock,setOnlyStock]=useState(false);
+  const [plan,setPlan]=useState(null);
+  const [removeId,setRemoveId]=useState('');
+  const [subs,setSubs]=useState(null);
+  const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
+  useEffect(()=>{setPlan(null);setSubs(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
+  const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
+  const allowedIds=onlyStock?stockIds:null;
+  const nameOf=id=>(ings||[]).find(g=>g.id===id)?.name||id;
+  const runPlan=()=>setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
+  const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
+  const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
+  return(
+    <div className="adv-panel" data-testid="perito-advisor">
+      <div className="sec" style={{marginTop:8}}>Correcciones del Perito</div>
+      <label className="adv-opt"><input type="checkbox" checked={onlyStock} onChange={e=>setOnlyStock(e.target.checked)} data-testid="advisor-only-stock"/> Solo insumos con existencias en Bodega</label>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',margin:'6px 0',alignItems:'center'}}>
+        <button type="button" className="tog" onClick={runPlan} data-testid="advisor-plan">Proponer correcciones</button>
+        <label className="adv-opt">Si falta:{' '}
+          <select value={removeId} onChange={e=>runSubs(e.target.value)} data-testid="advisor-remove">
+            <option value="">elegir insumo</option>
+            {recipe.filter(r=>Number(r.p)>0).map(r=><option key={r.id} value={r.id}>{nameOf(r.id)} ({Math.round(r.p)} %)</option>)}
+          </select>
+        </label>
+      </div>
+      {plan&&(<div className="dbox" data-testid="advisor-plan-result">
+        <div className="dtxt">{statusText[plan.status]||''}</div>
+        {plan.issuesBefore.length>0&&<ul className="adv-list">{plan.issuesBefore.map(i=>{const open=plan.issuesAfter.some(x=>x.code===i.code);return <li key={i.code}>{open?'Pendiente':'Resuelto'}: {i.label}</li>;})}</ul>}
+        {plan.steps.length>0&&(<>
+          <ol className="adv-steps">{plan.steps.map((st,i)=><li key={i}><strong>{st.text}</strong><br/><AdvisorMetrics m={st.after}/></li>)}</ol>
+          <p className="adv-sum">Resultado: EB est. {advSigned(plan.ebDelta)} pts · costo de catálogo {advCOP(plan.costDelta)}/kg seco.</p>
+          <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
+        </>)}
+        <p className="adv-note">{plan.note}</p>
+      </div>)}
+      {subs&&(<div className="dbox" data-testid="advisor-subs-result">
+        {subs.status!=='ok'?<div className="dtxt">No hay sustituto de {nameOf(removeId)} que deje la receta sin problemas críticos{onlyStock?' con lo que hay en Bodega':''}.</div>:(<>
+          <div className="dtxt">Sustitutos de {subs.removed.name} ({Math.round(subs.removed.p)} %){subs.sameRole?'':'; ninguno del mismo rol, se muestran de otro rol'}:</div>
+          <ul className="adv-steps">{subs.options.map(o=><li key={o.id}>
+            <strong>{o.name}</strong> · EB est. {advSigned(o.ebDelta)} pts · costo de catálogo {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
+            {o.adjustments.length>0&&<div className="adv-adj">Ajuste: {o.adjustments.map(a=>a.text).join(' ')}</div>}
+            <div><AdvisorMetrics m={o.metrics}/>{' '}<button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-sub">Usar</button></div>
+          </li>)}</ul>
+        </>)}
+        <p className="adv-note">{subs.note}</p>
+      </div>)}
+    </div>
+  );
+};
 
 // ── Metas de BE por especie y semaforo de contaminacion (propuesta KB 2026-10).
 //    El modulo registra globalThis.SetasKpiThresholds, que tambien lee el shell .dc.html.
@@ -6181,6 +6238,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     <div className="sec" style={{marginTop:8}}>A considerar</div>
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
+                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} onApply={r=>setRecipe(r)}/>
         </>)}
       </section>
     );

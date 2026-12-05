@@ -7545,3 +7545,12 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .commissioning-actions{display:flex;flex-wrap:wrap;gap:var(--space-1);align-items:center}
 .commissioning-toggle[aria-expanded="true"]{background:var(--paper-100)}
 .commissioning-status{font:var(--t-small);color:var(--text-secondary);margin:var(--space-1) 0 0}
+
+/* Correcciones del Perito (perito-advisor.js) */
+.sim-root .adv-opt{ font-size:var(--text-sm); color:var(--ink-700); display:inline-flex; gap:6px; align-items:center; }
+.sim-root .adv-list,.sim-root .adv-steps{ margin:6px 0; padding-left:20px; font-size:var(--text-sm); color:var(--ink-700); }
+.sim-root .adv-steps li{ margin-bottom:6px; }
+.sim-root .adv-metrics{ font-family:var(--font-mono); font-size:var(--text-xs); color:var(--ink-500); }
+.sim-root .adv-adj{ font-size:var(--text-xs); color:var(--ink-500); }
+.sim-root .adv-sum{ font-size:var(--text-sm); margin:6px 0; }
+.sim-root .adv-note{ font-size:var(--text-xs); color:var(--ink-500); font-style:italic; margin-top:6px; }
