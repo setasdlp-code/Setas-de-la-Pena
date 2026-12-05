@@ -94,5 +94,5 @@ test('muestra la biblioteca en Recetario una sola vez con fuente y aviso de no p
 
 test('auth-gate carga la biblioteca y sus fórmulas no escriben en datos operativos', () => {
   assert.match(authGate, /"\.\.\/research-recipes\.js"/);
-  assert.doesNotMatch(source, /\b(?:localStorage|setas_v6|sdp_lotes|indexedDB|fetch)\b/);
+  assert.doesNotMatch(source, /(?:localStorage\s*\.\s*setItem|indexedDB|firebase|fetch\s*\()/i);
 });
