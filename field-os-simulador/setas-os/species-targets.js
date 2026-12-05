@@ -15,6 +15,9 @@ const CITATIONS = {
   bellettini2019: { authors: 'Bellettini et al.', year: 2019, title: 'Factors affecting mushroom Pleurotus spp. (Saudi J Biol Sci)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6486501/' },
   han2024: { authors: 'Han et al.', year: 2024, title: 'Effects of C/N ratios on Flammulina velutipes (Life)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11122278/' },
   kb_ganoderma: { authors: 'knowledge_base', year: 2026, title: 'knowledge_base/01_species/ganoderma_lucidum.md', url: null },
+  kb_ostreatus: { authors: 'knowledge_base', year: 2026, title: 'knowledge_base/01_species/pleurotus_ostreatus.md', url: null },
+  kb_djamor: { authors: 'knowledge_base', year: 2026, title: 'knowledge_base/01_species/pleurotus_djamor.md', url: null },
+  kb_lentinula: { authors: 'knowledge_base', year: 2026, title: 'knowledge_base/01_species/lentinula_edodes.md', url: null },
 };
 
 const lit = (range, citations, tier, note) => ({ ...range, source: 'literature', citations, tier, ...(note ? { note } : {}) });
@@ -36,6 +39,7 @@ const OSTREATUS_CLASSES = {
 const TABLE = {
   p_eryngii: {
     defaultClass: 'bag_supplemented',
+    common: { eb: lit({ baseline: 74, optimal: 87 }, ['li2024'], 'medium', 'BE medida 74–87 % (Li 2024); el 85–110 % de la KB está sin validar') },
     classes: {
       bag_supplemented: {
         treatmentClass: 'any',
@@ -46,10 +50,13 @@ const TABLE = {
       },
     },
   },
-  p_ostreatus_gris: { defaultClass: 'bag_supplemented', classes: OSTREATUS_CLASSES },
+  // EB de la KB (aprobado 2026-12-05): literatura internacional, no meta local.
+  p_ostreatus_gris: { defaultClass: 'bag_supplemented', classes: OSTREATUS_CLASSES, common: { eb: kb({ baseline: 80, optimal: 130 }, 'kb_ostreatus') } },
+  p_djamor_rosa: { common: { eb: kb({ baseline: 35, optimal: 75 }, 'kb_djamor') } },
+  shiitake: { common: { eb: kb({ baseline: 30, optimal: 60 }, 'kb_lentinula') } },
   p_ostreatus_blanco: { defaultClass: 'bag_supplemented', classes: OSTREATUS_CLASSES },
   enoki: { common: { cn: lit({ min: 25, max: 40, ideal: 27 }, ['han2024'], 'high') } },
-  reishi: { common: { ph: kb({ min: 4.2, max: 5.3 }, 'kb_ganoderma'), moisture: kb({ min: 65, max: 70, ideal: 67 }, 'kb_ganoderma') } },
+  reishi: { common: { ph: kb({ min: 4.2, max: 5.3 }, 'kb_ganoderma'), moisture: kb({ min: 65, max: 70, ideal: 67 }, 'kb_ganoderma'), eb: kb({ baseline: 5, optimal: 20 }, 'kb_ganoderma') } },
 };
 
 const legacyField = fields => ({ ...fields, source: 'legacy_unverified', citations: [], tier: 'unverified' });

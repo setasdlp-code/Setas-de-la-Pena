@@ -49,7 +49,9 @@ test('el benchmark del repo: Zhou excluida, H-B fuera de límites por presets de
   const hb = out.variants.find((v) => v.key === 'H-B');
   assert.equal(hb.limits.withinLimits, false);
   assert.ok(hb.limits.presetShiftsOverLimit.some((s) => s.id === 'nameko_balanceado'));
-  assert.ok(hb.limits.treatmentsWorsened.some((t) => t.id === 'sebaaly2024-roble-80-20'));
+  // Con el rango EB de shiitake de la KB (30–60 %, eb-heuristic-3) H-B ya no empeora
+  // ningún tratamiento; sigue fuera de límites por el desplazamiento de nameko.
+  assert.deepEqual(hb.limits.treatmentsWorsened, []);
   assert.ok(out.header.includes('No valida'));
 });
 
