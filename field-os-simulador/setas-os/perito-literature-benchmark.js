@@ -37,7 +37,8 @@ const withOak = (ings) => ings.map((g) => (g.id === 'aserrin_roble' ? { ...g, c:
 // el 2026-11-15 (EB_MODEL_VERSION eb-heuristic-2) y forma parte de 'actual'.
 const VARIANTS = {
   actual: { label: 'Versión actual (incluye H-A)', analyze: (recipe, sKey, ings) => analyze(recipe, sKey, ings) },
-  'H-B': { label: 'H-B: roble con C 53,8 % y N 0,48 % (El Sebaaly 2024)', analyze: (recipe, sKey, ings) => analyze(recipe, sKey, withOak(ings)) },
+  // H-B aplicada al catálogo el 2026-12-05: hoy coincide con 'actual'; se conserva como control.
+  'H-B': { label: 'H-B: roble con C 53,8 % y N 0,48 % (El Sebaaly 2024, ya en catálogo)', analyze: (recipe, sKey, ings) => analyze(recipe, sKey, withOak(ings)) },
 };
 
 // La banda que ve el usuario (recipeEBForecast sin historial), no la de analyze().

@@ -42,14 +42,14 @@ test('la cobertura usa la banda visible de scoring', () => {
   assert.deepEqual(out.variants[0].rows[0].band, { low: band.low, high: band.high });
 });
 
-test('el benchmark del repo: Zhou incluida, H-B fuera de límites por presets de otras especies', () => {
+test('el benchmark del repo: Zhou incluida, H-B ya aplicada a producción', () => {
   const out = B.run({ file: path.join(__dirname, 'literature-eb-benchmark.json') });
   assert.equal(out.exit, B.EXIT.OK);
   // Zhou 2025 entra en métricas desde 2026-12-05: mismo denominador (sustrato seco).
   assert.ok(!out.excluded.some((x) => x.id.startsWith('zhou2025')));
   const hb = out.variants.find((v) => v.key === 'H-B');
-  assert.equal(hb.limits.withinLimits, false);
-  assert.ok(hb.limits.presetShiftsOverLimit.some((s) => s.id === 'nameko_balanceado'));
+  // H-B se aplicó al catálogo el 2026-12-05 y nameko_balanceado se reformuló: ya no desplaza presets.
+  assert.equal(hb.limits.withinLimits, true);
   // Con ajuste por oleadas (flush-model.js) H-B no empeora ningún tratamiento.
   assert.deepEqual(hb.limits.treatmentsWorsened, []);
   assert.ok(out.header.includes('No valida'));

@@ -129,32 +129,39 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 47.4,
-      "ebLow": 39,
-      "ebHigh": 56,
-      "cn": 76.6,
-      "avgN": 0.6,
+      "eb": 79.2,
+      "ebLow": 65,
+      "ebHigh": 93,
+      "cn": 55.1,
+      "avgN": 0.9,
       "cost": 3439.1,
       "suppEffectiveP": 20
     },
     "score": {
-      "score": 49,
+      "score": 52,
       "eb": {
-        "low": 32,
-        "high": 62,
-        "central": 47,
+        "low": 63,
+        "high": 95,
+        "central": 79,
         "confidence": "low"
       }
     },
     "treatment": "autoclave",
     "items": [
       {
-        "icon": "↓C:N",
-        "priority": "critical",
-        "action": "Ya está en <b>Salvado de trigo</b> a <b>20%</b> (actual 20%)",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "icon": "→N-",
+        "priority": "warning",
+        "action": "Subir <b>Aserrín de roble</b> a <b>80.5%</b> (actual 80%)",
+        "apply": {
+          "mode": "set",
+          "id": "aserrin_roble",
+          "value": 80.5
+        },
+        "deltaEb": -1,
+        "deltaEbRange": [
+          -32.5,
+          30.5
+        ]
       },
       {
         "icon": "↑pH",
@@ -165,7 +172,7 @@
         "deltaEbRange": null
       },
       {
-        "icon": "→N+",
+        "icon": "→N",
         "priority": "warning",
         "action": "Ya está en <b>Salvado de trigo</b> a <b>20%</b> (actual 20%)",
         "apply": null,
@@ -181,10 +188,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -9.2,
+        "deltaEb": -15.8,
         "deltaEbRange": [
-          -39.2,
-          20.8
+          -46.8,
+          15.2
         ]
       },
       {

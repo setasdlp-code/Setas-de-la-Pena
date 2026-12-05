@@ -2156,7 +2156,20 @@ const IconPause = ({ size = 12, color = 'currentColor' }) => (
   </svg>
 );
 
-const RecipeGauges=({an,sp,optimalAn,historical,forecast})=>{
+// EB acumulada según oleadas a cosechar (flush-model.js, 2026-12-05, sin validar).
+const SetasFlushModelApi=(typeof SetasFlushModel!=='undefined'?SetasFlushModel:(typeof require!=='undefined'?require('./flush-model.js'):null));
+const FlushEBNote=({an,sKey,forecast})=>{
+  const p=SetasFlushModelApi?.PARAMS?.[sKey];
+  const [n,setN]=useState(null);
+  if(!an||!p) return null;
+  const k=n??p.refFlushes, f=SetasFlushModelApi.flushFactor(sKey,k), b=ebBandFor(an,forecast);
+  return (<div data-testid="flush-eb" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-4,marginBottom:8,paddingLeft:2,display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>
+    <label htmlFor="flush-eb-n">Oleadas a cosechar</label>
+    <select id="flush-eb-n" className="inv-input" style={{width:'auto',padding:'2px 6px'}} value={k} onChange={e=>setN(Number(e.target.value))}>{[1,2,3,4,5].map(i=><option key={i} value={i}>{i}</option>)}</select>
+    <span>→ EB {Math.round(b.low*f)}–{Math.round(b.high*f)} % (rango base = {p.refFlushes} oleadas · confianza {p.confidence} · sin validar)</span>
+  </div>);
+};
+const RecipeGauges=({an,sp,sKey,optimalAn,historical,forecast})=>{
   if(!sp||!an||!an.cn) return (
     <aside className="bg-wrap recipe-live-evaluation is-empty" id="recipe-live-evaluation" aria-labelledby="recipe-live-title">
       <div className="bg-eyebrow" id="recipe-live-title">Evaluación en vivo</div>
@@ -2194,6 +2207,7 @@ const RecipeGauges=({an,sp,optimalAn,historical,forecast})=>{
         scaleMin={0} scaleMax={Math.max(200,Math.ceil(sp.eb_optimal*1.4/10)*10,forecast?.high||0)}
         color="var(--brand-accent-text)" warnColor="var(--accent-terracotta)"/>
       {an&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-6,marginBottom:8,paddingLeft:2,fontWeight:500}}>Rango {ebBandFor(an,forecast).low}–{ebBandFor(an,forecast).high}% · índice de fórmula {an.ebIndex}/100 · la aguja es el valor central</div>}
+      <FlushEBNote an={an} sKey={sKey} forecast={forecast}/>
       <div style={{marginTop:2,padding:'8px 10px',borderRadius:6,background:hasHist?'rgba(122,142,96,0.12)':'rgba(0,0,0,0.04)',border:'1px solid '+(hasHist?'var(--accent-olive)':'var(--border-soft)')}}>
         {hasHist?(
           <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-800)',lineHeight:1.5}}>
@@ -13407,7 +13421,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               {renderPeritoPanel()}
               <details className="review-details" data-testid="form-review-gauges">
                 <summary>Medidores y comparación del modelo</summary>
-                <RecipeGauges an={an} sp={sp} optimalAn={optimalAn} historical={histStats} forecast={ebForecast}/>
+                <RecipeGauges an={an} sp={sp} sKey={sKey} optimalAn={optimalAn} historical={histStats} forecast={ebForecast}/>
               </details>
           {recipe.length>0&&(
           <details className="form-support-details" data-testid="formulator-provenance-details">
