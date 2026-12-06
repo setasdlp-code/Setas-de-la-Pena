@@ -349,6 +349,25 @@
       .filter(Boolean)
       .sort((a, b) => a.penalty - b.penalty || b.ebGain - a.ebGain || (a.costDelta ?? 0) - (b.costDelta ?? 0) || a.id.localeCompare(b.id))
       .slice(0, limit);
+    // Compra combinada: si a una opción le quedan problemas, se prueba un segundo
+    // insumo fuera de Bodega y se ofrece el par solo si resuelve algo más.
+    const candidatesFor = (firstId) => deps.ings.filter((g) => g.id !== firstId && !stock.has(g.id) && !inRecipe.has(g.id) && (!sKey || (g.cs || []).includes(sKey) || !(g.cn > 0)));
+    options.forEach((o) => {
+      if (!o.pending.length) return;
+      let bestPair = null;
+      candidatesFor(o.id).forEach((g2) => {
+        const plan = planCorrections({ recipe: base, sKey, ings: deps.ings, spp: deps.spp, analyze, allowedIds: [...stock, o.id, g2.id], maxSteps: maxSteps + 1 });
+        const r1 = plan.recipe.find((x) => x.id === o.id), r2 = plan.recipe.find((x) => x.id === g2.id);
+        if (!r1 || !r2 || r1.p > maxPurchasePct || r2.p > maxPurchasePct || !plan.after) return;
+        if (base.some((b) => !plan.recipe.some((x) => x.id === b.id))) return;
+        if (plan.issuesAfter.length >= o.pending.length) return;
+        const cand = { second: { id: g2.id, name: g2.name, pct: r2.p, kg: kg ? round2(r2.p * kg / 100) : null }, firstPct: r1.p, firstKg: kg ? round2(r1.p * kg / 100) : null,
+          recipe: plan.recipe, steps: plan.steps, pending: plan.issuesAfter.map((i) => i.label), penalty: penaltyOf(plan.issuesAfter),
+          ebGain: round1(plan.after.eb - (refAn ? refAn.eb : plan.before.eb)), costDelta: refAn ? Math.round(plan.after.cost - refAn.cost) : null };
+        if (!bestPair || cand.penalty < bestPair.penalty || (cand.penalty === bestPair.penalty && cand.ebGain > bestPair.ebGain)) bestPair = cand;
+      });
+      if (bestPair) o.pair = bestPair;
+    });
     return { status: options.length ? 'ok' : 'none', stockOnly: { recipe: ref.recipe, issues: ref.issuesAfter.map((i) => i.label), eb: refAn ? round1(refAn.eb) : null }, options, note: MODEL_NOTE };
   };
 

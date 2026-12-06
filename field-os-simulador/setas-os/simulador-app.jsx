@@ -515,6 +515,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           {o.pending.length>0&&<div className="adv-adj">Queda: {o.pending.join('; ')}</div>}
           <div className="adv-adj">Receta: {o.steps.map(s=>s.text).join(' ')}</div>
           <button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-buy">Usar con la compra</button>
+          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}<button type="button" className="tog" onClick={()=>onApply(o.pair.recipe)} data-testid="advisor-use-buy-pair">Usar con las dos compras</button></div>}
         </li>)}</ul>}
         <p className="adv-note">{buys.note}</p>
       </div>)}
@@ -11400,7 +11401,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                               <td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}>{c.fecha}</td>
                               <td style={{textAlign:'right',fontFamily:'var(--font-num)',fontSize:"var(--text-base)"}}>{c.pesoFresco}</td>
                               <td style={{textAlign:'center',fontSize:"var(--text-sm)"}}>{c.calidad ? `${c.calidad}/5` : '—'}</td>
-                              <td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{c.observaciones}</td>
+                              <td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{c.observaciones}{(c.inmersionHoras!=null||c.inmersionMasaAntesG!=null)&&<div data-testid="harvest-row-immersion" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>Inmersión {c.inmersionHoras??'?'} h{c.inmersionAguaC!=null?` · agua ${c.inmersionAguaC} °C`:''}{c.inmersionMasaAntesG>0&&c.inmersionMasaDespuesG!=null?` · +${Math.round(c.inmersionMasaDespuesG-c.inmersionMasaAntesG)} g (${(100*(c.inmersionMasaDespuesG/c.inmersionMasaAntesG-1)).toLocaleString('es-CO',{maximumFractionDigits:1})} %)`:''}</div>}</td>
                               <td>
                                 <div style={{display:'flex',gap:4,justifyContent:'flex-end'}}>
                                   <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Imprimir etiqueta de canastilla para ${c.codigo}, flush ${c.flush}`} title="Imprimir etiqueta térmica de canastilla" onClick={()=>openThermalForCosecha(bitActiveLoteId, c)}><AppIcon name="print" size={12} /></button>
