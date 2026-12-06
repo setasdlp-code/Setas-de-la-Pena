@@ -268,6 +268,12 @@
       crateCode: form.crateCode || null,
       pesoBrutoGramos: bruto,
       taraGramos: tara,
+      // Inmersión previa a la oleada (2026-12-06), opcional: horas en agua, °C del
+      // agua y masa de la bolsa antes/después en gramos. Vacío = no se hizo o no se midió.
+      inmersionHoras: captureNumber(form.inmersionHoras),
+      inmersionAguaC: captureNumber(form.inmersionAguaC),
+      inmersionMasaAntesG: captureNumber(form.inmersionMasaAntesG),
+      inmersionMasaDespuesG: captureNumber(form.inmersionMasaDespuesG),
       taraSource: form.taraSource || (tara !== null ? 'manual' : 'unverified'),
       pesoFresco: neto,
       pesoFrescoGramos: neto,

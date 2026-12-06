@@ -4560,7 +4560,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     'harvest-peso-primera':[bitCosechaForm.pesoPrimera,{min:0,integer:true}],
     'harvest-peso-segunda':[bitCosechaForm.pesoSegunda,{min:0,integer:true}],
     'harvest-peso-descarte':[bitCosechaForm.pesoDescarte,{min:0,integer:true}],
-    'harvest-firmeza':[bitCosechaForm.firmeza,{min:1,max:5,integer:true}]
+    'harvest-firmeza':[bitCosechaForm.firmeza,{min:1,max:5,integer:true}],
+    'harvest-imm-h':[bitCosechaForm.inmersionHoras,{min:0,max:72}],
+    'harvest-imm-water':[bitCosechaForm.inmersionAguaC,{min:0,max:40}],
+    'harvest-imm-before':[bitCosechaForm.inmersionMasaAntesG,{min:0,integer:true}],
+    'harvest-imm-after':[bitCosechaForm.inmersionMasaDespuesG,{min:0,integer:true}]
   };
   const captureFieldError=id=>{const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
   const validateCaptureField=id=>setCaptureErrors(p=>({...p,[id]:captureFieldError(id)}));
@@ -15218,6 +15222,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 <div><label className="inv-label" htmlFor="harvest-date">Fecha</label><input id="harvest-date" aria-invalid={!!captureErrors["harvest-date"]} aria-describedby={captureErrors["harvest-date"]?"harvest-date-error":undefined} onBlur={()=>validateCaptureField("harvest-date")} name="harvestDate" type="date" className="inv-input" value={bitCosechaForm.fecha||''} onChange={e=>setBitCosechaForm(p=>({...p,fecha:e.target.value}))}/>{captureErrorNode("harvest-date")}</div>
                 <div><label className="inv-label" htmlFor="harvest-weight">Peso fresco (g)</label><input id="harvest-weight" aria-invalid={!!captureErrors["harvest-weight"]} aria-describedby={captureErrors["harvest-weight"]?"harvest-weight-help harvest-weight-error":"harvest-weight-help"} onBlur={()=>validateCaptureField("harvest-weight")} name="harvestWeight" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 430…" value={bitCosechaForm.pesoFresco??''} onChange={e=>setBitCosechaForm(p=>({...p,pesoFresco:e.target.value}))}/>{captureErrorNode("harvest-weight")}</div>
               </div>
+              <details data-testid="harvest-immersion" style={{marginBottom:12}}>
+                <summary className="inv-label">Inmersión previa a esta oleada · opcional</summary>
+                <p className="harvest-capture-help">Shiitake desde la 2ª oleada: 2–24 h en agua limpia a 7–15 °C (referencia de literatura, sin validar en finca). Pesar la bolsa antes y después.</p>
+                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
+                  <div><label className="inv-label" htmlFor="harvest-imm-h">Horas en agua</label><input id="harvest-imm-h" aria-invalid={!!captureErrors["harvest-imm-h"]} aria-describedby={captureErrors["harvest-imm-h"]?"harvest-imm-h-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-h")} type="number" step="0.5" className="inv-input" min={0} max={72} value={bitCosechaForm.inmersionHoras??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionHoras:e.target.value}))}/>{captureErrorNode("harvest-imm-h")}</div>
+                  <div><label className="inv-label" htmlFor="harvest-imm-water">Agua °C</label><input id="harvest-imm-water" aria-invalid={!!captureErrors["harvest-imm-water"]} aria-describedby={captureErrors["harvest-imm-water"]?"harvest-imm-water-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-water")} type="number" step="0.5" className="inv-input" min={0} max={40} value={bitCosechaForm.inmersionAguaC??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionAguaC:e.target.value}))}/>{captureErrorNode("harvest-imm-water")}</div>
+                </div>
+                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
+                  <div><label className="inv-label" htmlFor="harvest-imm-before">Masa bolsa antes (g)</label><input id="harvest-imm-before" aria-invalid={!!captureErrors["harvest-imm-before"]} aria-describedby={captureErrors["harvest-imm-before"]?"harvest-imm-before-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-before")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaAntesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaAntesG:e.target.value}))}/>{captureErrorNode("harvest-imm-before")}</div>
+                  <div><label className="inv-label" htmlFor="harvest-imm-after">Masa bolsa después (g)</label><input id="harvest-imm-after" aria-invalid={!!captureErrors["harvest-imm-after"]} aria-describedby={captureErrors["harvest-imm-after"]?"harvest-imm-after-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-after")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaDespuesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaDespuesG:e.target.value}))}/>{captureErrorNode("harvest-imm-after")}</div>
+                </div>
+                {Number(bitCosechaForm.inmersionMasaAntesG)>0&&Number(bitCosechaForm.inmersionMasaDespuesG)>0&&<p className="harvest-capture-help" data-testid="harvest-immersion-gain">Agua absorbida: {Math.round(Number(bitCosechaForm.inmersionMasaDespuesG)-Number(bitCosechaForm.inmersionMasaAntesG))} g ({(100*(Number(bitCosechaForm.inmersionMasaDespuesG)/Number(bitCosechaForm.inmersionMasaAntesG)-1)).toFixed(1)} %)</p>}
+              </details>
               <div style={{marginBottom:12}}><HarvestQualityFields idPrefix="harvest" defaultOpen={true} value={bitCosechaForm} onChange={patch=>setBitCosechaForm(p=>({...p,...patch}))} speciesKey={harvestSpeciesKeyOf(bitLotes.find(l=>l.id===(bitCosechaForm.loteId||bitActiveLoteId)))} netGrams={parseFloat(bitCosechaForm.pesoFresco)}/></div>
               <div style={{marginBottom:12}}><span className="inv-label">Puntaje global (heredado) · opcional, sin evaluar hasta seleccionar</span><div role="group" aria-label="Calidad de la cosecha" className="harvest-quality-options">{[1,2,3,4,5].map(n=>(<button key={n} aria-label={`${n} de 5 estrellas`} aria-pressed={(bitCosechaForm.calidad||0)===n} onClick={()=>setBitCosechaForm(p=>({...p,calidad:p.calidad===n?'':n}))} type="button" className="harvest-quality-choice" data-filled={(bitCosechaForm.calidad||0)>=n}>{n}</button>))}</div></div>
               {/* Fenotipo · phenotype_dictionary_v0.1. Todo opcional: es la

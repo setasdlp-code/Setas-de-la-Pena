@@ -145,3 +145,9 @@ test('las 3 claves sin v01Code no están en el diccionario',()=>{
   assert.deepEqual(HARVEST_QUALITY.FIELD_DEFECTS.filter(d=>d.v01Code===null).map(d=>d.key),['sporulation','stipe_elongated','edge_curl_lost']);
   assert.ok(Object.isFrozen(HARVEST_QUALITY));
 });
+test('inmersión previa: vacío es no medido, valores son números',()=>{
+ const c=normalizeHarvestCapture({pesoFresco:'100',flush:'2',inmersionHoras:'12',inmersionAguaC:'',inmersionMasaAntesG:'1500',inmersionMasaDespuesG:'1800'});
+ assert.equal(c.inmersionHoras,12);assert.equal(c.inmersionAguaC,null);assert.equal(c.inmersionMasaAntesG,1500);assert.equal(c.inmersionMasaDespuesG,1800);
+ const n=normalizeHarvestCapture({pesoFresco:'100',flush:'1'});
+ assert.equal(n.inmersionHoras,null);assert.equal(n.inmersionMasaAntesG,null);
+});
