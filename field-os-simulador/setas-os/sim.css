@@ -7413,19 +7413,20 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root [data-view="formular"] .form-species-context,
 .sim-root [data-view="formular"] .best-bodega,
 .sim-root [data-view="formular"] .sim-live-dashboard,
-.sim-root [data-view="formular"] .active-recipe-workspace-head,
 .sim-root [data-view="formular"] #bl-ingredientes,
 .sim-root [data-view="formular"] .form-unified-review,
 .sim-root [data-view="formular"] .form-method-details,
 .sim-root [data-view="formular"] .recipe-edit-options,
 .sim-root [data-view="formular"] .perito-deep-details,
 .sim-root [data-view="formular"] .review-details,
-.sim-root [data-view="formular"] .form-support-details,
+.sim-root [data-view="formular"] .form-support-details{border:1px solid var(--fm-line);box-shadow:none}
+/* Sin caja dentro de caja: el encabezado del área de trabajo es un título con
+   filete, y Bodega / Más opciones son filas dentro de la columna Ingredientes. */
+.sim-root [data-view="formular"] .active-recipe-workspace-head{border:0;border-bottom:1px solid var(--fm-line);background:transparent;box-shadow:none;padding-left:0;padding-right:0}
 .sim-root [data-view="formular"] .bodega-bar,
-.sim-root [data-view="formular"] .ingredient-options{border:1px solid var(--fm-line);box-shadow:none}
+.sim-root [data-view="formular"] .ingredient-options{border:0;border-top:1px solid var(--fm-line);border-bottom:1px solid var(--fm-line);background:transparent;box-shadow:none}
 .sim-root [data-view="formular"] .form-species-context,
 .sim-root [data-view="formular"] .sim-live-dashboard,
-.sim-root [data-view="formular"] .active-recipe-workspace-head,
 .sim-root [data-view="formular"] .form-unified-review{background:var(--paper-50)}
 .sim-root [data-view="formular"] .live-dash-bar{border-bottom-color:var(--fm-line)}
 .sim-root [data-view="formular"] .bwrap{border-color:var(--fm-line)}

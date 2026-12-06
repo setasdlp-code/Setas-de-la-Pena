@@ -928,7 +928,7 @@ const NitrogenChart=({recipe})=>{
             <div role="listitem" key={i} style={{display:'contents'}}>
               <span title={it.name} style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-700)',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:180}}>{it.name}</span>
               <div aria-hidden="true" style={{height:8,background:'var(--paper-200)',borderRadius:2,overflow:'hidden'}}>
-                <div style={{height:'100%',width:`${share*100}%`,background:'var(--viz-series-1, #2F78B8)',borderRadius:'0 2px 2px 0',transition:'width .35s'}}/>
+                <div style={{height:'100%',width:`${share*100}%`,background:'var(--ink-700)',borderRadius:'0 2px 2px 0',transition:'width .35s'}}/>
               </div>
               <strong style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-900)',textAlign:'right'}}>{(share*100).toFixed(1)}%</strong>
             </div>
@@ -10505,7 +10505,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowCoCultivationModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--accent-olive)', color: 'var(--accent-olive)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Analizar compatibilidad de especies e intersección de setpoints en la misma carpa"
             >
               <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Co-Cultivo Multiespecie
@@ -10514,7 +10514,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowAutoclaveModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--accent-terracotta)', color: 'var(--accent-terracotta)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Simulador de ciclo de autoclave All American a 2.600 msnm (19.04 PSI / F0)"
             >
               <AppIcon name="flame" size={13} style={{marginRight:4}} /> Autoclave Tenjo (F₀)
@@ -10523,7 +10523,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowPostHarvestModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--status-info)', color: 'var(--status-info)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Predicción de vida útil, transpiración y empaque en frío"
             >
               <AppIcon name="snowflake" size={13} style={{marginRight:4}} /> Poscosecha & Frío
@@ -10532,7 +10532,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowEsp32ConfigModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--line-0)', color: 'var(--ink-1)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Generar y descargar firmware ESPHome YAML para este cuarto de cultivo"
             >
               <AppIcon name="bolt" size={13} style={{marginRight:4}} /> Exportar ESPHome YAML
@@ -11048,9 +11048,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`Temperatura: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
                   {/* Sombreado de banda óptima */}
-                  {tempBand && <rect data-testid="climate-band-temp" x="0" y={tempBand.y} width="500" height={tempBand.height} fill="color-mix(in srgb, var(--viz-series-2, #C4552B) 12%, transparent)" />}
-                  {tempBand && tempBand.target != null && <line x1="0" y1={tempBand.target} x2="500" y2={tempBand.target} stroke="color-mix(in srgb, var(--viz-series-2, #C4552B) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-2, #C4552B)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={tempPoints} />
+                  {tempBand && <rect data-testid="climate-band-temp" x="0" y={tempBand.y} width="500" height={tempBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
+                  {tempBand && tempBand.target != null && <line x1="0" y1={tempBand.target} x2="500" y2={tempBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={tempPoints} />
                 </svg>
               </div>
             </div>
@@ -11064,9 +11064,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`Humedad relativa: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
                   {/* Sombreado de banda óptima */}
-                  {rhBand && <rect data-testid="climate-band-rh" x="0" y={rhBand.y} width="500" height={rhBand.height} fill="color-mix(in srgb, var(--viz-series-1, #2F78B8) 12%, transparent)" />}
-                  {rhBand && rhBand.target != null && <line x1="0" y1={rhBand.target} x2="500" y2={rhBand.target} stroke="color-mix(in srgb, var(--viz-series-1, #2F78B8) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-1, #2F78B8)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={rhPoints} />
+                  {rhBand && <rect data-testid="climate-band-rh" x="0" y={rhBand.y} width="500" height={rhBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
+                  {rhBand && rhBand.target != null && <line x1="0" y1={rhBand.target} x2="500" y2={rhBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={rhPoints} />
                 </svg>
               </div>
             </div>
@@ -11079,8 +11079,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </div>
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`CO₂: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
-                  {co2LimitY != null && <line data-testid="climate-limit-co2" x1="0" y1={co2LimitY} x2="500" y2={co2LimitY} stroke="color-mix(in srgb, var(--viz-series-3, #0F8F6A) 55%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-3, #0F8F6A)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={co2Points} />
+                  {co2LimitY != null && <line data-testid="climate-limit-co2" x1="0" y1={co2LimitY} x2="500" y2={co2LimitY} stroke="color-mix(in srgb, var(--ink-700) 55%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={co2Points} />
                 </svg>
               </div>
             </div>
