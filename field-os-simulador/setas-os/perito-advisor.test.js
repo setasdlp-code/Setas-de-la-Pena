@@ -118,3 +118,14 @@ test('suggestPurchases: inclusión ≤30 %, conserva la receta y da kg del lote'
     assert.ok(Math.abs(o.kg - o.pct * 3 / 100) < 0.01);
   }
 });
+
+test('suggestPurchases: compra combinada resuelve lo que queda pendiente', () => {
+  const r = A.suggestPurchases({ recipe: [{ id: 'aserrin_alamo', p: 100 }], sKey: 'shiitake', stockIds: ['aserrin_alamo'], batchDryKg: 3 });
+  const withPair = r.options.filter((o) => o.pair);
+  assert.ok(withPair.length > 0);
+  for (const o of withPair) {
+    assert.ok(o.pair.pending.length < o.pending.length);
+    assert.ok(o.pair.second.pct <= 30 && o.pair.firstPct <= 30);
+    assert.ok(o.pair.recipe.some((x) => x.id === o.id) && o.pair.recipe.some((x) => x.id === o.pair.second.id));
+  }
+});

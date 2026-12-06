@@ -297,4 +297,11 @@ rango físico (`captureError`), guardados en el lote por `normalizeTrialCapture`
 Vacío se guarda como `null` (no medido), nunca como cero ni con el valor del
 modelo. Los rangos son límites físicos de captura, no umbrales agronómicos.
 Contaminación (estado `contaminada` por bolsa) y oleadas (`flush` por cosecha)
-ya se registraban. Estos campos aún no se proyectan a `setas.lot-record.v1`.
+ya se registraban.
+
+Desde 2026-12-06 se proyectan en `substrateProcess` de `setas.lot-record.v1`:
+`moisturePct`, `phMeasured`, `densityKgL`, `treatment`, `sterilization`
+(`psig`, `tempC`, `minutes`), `immersions[]` (por cosecha: `bagId`, `flush`,
+`hours`, `waterC`, `massBeforeG`, `massAfterG`, `waterGainPct`) y `recorded`
+(true si hay al menos pH, densidad o un dato del ciclo). `provenance.substrateProcess`
+vale `measured` o `missing`. No es un gap ni bloquea preguntas.
