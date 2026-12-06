@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-06
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -121,7 +121,7 @@ Ese “rendimiento” debe conservar la definición del estudio y no asumirse au
 
 No existe un setpoint universal aplicable a toda cepa.
 
-- **Inmersión en agua limpia:** 12–24 h para sistemas tradicionales (book_007), o 2–4 h a 12 °C en Cenicafé. Medir masa antes y después para registrar ganancia hídrica exacta (paper_022).
+- **Inmersión en agua limpia:** 12–24 h para sistemas tradicionales (book_007), o 2–4 h a 12 °C en Cenicafé. Agua a 7–15 °C según las fuentes revisadas (12 °C Royse; 15 °C Kim 2009; 7–10 °C con hielo en verano, HB2; El Sebaaly 2024 remojó 24 h en agua con hielo). Medir masa antes y después para registrar ganancia hídrica exacta (paper_022).
 - **Inyección directa:** Evaluable como ensayo secundario; requiere aguja esterilizada térmicamente entre bloques para mitigar dispersión de *Trichoderma* (paper_022).
 - Las cepas de alta temperatura pueden no requerir choque frío.
 - La humedad, ventilación, luz y CO₂ de la cámara deben definirse con la ficha del proveedor y un piloto instrumentado; los valores genéricos no se promueven aquí a estándar operacional.
@@ -162,10 +162,11 @@ Tier: A experimental, B extensión/revisión, C industria. Confianza: A alta, M 
 | Fructificación T (cepa media) | 12–18 °C; 8–14 °C si cepa fría | 15 °C | B/A | M (B si cepa desconocida) | Ohio State F-0041 (P); Cornell Small Farms (P); estudio de 13 cepas core.ac.uk/works/25006519 (P). Condicionar a la clase térmica de la cepa |
 | Fructificación HR | 80–92 % | 85 % (88–90 % al inicio del pinning) | B/A | M | Ohio State F-0041; 13 cepas 80–95 % (P) |
 | Fructificación CO₂ | 800–2.000 ppm; techo operativo 1.500 | ≤1.200 ppm | — | **B** (decisión de ingeniería) | Sin umbral específico de L. edodes. Lee et al. 2012, Mycobiology 40(3):164–167 (V) es fase de colonización en bolsa, no aplica a la sala |
-| BE | 45–85 % (base seca, bolsa de aserrín suplementado; 2026-12-05) | — | B | B | Típico 45–65 %, buena ejecución 75–95 %: El Sebaaly 2024 59,7–74,1 % (2 oleadas), Zhou 2025 92,4 % (5 oleadas), Moonmoon 2010 76,6 %. Altitud andina con pasteurización 40–51 % (Holgado-Rojas 2019). Sin ensayos colombianos verificados. Ver `docs/research/investigacion_eb_shiitake_2026-12-05.md` |
+| BE | 45–85 % (base seca, bolsa de aserrín suplementado; 2026-12-05) | — | B | B | Típico 45–65 %, buena ejecución 75–95 %: El Sebaaly 2024 59,7–74,1 % (2 oleadas), Zhou 2025 92,4 % (5 oleadas), Moonmoon 2010 76,6 %. Altitud andina con pasteurización 40–51 % (Holgado-Rojas 2019). Sin ensayos colombianos verificados. Ver `docs/research/investigacion_eb_shiitake_2026-12-05.md`. Escala del Formulador (línea base–techo); el techo 85 depende de Zhou (5 oleadas, bolsa 2,5 kg) y no es meta del piloto. Los indicadores usan otra escala (40/55/75, `06_operations/production_schedule.md`). Oleada 1 = 46–80 % del total de 2 según tratamiento (roble: 46 %, la 2.ª fue mayor) en El Sebaaly; ver DOC-0163 |
+| C:N y N de la mezcla | C:N 35–70; N 0,6–1,2 % | C:N ≈ 50; N ≈ 0,9 % | A | B | Xu 2020 (aserrín + salvado, 3 oleadas): mejor BE (61–64 %) con C/N 46–47 y N 0,92 %; la peor (50,5 %) con C/N 37,7 y N 1,12 %; método de C/N no declarado. No se adopta ideal 40: es el objetivo de formulación de Cenicafé 2005 (paper_006) para subproductos de café en zona cafetera, no un óptimo medido en aserrín + salvado. N y C:N no son independientes: con el catálogo actual, N 0,6–1,2 % equivale a C:N ≈ 43–86. El C:N real depende del N de la madera o pellet, que no está medido (SH18). Ver DOC-0163 |
 | Ciclo | 90–150 d | — | B | M | Compatible con Chang & Miles + Cenicafé (K) |
 
-Sin cambio en la app por baja confianza: CO₂ (1.500), BE. Citas heredadas no auditadas: Rocha 2025, Shi 2026, Holgado-Rojas 2019, Gaitán-Hernández 2014, Lu 2024.
+Sin cambio en la app por baja confianza: CO₂ (1.500), BE, C:N y N. Citas heredadas no auditadas: Rocha 2025, Shi 2026, Holgado-Rojas 2019, Gaitán-Hernández 2014, Lu 2024.
 
 # Aplicación en Tenjo
 
@@ -216,7 +217,7 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 `../09_research/tendencias_cultivo_shiitake_2026-11-08.md` (DOC-0144) resume diez hallazgos verificados por votación adversarial. Ninguno modifica tablas sincronizadas, receta ni SOP:
 
 - **Luz:** LED azul (450–460 nm, ~4 μmol/m²/s) tras 60 d de oscuridad acortó la fase previa a inducción de 120 a 100 d con rendimiento igual o mayor (Kim et al. 2024, Tier 1, estudio único, cultivares coreanos). El pardeamiento respondió mejor a luz muy tenue (~1,5 μmol/m²/s; nota corta 2018, confianza baja). Registrar la luz en el batch log; ensayo solo con cepa caracterizada (SH16).
-- **Sustrato:** madera dura + 20 % salvado sigue siendo la referencia (acacia negra 97 % y roble 92 % BE, peso fresco). Tusa de maíz y bagazo con gallinaza sustituyeron parte del aserrín con BE igual o mayor en sus ensayos (SH17). No hay C:N óptimo único; el carbón de eucalipto no mejoró el rendimiento.
+- **Sustrato:** madera dura + 20 % salvado sigue siendo la referencia (robinia 97 % y roble 92 % BE en base seca, con 5 oleadas y bolsas de 2,5 kg; Zhou 2025, corregido el 2026-12-06: decía «peso fresco»). Tusa de maíz y bagazo con gallinaza sustituyeron parte del aserrín con BE igual o mayor en sus ensayos (SH17). No hay C:N óptimo único; el carbón de eucalipto no mejoró el rendimiento.
 - **Proceso y sanidad:** la pasteurización por aire caliente (75–100 °C) permitió colonizar, pero sin datos de rendimiento; se mantiene 121 °C. Las cepas comerciales resisten poco a *Trichoderma* in vitro.
 - **Brechas:** sin evidencia verificada sobre choque frío, remojo, fase popcorn, IoT o mercado.
 
