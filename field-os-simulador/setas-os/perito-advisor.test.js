@@ -96,3 +96,25 @@ test('topes KB: el generador y el asesor usan el mismo mapa', () => {
   assert.deepEqual(Function(`return ${m[1]}`)(), A.KB_ADDITIVE_MAX_PCT);
   assert.equal(require('./perito-scenarios.js').SEED_CARBONATE_PCT, A.KB_ADDITIVE_MAX_PCT.carbonato_calcio);
 });
+
+test('solo Bodega: no sube insumos sin existencias ni los usa como donante', () => {
+  const p = A.planCorrections({ recipe: [{ id: 'aserrin_roble', p: 79 }, { id: 'salvado_trigo', p: 21 }], sKey: 'shiitake', allowedIds: ['salvado_trigo'] });
+  for (const st of p.steps) {
+    if (st.id === 'aserrin_roble') assert.ok(st.to <= st.from, st.text);
+    if (st.donor?.id === 'aserrin_roble') assert.ok(st.donor.to <= st.donor.from, st.text);
+  }
+  const tot = p.recipe.reduce((s, r) => s + r.p, 0);
+  assert.ok(Math.abs(tot - 100) < 0.5, String(tot));
+});
+
+test('suggestPurchases: inclusión ≤30 %, conserva la receta y da kg del lote', () => {
+  const r = A.suggestPurchases({ recipe: [{ id: 'aserrin_alamo', p: 100 }], sKey: 'shiitake', stockIds: ['aserrin_alamo'], batchDryKg: 3 });
+  assert.equal(r.status, 'ok');
+  assert.ok(r.options.length > 0 && r.options.length <= 3);
+  for (const o of r.options) {
+    assert.ok(o.pct <= 30);
+    assert.ok(o.recipe.some((x) => x.id === 'aserrin_alamo'));
+    assert.ok(o.resolves.length > 0 || o.ebGain >= 3);
+    assert.ok(Math.abs(o.kg - o.pct * 3 / 100) < 0.01);
+  }
+});

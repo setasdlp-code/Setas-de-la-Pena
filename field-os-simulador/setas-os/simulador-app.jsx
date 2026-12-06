@@ -465,20 +465,23 @@ const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPerito
 const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
 const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
 const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
-const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
+const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const [onlyStock,setOnlyStock]=useState(false);
   const [plan,setPlan]=useState(null);
   const [removeId,setRemoveId]=useState('');
   const [subs,setSubs]=useState(null);
+  const [buys,setBuys]=useState(null);
   const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
-  useEffect(()=>{setPlan(null);setSubs(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
   if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
   const nameOf=id=>(ings||[]).find(g=>g.id===id)?.name||id;
   // Banda de EB de escala B, la misma que muestran todas las vistas (ebBandFor).
   const bandOf=rec=>{const b=ebBandFor(analyze(rec,sKey,ings,spp));return b?`${b.low}–${b.high} %`:'—';};
-  const runPlan=()=>setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
+  const runPlan=()=>{setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
+    // Con solo Bodega, además: qué compra cambiaría la receta de forma significativa.
+    setBuys(onlyStock&&SetasPeritoAdvisorApi.suggestPurchases?SetasPeritoAdvisorApi.suggestPurchases({recipe,sKey,ings,spp,stockIds,batchDryKg}):null);};
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
   return(
@@ -503,6 +506,17 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,onApply})=>{
           <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
         </>)}
         <p className="adv-note">{plan.note}</p>
+      </div>)}
+      {buys&&(<div className="dbox" data-testid="advisor-buys-result">
+        <div className="dtxt"><strong>Compras clave</strong>{buys.status!=='ok'?': ningún insumo fuera de Bodega cambia la receta de forma significativa.':` (frente a lo mejor con Bodega, EB centro ${buys.stockOnly.eb??'—'} %):`}</div>
+        {buys.status==='ok'&&<ul className="adv-steps">{buys.options.map(o=><li key={o.id}>
+          <strong>Comprar {o.name}</strong> · incluir {o.pct} %{o.kg!=null?` (${o.kg.toLocaleString('es-CO')} kg secos para el lote)`:''} · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebGain)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco
+          {o.resolves.length>0&&<div className="adv-adj">Resuelve: {o.resolves.join('; ')}</div>}
+          {o.pending.length>0&&<div className="adv-adj">Queda: {o.pending.join('; ')}</div>}
+          <div className="adv-adj">Receta: {o.steps.map(s=>s.text).join(' ')}</div>
+          <button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-buy">Usar con la compra</button>
+        </li>)}</ul>}
+        <p className="adv-note">{buys.note}</p>
       </div>)}
       {subs&&(<div className="dbox" data-testid="advisor-subs-result">
         {subs.status!=='ok'?<div className="dtxt">No hay sustituto de {nameOf(removeId)} que deje la receta sin problemas críticos{onlyStock?' con lo que hay en Bodega':''}.</div>:(<>
@@ -2162,6 +2176,8 @@ const FlushEBNote=({an,sKey,forecast})=>{
   const p=SetasFlushModelApi?.PARAMS?.[sKey];
   const [n,setN]=useState(null);
   if(!an||!p) return null;
+  // Con historial la banda ya refleja las oleadas reales de esos lotes: no se reescala.
+  if(forecast?.history) return (<div data-testid="flush-eb" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-4,marginBottom:8,paddingLeft:2}}>Rango calibrado con lotes propios: refleja las oleadas que se cosecharon; no se ajusta por oleadas.</div>);
   const k=n??p.refFlushes, f=SetasFlushModelApi.flushFactor(sKey,k), b=ebBandFor(an,forecast);
   return (<div data-testid="flush-eb" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-4,marginBottom:8,paddingLeft:2,display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>
     <label htmlFor="flush-eb-n">Oleadas a cosechar</label>
@@ -6268,7 +6284,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     <div className="sec" style={{marginTop:8}}>A considerar</div>
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
-                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} onApply={r=>setRecipe(r)}/>
+                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} onApply={r=>setRecipe(r)}/>
         </>)}
       </section>
     );
@@ -11433,7 +11449,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
                     <div>
                       <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Datos del experimento</div>
-                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['pH medido',lote.phMedido??'no medido'],['Densidad',lote.densidadKgL!=null?lote.densidadKgL+' kg/L':'no medida'],['Esterilización',lote.esterilMin!=null||lote.esterilTempC!=null?`${lote.esterilPsig??'?'} psig · ${lote.esterilTempC??'?'} °C · ${lote.esterilMin??'?'} min`:'no registrada'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
+                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['pH medido',lote.phMedido??'no medido'],['Densidad',lote.densidadKgL!=null?lote.densidadKgL+' kg/L':'no medida'],['Esterilización',lote.esterilMin!=null||lote.esterilTempC!=null||lote.esterilPsig!=null?`${lote.esterilPsig??'?'} psig · ${lote.esterilTempC??'?'} °C · ${lote.esterilMin??'?'} min`:'no registrada'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
                     </div>
                     <div>
                       <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Resultados</div>

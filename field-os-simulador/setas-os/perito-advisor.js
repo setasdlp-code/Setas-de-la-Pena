@@ -94,8 +94,10 @@
 
   // Insumo que absorbe el cambio para que el total siga en 100: la base de
   // carbono más grande distinta del insumo movido; si no hay, el mayor insumo.
-  const pickDonor = (recipe, movedId, roleOf) => {
-    const others = recipe.filter((r) => r.id !== movedId);
+  // allowed (Set|null): si el donante tendría que SUBIR (delta < 0), solo puede
+  // ser un insumo permitido; bajar un insumo sin existencias siempre se puede.
+  const pickDonor = (recipe, movedId, roleOf, allowed = null, donorRises = false) => {
+    const others = recipe.filter((r) => r.id !== movedId && (!allowed || !donorRises || allowed.has(r.id)));
     const bases = others.filter((r) => roleOf(r.id) === 'base_carbono');
     const pool = bases.length ? bases : others;
     return pool.slice().sort((a, b) => b.p - a.p || String(a.id).localeCompare(String(b.id)))[0] || null;
@@ -123,7 +125,7 @@
   };
 
   // Una corrección = mover un insumo y compensar con el donante.
-  const enumerateMoves = (recipe, ids, roleOf) => {
+  const enumerateMoves = (recipe, ids, roleOf, allowed = null) => {
     const moves = [];
     const total = recipe.reduce((s, r) => s + r.p, 0);
     const offBalance = Math.abs(total - 100) > 0.5;
@@ -137,7 +139,12 @@
         const delta = to - cur;
         if (!delta) return;
         if (Number.isFinite(cap) && delta > 0 && to > cap) return;
-        const donor = pickDonor(recipe, id, roleOf);
+        // Insumo sin existencias: solo puede bajar o retirarse.
+        if (allowed && !allowed.has(id) && delta > 0) return;
+        const donor = pickDonor(recipe, id, roleOf, allowed, delta < 0);
+        // Sin donante válido en una receta de varios insumos: el movimiento
+        // desbalancearía el total, así que no se propone.
+        if (!offBalance && !donor && recipe.length > 1) return;
         if (offBalance || !donor) {
           // Sin donante o con el total ya desbalanceado: mover solo el insumo.
           moves.push({ id, from: round2(cur), to: round2(to), donor: null, next: setPct(recipe, id, to) });
@@ -198,7 +205,7 @@
       const errorCodes = new Set(issues.filter((i) => i.severity === 'error').map((i) => i.code));
       const ids = candidateIds({ recipe: current, sKey, ings: deps.ings, allowedIds });
       let best = null;
-      enumerateMoves(current, ids, roleOf).forEach((move) => {
+      enumerateMoves(current, ids, roleOf, allowedIds ? new Set(allowedIds) : null).forEach((move) => {
         const nextAn = deps.analyze(move.next, sKey);
         if (!nextAn) return;
         const nextIssues = detectIssues(nextAn);
@@ -298,7 +305,54 @@
     return { status: options.length ? 'ok' : 'none', removed: { id: removeId, name: byId.get(removeId)?.name || removeId, p: row.p }, sameRole: sameRole.length > 0, options, note: MODEL_NOTE };
   };
 
-  const api = { MODEL_NOTE, ROLE_MAX_PCT, KB_ADDITIVE_MAX_PCT, MIN_MINERAL_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes };
+  /**
+   * suggestPurchases — con solo insumos de Bodega, qué insumo que NO hay en
+   * existencias conviene comprar porque cambia la receta de forma significativa.
+   * Para cada candidato compatible corre planCorrections con Bodega + ese insumo
+   * y lo compara con el plan de solo Bodega. Significativo: resuelve al menos un
+   * problema más, o sube el centro de EB ≥ minEbGain puntos sin quedar peor.
+   * batchDryKg (opcional) traduce el % a kg a comprar para el lote. Solo
+   * inclusiones: el insumo nuevo ≤ maxPurchasePct y no se retira ninguno existente.
+   */
+  const suggestPurchases = ({ recipe, sKey, ings, spp, analyze, stockIds = [], batchDryKg = null, limit = 3, minEbGain = 3, maxSteps = 4, maxPurchasePct = 30 } = {}) => {
+    const deps = resolveDeps({ ings, spp, analyze });
+    const base = cleanRecipe(recipe);
+    if (!base.length) return { status: 'empty', options: [], note: MODEL_NOTE };
+    const stock = new Set(stockIds || []);
+    const ref = planCorrections({ recipe: base, sKey, ings: deps.ings, spp: deps.spp, analyze, allowedIds: [...stock], maxSteps });
+    const refPen = penaltyOf(ref.issuesAfter);
+    const refAn = deps.analyze(ref.recipe, sKey);
+    const inRecipe = new Set(base.map((r) => r.id));
+    const kg = Number(batchDryKg) > 0 ? Number(batchDryKg) : null;
+    const options = deps.ings
+      .filter((g) => !stock.has(g.id) && !inRecipe.has(g.id) && (!sKey || (g.cs || []).includes(sKey)))
+      .map((g) => {
+        const plan = planCorrections({ recipe: base, sKey, ings: deps.ings, spp: deps.spp, analyze, allowedIds: [...stock, g.id], maxSteps });
+        const row = plan.recipe.find((r) => r.id === g.id);
+        if (!row || !plan.after) return null;
+        // Inclusión, no reemplazo: el insumo comprado no pasa de maxPurchasePct y
+        // la receta conserva todo lo que el operario ya tenía.
+        if (row.p > maxPurchasePct) return null;
+        if (base.some((b) => !plan.recipe.some((x) => x.id === b.id))) return null;
+        const pen = penaltyOf(plan.issuesAfter);
+        const ebGain = round1(plan.after.eb - (refAn ? refAn.eb : plan.before.eb));
+        const resolvedMore = ref.issuesAfter.filter((i) => !plan.issuesAfter.some((x) => x.code === i.code)).map((i) => i.label);
+        const significant = resolvedMore.length > 0 || (ebGain >= minEbGain && pen <= refPen + 1e-9);
+        if (!significant) return null;
+        return {
+          id: g.id, name: g.name, pct: row.p, kg: kg ? round2(row.p * kg / 100) : null,
+          recipe: plan.recipe, steps: plan.steps, resolves: resolvedMore,
+          pending: plan.issuesAfter.map((i) => i.label), penalty: pen, ebGain,
+          costDelta: refAn ? Math.round(plan.after.cost - refAn.cost) : null, metrics: plan.after,
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.penalty - b.penalty || b.ebGain - a.ebGain || (a.costDelta ?? 0) - (b.costDelta ?? 0) || a.id.localeCompare(b.id))
+      .slice(0, limit);
+    return { status: options.length ? 'ok' : 'none', stockOnly: { recipe: ref.recipe, issues: ref.issuesAfter.map((i) => i.label), eb: refAn ? round1(refAn.eb) : null }, options, note: MODEL_NOTE };
+  };
+
+  const api = { MODEL_NOTE, ROLE_MAX_PCT, KB_ADDITIVE_MAX_PCT, MIN_MINERAL_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes, suggestPurchases };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasPeritoAdvisor = api;
 })();

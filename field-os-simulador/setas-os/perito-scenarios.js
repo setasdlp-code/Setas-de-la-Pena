@@ -1359,10 +1359,12 @@
   // como último criterio determinista. Antes el empate exacto en el tope (18 de
   // 22 búsquedas medidas) se resolvía por orden alfabético.
   const tieBreak = (a, b) => {
-    const ca = Number(a.evaluation?.analysis?.cost), cb = Number(b.evaluation?.analysis?.cost);
-    if (Number.isFinite(ca) && Number.isFinite(cb) && Math.abs(ca - cb) >= 1) return ca - cb;
-    const ea = Number(a.evaluation?.analysis?.eb), eb = Number(b.evaluation?.analysis?.eb);
-    if (Number.isFinite(ea) && Number.isFinite(eb) && Math.abs(ea - eb) >= 0.1) return eb - ea;
+    // Redondeo a cubetas (peso entero, 0,1 pt de EB) y comparación exacta: así la
+    // relación es transitiva y el orden no depende del algoritmo de sort.
+    const ca = Math.round(Number(a.evaluation?.analysis?.cost)), cb = Math.round(Number(b.evaluation?.analysis?.cost));
+    if (Number.isFinite(ca) && Number.isFinite(cb) && ca !== cb) return ca - cb;
+    const ea = Math.round(Number(a.evaluation?.analysis?.eb) * 10), eb = Math.round(Number(b.evaluation?.analysis?.eb) * 10);
+    if (Number.isFinite(ea) && Number.isFinite(eb) && ea !== eb) return eb - ea;
     return canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
   };
 
@@ -1798,7 +1800,12 @@
     // los sobrantes dejaba pasar un cuarto resultado del mismo grupo cuando había
     // menos de RANKED_LIMIT grupos distintos. Solo si no hay ninguno diverso se
     // recurre a los sobrantes.
-    const ranked = (rankedDiverse.length ? rankedDiverse : rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
+    // Excepción: si ninguno de los diversos es recomendable (todos 'critical'),
+    // se agregan sobrantes para no dejar al operario sin una opción no crítica.
+    const diverseUsable = rankedDiverse.some(c => c?.evaluation?.status !== 'critical');
+    const ranked = (rankedDiverse.length
+      ? (diverseUsable ? rankedDiverse : rankedDiverse.concat(rankedLeftovers))
+      : rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
     const viable = allowed.filter(c => dimensionVector(c.evaluation).safety >= 60);
     const pareto = paretoFront(viable).sort(utilitySort);
 
