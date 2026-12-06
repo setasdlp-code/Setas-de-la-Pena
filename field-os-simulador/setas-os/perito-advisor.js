@@ -66,7 +66,7 @@
     if (an.baseP < 50) push('base_low', 'warning', (50 - an.baseP) / 50, `Base de carbono ${fmtPct(an.baseP)}, mínimo 50 %`);
     if (an.addP < MIN_MINERAL_PCT) push('no_minerals', 'warning', (MIN_MINERAL_PCT - an.addP) / MIN_MINERAL_PCT, `Minerales ${fmtPct(an.addP)}: mínimo funcional 0,6 % (carbonato 0,5–1 % o yeso 1–2 %)`);
     if (an.cafeP > 30) push('cafe_over', 'error', (an.cafeP - 30) / 30, `Borra de café ${fmtPct(an.cafeP)}, máximo 30 %`);
-    if (an.eucPct > 20) push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
+    if (an.eucPct > 20 && an.sp?.name !== 'Shiitake') push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
     if (an.pescPct > 3) push('pesc_over', 'error', (an.pescPct - 3) / 3, `Harina de pescado ${fmtPct(an.pescPct)}, máximo 3 %`);
     if (an.densaP > 60 && an.airP < 10) push('anaerobic', 'error', (10 - an.airP) / 10, `Riesgo de anaerobiosis: ${fmtPct(an.densaP)} denso con ${fmtPct(an.airP)} aireador`);
     else if (an.densaP > 40 && an.airP < 8) push('dense', 'warning', (8 - an.airP) / 8, `Estructura densa: ${fmtPct(an.densaP)} fino con ${fmtPct(an.airP)} aireador`);

@@ -35,14 +35,21 @@
       humidity_percent: [85, 95],
       fruiting_co2_ppm_max: 1000,
     },
+    // Shiitake verificado 2026-12-06 (aprobado; docs/research/auditoria_shiitake_parametros_2026-12-06.md (verificación 2026-12-06)):
+    // incubación aire 21–25 °C, óptimo 25 (Stamets/Royse vía Chen, MGH2 pp. 73–90);
+    // el tope de núcleo 28 °C es supuesto propio, sin fuente. Fructificación para
+    // CEPA MEDIA 12–18 °C (fría 10–21, cálida 16–27 °C); cepa del proyecto sin
+    // identificar. HR 80–92 %, CO₂ < 1.000 ppm (Stamets/Chen), luz 500–2.000 lux 10–12 h.
     lentinula_edodes: {
-      incubation_temp_c: [21, 27],
+      incubation_temp_c: [21, 25],
       incubation_temp_optimal_c: 25,
       incubation_core_temp_max_c: 28,
-      fruiting_temp_c: null,
+      fruiting_temp_c: [12, 18],
       literature_humidity_percent: [80, 95],
-      humidity_percent: null,
-      fruiting_co2_ppm_max: null,
+      humidity_percent: [80, 92],
+      fruiting_co2_ppm_max: 1000,
+      fruiting_light_lux: [500, 2000],
+      fruiting_light_hours: [10, 12],
     },
     hericium_erinaceus: {
       literature_fruiting_temp_c: [16, 24],

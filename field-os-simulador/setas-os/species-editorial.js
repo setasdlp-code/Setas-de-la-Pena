@@ -185,8 +185,8 @@ const SPP_SUBSTRATE_GUIDE={
   ],
   shiitake:[
     'Base C exclusiva: aserín de madera dura (roble, álamo) 55–70%. La lignina de madera dura es la fuente de carbono que el shiitake degrada con sus enzimas lacasas. Paja sola no funciona.',
-    'Salvado de trigo: máximo 15–18%. Pasado ese punto el bloque verde (Trichoderma) aparece en 48 h incluso con autoclave. Prefiere cascarilla de soya 5–8% como suplemento complementario.',
-    'Yeso agrícola 2–3% es no-negociable: estabiliza pH durante la esterilización y mejora la textura del bloque. Sin yeso, el pH puede subir a 8.5 y el micelio no germina.',
+    'Salvado de trigo: 20% del peso seco es lo típico (roble 79% + salvado 20% + carbonato 1%). La literatura usa 10–40% según el sistema; más salvado aumenta el riesgo de contaminación y exige esterilización bien hecha.',
+    'Calcio: carbonato 0,5–1% o yeso 0,5–3% del peso seco ayudan a estabilizar el pH (ideal 5–6). Medir el pH de la mezcla; no hay una dosis única obligatoria.',
     'Periodo de colonización largo (60–90 d): no compenses acortando con más suplemento N. Más N = más contaminación, no más velocidad en shiitake.',
   ],
   lions_mane:[
