@@ -1,0 +1,653 @@
+{
+  "_comment": "Propuesta EXPLORATORIA de ampliación del benchmark de literatura (2026-12-05). No modifica literature-eb-benchmark.json. No son lotes de Setas de la Peña ni validación de campo. EB de estudios con cepas, procesos y denominadores distintos a Tenjo; las recetas son reconstrucciones en % base seca con supuestos anotados en notes. Verificación: texto completo leído vía WebFetch/pdftotext (full_text) salvo indicación.",
+  "schema": "setas.literature-eb-benchmark.v1",
+  "entries": [
+    {
+      "flushes": "2,3 cosechas/bolsa (media)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "aboufayssal2021-paja-trigo-100",
+      "study": "Abou Fayssal 2021",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 100
+        }
+      ],
+      "ebReported": 105,
+      "tier": "Tier 1, un estudio",
+      "source": "Abou Fayssal et al. 2021, PLoS One 16(9):e0255794, doi:10.1371/journal.pone.0255794",
+      "strain": "P. ostreatus M 2175 (Mycelia, Bélgica)",
+      "ebBasis": "fresco / sustrato seco (definición del artículo)",
+      "process": "pasteurización agua caliente 60-65 °C, 8 h",
+      "notes": "Control 100 % paja de trigo, sin suplemento; DE 27,2. Mezclas con poda de olivo descartadas (olivo no está en INGS)."
+    },
+    {
+      "flushes": "1 (solo primer flush)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "miskiewicz2025-paja-trigo-100",
+      "study": "Miśkiewicz 2025",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 100
+        }
+      ],
+      "ebReported": 41.9,
+      "tier": "Tier 1, un estudio",
+      "source": "Miśkiewicz et al. 2025, Sci Rep 15:42617, doi:10.1038/s41598-025-26843-y",
+      "strain": "P. ostreatus, cultivo líquido comercial Planto (sin código de cepa)",
+      "ebBasis": "fresco / sustrato seco (variables MFW y SDW; la ecuación es imagen y no se confirmó el ×100, aunque 39 g/bolsa con BE 41,9 % es coherente con ~93 g secos)",
+      "process": "autoclave 121 °C, 30 min (tras remojo 24 h)",
+      "notes": "Control paja 100 % m.s.; solo primer flush, subestima el ciclo completo."
+    },
+    {
+      "flushes": "1 (solo primer flush)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "miskiewicz2025-paja-70-salvado-30",
+      "study": "Miśkiewicz 2025",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 70
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 30
+        }
+      ],
+      "ebReported": 45.3,
+      "tier": "Tier 1, un estudio",
+      "source": "Miśkiewicz et al. 2025, Sci Rep 15:42617, doi:10.1038/s41598-025-26843-y",
+      "strain": "P. ostreatus, cultivo líquido comercial Planto (sin código de cepa)",
+      "ebBasis": "fresco / sustrato seco (variables MFW y SDW; la ecuación es imagen y no se confirmó el ×100, aunque 39 g/bolsa con BE 41,9 % es coherente con ~93 g secos)",
+      "process": "autoclave 121 °C, 30 min (tras remojo 24 h)",
+      "notes": "Etiquetas del texto (C1/E1) inconsistentes con la tabla 2; se usó la composición de la tabla. Formulación WS+WB."
+    },
+    {
+      "flushes": "1 (solo primer flush)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "miskiewicz2025-paja-70-afrecho-30",
+      "study": "Miśkiewicz 2025",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 70
+        },
+        {
+          "id": "afrecho_cerveceria",
+          "p": 30
+        }
+      ],
+      "ebReported": 54.33,
+      "tier": "Tier 1, un estudio",
+      "source": "Miśkiewicz et al. 2025, Sci Rep 15:42617, doi:10.1038/s41598-025-26843-y",
+      "strain": "P. ostreatus, cultivo líquido comercial Planto (sin código de cepa)",
+      "ebBasis": "fresco / sustrato seco (variables MFW y SDW; la ecuación es imagen y no se confirmó el ×100, aunque 39 g/bolsa con BE 41,9 % es coherente con ~93 g secos)",
+      "process": "autoclave 121 °C, 30 min (tras remojo 24 h)",
+      "notes": "Afrecho de cervecería (BSG) mapeado a afrecho_cerveceria (humedad del BSG no informada)."
+    },
+    {
+      "flushes": "1 (primera cosecha)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "carvalho2012-pseudotallo-thapmaeo",
+      "study": "Carvalho 2012 (banano)",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "pseudotallo_platano",
+          "p": 80
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 20
+        }
+      ],
+      "ebReported": 61.5,
+      "tier": "Tier 1, un estudio",
+      "source": "Carvalho et al. 2012, Braz J Microbiol 43(2):819-826, doi:10.1590/S1517-83822012000200048",
+      "strain": "P. ostreatus POS 09/100; cultivar Thap-Maeo",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 60 min; humedad 75 %",
+      "notes": "Pseudotallo 80 + salvado 20. Valor tomado del texto (la figura 1 no se pudo leer). Se desconoce si el residuo de banano estaba fresco o seco al formular."
+    },
+    {
+      "flushes": "1 (primera cosecha)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "carvalho2012-pseudotallo-caipira",
+      "study": "Carvalho 2012 (banano)",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "pseudotallo_platano",
+          "p": 80
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 20
+        }
+      ],
+      "ebReported": 32.2,
+      "tier": "Tier 1, un estudio",
+      "source": "Carvalho et al. 2012, Braz J Microbiol 43(2):819-826, doi:10.1590/S1517-83822012000200048",
+      "strain": "P. ostreatus POS 09/100; cultivar Caipira",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 60 min; humedad 75 %",
+      "notes": "Mismo mapeo; el modelo no distingue cultivar, la variación entre cultivares (32-62 %) es ruido para el modelo. Valor tomado del texto (la figura 1 no se pudo leer). Se desconoce si el residuo de banano estaba fresco o seco al formular."
+    },
+    {
+      "flushes": "1 (primera cosecha)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "carvalho2012-hoja-pratana",
+      "study": "Carvalho 2012 (banano)",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "hoja_platano",
+          "p": 80
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 20
+        }
+      ],
+      "ebReported": 12,
+      "tier": "Tier 1, un estudio",
+      "source": "Carvalho et al. 2012, Braz J Microbiol 43(2):819-826, doi:10.1590/S1517-83822012000200048",
+      "strain": "P. ostreatus POS 09/100; cultivar Prata-anã",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 60 min; humedad 75 %",
+      "notes": "Hoja 80 + salvado 20. BE muy baja. Valor tomado del texto (la figura 1 no se pudo leer). Se desconoce si el residuo de banano estaba fresco o seco al formular."
+    },
+    {
+      "flushes": "1 (primera cosecha)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "carvalho2012-pseudotallo-hoja-pratana",
+      "study": "Carvalho 2012 (banano)",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "pseudotallo_platano",
+          "p": 40
+        },
+        {
+          "id": "hoja_platano",
+          "p": 40
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 20
+        }
+      ],
+      "ebReported": 44.2,
+      "tier": "Tier 1, un estudio",
+      "source": "Carvalho et al. 2012, Braz J Microbiol 43(2):819-826, doi:10.1590/S1517-83822012000200048",
+      "strain": "P. ostreatus POS 09/100; cultivar Prata-anã",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 60 min; humedad 75 %",
+      "notes": "Pseudotallo+hoja 1:1 (40/40) + salvado 20. Valor tomado del texto (la figura 1 no se pudo leer). Se desconoce si el residuo de banano estaba fresco o seco al formular."
+    },
+    {
+      "flushes": "1",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "moonmoon2010-paja-arroz-pe-1",
+      "study": "Moonmoon 2010",
+      "sKey": "p_eryngii",
+      "recipe": [
+        {
+          "id": "paja_arroz",
+          "p": 100
+        }
+      ],
+      "ebReported": 68.7,
+      "tier": "Tier 1, un estudio",
+      "source": "Moonmoon et al. 2010, Saudi J Biol Sci 17(4):341-345, doi:10.1016/j.sjbs.2010.05.004",
+      "strain": "P. eryngii Pe-1 (Bangladesh/China/Japón)",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "remojo en agua caliente ~30 min, sin autoclave descrito; humedad no cuantificada",
+      "notes": "Paja de arroz sin suplemento, 500 g/bolsa. Las 3 cepas dan 60-69 %: el modelo no distingue cepas."
+    },
+    {
+      "flushes": "1",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "moonmoon2010-paja-arroz-pe-2",
+      "study": "Moonmoon 2010",
+      "sKey": "p_eryngii",
+      "recipe": [
+        {
+          "id": "paja_arroz",
+          "p": 100
+        }
+      ],
+      "ebReported": 61.5,
+      "tier": "Tier 1, un estudio",
+      "source": "Moonmoon et al. 2010, Saudi J Biol Sci 17(4):341-345, doi:10.1016/j.sjbs.2010.05.004",
+      "strain": "P. eryngii Pe-2 (Bangladesh/China/Japón)",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "remojo en agua caliente ~30 min, sin autoclave descrito; humedad no cuantificada",
+      "notes": "Paja de arroz sin suplemento, 500 g/bolsa. Las 3 cepas dan 60-69 %: el modelo no distingue cepas."
+    },
+    {
+      "flushes": "1",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "moonmoon2010-paja-arroz-pe-3",
+      "study": "Moonmoon 2010",
+      "sKey": "p_eryngii",
+      "recipe": [
+        {
+          "id": "paja_arroz",
+          "p": 100
+        }
+      ],
+      "ebReported": 60.4,
+      "tier": "Tier 1, un estudio",
+      "source": "Moonmoon et al. 2010, Saudi J Biol Sci 17(4):341-345, doi:10.1016/j.sjbs.2010.05.004",
+      "strain": "P. eryngii Pe-3 (Bangladesh/China/Japón)",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "remojo en agua caliente ~30 min, sin autoclave descrito; humedad no cuantificada",
+      "notes": "Paja de arroz sin suplemento, 500 g/bolsa. Las 3 cepas dan 60-69 %: el modelo no distingue cepas."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "nguyen2025-paja-arroz",
+      "study": "Nguyen 2025",
+      "sKey": "p_djamor_rosa",
+      "recipe": [
+        {
+          "id": "paja_arroz",
+          "p": 87
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 12
+        },
+        {
+          "id": "carbonato_calcio",
+          "p": 1
+        }
+      ],
+      "ebReported": 38.51,
+      "tier": "Tier 1, un estudio",
+      "source": "Nguyen et al. 2025, J Appl Biol Biotechnol 13(1):184-191, doi:10.7324/JABB.2024.179930",
+      "strain": "P. djamor PN2 (Vietnam)",
+      "ebBasis": "fresco / sustrato seco (secado a 65 °C)",
+      "process": "sustrato base remojado en cal 0,4 % y compostado 5 d; luego autoclave 121 °C, 90 min",
+      "notes": "Paja de arroz. 87 % base + 12 % salvado + 1 % CaCO3 (base de % no declarada). Compostaje previo no modelado."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "nguyen2025-aserrin-caucho",
+      "study": "Nguyen 2025",
+      "sKey": "p_djamor_rosa",
+      "recipe": [
+        {
+          "id": "aserrin_caucho",
+          "p": 87
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 12
+        },
+        {
+          "id": "carbonato_calcio",
+          "p": 1
+        }
+      ],
+      "ebReported": 37.28,
+      "tier": "Tier 1, un estudio",
+      "source": "Nguyen et al. 2025, J Appl Biol Biotechnol 13(1):184-191, doi:10.7324/JABB.2024.179930",
+      "strain": "P. djamor PN2 (Vietnam)",
+      "ebBasis": "fresco / sustrato seco (secado a 65 °C)",
+      "process": "sustrato base remojado en cal 0,4 % y compostado 5 d; luego autoclave 121 °C, 90 min",
+      "notes": "Aserrín de caucho (rubberwood). 87 % base + 12 % salvado + 1 % CaCO3 (base de % no declarada). Compostaje previo no modelado."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "nguyen2025-tusa-maiz",
+      "study": "Nguyen 2025",
+      "sKey": "p_djamor_rosa",
+      "recipe": [
+        {
+          "id": "tusa_maiz",
+          "p": 87
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 12
+        },
+        {
+          "id": "carbonato_calcio",
+          "p": 1
+        }
+      ],
+      "ebReported": 33.24,
+      "tier": "Tier 1, un estudio",
+      "source": "Nguyen et al. 2025, J Appl Biol Biotechnol 13(1):184-191, doi:10.7324/JABB.2024.179930",
+      "strain": "P. djamor PN2 (Vietnam)",
+      "ebBasis": "fresco / sustrato seco (secado a 65 °C)",
+      "process": "sustrato base remojado en cal 0,4 % y compostado 5 d; luego autoclave 121 °C, 90 min",
+      "notes": "Tusa de maíz. 87 % base + 12 % salvado + 1 % CaCO3 (base de % no declarada). Compostaje previo no modelado."
+    },
+    {
+      "flushes": 3,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "gebru2024-paja-trigo-100",
+      "study": "Gebru 2024",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 100
+        }
+      ],
+      "ebReported": 200.21,
+      "tier": "Tier 1, un estudio",
+      "source": "Gebru et al. 2024, Mycobiology 52(6):388-397, doi:10.1080/12298093.2024.2399353",
+      "strain": "P. ostreatus M2153",
+      "ebBasis": "fresco / \"peso seco del residuo\", pero bolsas de 1 kg de residuo húmedo sin humedad informada; BE >200 % sugiere denominador húmedo o inconsistente",
+      "process": "agua caliente 70-80 °C, 30 min",
+      "excludedReason": "Denominador y humedad no confirmables; valores >200 % atípicos y con inconsistencias internas (abstract vs tabla).",
+      "notes": "Se lista para no perderla."
+    },
+    {
+      "flushes": 3,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "gebru2024-paja-cebada-100",
+      "study": "Gebru 2024",
+      "sKey": "p_ostreatus_gris",
+      "recipe": [
+        {
+          "id": "paja_cebada",
+          "p": 100
+        }
+      ],
+      "ebReported": 208.57,
+      "tier": "Tier 1, un estudio",
+      "source": "Gebru et al. 2024, Mycobiology 52(6):388-397, doi:10.1080/12298093.2024.2399353",
+      "strain": "P. ostreatus M2153",
+      "ebBasis": "ver gebru2024-paja-trigo-100",
+      "process": "agua caliente 70-80 °C, 30 min",
+      "excludedReason": "Igual que gebru2024-paja-trigo-100.",
+      "notes": ""
+    },
+    {
+      "flushes": null,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "basatug2022-eryngii-paja-trigo-2-1",
+      "study": "Baştuğ 2022",
+      "sKey": "p_eryngii",
+      "recipe": [
+        {
+          "id": "paja_trigo",
+          "p": 66.7
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 33.3
+        }
+      ],
+      "ebReported": 17.34,
+      "tier": "Tier 1, un estudio",
+      "source": "Baştuğ et al. 2022, MKU Tar Bil Derg 27(3):578-587, doi:10.37908/mkutbd.1098660",
+      "strain": "P. eryngii (spawn Sylvan, sin código)",
+      "ebBasis": "fresco / sustrato seco (Royse 1985)",
+      "process": "autoclave 121 °C, 1,5 h",
+      "excludedReason": "El texto dice que se añadió harina de soya en cantidad no informada; razón 2:1 sin base (peso/volumen) declarada.",
+      "notes": "G3: 2 paja : 1 salvado."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "basatug2022-eryngii-tusa-2-1",
+      "study": "Baştuğ 2022",
+      "sKey": "p_eryngii",
+      "recipe": [
+        {
+          "id": "tusa_maiz",
+          "p": 66.7
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 33.3
+        }
+      ],
+      "ebReported": 38.29,
+      "tier": "Tier 1, un estudio",
+      "source": "Baştuğ et al. 2022, MKU Tar Bil Derg 27(3):578-587, doi:10.37908/mkutbd.1098660",
+      "strain": "P. eryngii (spawn Sylvan, sin código)",
+      "ebBasis": "fresco / sustrato seco (Royse 1985)",
+      "process": "autoclave 121 °C, 1,5 h",
+      "excludedReason": "Igual que basatug2022-eryngii-paja-trigo-2-1.",
+      "notes": "G7: 2 tusa : 1 salvado."
+    },
+    {
+      "flushes": "1 (cosecha única a 47 d)",
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "chutimanukul2023-hericium-caucho-3-1-1",
+      "study": "Chutimanukul 2023",
+      "sKey": "lions_mane",
+      "recipe": [
+        {
+          "id": "aserrin_caucho",
+          "p": 60
+        },
+        {
+          "id": "tusa_maiz",
+          "p": 20
+        },
+        {
+          "id": "salvado_arroz",
+          "p": 20
+        }
+      ],
+      "ebReported": 42.61,
+      "tier": "Tier 1, un estudio",
+      "source": "Chutimanukul et al. 2023, Sci Rep 13:13316, doi:10.1038/s41598-023-40601-y",
+      "strain": "H. erinaceus, spawn comercial (sin código)",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "\"esterilizado\" sin método ni tiempo; cal para pH 6",
+      "notes": "Aserrín:tusa:salvado 3:1:1 base seca. Cal añadida para ajustar pH no incluida (cantidad no informada). Mezclas con aserrín de bambú descartadas (no está en INGS)."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "tuga2025-enoki-alamo-100",
+      "study": "Tuğa 2025",
+      "sKey": "enoki",
+      "recipe": [
+        {
+          "id": "aserrin_alamo",
+          "p": 100
+        }
+      ],
+      "ebReported": 6.84,
+      "tier": "Tier 1, un estudio",
+      "source": "Tuğa et al. 2025, Int J Agric For Life Sci 9(1):26-33, https://dergipark.org.tr/en/download/article-file/4794368",
+      "strain": "F. velutipes EN141 (hibrido chino-coreano)",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "vapor sin presión 100 °C, 5 h",
+      "notes": "Aserrín de álamo (poplar) 100 %, sin suplemento. Mapeado a aserrin_alamo (INGS: álamo/sauce de la Sabana; especie botánica puede diferir)."
+    },
+    {
+      "flushes": null,
+      "useInMetrics": true,
+      "verification": "full_text",
+      "id": "tuga2025-enoki-alamo-80-salvado-20",
+      "study": "Tuğa 2025",
+      "sKey": "enoki",
+      "recipe": [
+        {
+          "id": "aserrin_alamo",
+          "p": 80
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 20
+        }
+      ],
+      "ebReported": 20.18,
+      "tier": "Tier 1, un estudio",
+      "source": "Tuğa et al. 2025, Int J Agric For Life Sci 9(1):26-33, https://dergipark.org.tr/en/download/article-file/4794368",
+      "strain": "F. velutipes EN141",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "vapor sin presión 100 °C, 5 h",
+      "notes": "Aserrín de álamo 80 + salvado 20. Mismo mapeo de aserrín que la entrada anterior. Variantes con CMC y con residuo de algodón descartadas (no están en INGS)."
+    },
+    {
+      "flushes": 2,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "meng2019-nameko-alamo-76",
+      "study": "Meng 2019",
+      "sKey": "nameko",
+      "recipe": [
+        {
+          "id": "aserrin_alamo",
+          "p": 76
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 15
+        },
+        {
+          "id": "harina_maiz",
+          "p": 5
+        },
+        {
+          "id": "harina_soya",
+          "p": 2
+        },
+        {
+          "id": "cal_hidratada",
+          "p": 1
+        },
+        {
+          "id": "yeso",
+          "p": 1
+        }
+      ],
+      "ebReported": 86.17,
+      "tier": "Tier 1, un estudio",
+      "source": "Meng et al. 2019, RSC Adv 9(10):5347-5353, doi:10.1039/c8ra10627d",
+      "strain": "Pholiota microspora (=nameko) CCMJ2806",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 120 min; humedad 58-60 %",
+      "excludedReason": "Harina de maíz (cornmeal, 5 %) mapeada a harina_maiz, que en INGS es \"Afrecho\" (proxy); \"lime\" interpretada como cal_hidratada.",
+      "notes": "CK: aserrín de álamo 76 %, salvado 15, harina de maíz 5, harina de soya 2 (soybean meal), cal 1, yeso 1."
+    },
+    {
+      "flushes": 2,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "meng2019-nameko-alamo-38-rastrojo-38",
+      "study": "Meng 2019",
+      "sKey": "nameko",
+      "recipe": [
+        {
+          "id": "aserrin_alamo",
+          "p": 38
+        },
+        {
+          "id": "rastrojo_maiz",
+          "p": 38
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 15
+        },
+        {
+          "id": "harina_maiz",
+          "p": 5
+        },
+        {
+          "id": "harina_soya",
+          "p": 2
+        },
+        {
+          "id": "cal_hidratada",
+          "p": 1
+        },
+        {
+          "id": "yeso",
+          "p": 1
+        }
+      ],
+      "ebReported": 90.75,
+      "tier": "Tier 1, un estudio",
+      "source": "Meng et al. 2019, RSC Adv 9(10):5347-5353, doi:10.1039/c8ra10627d",
+      "strain": "Pholiota microspora (=nameko) CCMJ2806",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 120 min; humedad 58-60 %",
+      "excludedReason": "Harina de maíz (cornmeal, 5 %) mapeada a harina_maiz, que en INGS es \"Afrecho\" (proxy); \"lime\" interpretada como cal_hidratada.",
+      "notes": "T2: álamo 38 + tallos de maíz 38 (mapeado a rastrojo_maiz)."
+    },
+    {
+      "flushes": 2,
+      "useInMetrics": false,
+      "verification": "full_text",
+      "id": "meng2019-nameko-rastrojo-76",
+      "study": "Meng 2019",
+      "sKey": "nameko",
+      "recipe": [
+        {
+          "id": "rastrojo_maiz",
+          "p": 76
+        },
+        {
+          "id": "salvado_trigo",
+          "p": 15
+        },
+        {
+          "id": "harina_maiz",
+          "p": 5
+        },
+        {
+          "id": "harina_soya",
+          "p": 2
+        },
+        {
+          "id": "cal_hidratada",
+          "p": 1
+        },
+        {
+          "id": "yeso",
+          "p": 1
+        }
+      ],
+      "ebReported": 65.29,
+      "tier": "Tier 1, un estudio",
+      "source": "Meng et al. 2019, RSC Adv 9(10):5347-5353, doi:10.1039/c8ra10627d",
+      "strain": "Pholiota microspora (=nameko) CCMJ2806",
+      "ebBasis": "fresco / sustrato seco",
+      "process": "autoclave 121 °C, 120 min; humedad 58-60 %",
+      "excludedReason": "Harina de maíz (cornmeal, 5 %) mapeada a harina_maiz, que en INGS es \"Afrecho\" (proxy); \"lime\" interpretada como cal_hidratada.",
+      "notes": "T4: tallos de maíz 76 %."
+    }
+  ]
+}

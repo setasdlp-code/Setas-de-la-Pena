@@ -38,7 +38,7 @@ test('exige fecha y versión; sin banda no captura', () => {
 
 test('la huella cambia si cambia un valor efectivo de insumo con la misma receta', () => {
   const a = F.recipeFingerprint({ recipe: BASE, ings: cat.INGS, sp: cat.SPP.shiitake });
-  const ings = cat.INGS.map((g) => (g.id === 'aserrin_roble' ? { ...g, n: 0.48 } : g));
+  const ings = cat.INGS.map((g) => (g.id === 'aserrin_roble' ? { ...g, n: 0.1 } : g));
   assert.notEqual(a, F.recipeFingerprint({ recipe: BASE, ings, sp: cat.SPP.shiitake }));
   assert.equal(a, F.recipeFingerprint({ recipe: [...BASE].reverse(), ings: cat.INGS, sp: cat.SPP.shiitake }));
 });

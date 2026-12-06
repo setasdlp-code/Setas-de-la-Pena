@@ -13,20 +13,20 @@
       }
     ],
     "analyze": {
-      "eb": 65.4,
-      "ebLow": 44,
-      "ebHigh": 86,
-      "cn": 72.1,
-      "avgN": 0.7,
+      "eb": 58.1,
+      "ebLow": 40,
+      "ebHigh": 77,
+      "cn": 71.4,
+      "avgN": 0.8,
       "cost": 2954.5,
       "suppEffectiveP": 20
     },
     "score": {
       "score": 29,
       "eb": {
-        "low": 50,
-        "high": 80,
-        "central": 65,
+        "low": 43,
+        "high": 73,
+        "central": 58,
         "confidence": "low"
       }
     },
@@ -41,25 +41,25 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 20.1,
+        "deltaEb": 23.7,
         "deltaEbRange": [
-          -12.4,
-          52.6
+          -7.8,
+          55.2
         ]
       },
       {
         "icon": "↑N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>18.4%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Lombricompost</b> a <b>19.1%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "estierc_gallina_deshid",
-          "value": 18.4
+          "id": "lombricompost",
+          "value": 19.1
         },
-        "deltaEb": 19.1,
+        "deltaEb": 17.5,
         "deltaEbRange": [
-          -12.4,
-          50.6
+          -13,
+          48
         ]
       },
       {
@@ -94,10 +94,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": 2.6,
+        "deltaEb": 2.3,
         "deltaEbRange": [
-          -27.4,
-          32.6
+          -27.7,
+          32.3
         ]
       },
       {
@@ -129,32 +129,39 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 53.1,
-      "ebLow": 44,
-      "ebHigh": 63,
-      "cn": 76.6,
-      "avgN": 0.6,
+      "eb": 79.2,
+      "ebLow": 65,
+      "ebHigh": 93,
+      "cn": 55.1,
+      "avgN": 0.9,
       "cost": 3439.1,
       "suppEffectiveP": 20
     },
     "score": {
-      "score": 49,
+      "score": 52,
       "eb": {
-        "low": 38,
-        "high": 68,
-        "central": 53,
+        "low": 63,
+        "high": 95,
+        "central": 79,
         "confidence": "low"
       }
     },
     "treatment": "autoclave",
     "items": [
       {
-        "icon": "↓C:N",
-        "priority": "critical",
-        "action": "Ya está en <b>Salvado de trigo</b> a <b>20%</b> (actual 20%)",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "icon": "→N-",
+        "priority": "warning",
+        "action": "Subir <b>Aserrín de roble</b> a <b>80.5%</b> (actual 80%)",
+        "apply": {
+          "mode": "set",
+          "id": "aserrin_roble",
+          "value": 80.5
+        },
+        "deltaEb": -1,
+        "deltaEbRange": [
+          -32.5,
+          30.5
+        ]
       },
       {
         "icon": "↑pH",
@@ -165,7 +172,7 @@
         "deltaEbRange": null
       },
       {
-        "icon": "→N+",
+        "icon": "→N",
         "priority": "warning",
         "action": "Ya está en <b>Salvado de trigo</b> a <b>20%</b> (actual 20%)",
         "apply": null,
@@ -181,10 +188,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -10.6,
+        "deltaEb": -15.8,
         "deltaEbRange": [
-          -40.6,
-          19.4
+          -46.8,
+          15.2
         ]
       },
       {
@@ -219,9 +226,9 @@
       }
     ],
     "analyze": {
-      "eb": 90,
-      "ebLow": 74,
-      "ebHigh": 106,
+      "eb": 80,
+      "ebLow": 66,
+      "ebHigh": 94,
       "cn": 57.4,
       "avgN": 0.8,
       "cost": 3171.4,
@@ -230,9 +237,9 @@
     "score": {
       "score": 46,
       "eb": {
-        "low": 72,
-        "high": 108,
-        "central": 90,
+        "low": 64,
+        "high": 96,
+        "central": 80,
         "confidence": "low"
       }
     },
@@ -247,10 +254,10 @@
           "id": "salvado_trigo",
           "value": 20
         },
-        "deltaEb": 11.1,
+        "deltaEb": 13.9,
         "deltaEbRange": [
-          -26.9,
-          49.1
+          -21.1,
+          48.9
         ]
       },
       {
@@ -262,10 +269,10 @@
           "id": "salvado_trigo",
           "delta": 8
         },
-        "deltaEb": 5.6,
+        "deltaEb": 7,
         "deltaEbRange": [
-          -31.9,
-          43.1
+          -26,
+          40
         ]
       },
       {
@@ -308,20 +315,20 @@
       }
     ],
     "analyze": {
-      "eb": 66.5,
-      "ebLow": 45,
-      "ebHigh": 88,
-      "cn": 86.7,
-      "avgN": 0.6,
+      "eb": 59.1,
+      "ebLow": 40,
+      "ebHigh": 78,
+      "cn": 83.9,
+      "avgN": 0.7,
       "cost": 1846.6,
       "suppEffectiveP": 15
     },
     "score": {
       "score": 25,
       "eb": {
-        "low": 52,
-        "high": 82,
-        "central": 67,
+        "low": 44,
+        "high": 74,
+        "central": 59,
         "confidence": "low"
       }
     },
@@ -336,10 +343,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 26,
+        "deltaEb": 30.6,
         "deltaEbRange": [
-          -7.5,
-          59.5
+          -2.4,
+          63.6
         ]
       },
       {
@@ -351,10 +358,10 @@
           "id": "sms",
           "value": 20
         },
-        "deltaEb": 2.5,
+        "deltaEb": 7.3,
         "deltaEbRange": [
-          -27.5,
-          32.5
+          -22.7,
+          37.3
         ]
       },
       {
@@ -366,10 +373,10 @@
           "id": "harina_pescado",
           "delta": 8
         },
-        "deltaEb": 13.3,
+        "deltaEb": 15.4,
         "deltaEbRange": [
-          -17.7,
-          44.3
+          -14.6,
+          45.4
         ]
       },
       {
@@ -381,10 +388,10 @@
           "id": "carbonato_calcio",
           "value": 1
         },
-        "deltaEb": 0.3,
+        "deltaEb": 0.2,
         "deltaEbRange": [
-          -29.7,
-          30.3
+          -29.8,
+          30.2
         ]
       },
       {
@@ -404,10 +411,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": 2.5,
+        "deltaEb": 2.2,
         "deltaEbRange": [
-          -27.5,
-          32.5
+          -27.8,
+          32.2
         ]
       },
       {
@@ -434,20 +441,20 @@
       }
     ],
     "analyze": {
-      "eb": 49.3,
-      "ebLow": 30,
-      "ebHigh": 69,
-      "cn": 51.3,
-      "avgN": 0.9,
+      "eb": 51.9,
+      "ebLow": 31,
+      "ebHigh": 73,
+      "cn": 52.6,
+      "avgN": 1,
       "cost": 3295.5,
       "suppEffectiveP": 30
     },
     "score": {
       "score": 36,
       "eb": {
-        "low": 34,
-        "high": 64,
-        "central": 49,
+        "low": 37,
+        "high": 67,
+        "central": 52,
         "confidence": "low"
       }
     },
@@ -456,31 +463,31 @@
       {
         "icon": "↓C:N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>18%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>15.7%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "harina_alfalfa",
-          "value": 18
+          "id": "estierc_gallina_deshid",
+          "value": 15.7
         },
-        "deltaEb": 28.6,
+        "deltaEb": 22.1,
         "deltaEbRange": [
-          -1.9,
-          59.1
+          -7.9,
+          52.1
         ]
       },
       {
         "icon": "→N+",
         "priority": "warning",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>16.4%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>11.6%</b> (nuevo)",
         "apply": {
           "mode": "set",
           "id": "harina_alfalfa",
-          "value": 16.4
+          "value": 11.6
         },
-        "deltaEb": 27.5,
+        "deltaEb": 11.7,
         "deltaEbRange": [
-          -3,
-          58
+          -18.3,
+          41.7
         ]
       },
       {
@@ -507,10 +514,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -1.3,
+        "deltaEb": -1,
         "deltaEbRange": [
-          -31.3,
-          28.7
+          -31,
+          29
         ]
       },
       {

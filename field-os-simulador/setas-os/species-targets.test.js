@@ -42,7 +42,7 @@ test('resolveTargets: eryngii bag_supplemented usa literatura (Li 2024), no los 
   assert.equal(r.supplementationMaxPct.value, 55);
   assert.equal(r.ph.source, 'legacy_unverified');
   assert.deepEqual([r.ph.min, r.ph.max], [5.5, 7.0]);
-  assert.equal(r.eb.source, 'legacy_unverified');
+  assert.equal(r.eb.source, 'literature'); assert.deepEqual([r.eb.baseline, r.eb.optimal], [74, 87]);
 });
 test('resolveTargets: clase sin registro cae a defaultClass y marca fallback', () => {
   const r = T.resolveTargets({ speciesId: 'p_eryngii', substrateClass: 'straw_unsupplemented', legacySpp: LEGACY });
@@ -59,8 +59,10 @@ test('resolveTargets: ostreatus paja sin suplementar admite C:N de paja (50–10
 test('resolveTargets: especie sin registros → todo legacy_unverified y fallback', () => {
   const r = T.resolveTargets({ speciesId: 'shiitake', substrateClass: 'hardwood_block', legacySpp: LEGACY });
   assert.equal(r.fallback, true);
-  for (const k of ['cn', 'nPct', 'ph', 'moisture', 'supplementationMaxPct', 'eb']) assert.equal(r[k].source, 'legacy_unverified', k);
+  for (const k of ['cn', 'nPct', 'ph', 'moisture', 'supplementationMaxPct']) assert.equal(r[k].source, 'legacy_unverified', k);
   assert.deepEqual([r.cn.min, r.cn.max, r.cn.ideal], [35, 70, 50]);
+  // EB de shiitake desde la KB (aprobado 2026-12-05): 45–85 % (investigacion_eb_shiitake_2026-12-05).
+  assert.equal(r.eb.source, 'kb'); assert.deepEqual([r.eb.baseline, r.eb.optimal], [45, 85]);
 });
 test('resolveTargets: enoki C:N con literatura (Han 2024) y reishi pH/humedad desde KB', () => {
   const e = T.resolveTargets({ speciesId: 'enoki', substrateClass: 'bag_supplemented', legacySpp: LEGACY });

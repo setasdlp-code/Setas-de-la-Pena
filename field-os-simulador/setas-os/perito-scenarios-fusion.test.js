@@ -48,7 +48,7 @@ function legacyStructuralReference({ targetKey, ingredients, spp, profileKey = '
   const profileMax = profileKey === 'rescate' ? 8 : null;
   const suppLimit = profileMax != null ? Math.min(sp.supplementation_max || 20, profileMax) : (sp.supplementation_max || 20);
   const aerOpts = [null, ...aers.slice(0, 2)];
-  const calOpts = calAvail ? [0, 3] : [0];
+  const calOpts = calAvail ? [0, 1] : [0]; // CaCO₃ 1 % (KB supplementation.md; antes 3 %, sin fuente)
   const yesoOpts = yesoAvail ? [0, 2] : [0];
   const T = sp.cn_optimal.ideal;
   const out = [];
@@ -83,7 +83,7 @@ function legacyStructuralReference({ targetKey, ingredients, spp, profileKey = '
       supps.forEach(supp => {
         aerOpts.forEach(aer => {
           const aerP = aer ? 10 : 0;
-          const calP = calAvail ? 3 : 0;
+          const calP = calAvail ? 1 : 0;
           const yesoP = yesoAvail ? 2 : 0;
           const remaining = 100 - calP - yesoP - aerP;
           if (remaining < 40) return;
@@ -121,7 +121,7 @@ function legacyStructuralReference({ targetKey, ingredients, spp, profileKey = '
         const s1 = supps[i], s2 = supps[j];
         aerOpts.forEach(aer => {
           const aerP = aer ? 10 : 0;
-          const calP = calAvail ? 3 : 0;
+          const calP = calAvail ? 1 : 0;
           const yesoP = yesoAvail ? 2 : 0;
           const remaining = 100 - calP - yesoP - aerP;
           if (remaining < 35) return;
