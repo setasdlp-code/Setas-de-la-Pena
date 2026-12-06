@@ -48,6 +48,9 @@ const PROTECTED_APP_SCRIPTS = [
   "../substrate-analysis.js",
   "../perito-composition-scenarios.js",
   "../substrate-diagnosis.js",
+  // Sin dependencias de carga (2026-12-05): correcciones del Perito y EB por oleadas.
+  "../perito-advisor.js",
+  "../flush-model.js",
   // Datos y generadores de texto extraídos del JSX; sin dependencias de carga.
   "../species-editorial.js",
   "../iot-firmware.js",

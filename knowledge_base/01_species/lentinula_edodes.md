@@ -162,7 +162,7 @@ Tier: A experimental, B extensión/revisión, C industria. Confianza: A alta, M 
 | Fructificación T (cepa media) | 12–18 °C; 8–14 °C si cepa fría | 15 °C | B/A | M (B si cepa desconocida) | Ohio State F-0041 (P); Cornell Small Farms (P); estudio de 13 cepas core.ac.uk/works/25006519 (P). Condicionar a la clase térmica de la cepa |
 | Fructificación HR | 80–92 % | 85 % (88–90 % al inicio del pinning) | B/A | M | Ohio State F-0041; 13 cepas 80–95 % (P) |
 | Fructificación CO₂ | 800–2.000 ppm; techo operativo 1.500 | ≤1.200 ppm | — | **B** (decisión de ingeniería) | Sin umbral específico de L. edodes. Lee et al. 2012, Mycobiology 40(3):164–167 (V) es fase de colonización en bolsa, no aplica a la sala |
-| BE | 30–60 % hasta tener datos propios | — | B | B | Cenicafé 57,6 % (K); 13 cepas 7–35 % (P). El [50,58] de `coffee_shiitake` y el [40,70] de la app no están medidos aquí |
+| BE | 45–85 % (base seca, bolsa de aserrín suplementado; 2026-12-05) | — | B | B | Típico 45–65 %, buena ejecución 75–95 %: El Sebaaly 2024 59,7–74,1 % (2 oleadas), Zhou 2025 92,4 % (5 oleadas), Moonmoon 2010 76,6 %. Altitud andina con pasteurización 40–51 % (Holgado-Rojas 2019). Sin ensayos colombianos verificados. Ver `docs/research/investigacion_eb_shiitake_2026-12-05.md` |
 | Ciclo | 90–150 d | — | B | M | Compatible con Chang & Miles + Cenicafé (K) |
 
 Sin cambio en la app por baja confianza: CO₂ (1.500), BE. Citas heredadas no auditadas: Rocha 2025, Shi 2026, Holgado-Rojas 2019, Gaitán-Hernández 2014, Lu 2024.

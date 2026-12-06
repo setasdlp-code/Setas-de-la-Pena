@@ -116,7 +116,7 @@ El aire debe fluir desde zonas limpias hacia zonas sucias, NO al revés. Esto ev
 
 | Aspecto | Pasteurización | Esterilización |
 |---------|---|---|
-| Temperatura | 75–82°C | **121°C** (presión 15 psi) |
+| Temperatura | 75–82°C | **121°C medidos en vapor/núcleo** (en Tenjo, 15 psig da ≈116,5 °C; ver nota de altitud) |
 | Tiempo | 60–90 minutos | 2–4 horas |
 | Elimina | Organismos competidores (Trichoderma, bacterias) | Todo (incluso esporas) |
 | Microbiota beneficiosa | Preserva algo | Terreno completamente limpio |
@@ -203,16 +203,17 @@ Ejemplo: 10 kg de paja seca → 15.1 L de agua
 
 | Parámetro | Valor |
 |-----------|-------|
-| Temperatura | 121°C |
-| Presión | 15 psi (presión manométrica — el gauge ya lo mide) |
+| Temperatura | 121°C (objetivo; confirmar con termómetro/registrador, no con el manómetro) |
+| Presión | Depende de la presión atmosférica local: 15 psig solo da 121 °C a nivel del mar. En Tenjo ≈19 psig teóricos, **no validados** (ver nota) |
 | Tiempo mínimo | 2 h (bolsas <2.5 kg) |
 | Tiempo estándar | 2.5–3 h (bolsas 2.5–5 kg) |
 | Tiempo para bloques grandes | 3–4 h (bloques >5 kg) |
 
-**Nota Altitud (Tenjo 2,600 m):**
+**Nota Altitud (Tenjo ~2.580 m):**
 - El agua hierve a ~91°C en lugar de 100°C
-- La olla de presión a 15 psi sobre presión local SIGUE alcanzando 121°C
-- NO ajustar la presión por altitud — el manómetro ya lo considera
+- El manómetro mide presión **relativa** a la atmósfera local, y la temperatura del vapor depende de la presión **absoluta**. Con ~74 kPa de presión ambiente, 15 psig equivalen a ≈177 kPa absolutos → vapor a **≈116,5 °C**, no 121 °C (tabla NIST; cálculo en `09_research/esterilizacion_contaminacion_2026-11-04/informe.md`).
+- Alcanzar 121 °C exigiría ≈19 psig teóricos. Ese valor **no es instrucción de operación**: depende del equipo, su válvula y la presión real del día, y el ciclo sigue sin validar (PQ-1 No-Go). Ver `02_substrates/sterilization.md` y `06_operations/operational_commissioning.md`.
+- Corregido el 2026-12-05: antes decía que 15 psi alcanzaban 121 °C en Tenjo y que no se ajustara por altitud; era falso.
 
 #### Equipos para Esterilización
 
@@ -239,7 +240,7 @@ Ejemplo: 10 kg de paja seca → 15.1 L de agua
 3. ESTERILIZACIÓN
    └─ Cerrar olla; calentar a fuego fuerte
    └─ Cuando la válvula comience a silbar, empezar a contar tiempo
-   └─ Reducir calor para mantener presión estable a 15 psi
+   └─ Reducir calor para mantener presión estable (en Tenjo 15 psi ≈116,5 °C: ver nota de altitud; registrar temperatura)
    └─ Mantener 2.5–3 horas desde que alcanza presión
    
 4. ENFRIAMIENTO
@@ -766,7 +767,7 @@ automation:
 #### Autoclave All American (Presión 44 L)
 - Ubicación: Garaje (sobre estufa industrial)
 - Ventilación: Portón entreabierto (evacuación de CO propano)
-- Ciclo estándar: 15 PSI, 121°C, 20–30 minutos
+- Ciclo: sin validar en Tenjo. 15 psig ≈116,5 °C aquí, no 121 °C (ver nota de altitud arriba y `02_substrates/sterilization.md`)
 - Carga: Según capacidad real (verificar placa del equipo)
 
 **Alternativa económica:** Olla de presión de cocina

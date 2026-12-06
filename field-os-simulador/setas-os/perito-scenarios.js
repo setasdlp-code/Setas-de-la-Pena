@@ -16,6 +16,11 @@
   // cualquier base_carbono presente, sin importar su %, hacía que esas 8
   // variantes de la misma receta contaran como 4-8 "grupos diversos".
   const DOMINANT_BASE_MIN_PCT = 15;
+  // Carbonato de calcio en las semillas: 1 % del peso seco, el máximo de la
+  // dosis documentada (knowledge_base/02_substrates/supplementation.md, Tabla
+  // de suplementos: CaCO₃ 0,5–1 %). Antes era 3 %, sin fuente (auditoría
+  // docs/research/auditoria_kb_app_suplementos_2026-12-05.md; aprobado 2026-12-05).
+  const SEED_CARBONATE_PCT = 1;
   const dominantBaseKey = (recipe, roleById, threshold = DOMINANT_BASE_MIN_PCT) => (recipe || [])
     .filter((r) => roleById.get(r.id) === 'base_carbono' && Number(r.p) >= threshold)
     .map((r) => r.id).sort().join('+') || 'sin_base';
@@ -350,7 +355,7 @@
     const profile = resolveProfile({ profileKey, species: sp, maxSupp });
     const suppLimit = profile.maxSupp;
     const aerOpts = [null, ...aers.slice(0, 2)];
-    const calOpts = calAvail ? [0, 3] : [0];
+    const calOpts = calAvail ? [0, SEED_CARBONATE_PCT] : [0];
     const yesoOpts = yesoAvail ? [0, 2] : [0];
     const tried = new Set();
     const seeds = [];
@@ -456,7 +461,7 @@
           if (b1.id === supp.id || b2.id === supp.id) return;
           aerOpts.forEach(aer => {
             const aerP = aer ? 10 : 0;
-            const calP = calAvail ? 3 : 0;
+            const calP = calAvail ? SEED_CARBONATE_PCT : 0;
             const yesoP = yesoAvail ? 2 : 0;
             const fixedPct = calP + yesoP + aerP;
             const remaining = 100 - fixedPct;
@@ -538,7 +543,7 @@
 
           aerOpts.forEach(aer => {
             const aerP = aer ? 10 : 0;
-            const calP = calAvail ? 3 : 0;
+            const calP = calAvail ? SEED_CARBONATE_PCT : 0;
             const yesoP = yesoAvail ? 2 : 0;
             const fixedPct = calP + yesoP + aerP;
             const remaining = 100 - fixedPct;
@@ -712,7 +717,7 @@
     };
 
     const aerOpts = [null, ...aers.slice(0, 2)];
-    const calOpts = calAvail ? [0, 3] : [0];
+    const calOpts = calAvail ? [0, SEED_CARBONATE_PCT] : [0];
     const yesoOpts = yesoAvail ? [0, 2] : [0];
     const tried = new Set();
     const seeds = [];
@@ -1349,15 +1354,32 @@
     };
   };
 
+  // Desempate (2026-12-05, aprobado): a igual score y utilidad gana la de menor
+  // costo y, después, la de mayor EB estimada; el nombre de la receta queda solo
+  // como último criterio determinista. Antes el empate exacto en el tope (18 de
+  // 22 búsquedas medidas) se resolvía por orden alfabético.
+  const tieBreak = (a, b) => {
+    // Redondeo a cubetas (peso entero, 0,1 pt de EB) y comparación exacta: así la
+    // relación es transitiva y el orden no depende del algoritmo de sort.
+    const ca = Math.round(Number(a.evaluation?.analysis?.cost)), cb = Math.round(Number(b.evaluation?.analysis?.cost));
+    if (Number.isFinite(ca) && Number.isFinite(cb) && ca !== cb) return ca - cb;
+    const ea = Math.round(Number(a.evaluation?.analysis?.eb) * 10), eb = Math.round(Number(b.evaluation?.analysis?.eb) * 10);
+    if (Number.isFinite(ea) && Number.isFinite(eb) && ea !== eb) return eb - ea;
+    return canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+  };
+
   const candidateSort = (a, b) =>
     Number(b.evaluation?.score || 0) - Number(a.evaluation?.score || 0) ||
     b.utility - a.utility ||
-    canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+    tieBreak(a, b);
 
   const utilitySort = (a, b) =>
     b.utility - a.utility ||
     Number(b.evaluation?.score || 0) - Number(a.evaluation?.score || 0) ||
-    canonicalRecipeKey(a.recipe).localeCompare(canonicalRecipeKey(b.recipe));
+    tieBreak(a, b);
+
+  // Un Escenario que el propio scoring marca 'critical' no se recomienda.
+  const isRecommendable = c => c?.evaluation?.status !== 'critical';
 
   const applyForceLowRisk = (candidates, forceLowRisk) => {
     if (!forceLowRisk) return candidates;
@@ -1774,7 +1796,16 @@
       if (count < RANKED_PER_GROUP_CAP) { rankedGroupCounts.set(k, count + 1); rankedDiverse.push(c); }
       else rankedLeftovers.push(c);
     });
-    const ranked = rankedDiverse.concat(rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
+    // Tope estricto de RANKED_PER_GROUP_CAP por combinación de bases: rellenar con
+    // los sobrantes dejaba pasar un cuarto resultado del mismo grupo cuando había
+    // menos de RANKED_LIMIT grupos distintos. Solo si no hay ninguno diverso se
+    // recurre a los sobrantes.
+    // Excepción: si ninguno de los diversos es recomendable (todos 'critical'),
+    // se agregan sobrantes para no dejar al operario sin una opción no crítica.
+    const diverseUsable = rankedDiverse.some(c => c?.evaluation?.status !== 'critical');
+    const ranked = (rankedDiverse.length
+      ? (diverseUsable ? rankedDiverse : rankedDiverse.concat(rankedLeftovers))
+      : rankedLeftovers).slice(0, RANKED_LIMIT).sort(candidateSort);
     const viable = allowed.filter(c => dimensionVector(c.evaluation).safety >= 60);
     const pareto = paretoFront(viable).sort(utilitySort);
 
@@ -1832,9 +1863,10 @@
     attachDiff(baseline);
 
     const coformPool = structuralCandidates.filter(c => c.evaluation?.allowed);
-    const poolToRecommend = (isPartial && coformPool.length >= 3)
+    // Recomendados: nunca un Escenario 'critical' (antes 10 de 45 lo eran).
+    const poolToRecommend = ((isPartial && coformPool.length >= 3)
       ? coformPool.sort(candidateSort)
-      : pareto;
+      : pareto).filter(isRecommendable);
 
     const RECOMMENDED_LIMIT = 5;
     const recommended = selectRecommended(poolToRecommend, {
@@ -1866,7 +1898,7 @@
       pareto,
       recommended,
       ...(includePool ? { pool: baseline.evaluation?.allowed ? [baseline, ...allowed] : allowed.slice() } : {}),
-      best: pareto[0] || ranked[0] || baseline,
+      best: pareto.find(isRecommendable) || ranked.find(isRecommendable) || pareto[0] || ranked[0] || baseline,
       lockedIds: [...locked],
       profile: {
         profileKey: profile.profileKey,
@@ -1890,6 +1922,7 @@
 
   const api = {
     SCENARIO_PROFILES,
+    SEED_CARBONATE_PCT,
     normalizeRecipe,
     canonicalRecipeKey,
     recipeDistance,
