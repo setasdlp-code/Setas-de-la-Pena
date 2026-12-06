@@ -64,7 +64,7 @@
       else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH estimado ${fmt1(an.avgPh)} sobre ${ph.max}`);
     }
     if (an.baseP < 50) push('base_low', 'warning', (50 - an.baseP) / 50, `Base de carbono ${fmtPct(an.baseP)}, mínimo 50 %`);
-    if (an.addP < MIN_MINERAL_PCT) push('no_minerals', 'warning', (MIN_MINERAL_PCT - an.addP) / MIN_MINERAL_PCT, `Minerales ${fmtPct(an.addP)}: mínimo funcional 0,6 % (carbonato 0,5–1 % o yeso 1–2 %)`);
+    if (an.addP < MIN_MINERAL_PCT) push('no_minerals', 'warning', (MIN_MINERAL_PCT - an.addP) / MIN_MINERAL_PCT, `Minerales ${fmtPct(an.addP)}: dosis de referencia 0,6 % (carbonato 0,5–1 % o yeso 1–2 %)`);
     if (an.cafeP > 30) push('cafe_over', 'error', (an.cafeP - 30) / 30, `Borra de café ${fmtPct(an.cafeP)}, máximo 30 %`);
     if (an.eucPct > 20 && an.sp?.name !== 'Shiitake') push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
     if (an.pescPct > 3) push('pesc_over', 'error', (an.pescPct - 3) / 3, `Harina de pescado ${fmtPct(an.pescPct)}, máximo 3 %`);

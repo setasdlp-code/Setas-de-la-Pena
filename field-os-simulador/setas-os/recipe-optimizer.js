@@ -719,15 +719,15 @@
       const yeso = bestStock(g => g.id === 'yeso') || effectiveINGS.find(g => g.id === 'yeso' && g.cs && g.cs.includes(sKey));
       items.push({
         priority: 'warning', icon: 'Ca',
-        label: 'Calcio mineral bajo el mínimo funcional',
+        label: 'Calcio mineral bajo la dosis de referencia',
         action: yeso ? `Agregar <b>${yeso.name}</b> hasta 1–1,5%` : 'Agregar yeso agrícola hasta 1–1,5%',
         effect: `CaCO₃/CaSO₄ actual ${calciumPct.toFixed(1)}% < 0,6%. En sustrato no estéril, confirmar la estabilidad con medición de pH y trazabilidad del lote.`,
         delta: 'Objetivo de formulación: ≥0,6% de CaCO₃ o CaSO₄',
         apply: null,
         evidence: {
           type: 'literature',
-          confidence: 'medium',
-          note: 'Base de conocimiento: supplementation.md, Cenicafé / Royse & Sánchez. Es un mínimo funcional de formulación, no una garantía de rendimiento.',
+          confidence: 'low',
+          note: 'Base de conocimiento: supplementation.md, Cenicafé (paper_006). 0,6 % es la dosis mínima reportada, no un mínimo demostrado (DOC-0163); no garantiza rendimiento.',
         },
       });
     }
