@@ -2806,3 +2806,16 @@ documents:
     supersedes: null
     confidence: low
     status: draft
+
+  - id: verificacion-parametros-shiitake-cn-eb-2026-12-06
+    title: "Verificación de parámetros de shiitake: C:N, nitrógeno del roble, BE, reparto de oleadas, calcio e inmersión (2026-12-06)"
+    path: 09_research/verificacion_parametros_shiitake_cn_eb_2026-12-06.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, substrate, carbon-nitrogen, biological-efficiency, flushes, calcium, soaking, pleurotus]
+    keywords: ["DOC-0163", "C:N", "El Sebaaly 2024", "Xu 2020", "BE", "oleadas", "SH18", "SH19"]
+    related_documents: [lentinula-edodes, pleurotus-ostreatus, supplementation, production-schedule, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active

@@ -41,8 +41,8 @@ const diagnose=(a,sKey)=>{
     }
   }
   if(baseP<50) s.push({t:'warning',i:'↓',tx:`Base carbono baja (${baseP.toFixed(0)}%). Mínimo 50%.`});
-  // KB supplementation.md: mínimo funcional ≥0,6 % de CaCO₃ o CaSO₄; dosis 0,5–1 % carbonato, 1–2 % yeso.
-  if(addP<0.6) s.push({t:'warning',i:'!',tx:`Sin minerales (${addP.toFixed(1)}%). Agregar 0,5–1% carbonato de calcio o 1–2% yeso (mínimo funcional 0,6%).`});
+  // KB supplementation.md: 0,6 % de CaCO₃ o CaSO₄ es la dosis mínima reportada por Cenicafé, no un mínimo demostrado (DOC-0163); dosis 0,5–1 % carbonato, 1–2 % yeso.
+  if(addP<0.6) s.push({t:'warning',i:'!',tx:`Sin minerales (${addP.toFixed(1)}%). Agregar 0,5–1% carbonato de calcio o 1–2% yeso (dosis de referencia 0,6%).`});
   if(cafeP>30) s.push({t:'error',i:'!',tx:`Borra café ${cafeP.toFixed(0)}% — compactación. Máx 30%.`});
   // Sin aviso para shiitake: El Sebaaly 2024 dio EB 65 % con 80 % eucalipto (2026-12-06).
   // Para otras especies se conserva el tope de 20 % como precaución sin cita.

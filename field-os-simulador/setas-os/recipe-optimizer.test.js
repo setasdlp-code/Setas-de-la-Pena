@@ -188,7 +188,7 @@ test('generateOptimizer genera veredictos y predicciones sin mutar estado', () =
   });
 });
 
-test('generateOptimizer advierte el mínimo funcional de calcio solo en tratamientos no estériles', () => {
+test('generateOptimizer advierte la dosis de referencia de calcio solo en tratamientos no estériles', () => {
   const an = {
     sp: SPP.p_ostreatus_gris, cn: 35, avgN: 1.2, avgPh: 6.8, eb: 100, cost: 450, tot: 100,
     suppP: 5, addP: 2, avgDig: 7, avgCra: 3, airP: 15, densaP: 0, trichoderma: false, incompat: [],
@@ -198,9 +198,9 @@ test('generateOptimizer advierte el mínimo funcional de calcio solo en tratamie
   const stockIds = new Set(INGS.map(g => g.id));
 
   const warning = generateOptimizer(an, 'p_ostreatus_gris', stockIds, noCalcium, INGS, [], null, true, {}, SPP)
-    .items.find(i => i.label === 'Calcio mineral bajo el mínimo funcional');
+    .items.find(i => i.label === 'Calcio mineral bajo la dosis de referencia');
   const sufficient = generateOptimizer(an, 'p_ostreatus_gris', stockIds, withCalcium, INGS, [], null, true, {}, SPP)
-    .items.find(i => i.label === 'Calcio mineral bajo el mínimo funcional');
+    .items.find(i => i.label === 'Calcio mineral bajo la dosis de referencia');
 
   assert.equal(warning?.priority, 'warning');
   assert.equal(warning?.evidence?.type, 'literature');

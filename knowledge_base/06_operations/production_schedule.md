@@ -3,7 +3,7 @@ title: Cronograma de Producción
 document_id: DOC-0032
 category: operations
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 confidence: medium
 primary_sources:
   - Internal planning
@@ -91,9 +91,11 @@ Production timing is reviewed after each completed batch cycle and documented in
 
 Adjustments to production cadence are made based on these measurements and documented in the relevant production log.
 
-## Propuesta de umbrales de BE por especie (2026-10, no implementada)
+## Umbrales de BE por especie (2026-10; implementados en `field-os-simulador/setas-os/kpi-thresholds.js`)
 
-Base seca, ciclo total. Etiquetar como «referencia de literatura, no medido en la finca». Los umbrales de 1.ª cosecha son juicio del investigador (aprox. 55–65 % del total en Pleurotus, 40–50 % en shiitake/Hericium). El escalar actual de la app (40/55/70) pinta como «alerta» una Ganoderma sana (~12 %) y como «óptimo» algo que Ganoderma nunca alcanza.
+Base seca, ciclo total. Etiquetar como «referencia de literatura, no medido en la finca». Los umbrales de 1.ª cosecha son juicio del investigador (aprox. 55–65 % del total en Pleurotus, 40–50 % en shiitake/Hericium); en shiitake la oleada 1 osciló entre 46 % y 80 % del total de 2 según el sustrato (El Sebaaly 2024; DOC-0163), así que la 1.ª cosecha solo orienta. La app aún compara la BE acumulada con estos cortes de ciclo completo sin considerar cuántas oleadas lleva el lote.
+
+Estos cortes son una escala distinta de la línea base–techo del Formulador (`01_species/*.md`, `species-targets.js`). En shiitake (revisado el 2026-12-06): alerta 40 queda bajo el piso típico de 45 %, meta 55 es el centro del rango típico 45–65 % y alto 75 es el inicio de «buena ejecución» (≥ 4 oleadas); el techo 85 de la ficha de especie no es meta del piloto. En *P. ostreatus* la ficha de especie lista 80–130 % para paja sin cita, y los estudios de paja revisados dan 15–73 % (DOC-0163): estos cortes 40/60/80 están más cerca de la evidencia. El escalar actual de la app (40/55/70) pinta como «alerta» una Ganoderma sana (~12 %) y como «óptimo» algo que Ganoderma nunca alcanza.
 
 | Especie | Alerta (<) | Meta | Alto (≥) | 1.ª cosecha alerta / meta | Confianza |
 |---|---|---|---|---|---|

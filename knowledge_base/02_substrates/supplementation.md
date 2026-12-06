@@ -3,7 +3,7 @@ title: Suplementación de Sustratos
 document_id: DOC-0014
 category: substrates
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -73,7 +73,7 @@ La relación C:N es un metadato de control indispensable, pero **no es una varia
 ## Compuestos Minerales — El Buffer de Yeso y Carbonato
 - **Yeso ($CaSO_4 \cdot 2H_2O$):** 1–2% del peso seco. Aporta Ca²⁺ y sulfato, acondiciona la estructura física y evita compactación. Es una sal casi neutra: no eleva el pH de forma apreciable. (Corregido el 2026-11-28: decía que mantenía el pH en 6,0–6,8.)
 - **Carbonato de Calcio ($CaCO_3$):** 0,5–1% del peso seco. Buffer alcalino contra acumulación ácida por metabolitos; es el aditivo que eleva el pH.
-- **Mínimo funcional de Calcio:** Añadir $\ge 0,6\%$ de $CaCO_3$ o $CaSO_4$ estabiliza la producción aportando iones $Ca^{2+}$ que estimulan el crecimiento hifal (Cenicafé, paper_006).
+- **Dosis de referencia de calcio:** Cenicafé (paper_006) reporta 0,6 % de $CaCO_3$ o $CaSO_4$ como el porcentaje mínimo usado (`metadata/substrates.yaml`, `minimum_percent_reported`). Es una dosis reportada, no un mínimo demostrado; el efecto de dosis menores no está medido. (Corregido el 2026-12-06: decía «mínimo funcional»; DOC-0163.)
 
 ## Especificación para Tenjo — Fase 1 (Alineación con DEC-013)
 
