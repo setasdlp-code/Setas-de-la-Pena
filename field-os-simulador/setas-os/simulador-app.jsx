@@ -471,8 +471,9 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const [removeId,setRemoveId]=useState('');
   const [subs,setSubs]=useState(null);
   const [buys,setBuys]=useState(null);
+  const [robust,setRobust]=useState(null);
   const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
-  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
   if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
@@ -482,6 +483,13 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const runPlan=()=>{setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
     // Con solo Bodega, además: qué compra cambiaría la receta de forma significativa.
     setBuys(onlyStock&&SetasPeritoAdvisorApi.suggestPurchases?SetasPeritoAdvisorApi.suggestPurchases({recipe,sKey,ings,spp,stockIds,batchDryKg}):null);};
+  // Robustez: Monte Carlo determinista (seed fija por receta) sobre analyze(); ~200 muestras, <300 ms.
+  const runRobust=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+    const r=SetasPeritoAdvisorApi.assessRobustness({recipe,sKey,ings,spp,seed:1});
+    r.ms=Math.round((typeof performance!=='undefined'?performance.now():Date.now())-t0);setRobust(r);};
+  const robustColor={'robusta':'var(--moss-700)','sensible':'var(--ochre-600)','frágil':'var(--coral-700)'};
+  const robustText={'robusta':'Robusta: los problemas y la EB casi no cambian dentro de la incertidumbre de los datos.','sensible':'Sensible: dentro de la incertidumbre de los datos aparecen problemas o la EB se mueve de forma apreciable.','frágil':'Frágil: solo funciona en el punto exacto; con variaciones normales de pesaje o composición aparecen problemas críticos o la EB cae o se dispara.'};
+  const provLabel={medida:'medida',catalogo:'de catálogo',estimada:'estimada'};
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
   return(
@@ -490,6 +498,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
       <label className="adv-opt"><input type="checkbox" checked={onlyStock} onChange={e=>setOnlyStock(e.target.checked)} data-testid="advisor-only-stock"/> Solo insumos con existencias en Bodega</label>
       <div style={{display:'flex',gap:6,flexWrap:'wrap',margin:'6px 0',alignItems:'center'}}>
         <button type="button" className="tog" onClick={runPlan} data-testid="advisor-plan">Proponer correcciones</button>
+        {SetasPeritoAdvisorApi.assessRobustness&&<button type="button" className="tog" onClick={runRobust} data-testid="advisor-robust">Evaluar robustez</button>}
         <label className="adv-opt">Si falta:{' '}
           <select value={removeId} onChange={e=>runSubs(e.target.value)} data-testid="advisor-remove">
             <option value="">elegir insumo</option>
@@ -506,6 +515,13 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
         </>)}
         <p className="adv-note">{plan.note}</p>
+      </div>)}
+      {robust&&robust.status==='ok'&&(<div className="dbox" data-testid="advisor-robust-result">
+        <div className="dtxt"><strong style={{color:robustColor[robust.verdict]}} data-testid="advisor-robust-verdict">Receta {robust.verdict}</strong>. {robustText[robust.verdict]}</div>
+        <p className="adv-sum">EB estimada con datos perturbados: <strong>{robust.eb.p10}–{robust.eb.p90} %</strong> (P10–P90; mediana {robust.eb.p50} %, punto exacto {robust.eb.base} %). {robust.samples} simulaciones, {robust.ms} ms.</p>
+        {robust.problems.length>0?<ul className="adv-list" data-testid="advisor-robust-problems">{robust.problems.map(i=><li key={i.code}>{i.severity==='error'?'Crítico':'Aviso'} en {i.pct} % de las simulaciones: {i.label}{robust.baselineIssues.includes(i.code)?' (ya presente en el punto exacto)':''}</li>)}</ul>:<div className="dtxt">Ningún problema aparece en las simulaciones.</div>}
+        {robust.mostInfluential&&<p className="adv-sum" data-testid="advisor-robust-top">Insumo que más pesa: <strong>{robust.mostInfluential.name}</strong> (composición {provLabel[robust.mostInfluential.provenance]}); por sí solo mueve la EB {robust.mostInfluential.ebSpread} pts (P10–P90).</p>}
+        <p className="adv-note">Supuestos: pesaje ±{Math.round(robust.assumptions.weighRel*100)} % relativo (mín. ±{robust.assumptions.weighMinPp} pp); C y N ±{Math.round(robust.assumptions.tol.medida*100)} % si es medido, ±{Math.round(robust.assumptions.tol.catalogo*100)} % de catálogo sin trazar, ±{Math.round(robust.assumptions.tol.estimada*100)} % si es estimado. Humedad objetivo no simulada (el modelo no la usa en EB). {robust.note}</p>
       </div>)}
       {buys&&(<div className="dbox" data-testid="advisor-buys-result">
         <div className="dtxt"><strong>Compras clave</strong>{buys.status!=='ok'?': ningún insumo fuera de Bodega cambia la receta de forma significativa.':` (frente a lo mejor con Bodega, EB centro ${buys.stockOnly.eb??'—'} %):`}</div>
