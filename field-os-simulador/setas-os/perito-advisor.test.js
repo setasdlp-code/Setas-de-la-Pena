@@ -129,3 +129,88 @@ test('suggestPurchases: compra combinada resuelve lo que queda pendiente', () =>
     assert.ok(o.pair.recipe.some((x) => x.id === o.id) && o.pair.recipe.some((x) => x.id === o.pair.second.id));
   }
 });
+
+// ── assessRobustness ──
+const { SPP } = require('./substrate-catalog.js');
+const GRIS = 'p_ostreatus_gris';
+const BALANCED = [
+  { id: 'paja_trigo', p: 25 }, { id: 'rastrojo_maiz', p: 30 }, { id: 'salvado_trigo', p: 14 },
+  { id: 'cascarilla_arroz', p: 10 }, { id: 'borra_cafe', p: 5 }, { id: 'yeso', p: 2 }, { id: 'tusa_maiz', p: 14 },
+];
+// Receta con C:N exactamente en el máximo de la especie: paja + salvado, bisección sobre el salvado.
+const edgeRecipe = () => {
+  const cnMax = SPP[GRIS].cn_optimal.max;
+  const at = (s) => [{ id: 'paja_trigo', p: 98 - s }, { id: 'salvado_trigo', p: s }, { id: 'yeso', p: 2 }];
+  let lo = 2, hi = 19.9;
+  for (let i = 0; i < 40; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (analyze(at(mid), GRIS).cn > cnMax) lo = mid; else hi = mid;
+  }
+  return at((lo + hi) / 2);
+};
+
+test('assessRobustness: misma seed, mismo resultado; otra seed, distinto', () => {
+  const a = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 7 });
+  const b = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 7 });
+  const c = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 8 });
+  assert.deepEqual(a, b);
+  assert.notDeepEqual(a.eb, c.eb);
+});
+
+test('assessRobustness: receta equilibrada sale robusta o sensible, con P10 <= P50 <= P90', () => {
+  const r = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 1 });
+  assert.equal(r.status, 'ok');
+  assert.ok(['robusta', 'sensible'].includes(r.verdict), r.verdict);
+  assert.ok(r.pError < 0.05, String(r.pError));
+  assert.ok(r.eb.p10 <= r.eb.p50 && r.eb.p50 <= r.eb.p90);
+  assert.ok(r.samples >= 100);
+  assert.match(r.note, /sin validar en campo/);
+});
+
+test('assessRobustness: receta con C:N justo en el limite muestra ese problema con frecuencia alta', () => {
+  const edge = edgeRecipe();
+  assert.ok(Math.abs(analyze(edge, GRIS).cn - SPP[GRIS].cn_optimal.max) < 0.05);
+  const r = A.assessRobustness({ recipe: edge, sKey: GRIS, seed: 3 });
+  const cnHigh = r.problems.find((p) => p.code === 'cn_high');
+  assert.ok(cnHigh && cnHigh.pct >= 25, JSON.stringify(r.problems));
+  const bal = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 3 });
+  assert.ok(cnHigh.pct > (bal.problems.find((p) => p.code === 'cn_high')?.pct || 0));
+});
+
+test('assessRobustness: receta con error de fondo sale fragil y lo reporta en baselineIssues', () => {
+  const r = A.assessRobustness({ recipe: [{ id: 'paja_trigo', p: 70 }, { id: 'borra_cafe', p: 30 }], sKey: GRIS, seed: 1 });
+  assert.equal(r.verdict, 'frágil');
+  assert.ok(r.pError >= 0.25);
+  assert.ok(r.baselineIssues.includes('supp_over'));
+});
+
+test('assessRobustness: insumos estimados dan mas dispersion de EB que medidos', () => {
+  const withProv = (kind) => INGS.map((g) => (BALANCED.some((r) => r.id === g.id) && g.cn > 0
+    ? { ...g, tags: [], compositionStatus: undefined, provenance: { version: 1, sources: {}, claims: [{ fields: ['cn', 'n', 'c'], sourceIds: [], confidence: 'low', method: kind }] } }
+    : g));
+  const spread = (kind) => {
+    const r = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, ings: withProv(kind), spp: SPP, seed: 5 });
+    return r.eb.p90 - r.eb.p10;
+  };
+  assert.ok(spread('estimated') > spread('measured'), `${spread('estimated')} vs ${spread('measured')}`);
+});
+
+test('compositionProvenance: estimada / medida / catalogo segun marcas del catalogo', () => {
+  const byId = (id) => INGS.find((g) => g.id === id);
+  assert.equal(A.compositionProvenance(byId('pellets_weber_hickory')), 'estimada');
+  assert.equal(A.compositionProvenance(byId('kikuyo')), 'estimada');
+  assert.equal(A.compositionProvenance(byId('paja_trigo')), 'catalogo');
+  assert.equal(A.compositionProvenance({ id: 'x', provenance: { claims: [{ fields: ['cn'], method: 'measured' }] } }), 'medida');
+});
+
+test('assessRobustness: identifica el insumo mas influyente y cabe en el presupuesto de tiempo', () => {
+  const t = Date.now();
+  const r = A.assessRobustness({ recipe: BALANCED, sKey: GRIS, seed: 1 });
+  assert.ok(Date.now() - t < 300, `${Date.now() - t} ms`);
+  assert.ok(r.mostInfluential && BALANCED.some((x) => x.id === r.mostInfluential.id));
+  assert.equal(r.influence[0].id, r.mostInfluential.id);
+});
+
+test('assessRobustness: receta vacia devuelve status empty', () => {
+  assert.equal(A.assessRobustness({ recipe: [], sKey: GRIS }).status, 'empty');
+});

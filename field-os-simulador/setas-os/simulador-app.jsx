@@ -471,8 +471,9 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const [removeId,setRemoveId]=useState('');
   const [subs,setSubs]=useState(null);
   const [buys,setBuys]=useState(null);
+  const [robust,setRobust]=useState(null);
   const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
-  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
   if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
@@ -482,6 +483,13 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const runPlan=()=>{setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
     // Con solo Bodega, además: qué compra cambiaría la receta de forma significativa.
     setBuys(onlyStock&&SetasPeritoAdvisorApi.suggestPurchases?SetasPeritoAdvisorApi.suggestPurchases({recipe,sKey,ings,spp,stockIds,batchDryKg}):null);};
+  // Robustez: Monte Carlo determinista (seed fija por receta) sobre analyze(); ~200 muestras, <300 ms.
+  const runRobust=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+    const r=SetasPeritoAdvisorApi.assessRobustness({recipe,sKey,ings,spp,seed:1});
+    r.ms=Math.round((typeof performance!=='undefined'?performance.now():Date.now())-t0);setRobust(r);};
+  const robustColor={'robusta':'var(--moss-700)','sensible':'var(--ochre-600)','frágil':'var(--coral-700)'};
+  const robustText={'robusta':'Robusta: los problemas y la EB casi no cambian dentro de la incertidumbre de los datos.','sensible':'Sensible: dentro de la incertidumbre de los datos aparecen problemas o la EB se mueve de forma apreciable.','frágil':'Frágil: solo funciona en el punto exacto; con variaciones normales de pesaje o composición aparecen problemas críticos o la EB cae o se dispara.'};
+  const provLabel={medida:'medida',catalogo:'de catálogo',estimada:'estimada'};
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
   return(
@@ -490,6 +498,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
       <label className="adv-opt"><input type="checkbox" checked={onlyStock} onChange={e=>setOnlyStock(e.target.checked)} data-testid="advisor-only-stock"/> Solo insumos con existencias en Bodega</label>
       <div style={{display:'flex',gap:6,flexWrap:'wrap',margin:'6px 0',alignItems:'center'}}>
         <button type="button" className="tog" onClick={runPlan} data-testid="advisor-plan">Proponer correcciones</button>
+        {SetasPeritoAdvisorApi.assessRobustness&&<button type="button" className="tog" onClick={runRobust} data-testid="advisor-robust">Evaluar robustez</button>}
         <label className="adv-opt">Si falta:{' '}
           <select value={removeId} onChange={e=>runSubs(e.target.value)} data-testid="advisor-remove">
             <option value="">elegir insumo</option>
@@ -506,6 +515,13 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
         </>)}
         <p className="adv-note">{plan.note}</p>
+      </div>)}
+      {robust&&robust.status==='ok'&&(<div className="dbox" data-testid="advisor-robust-result">
+        <div className="dtxt"><strong style={{color:robustColor[robust.verdict]}} data-testid="advisor-robust-verdict">Receta {robust.verdict}</strong>. {robustText[robust.verdict]}</div>
+        <p className="adv-sum">EB estimada con datos perturbados: <strong>{robust.eb.p10}–{robust.eb.p90} %</strong> (P10–P90; mediana {robust.eb.p50} %, punto exacto {robust.eb.base} %). {robust.samples} simulaciones, {robust.ms} ms.</p>
+        {robust.problems.length>0?<ul className="adv-list" data-testid="advisor-robust-problems">{robust.problems.map(i=><li key={i.code}>{i.severity==='error'?'Crítico':'Aviso'} en {i.pct} % de las simulaciones: {i.label}{robust.baselineIssues.includes(i.code)?' (ya presente en el punto exacto)':''}</li>)}</ul>:<div className="dtxt">Ningún problema aparece en las simulaciones.</div>}
+        {robust.mostInfluential&&<p className="adv-sum" data-testid="advisor-robust-top">Insumo que más pesa: <strong>{robust.mostInfluential.name}</strong> (composición {provLabel[robust.mostInfluential.provenance]}); por sí solo mueve la EB {robust.mostInfluential.ebSpread} pts (P10–P90).</p>}
+        <p className="adv-note">Supuestos: pesaje ±{Math.round(robust.assumptions.weighRel*100)} % relativo (mín. ±{robust.assumptions.weighMinPp} pp); C y N ±{Math.round(robust.assumptions.tol.medida*100)} % si es medido, ±{Math.round(robust.assumptions.tol.catalogo*100)} % de catálogo sin trazar, ±{Math.round(robust.assumptions.tol.estimada*100)} % si es estimado. Humedad objetivo no simulada (el modelo no la usa en EB). {robust.note}</p>
       </div>)}
       {buys&&(<div className="dbox" data-testid="advisor-buys-result">
         <div className="dtxt"><strong>Compras clave</strong>{buys.status!=='ok'?': ningún insumo fuera de Bodega cambia la receta de forma significativa.':` (frente a lo mejor con Bodega, EB centro ${buys.stockOnly.eb??'—'} %):`}</div>
@@ -9216,6 +9232,82 @@ body{margin:0;padding:20px 24px;background:#fff;}
       </div>
   );
 
+  // Datos del proceso del lote (antes en una ficha heredada que no se renderizaba).
+  // Muestra solo lo que la ficha no muestra ya; un dato ausente se rotula como no
+  // registrado en vez de imprimir "undefined" o "?".
+  const renderProcessData=(lote,{mobile=false}={})=>{
+    const num=v=>{if(v==null||v==='') return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;};
+    const f=(v,d=1)=>v.toLocaleString('es-CO',{maximumFractionDigits:d});
+    const hum=num(lote.humedad),ph=num(lote.phMedido),den=num(lote.densidadKgL);
+    const ps=num(lote.esterilPsig),tc=num(lote.esterilTempC),mn=num(lote.esterilMin);
+    const ster=[ps!=null&&`${f(ps)} psig`,tc!=null&&`${f(tc)} °C`,mn!=null&&`${f(mn,0)} min`].filter(Boolean).join(' · ');
+    const txt=v=>(v!=null&&String(v).trim())?String(v).trim():null;
+    const rows=[['Cepa / proveedor',txt(lote.cepa)],['Tratamiento',txt(lote.tratamiento)],['Humedad objetivo',hum!=null?`${f(hum)} %`:null],['pH tras mezcla',ph!=null?f(ph):null],['Densidad',den!=null?`${f(den,2)} kg/L`:null],['Esterilización',ster||null],['Objetivo',txt(lote.objetivo)]];
+    const notas=txt(lote.notas);
+    return <section className="os-detail-panel" data-testid="batch-process-data" style={{marginTop:mobile?14:12}}>
+      <h2>Datos del proceso</h2>
+      <dl style={{margin:0}}>{rows.map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}>
+        <dt style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-sm)',color:'var(--ink-700)',width:140,flexShrink:0}}>{lb}</dt>
+        <dd style={{margin:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)',color:v?'var(--ink-900)':'var(--ink-500)'}}>{v||'no registrado'}</dd></div>))}</dl>
+      {notas&&<p style={{margin:'8px 0 0',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',color:'var(--ink-700)'}}><b>Notas:</b> {notas}</p>}
+    </section>;
+  };
+
+  // Calendario de producción del lote (harvest-calendar.js › buildProductionCalendar).
+  // Solo se muestra si la especie tiene perfil; sin fecha de inoculación explica
+  // qué falta en vez de inventar fechas. Todo es heurístico y se rotula así.
+  const renderProductionCalendar=(lote,{mobile=false}={})=>{
+    const HC=typeof window!=='undefined'?window.SetasHarvestCalendar:null;
+    if(!HC||typeof HC.buildProductionCalendar!=='function') return null;
+    let cal;try{cal=HC.buildProductionCalendar(lote,{today:new Date()});}catch(e){return null;}
+    if(!cal||!cal.supported) return null;
+    const fmt=d=>{if(!d) return '—';const [,m,dd]=d.split('-');return `${dd}/${m}`;};
+    const fmtFull=d=>d?d.split('-').reverse().join('/'):'—';
+    if(!cal.ok){
+      return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="sin-fecha" style={{marginTop:mobile?14:12}}>
+        <h2>Calendario</h2>
+        <p className="os-v2-empty" style={{margin:0}}>{cal.message} Edite el lote y registre la inoculación.</p>
+      </section>;
+    }
+    const totalDays=cal.stages[cal.stages.length-1].dayTo+1;
+    const stageColor=id=>id==='incubacion'?'var(--paper-300)':id==='maduracion'?'var(--ochre-200)':id==='induccion'?'var(--ochre-700)':id.startsWith('oleada')?'var(--moss-600)':'var(--moss-200)';
+    const overlaps=(()=>{try{
+      const others=(Array.isArray(bitLotes)?bitLotes:[]).filter(l=>l&&l.id!==lote.id&&['Cerrado','cerrado','closed','descartado','discarded'].indexOf(l.estado||l.lifecycleState)<0);
+      const r=HC.detectRoomOverlaps([lote,...others],{today:new Date()});
+      return r.conflicts.filter(c=>c.lotIds.includes(lote.id));
+    }catch(e){return [];}})();
+    const nameOf=id=>{const l=(Array.isArray(bitLotes)?bitLotes:[]).find(x=>x.id===id);return l?l.codigo:id;};
+    const next=cal.nextTasks.slice(0,5);
+    return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="ok" style={{marginTop:mobile?14:12}}>
+      <h2>Calendario</h2>
+      <p style={{margin:'4px 0 10px',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-500)'}} data-testid="calendar-provenance">
+        {cal.provenance.label} · fechas nominales desde la inoculación ({fmtFull(cal.inoculation)}), día {cal.daysSinceInoculation}
+      </p>
+      <div role="img" aria-label={`Línea de tiempo: ${cal.stages.map(s=>`${s.label} ${fmt(s.start)}–${fmt(s.end)}`).join('; ')}`} data-testid="calendar-timeline" style={{display:'flex',height:18,border:'1px solid var(--border-heavy)',overflow:'hidden'}}>
+        {cal.stages.map(s=>(<div key={s.id} title={`${s.label}: ${fmtFull(s.start)} → ${fmtFull(s.end)}`} style={{flex:`${s.dayTo-s.dayFrom+1} 0 0`,minWidth:2,background:stageColor(s.id),outline:s.status==='en_curso'?'2px solid var(--ink-900)':'none',outlineOffset:-2,borderRight:'1px solid var(--paper-50)'}}/>))}
+      </div>
+      <ol style={{listStyle:'none',margin:'8px 0 0',padding:0,display:'grid',gridTemplateColumns:'1fr',gap:'2px'}} data-testid="calendar-stages">
+        {cal.stages.map(s=>(<li key={s.id} data-stage-status={s.status} style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:s.status==='pasada'?'var(--ink-500)':'var(--ink-900)',fontWeight:s.status==='en_curso'?700:400}}>
+          {s.label}: {fmt(s.start)}–{fmt(s.end)}{s.status==='en_curso'?' · en curso':''}{s.bandDays?` · banda ${s.bandDays[0]}–${s.bandDays[1]} d`:''}
+        </li>))}
+      </ol>
+      <p style={{margin:'10px 0 4px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)'}} data-testid="calendar-first-harvest">
+        <b>1ª cosecha esperada:</b> {fmtFull(cal.firstHarvest.expectedDate)} (día {cal.firstHarvest.nominalDays}); <b>banda de incertidumbre</b> {fmtFull(cal.firstHarvest.earliest)} – {fmtFull(cal.firstHarvest.latest)} ({cal.firstHarvest.bandDays[0]}–{cal.firstHarvest.bandDays[1]} d, rango de literatura, no calibrado).
+      </p>
+      <h3 style={{margin:'12px 0 2px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',fontWeight:800,letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)'}}>Próximas tareas</h3>
+      {next.length===0?<p className="os-v2-empty" style={{margin:0}}>No quedan tareas en el calendario.</p>:
+        <div data-testid="calendar-next-tasks">{next.map(t=>(
+          <div className="os-event-row" key={t.id}>
+            <span className="os-task-marker" aria-hidden="true"></span>
+            <div><div className="os-event-row__title">{t.label}</div>
+              <div className="os-event-row__meta">{fmtFull(t.date)}{t.endDate?` – ${fmtFull(t.endDate)}`:''}{t.windowStart?` (ventana ${fmt(t.windowStart)}–${fmt(t.windowEnd)})`:''} · {t.daysFromToday===0?'hoy':t.daysFromToday>0?`en ${t.daysFromToday} d`:`hace ${-t.daysFromToday} d`}</div></div>
+          </div>))}</div>}
+      {overlaps.length>0&&<div data-testid="calendar-overlaps" role="status" style={{marginTop:8,fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',color:'var(--ochre-700)'}}>
+        {overlaps.map((c,i)=>(<div key={i}>{c.tipo==='capacidad'?'Capacidad excedida':c.tipo==='sala'?'Misma sala y etapa':'Fructificación simultánea'}{c.sala?` · ${c.sala}`:c.salaNoAsignada?' · sala sin asignar':''} con {c.lotIds.filter(x=>x!==lote.id).map(nameOf).join(', ')}: {fmt(c.from)}–{fmt(c.to)} ({c.dias} d)</div>))}
+      </div>}
+    </section>;
+  };
+
   // TodayV2 (la pantalla "Hoy" con buckets crítico/vencido/ahora) nunca se
   // montaba en ningún return: era exactamente el mismo cálculo de vencimientos
   // fabricados que el cockpit real ya no usa (ver operationalQueue arriba,
@@ -9282,6 +9374,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
         </section>
       )}
       <div className="os-metric-grid"><div className="os-metric"><span className="os-metric__label">Bolsas sanas</span><span className="os-metric__value">{stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Contaminación</span><span className="os-metric__value">{stats?stats.contPct.toFixed(0)+'%':'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Cosechado</span><span className="os-metric__value">{stats?stats.totalFresco.toFixed(3)+' kg':'—'}</span><span className="sdp-provenance" data-provenance="measured">Medido</span></div></div>
+      {renderProcessData(lote)}
+      {renderProductionCalendar(lote)}
       {stats&&(
         <section className="os-finance-panel" data-testid="batch-financial-closure">
           <div className="os-finance-header">
@@ -9734,6 +9828,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
 
+
+        {renderProcessData(lote,{mobile:true})}
+        {renderProductionCalendar(lote,{mobile:true})}
 
         <section style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {secondaryActions.map(a => (
@@ -11432,44 +11529,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
             {bitTab==='bit_ficha'&&bitActiveLoteId&&(()=>{
               const lote=bitLotes.find(lt=>lt.id===bitActiveLoteId);if(!lote) return null;
-              const cosechas=[...bitCosechas.filter(c=>c.loteId===bitActiveLoteId)].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
-              const stats=calcLoteStats(bitActiveLoteId);const score=stats?calcLoteScore(stats):null;
               return isMobileViewport ? <BatchDetailMobile lote={lote}/> : <BatchDetailV2 lote={lote}/>;
-              /* Legacy printable sheet retained below during migration, but no longer rendered. */
-              return(
-                <div className="panel prod-sheet" style={{padding:'26px 28px'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',borderBottom:'2px solid var(--ink-900)',paddingBottom:12,marginBottom:16}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--ink-500)'}}>Setas de la Peña · Bitácora experimental</div>
-                      <div style={{fontFamily:'var(--font-num)',fontSize:26,fontWeight:700,color:'var(--ink-900)',lineHeight:1.1,marginTop:2}}>Ficha experimental</div>
-                      <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-base)",color:'var(--ink-900)',marginTop:2}}>{lote.especie}{lote.especieCientifico&&<> · <i>{lote.especieCientifico}</i></>}</div>
-                    </div>
-                    <div style={{textAlign:'right',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>
-                      <div>Lote: <b style={{color:'var(--ink-900)'}}>{lote.codigo}</b></div>
-                      <div>Inoculación: {lote.fechaInoculacion}</div>
-                      <div>{lote.numBolsas} bolsas × {lote.pesoHumedo} kg · {lote.humedad}% H₂O</div>
-                      {lote.veredicto&&<div style={{fontWeight:700,color:'var(--moss-700)',marginTop:4}}>{lote.veredicto}</div>}
-                    </div>
-                  </div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Datos del experimento</div>
-                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['pH medido',lote.phMedido??'no medido'],['Densidad',lote.densidadKgL!=null?lote.densidadKgL+' kg/L':'no medida'],['Esterilización',lote.esterilMin!=null||lote.esterilTempC!=null||lote.esterilPsig!=null?`${lote.esterilPsig??'?'} psig · ${lote.esterilTempC??'?'} °C · ${lote.esterilMin??'?'} min`:'no registrada'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
-                    </div>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Resultados</div>
-                      {[['Bolsas sanas',stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'],['Contaminación',stats?stats.contPct.toFixed(0)+'%':'—'],['BE estimada',stats?.be!=null?stats.be.toFixed(1)+'%':'—'],['Total cosechado',stats?stats.totalFresco.toFixed(3)+' kg':'—'],['Score',score!==null?score+'/100':'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-num)',fontSize:"var(--text-base)",color:'var(--ink-900)'}}>{v}</span></div>))}
-                    </div>
-                  </div>
-                  {lote.recipeRef&&(<div style={{border:'1px solid var(--paper-300)',padding:'10px 14px',marginBottom:14,background:'var(--paper-50)'}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)',marginBottom:5}}>Receta vinculada — {lote.recipeRef.name}</div><div style={{display:'flex',flexWrap:'wrap',gap:3,marginBottom:5}}>{lote.recipeRef.recipe.map(r=>{const g=INGS.find(i=>i.id===r.id);return g?<span key={r.id} style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 6px',background:'var(--paper-200)',border:'1px solid var(--paper-300)',borderRadius:3}}>{g.name} {parseFloat(r.p).toFixed(1)}%</span>:null;})}</div><div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>C:N {lote.recipeRef.cn} · EB ~{lote.recipeRef.eb}% · Score {lote.recipeRef.score}/100{lote.recipeRef.cost?` · $${lote.recipeRef.cost.toLocaleString('es-CO')}/kg`:''}</div></div>)}
-                  {cosechas.length>0&&(<div><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)',marginBottom:6}}>Registro de cosechas</div><table className="prod-tbl" style={{marginBottom:14}}><thead><tr><th>Bolsa</th><th style={{textAlign:'center'}}>Flush</th><th>Fecha</th><th style={{textAlign:'right'}}>Peso fresco (g)</th><th style={{textAlign:'center'}}>Calidad</th><th>Obs.</th></tr></thead><tbody>{cosechas.map(c=><tr key={c.id}><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>{c.codigo}</td><td style={{textAlign:'center'}}>{c.flush}</td><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>{c.fecha}</td><td className="num">{c.pesoFresco}</td><td style={{textAlign:'center'}}>{c.calidad ? `${c.calidad}/5` : '—'}</td><td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",color:'var(--ink-600)'}}>{c.observaciones}</td></tr>)}<tr className="tot"><td colSpan={3}>Total</td><td className="num">{cosechas.reduce((s,c)=>s+(parseFloat(c.pesoFresco)||0),0).toFixed(0)} g</td><td colSpan={2}></td></tr></tbody></table></div>)}
-                  {lote.notas&&<div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-700)',padding:'8px 12px',background:'var(--paper-100)',border:'1px solid var(--paper-300)',marginBottom:12}}><b>Notas:</b> {lote.notas}</div>}
-                  <div style={{marginTop:16,paddingTop:12,borderTop:'2px solid var(--ink-900)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-400)'}}>Setas de la Peña · Tenjo 2.600 msnm · {new Date().toLocaleDateString('es-CO')}</div>
-                    <button className="no-print" onClick={()=>window.print()} style={{padding:'7px 14px',background:'var(--moss-700)',color:'var(--paper-0)',border:'none',borderRadius:'var(--sim-r-sm)',fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-sm)",letterSpacing:'var(--sim-tracking-label)',textTransform:'uppercase',cursor:'pointer'}}>Imprimir ficha</button>
-                  </div>
-                </div>
-              );
             })()}
           </div>
   );
