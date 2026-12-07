@@ -173,7 +173,7 @@
     }
     const I = ings || catalog?.INGS || [];
     const S = spp || catalog?.SPP || {};
-    return { ings: I, spp: S, analyze: (rec, sKey) => an(rec, sKey, I, S) };
+    return { ings: I, spp: S, raw: an, analyze: (rec, sKey) => an(rec, sKey, I, S) };
   };
 
   const compareCandidates = (a, b) => a.penalty - b.penalty
@@ -371,7 +371,154 @@
     return { status: options.length ? 'ok' : 'none', stockOnly: { recipe: ref.recipe, issues: ref.issuesAfter.map((i) => i.label), eb: refAn ? round1(refAn.eb) : null }, options, note: MODEL_NOTE };
   };
 
-  const api = { MODEL_NOTE, ROLE_MAX_PCT, KB_ADDITIVE_MAX_PCT, MIN_MINERAL_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes, suggestPurchases };
+  // ── Robustez de la receta ────────────────────────────────────────────────
+  // Pregunta: si los datos de entrada varían dentro de su incertidumbre real,
+  // ¿cuánto cambian la EB estimada y los problemas detectados? Monte Carlo con
+  // PRNG determinista sobre analyze(). No puntúa ni reordena nada (ADR-0004).
+  //
+  // Supuestos de incertidumbre (declarados, no medidos en la finca):
+  //  - Pesaje: cada insumo ±5 % relativo (mínimo ±0,2 pp absolutos, para que
+  //    un aditivo de 0,6 % no tenga un error de pesaje irreal), distribución
+  //    uniforme; luego se renormaliza al total original de la receta.
+  //  - C y N (%): uniforme dentro de ±tol según la procedencia del insumo,
+  //    C y N independientes; el C:N del insumo se recalcula como C/N.
+  //      'estimada'  ±30 %: compositionStatus 'estimated', claim de cn/n/c con
+  //                  method 'estimated', o etiquetas/notas "Estimado",
+  //                  "Valor sin diferenciar", "Experimental", "por confirmar".
+  //      'medida'    ±10 %: claim de cn/n/c con method measured/reported/
+  //                  literature/derived en ingredient-provenance, sin marca
+  //                  de estimado.
+  //      'catalogo'  ±20 %: sin provenance (valor de catálogo sin trazar). No
+  //                  se presenta como medido: va entre las dos clases.
+  //    Aditivos sin carbono (cn ≤ 0) no se perturban en C/N.
+  //  - Humedad objetivo ±3 pp: analyze() solo la devuelve como moistureTarget y
+  //    no la usa en EB ni en los problemas, así que perturbarla no cambiaría
+  //    nada; no se simula (declarado en el resultado).
+  const ROBUST_TOL = { medida: 0.10, catalogo: 0.20, estimada: 0.30 };
+  const ROBUST_WEIGH_REL = 0.05;
+  const ROBUST_WEIGH_MIN_PP = 0.2;
+  // Veredicto. dispersion = (P90−P10)/P50 de EB (la banda propia de analyze() ronda 0,36 con CV 18 %); pError = % de muestras con
+  // algún problema 'error'; pAny = % con cualquier problema. Umbrales de
+  // criterio de ingeniería, sin calibrar con lotes reales.
+  const ROBUST_THRESHOLDS = {
+    fragil: { pError: 0.25, dispersion: 0.6 },
+    sensible: { pError: 0.05, pAny: 0.25, dispersion: 0.35 },
+  };
+  const ROBUST_DEFAULT_SAMPLES = 200;
+  const ROBUST_ONE_AT_A_TIME_SAMPLES = 30;
+  const ROBUST_NOTE = 'Estimación heurística sin validar en campo: las tolerancias de pesaje y de composición son supuestos declarados, no mediciones de la finca, y los umbrales del veredicto son criterio de ingeniería. No cambia el orden de los Escenarios.';
+
+  const mulberry32 = (seed) => {
+    let a = (Number(seed) || 0) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const percentile = (sorted, q) => {
+    if (!sorted.length) return null;
+    const pos = (sorted.length - 1) * q;
+    const lo = Math.floor(pos), hi = Math.ceil(pos);
+    return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
+  };
+
+  // Procedencia de composición de un insumo: 'estimada' | 'catalogo' | 'medida'.
+  const compositionProvenance = (g) => {
+    if (!g) return 'catalogo';
+    const claim = (g.provenance?.claims || []).find((c) => (c.fields || []).some((f) => f === 'cn' || f === 'n' || f === 'c'));
+    const flagged = /estimad|sin diferenciar|experimental|por confirmar/i;
+    if (g.compositionStatus === 'estimated' || claim?.method === 'estimated'
+      || (g.tags || []).some((t) => flagged.test(t))) return 'estimada';
+    if (claim && ['measured', 'reported', 'literature', 'derived'].includes(claim.method)) return 'medida';
+    return 'catalogo';
+  };
+
+  /**
+   * assessRobustness — perturba pesaje y composición de cada insumo con un PRNG
+   * determinista (seed) y corre analyze() en cada muestra.
+   * Devuelve percentiles de EB, frecuencia de cada problema, % con problema
+   * crítico, veredicto 'robusta' | 'sensible' | 'frágil' y el insumo cuya
+   * incertidumbre más pesa (uno a la vez, mismo seed).
+   */
+  const assessRobustness = ({ recipe, sKey, ings, spp, analyze, samples = ROBUST_DEFAULT_SAMPLES, seed = 1, weighRel = ROBUST_WEIGH_REL, tol = ROBUST_TOL } = {}) => {
+    const deps = resolveDeps({ ings, spp, analyze });
+    const base = cleanRecipe(recipe);
+    const n = Math.max(1, Math.floor(Number(samples)) || ROBUST_DEFAULT_SAMPLES);
+    const assumptions = { weighRel, weighMinPp: ROBUST_WEIGH_MIN_PP, tol, moisture: 'no simulada: analyze() no la usa en EB ni en problemas' };
+    const baseAn = base.length ? deps.analyze(base, sKey) : null;
+    if (!baseAn) return { status: 'empty', samples: 0, seed, assumptions, note: ROBUST_NOTE };
+    const byId = new Map(deps.ings.map((g) => [g.id, g]));
+    const total = base.reduce((s, r) => s + r.p, 0);
+    const provOf = (id) => compositionProvenance(byId.get(id));
+
+    // Una corrida: perturba solo los insumos de `only` (null = todos).
+    const run = (count, rnd, only) => {
+      const ebs = [];
+      const issueCount = new Map();
+      let anyError = 0, anyIssue = 0;
+      for (let k = 0; k < count; k += 1) {
+        const over = new Map();
+        let rec = base.map((r) => {
+          const on = !only || r.id === only;
+          const w = on ? Math.max(weighRel * r.p, ROBUST_WEIGH_MIN_PP) : 0;
+          const g = byId.get(r.id);
+          if (on && g && g.cn > 0 && g.c > 0 && g.n > 0) {
+            const t = tol[provOf(r.id)] ?? tol.catalogo;
+            const c = g.c * (1 + (rnd() * 2 - 1) * t);
+            const nn = g.n * (1 + (rnd() * 2 - 1) * t);
+            over.set(r.id, { ...g, c, n: nn, cn: c / nn });
+          }
+          return { id: r.id, p: Math.max(0.01, r.p + (on ? (rnd() * 2 - 1) * w : 0)) };
+        });
+        const sum = rec.reduce((s, r) => s + r.p, 0);
+        rec = rec.map((r) => ({ id: r.id, p: r.p * total / sum }));
+        const list = over.size ? deps.ings.map((g) => over.get(g.id) || g) : deps.ings;
+        const an = deps.raw(rec, sKey, list, deps.spp);
+        if (!an) continue;
+        ebs.push(an.eb);
+        const found = detectIssues(an);
+        if (found.length) anyIssue += 1;
+        if (found.some((i) => i.severity === 'error')) anyError += 1;
+        found.forEach((i) => issueCount.set(i.code, { ...(issueCount.get(i.code) || { code: i.code, severity: i.severity, label: i.label, count: 0 }), count: (issueCount.get(i.code)?.count || 0) + 1 }));
+      }
+      return { ebs: ebs.sort((a, b) => a - b), issueCount, anyError, anyIssue, count: ebs.length };
+    };
+    const spread = (r) => (r.count ? percentile(r.ebs, 0.9) - percentile(r.ebs, 0.1) : 0);
+
+    const all = run(n, mulberry32(seed), null);
+    const p10 = percentile(all.ebs, 0.1), p50 = percentile(all.ebs, 0.5), p90 = percentile(all.ebs, 0.9);
+    const pError = all.count ? all.anyError / all.count : 0;
+    const pAny = all.count ? all.anyIssue / all.count : 0;
+    const dispersion = p50 > 0 ? (p90 - p10) / p50 : 0;
+    const T = ROBUST_THRESHOLDS;
+    const verdict = (pError >= T.fragil.pError || dispersion >= T.fragil.dispersion) ? 'frágil'
+      : (pError >= T.sensible.pError || pAny >= T.sensible.pAny || dispersion >= T.sensible.dispersion) ? 'sensible' : 'robusta';
+    const problems = [...all.issueCount.values()]
+      .map((i) => ({ code: i.code, severity: i.severity, label: i.label, pct: round1(100 * i.count / all.count) }))
+      .sort((a, b) => b.pct - a.pct || a.code.localeCompare(b.code));
+
+    // Uno a la vez: solo la incertidumbre de ese insumo, mismo seed.
+    const oneN = Math.min(n, ROBUST_ONE_AT_A_TIME_SAMPLES);
+    const influence = base.map((r) => {
+      const one = run(oneN, mulberry32(seed + 7919), r.id);
+      return { id: r.id, name: byId.get(r.id)?.name || r.id, provenance: provOf(r.id), ebSpread: round1(spread(one)), pError: one.count ? round2(one.anyError / one.count) : 0 };
+    }).sort((a, b) => b.ebSpread - a.ebSpread || b.pError - a.pError || a.id.localeCompare(b.id));
+    const top = influence[0] && influence[0].ebSpread > 0 ? influence[0] : null;
+
+    return {
+      status: 'ok', verdict, samples: all.count, seed,
+      eb: { p10: round1(p10), p50: round1(p50), p90: round1(p90), base: round1(baseAn.eb) },
+      dispersion: round2(dispersion), pError: round2(pError), pAny: round2(pAny),
+      baselineIssues: detectIssues(baseAn).map((i) => i.code),
+      problems, influence, mostInfluential: top,
+      thresholds: ROBUST_THRESHOLDS, assumptions, note: ROBUST_NOTE,
+    };
+  };
+
+  const api = { ROBUST_THRESHOLDS, ROBUST_TOL, assessRobustness, compositionProvenance, MODEL_NOTE, ROLE_MAX_PCT, KB_ADDITIVE_MAX_PCT, MIN_MINERAL_PCT, detectIssues, penaltyOf, planCorrections, suggestSubstitutes, suggestPurchases };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasPeritoAdvisor = api;
 })();
