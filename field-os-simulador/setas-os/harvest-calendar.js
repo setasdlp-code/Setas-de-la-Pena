@@ -641,6 +641,277 @@
     return { events, days, weeks, demand, peaks, confidence, basis };
   };
 
+  // ---------------------------------------------------------------------
+  // 7. Calendario de producción por lote (etapas + tareas fechadas)
+  // ---------------------------------------------------------------------
+  //
+  // Extiende este módulo en lugar de crear uno nuevo: ya tiene las utilidades
+  // de fecha (Bogotá), el radio heurístico de ventana de cosecha y depende del
+  // motor de oleadas. Todo número biológico sale de SPECIES_FLUSH_PROFILES
+  // (flush-forecast-engine.js) o de la verificación de
+  // docs/research/auditoria_shiitake_parametros_2026-12-06.md; aquí solo se
+  // convierten en fechas. Fechas NOMINALES: no aplican el retraso térmico Q10.
+
+  // Duraciones de etapa que el perfil del motor NO trae. Procedencia explícita.
+  const PRODUCTION_HEURISTICS = Object.freeze({
+    maturationDaysBand: Object.freeze({
+      value: [21, 40],
+      class: 'heuristic',
+      note: 'Maduración/pardeamiento 21–40 d (auditoría shiitake, sección Verificación: Royse 4 sem. a 19 °C, ' +
+        'Kim 2009 desde 20–21 d, Stamets 3–6 sem.). Estimado heurístico, sin validar en finca; con pardeamiento ' +
+        'en bolsa se solapa parcialmente con la incubación.',
+    }),
+    inductionDaysBand: Object.freeze({
+      value: [5, 7],
+      class: 'literature',
+      note: 'Inducción de primordios 5–7 d (Stamets, tabla de HB2-Chen p. 83, vía auditoría). ' +
+        'Se usa el tope (7 d) como duración nominal; sin validar en finca.',
+    }),
+    maturationNominalDerived: Object.freeze({
+      value: null,
+      class: 'derived',
+      note: 'Maduración nominal = nominalFirstFlushDays − radio de ventana − nominalIncubationDays − inducción nominal ' +
+        '(92 − 2 − 60 − 7 = 23 d), para que la inducción termine al abrirse la ventana de la 1ª cosecha del motor. Cae dentro de 21–40 d.',
+    }),
+    restPlacement: Object.freeze({
+      value: null,
+      class: 'heuristic',
+      note: 'El reposo (restDaysBetweenFlushes) se coloca justo antes de la ventana de la oleada siguiente; ' +
+        'la inmersión cae en su último día. Plazo exacto entre inmersión y primordios: null (sin dato).',
+    }),
+  });
+
+  const PRODUCTION_PROVENANCE = Object.freeze({
+    class: 'heuristic',
+    validatedOnFarm: false,
+    confidence: 'low',
+    label: 'Heurístico, sin validar en finca',
+    note: 'Fechas nominales calculadas desde el perfil de especie de flush-forecast-engine.js ' +
+      '(1ª cosecha, banda, oleadas, reposo, inmersión) y la verificación 2026-12-06 de la auditoría de shiitake. ' +
+      'No hay cepa identificada ni lotes de finca que calibren estos plazos.',
+  });
+
+  const normSpeciesText = (s) => String(s || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-\s]+/g, '_');
+
+  /**
+   * Perfil de especie para el calendario de producción, o null. A diferencia de
+   * engine.getSpeciesFlushProfile NO cae a Orellana Gris: una especie
+   * desconocida no tiene calendario. Exige banda de 1ª cosecha e incubación
+   * nominal (hoy solo shiitake las define).
+   */
+  const resolveProductionProfile = (lot) => {
+    const l = lot || {};
+    const cands = [l.speciesKey, l.sKey, l.especie, l.especieCientifico, l.species];
+    for (let i = 0; i < cands.length; i++) {
+      const c = normSpeciesText(cands[i]);
+      if (!c) continue;
+      const key = engine.SPECIES_KEY_ALIASES[c] || (engine.SPECIES_FLUSH_PROFILES[c] ? c : null);
+      const p = key ? engine.SPECIES_FLUSH_PROFILES[key] : null;
+      if (p && Array.isArray(p.firstFlushBandDays) && Number.isFinite(p.nominalIncubationDays) &&
+          Array.isArray(p.flushes) && p.flushes.length) {
+        return { key, profile: p };
+      }
+    }
+    return null;
+  };
+
+  const lotDateStr = (raw) => {
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return raw.trim();
+    const d = engine.parseDateSafe(raw);
+    return d ? toBogotaDateStr(d) : null;
+  };
+
+  const stageTargets = (speciesKey, stage) => {
+    try {
+      const api2 = isNode ? require('./room-cycle-targets.js')
+        : (typeof globalThis !== 'undefined' ? globalThis.SetasRoomCycleTargets : null);
+      if (!api2 || typeof api2.suggestTargets !== 'function') return null;
+      const t = api2.suggestTargets(speciesKey, stage).targets;
+      return t && Object.keys(t).length ? t : null;
+    } catch (e) { return null; }
+  };
+
+  /**
+   * Calendario de producción de un lote.
+   * @param {object} lot {id, codigo, especie, fechaInoculacion, numBolsas, sala?}
+   * @param {object} [options] { today: Date|string (inyectable; por defecto ahora) }
+   * @returns {object} { supported, ok, reason?, stages, tasks, firstHarvest, provenance, ... }
+   */
+  const buildProductionCalendar = (lot, options = {}) => {
+    const opts = options || {};
+    const today = toBogotaDateStr(opts.today || new Date());
+    const lotId = (lot && (lot.id || lot.codigo)) || null;
+    const base = { lotId, codigo: (lot && lot.codigo) || null, sala: (lot && lot.sala) || null,
+      numBolsas: Number.isFinite(Number(lot && lot.numBolsas)) ? Number(lot.numBolsas) : null,
+      today, provenance: PRODUCTION_PROVENANCE };
+
+    const resolved = resolveProductionProfile(lot);
+    if (!resolved) {
+      return { ...base, supported: false, ok: false, reason: 'especie_sin_perfil',
+        message: 'La especie no tiene perfil de calendario de producción.', stages: [], tasks: [], firstHarvest: null };
+    }
+    const { key: speciesKey, profile } = resolved;
+    const inoc = lot && lotDateStr(lot.fechaInoculacion || lot.inocDate);
+    if (!inoc) {
+      return { ...base, supported: true, ok: false, speciesKey, reason: 'sin_fecha_inoculacion',
+        message: 'Falta la fecha de inoculación: no se puede fechar el calendario.', stages: [], tasks: [], firstHarvest: null };
+    }
+
+    const at = (d) => addDaysToDateStr(inoc, d);
+    const mkStage = (id, label, fromDay, toDayExcl, extra) => ({
+      id, label, dayFrom: fromDay, dayTo: toDayExcl - 1,
+      start: at(fromDay), end: at(toDayExcl - 1), ...extra,
+    });
+
+    const incubDays = profile.nominalIncubationDays;
+    const firstDay = profile.flushes[0].daysAfterInoc;
+    const indBand = PRODUCTION_HEURISTICS.inductionDaysBand.value;
+    const matBand = PRODUCTION_HEURISTICS.maturationDaysBand.value;
+    const indDays = indBand[1];
+    const radius = Math.max(2, Math.round((profile.restDaysBetweenFlushes || 14) /
+      HEURISTICS.windowRadiusDivisor.value));
+    const matDays = Math.max(0, firstDay - radius - incubDays - indDays);
+    const rest = profile.restDaysBetweenFlushes;
+    const imm = profile.immersion || null;
+
+    const stages = [];
+    stages.push(mkStage('incubacion', 'Incubación', 0, incubDays, { provenance: 'engine-profile', targets: stageTargets(speciesKey, 'incubation') }));
+    stages.push(mkStage('maduracion', 'Maduración / pardeamiento', incubDays, incubDays + matDays, {
+      provenance: 'heuristic', bandDays: matBand.slice(), nominalDays: matDays, targets: stageTargets(speciesKey, 'maturation') }));
+    stages.push(mkStage('induccion', 'Inducción', incubDays + matDays, incubDays + matDays + indDays, {
+      provenance: 'literature-heuristic', bandDays: indBand.slice(), nominalDays: indDays, targets: stageTargets(speciesKey, 'induction') }));
+
+    const tasks = [];
+    const flushes = profile.flushes.slice().sort((a, b) => a.flush - b.flush);
+    const immFrom = imm && Number.isFinite(imm.fromFlush) ? imm.fromFlush : null;
+
+    tasks.push({ id: 'mover_fructificacion', type: 'mover_fructificacion', flush: 1, date: at(incubDays + matDays),
+      label: 'Mover a sala de fructificación (inicio de inducción)', targets: stageTargets(speciesKey, 'fruiting') });
+
+    flushes.forEach((f, idx) => {
+      const peak = f.daysAfterInoc;
+      const wStart = peak - radius;
+      const wEnd = peak + radius;
+      stages.push(mkStage(`oleada_${f.flush}`, `Oleada ${f.flush}`, wStart, wEnd + 1, {
+        flush: f.flush, peakDate: at(peak), pct: f.pct, provenance: 'engine-profile', targets: stageTargets(speciesKey, 'fruiting') }));
+      tasks.push({ id: `cosecha_${f.flush}`, type: 'cosecha', flush: f.flush, date: at(peak),
+        windowStart: at(wStart), windowEnd: at(wEnd), label: `Cosecha esperada · oleada ${f.flush}` });
+
+      const next = flushes[idx + 1];
+      if (next) {
+        const nStart = next.daysAfterInoc - radius;
+        const restFrom = Math.max(wEnd + 1, nStart - rest);
+        const restTo = nStart - 1;
+        stages.push(mkStage(`reposo_${f.flush}`, `Reposo tras oleada ${f.flush}`, restFrom, restTo + 1, {
+          flush: f.flush, nominalDays: restTo - restFrom + 1, provenance: 'engine-profile' }));
+        tasks.push({ id: `reposo_${f.flush}`, type: 'reposo', flush: f.flush, date: at(restFrom), endDate: at(restTo),
+          label: `Reposo ${restTo - restFrom + 1} d tras oleada ${f.flush}` });
+        if (imm && immFrom != null && next.flush >= immFrom) {
+          const immDay = restTo;
+          tasks.push({ id: `inmersion_${next.flush}`, type: 'inmersion', flush: next.flush, date: at(immDay),
+            hours: imm.hours.slice(), waterTempC: imm.waterTempC.slice(), weighBagBeforeAfter: imm.recordMassBeforeAfter === true,
+            label: `Inmersión ${imm.hours[0]}–${imm.hours[1]} h en agua ${imm.waterTempC[0]}–${imm.waterTempC[1]} °C ` +
+              `(oleada ${next.flush}); pesar la bolsa antes y después` });
+        }
+      }
+    });
+
+    tasks.sort((a, b) => compareDateStr(a.date, b.date) || a.id.localeCompare(b.id));
+    const band = profile.firstFlushBandDays;
+    const fruitingStart = stages.find((s) => s.id === 'induccion').start;
+    const lastWave = stages.filter((s) => s.id.startsWith('oleada_')).pop();
+
+    const utcMs = (d) => { const [y, m, da] = d.split('-').map(Number); return Date.UTC(y, m - 1, da); };
+    const daysTo = (d) => Math.round((utcMs(d) - utcMs(today)) / 86400000);
+    const stageToday = stages.find((s) => compareDateStr(s.start, today) <= 0 && compareDateStr(s.end, today) >= 0) || null;
+    const nextTasks = tasks.filter((t) => compareDateStr(t.endDate || t.windowEnd || t.date, today) >= 0)
+      .map((t) => ({ ...t, daysFromToday: daysTo(t.date) }));
+    stages.forEach((s) => { s.status = compareDateStr(s.end, today) < 0 ? 'pasada' : compareDateStr(s.start, today) <= 0 ? 'en_curso' : 'futura'; });
+
+    return {
+      ...base, supported: true, ok: true, speciesKey, inoculation: inoc, daysSinceInoculation: -daysTo(inoc),
+      stages, tasks, nextTasks, currentStage: stageToday ? stageToday.id : null,
+      fruitingFrom: fruitingStart, fruitingTo: lastWave.end,
+      firstHarvest: {
+        expectedDate: at(firstDay), nominalDays: firstDay,
+        bandDays: band.slice(), earliest: at(band[0]), latest: at(band[1]),
+        uncertainty: 'banda de la literatura del perfil (70–150 d), no un intervalo calibrado',
+      },
+      parameters: { nominalIncubationDays: incubDays, maturationDays: matDays, inductionDays: indDays,
+        restDaysBetweenFlushes: rest, harvestWindowRadiusDays: radius },
+      heuristics: PRODUCTION_HEURISTICS,
+    };
+  };
+
+  const rangesFromDays = (days) => {
+    const out = [];
+    days.slice().sort().forEach((d) => {
+      const last = out[out.length - 1];
+      if (last && addDaysToDateStr(last.to, 1) === d) last.to = d; else out.push({ from: d, to: d });
+    });
+    return out;
+  };
+
+  /**
+   * Solape de salas entre lotes. Reporta días en que dos o más lotes:
+   *  - 'sala': están en la misma etapa de la misma sala (y, si se conoce la
+   *    capacidad documentada en bolsas, 'capacidad' cuando la suma la excede);
+   *  - 'fructificacion': están a la vez en la fase de fructificación (desde la
+   *    inducción hasta el fin de la última oleada) con la misma sala o con sala
+   *    sin asignar en alguno (no se puede descartar que compitan).
+   * Lotes en salas distintas conocidas no compiten. Lotes sin calendario se omiten.
+   *
+   * @param {object[]} lots
+   * @param {object} [options] { today, roomCapacityBags: { [sala]: n } }
+   * @returns {{conflicts: object[], skipped: object[], capacityKnown: boolean}}
+   */
+  const detectRoomOverlaps = (lots = [], options = {}) => {
+    const opts = options || {};
+    const caps = opts.roomCapacityBags || {};
+    const cals = []; const skipped = [];
+    (Array.isArray(lots) ? lots : []).forEach((l) => {
+      const c = buildProductionCalendar(l, { today: opts.today });
+      if (c.ok) cals.push(c); else skipped.push({ lotId: c.lotId, reason: c.reason });
+    });
+    const conflicts = [];
+    const coarse = (s) => (/^(incubacion|maduracion)$/.test(s.id) ? 'incubacion' : 'fructificacion');
+    const stagesOn = (c, day) => c.stages.filter((s) => compareDateStr(s.start, day) <= 0 && compareDateStr(s.end, day) >= 0);
+
+    for (let i = 0; i < cals.length; i++) {
+      for (let j = i + 1; j < cals.length; j++) {
+        const a = cals[i]; const b = cals[j];
+        const sameRoom = !!a.sala && a.sala === b.sala;
+        const roomUnknown = !a.sala || !b.sala;
+        if (!sameRoom && !roomUnknown) continue;
+        const from = compareDateStr(a.inoculation, b.inoculation) < 0 ? a.inoculation : b.inoculation;
+        const to = compareDateStr(a.stages[a.stages.length - 1].end, b.stages[b.stages.length - 1].end) > 0
+          ? a.stages[a.stages.length - 1].end : b.stages[b.stages.length - 1].end;
+        const dSala = []; const dFruit = []; const dCap = [];
+        enumerateDates(from, to).forEach((day) => {
+          const sa = stagesOn(a, day); const sb = stagesOn(b, day);
+          if (!sa.length || !sb.length) return;
+          const ca = coarse(sa[0]); const cb = coarse(sb[0]);
+          if (sameRoom && ca === cb) {
+            dSala.push(day);
+            const cap = caps[a.sala];
+            if (Number.isFinite(cap) && (a.numBolsas || 0) + (b.numBolsas || 0) > cap) dCap.push(day);
+          }
+          if (ca === 'fructificacion' && cb === 'fructificacion') dFruit.push(day);
+        });
+        const lotIds = [a.lotId, b.lotId];
+        rangesFromDays(dCap).forEach((r) => conflicts.push({ tipo: 'capacidad', sala: a.sala, lotIds, ...r,
+          dias: enumerateDates(r.from, r.to).length, bolsas: (a.numBolsas || 0) + (b.numBolsas || 0), capacidadBolsas: caps[a.sala] }));
+        rangesFromDays(dSala).forEach((r) => conflicts.push({ tipo: 'sala', sala: a.sala, lotIds, ...r,
+          dias: enumerateDates(r.from, r.to).length, capacidadBolsas: Number.isFinite(caps[a.sala]) ? caps[a.sala] : null }));
+        rangesFromDays(dFruit).forEach((r) => conflicts.push({ tipo: 'fructificacion', sala: sameRoom ? a.sala : null,
+          salaNoAsignada: roomUnknown, lotIds, ...r, dias: enumerateDates(r.from, r.to).length }));
+      }
+    }
+    return { conflicts, skipped, capacityKnown: Object.keys(caps).length > 0,
+      provenance: PRODUCTION_PROVENANCE };
+  };
+
   const api = {
     buildHarvestEvents,
     aggregateByDay,
@@ -649,6 +920,10 @@
     peakLoad,
     toICS,
     buildHarvestCalendar,
+    buildProductionCalendar,
+    detectRoomOverlaps,
+    resolveProductionProfile,
+    PRODUCTION_HEURISTICS,
     // Provenance de los valores heurísticos usados arriba (hallazgo #16).
     HEURISTICS,
     // Utilidades expuestas para pruebas/reuso (no reimplementan física del motor).

@@ -9216,6 +9216,61 @@ body{margin:0;padding:20px 24px;background:#fff;}
       </div>
   );
 
+  // Calendario de producción del lote (harvest-calendar.js › buildProductionCalendar).
+  // Solo se muestra si la especie tiene perfil; sin fecha de inoculación explica
+  // qué falta en vez de inventar fechas. Todo es heurístico y se rotula así.
+  const renderProductionCalendar=(lote,{mobile=false}={})=>{
+    const HC=typeof window!=='undefined'?window.SetasHarvestCalendar:null;
+    if(!HC||typeof HC.buildProductionCalendar!=='function') return null;
+    let cal;try{cal=HC.buildProductionCalendar(lote,{today:new Date()});}catch(e){return null;}
+    if(!cal||!cal.supported) return null;
+    const fmt=d=>{if(!d) return '—';const [,m,dd]=d.split('-');return `${dd}/${m}`;};
+    const fmtFull=d=>d?d.split('-').reverse().join('/'):'—';
+    if(!cal.ok){
+      return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="sin-fecha" style={{marginTop:mobile?14:12}}>
+        <h2>Calendario</h2>
+        <p className="os-v2-empty" style={{margin:0}}>{cal.message} Edite el lote y registre la inoculación.</p>
+      </section>;
+    }
+    const totalDays=cal.stages[cal.stages.length-1].dayTo+1;
+    const stageColor=id=>id==='incubacion'?'var(--paper-300)':id==='maduracion'?'var(--ochre-200)':id==='induccion'?'var(--ochre-700)':id.startsWith('oleada')?'var(--moss-600)':'var(--moss-200)';
+    const overlaps=(()=>{try{
+      const others=(Array.isArray(bitLotes)?bitLotes:[]).filter(l=>l&&l.id!==lote.id&&['Cerrado','cerrado','closed','descartado','discarded'].indexOf(l.estado||l.lifecycleState)<0);
+      const r=HC.detectRoomOverlaps([lote,...others],{today:new Date()});
+      return r.conflicts.filter(c=>c.lotIds.includes(lote.id));
+    }catch(e){return [];}})();
+    const nameOf=id=>{const l=(Array.isArray(bitLotes)?bitLotes:[]).find(x=>x.id===id);return l?l.codigo:id;};
+    const next=cal.nextTasks.slice(0,5);
+    return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="ok" style={{marginTop:mobile?14:12}}>
+      <h2>Calendario</h2>
+      <p style={{margin:'4px 0 10px',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-500)'}} data-testid="calendar-provenance">
+        {cal.provenance.label} · fechas nominales desde la inoculación ({fmtFull(cal.inoculation)}), día {cal.daysSinceInoculation}
+      </p>
+      <div role="img" aria-label={`Línea de tiempo: ${cal.stages.map(s=>`${s.label} ${fmt(s.start)}–${fmt(s.end)}`).join('; ')}`} data-testid="calendar-timeline" style={{display:'flex',height:18,border:'1px solid var(--border-heavy)',overflow:'hidden'}}>
+        {cal.stages.map(s=>(<div key={s.id} title={`${s.label}: ${fmtFull(s.start)} → ${fmtFull(s.end)}`} style={{flex:`${s.dayTo-s.dayFrom+1} 0 0`,minWidth:2,background:stageColor(s.id),outline:s.status==='en_curso'?'2px solid var(--ink-900)':'none',outlineOffset:-2,borderRight:'1px solid var(--paper-50)'}}/>))}
+      </div>
+      <ol style={{listStyle:'none',margin:'8px 0 0',padding:0,display:'grid',gridTemplateColumns:'1fr',gap:'2px'}} data-testid="calendar-stages">
+        {cal.stages.map(s=>(<li key={s.id} data-stage-status={s.status} style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:s.status==='pasada'?'var(--ink-500)':'var(--ink-900)',fontWeight:s.status==='en_curso'?700:400}}>
+          {s.label}: {fmt(s.start)}–{fmt(s.end)}{s.status==='en_curso'?' · en curso':''}{s.bandDays?` · banda ${s.bandDays[0]}–${s.bandDays[1]} d`:''}
+        </li>))}
+      </ol>
+      <p style={{margin:'10px 0 4px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)'}} data-testid="calendar-first-harvest">
+        <b>1ª cosecha esperada:</b> {fmtFull(cal.firstHarvest.expectedDate)} (día {cal.firstHarvest.nominalDays}); <b>banda de incertidumbre</b> {fmtFull(cal.firstHarvest.earliest)} – {fmtFull(cal.firstHarvest.latest)} ({cal.firstHarvest.bandDays[0]}–{cal.firstHarvest.bandDays[1]} d, rango de literatura, no calibrado).
+      </p>
+      <h3 style={{margin:'12px 0 2px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',fontWeight:800,letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)'}}>Próximas tareas</h3>
+      {next.length===0?<p className="os-v2-empty" style={{margin:0}}>No quedan tareas en el calendario.</p>:
+        <div data-testid="calendar-next-tasks">{next.map(t=>(
+          <div className="os-event-row" key={t.id}>
+            <span className="os-task-marker" aria-hidden="true"></span>
+            <div><div className="os-event-row__title">{t.label}</div>
+              <div className="os-event-row__meta">{fmtFull(t.date)}{t.endDate?` – ${fmtFull(t.endDate)}`:''}{t.windowStart?` (ventana ${fmt(t.windowStart)}–${fmt(t.windowEnd)})`:''} · {t.daysFromToday===0?'hoy':t.daysFromToday>0?`en ${t.daysFromToday} d`:`hace ${-t.daysFromToday} d`}</div></div>
+          </div>))}</div>}
+      {overlaps.length>0&&<div data-testid="calendar-overlaps" role="status" style={{marginTop:8,fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',color:'var(--ochre-700)'}}>
+        {overlaps.map((c,i)=>(<div key={i}>{c.tipo==='capacidad'?'Capacidad excedida':c.tipo==='sala'?'Misma sala y etapa':'Fructificación simultánea'}{c.sala?` · ${c.sala}`:c.salaNoAsignada?' · sala sin asignar':''} con {c.lotIds.filter(x=>x!==lote.id).map(nameOf).join(', ')}: {fmt(c.from)}–{fmt(c.to)} ({c.dias} d)</div>))}
+      </div>}
+    </section>;
+  };
+
   // TodayV2 (la pantalla "Hoy" con buckets crítico/vencido/ahora) nunca se
   // montaba en ningún return: era exactamente el mismo cálculo de vencimientos
   // fabricados que el cockpit real ya no usa (ver operationalQueue arriba,
@@ -9282,6 +9337,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         </section>
       )}
       <div className="os-metric-grid"><div className="os-metric"><span className="os-metric__label">Bolsas sanas</span><span className="os-metric__value">{stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Contaminación</span><span className="os-metric__value">{stats?stats.contPct.toFixed(0)+'%':'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Cosechado</span><span className="os-metric__value">{stats?stats.totalFresco.toFixed(3)+' kg':'—'}</span><span className="sdp-provenance" data-provenance="measured">Medido</span></div></div>
+      {renderProductionCalendar(lote)}
       {stats&&(
         <section className="os-finance-panel" data-testid="batch-financial-closure">
           <div className="os-finance-header">
@@ -9734,6 +9790,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
 
+
+        {renderProductionCalendar(lote,{mobile:true})}
 
         <section style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {secondaryActions.map(a => (
