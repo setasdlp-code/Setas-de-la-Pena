@@ -151,8 +151,15 @@ const loadFlowB = (rt) => {
       getLockedIds: () => [],
       getBatchWetKg: () => 100,
     });
-    const an = rt.analyze(recipe, sKey, rt.catalog.INGS, rt.catalog.SPP);
-    const treatment = rt.optimizer.calcTreatment(an, sKey, rt.catalog.SPP);
+    // La interfaz analiza con los objetivos resueltos por especie × sustrato
+    // (SetasSpeciesTargets.applyToSpp), no con el catálogo crudo: las compuertas deben
+    // medir esa misma ruta (auditoría 2026-12-09).
+    const T = ctx.SetasSpeciesTargets;
+    const spp = T && typeof T.applyToSpp === 'function'
+      ? T.applyToSpp(rt.catalog.SPP, sKey, recipe, rt.catalog.INGS)
+      : rt.catalog.SPP;
+    const an = rt.analyze(recipe, sKey, rt.catalog.INGS, spp);
+    const treatment = rt.optimizer.calcTreatment(an, sKey, spp);
     ctx.__setasLastScenarios = null;
     ctx.dispatchEvent({ type: 'setas-perito-model', detail: { an, recipe: recipe.map((r) => ({ id: r.id, p: Number(r.p) || 0 })), treatment } });
     await new Promise((resolve) => setImmediate(resolve)); // compute() corre en queueMicrotask
