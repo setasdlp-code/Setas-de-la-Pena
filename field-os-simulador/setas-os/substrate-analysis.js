@@ -73,7 +73,10 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     const cF=Math.max(0,1-Math.pow(Math.abs(cn-cnI)/Math.max(0.1,(cnMax-cnMin)/2),1.5));
     const nF=Math.max(0,1-Math.pow(Math.abs(avgN-nI)/Math.max(0.01,(nMax-nMin)/2),1.5));
     eb=sp.eb_baseline+(sp.eb_optimal-sp.eb_baseline)*(cF*.6+nF*.4);
-    const needsAutoclave=suppEffectiveP>sp.supplementation_max;
+    // Umbral de autoclave, distinto del tope de suplemento (`supplementation_max`):
+    // sin `autoclave_threshold` vale lo mismo que el tope.
+    const autoclaveAt=Number.isFinite(sp.autoclave_threshold)?sp.autoclave_threshold:sp.supplementation_max;
+    const needsAutoclave=suppEffectiveP>autoclaveAt;
     // N excesivo castiga igual con o sin sobre-suplementación (aprobado 2026-12-05,
     // peritaje_modelo_eb_2026-12-05.md): antes, con exceso de suplemento el umbral
     // subía a ×1,2 y el castigo bajaba a ×0,80, de modo que la receta con MÁS
@@ -118,7 +121,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     if(ebMods.aerF<0.95) ebCvVal+=0.05;
     if(ebMods.digF<0.95) ebCvVal+=0.04;
     if(incompat.length) ebCvVal+=0.08;
-    if(suppEffectiveP>sp.supplementation_max) ebCvVal+=0.10;
+    if(needsAutoclave) ebCvVal+=0.10;
     if(trichoderma) ebCvVal=0.50;
     ebCvVal=Math.min(trichoderma?0.50:0.40,ebCvVal);
     var ebLow=Math.round(eb*(1-ebCvVal));

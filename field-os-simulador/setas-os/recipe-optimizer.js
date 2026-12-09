@@ -1076,7 +1076,7 @@
     const effectiveSPP = getEffectiveSPP(spp);
     const { manP, cafeP, avgN, trichoderma, dynSpawn } = a; const sp = effectiveSPP[sKey];
     const suppP = Number.isFinite(a.suppEffectiveP) ? a.suppEffectiveP : (Number.isFinite(a.suppP) ? a.suppP : 0);
-    const suppLimit = Number.isFinite(sp?.supplementation_max) ? sp.supplementation_max : 20;
+    const suppLimit = Number.isFinite(sp?.autoclave_threshold) ? sp.autoclave_threshold : (Number.isFinite(sp?.supplementation_max) ? sp.supplementation_max : 20);
     const requiresAutoclave = suppP > suppLimit;
     let score = 0, reasons = [];
     if (trichoderma) { score += 3; reasons.push('⚠ Colapso Trichoderma — N crítico sin esterilización'); }

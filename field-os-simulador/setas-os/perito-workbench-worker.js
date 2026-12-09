@@ -129,7 +129,7 @@
         const ebBaseline = Number(sp.eb_baseline || 80);
         const ebOptimal = Number(sp.eb_optimal || 120);
         const eb = Math.min(ebOptimal, ebBaseline + (suppP * 1.5));
-        const trichoderma = suppP > (sp.supplementation_max || 20) + 8;
+        const trichoderma = suppP > (Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : (sp.supplementation_max || 20)) + 8;
 
         return {
           tot,

@@ -9,7 +9,11 @@ const SCORING_PATH = path.join(__dirname, 'scoring.js');
 // Reference updated for ADR-0007 prediction-band corrections: confidence caps
 // at medium without independent validation; weak history retains the width floor.
 // Central EB, weights, dimensions, severity and scenario ranking are unchanged.
-const EXPECTED_SHA256 = '3e0952e954d2271a85e8273eb6de93fcfc58ce43eac798c5e5c35633ea9b66c4';
+// Updated again for the autoclave_threshold split (plan Paso 2, 2026-12-09): the
+// three autoclave-requirement reads (scoreRisk, scoreTreatment, suppUnsafe) take
+// `autoclave_threshold` and fall back to `supplementation_max`, so no species
+// changes behavior until the catalog defines the field (autoclave-threshold.test.js).
+const EXPECTED_SHA256 = 'f157f9400a29d09351fcce9c17df4b5f7fb6733b62a6f5d106c19c2501600f6a';
 
 test('ADR-0004: scoring.js es estrictamente inmutable y coincide con el hash SHA-256 de referencia', () => {
   assert.ok(fs.existsSync(SCORING_PATH), 'scoring.js debe existir en field-os-simulador/setas-os/');

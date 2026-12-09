@@ -58,7 +58,9 @@
       else if (Number.isFinite(n.min) && an.avgN < n.min) push('n_low', 'warning', (n.min - an.avgN) / Math.max(0.1, n.min), `N ${round2(an.avgN)} % bajo el rango ${n.min}–${n.max} %`);
       else if (Number.isFinite(n.max) && an.avgN > n.max) push('n_high', 'warning', (an.avgN - n.max) / Math.max(0.1, n.max), `N ${round2(an.avgN)} % sobre el rango ${n.min}–${n.max} %`);
       const suppEff = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : an.suppP;
-      if (Number.isFinite(sp.supplementation_max) && suppEff > sp.supplementation_max) push('supp_over', 'error', (suppEff - sp.supplementation_max) / Math.max(1, sp.supplementation_max), `Suplementación efectiva ${fmtPct(suppEff)} sobre el tope ${sp.supplementation_max} % (exige autoclave)`);
+      // Umbral de autoclave (no el tope de ingredientes): sin autoclave_threshold coinciden.
+      const autoclaveAt = Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : sp.supplementation_max;
+      if (Number.isFinite(autoclaveAt) && suppEff > autoclaveAt) push('supp_over', 'error', (suppEff - autoclaveAt) / Math.max(1, autoclaveAt), `Suplementación efectiva ${fmtPct(suppEff)} sobre ${Number.isFinite(sp.autoclave_threshold) ? 'el umbral de autoclave' : 'el tope'} ${autoclaveAt} % (exige autoclave)`);
       const ph = sp.ph_optimal;
       if (ph && an.avgPh < ph.min) push('ph_low', 'error', ph.min - an.avgPh, `pH estimado ${fmt1(an.avgPh)} bajo ${ph.min}`);
       else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH estimado ${fmt1(an.avgPh)} sobre ${ph.max}`);
