@@ -50,16 +50,16 @@
       {
         "icon": "↑N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Lombricompost</b> a <b>19.1%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Pescado Deshidratada</b> a <b>4.9%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "lombricompost",
-          "value": 19.1
+          "id": "harina_pescado",
+          "value": 4.9
         },
-        "deltaEb": 10.6,
+        "deltaEb": 20.6,
         "deltaEbRange": [
-          -19.4,
-          40.6
+          -10.9,
+          52.1
         ]
       },
       {
@@ -138,7 +138,7 @@
       "suppEffectiveP": 19.8
     },
     "score": {
-      "score": 52,
+      "score": 82,
       "eb": {
         "low": 65,
         "high": 97,
@@ -450,7 +450,7 @@
       "suppEffectiveP": 30
     },
     "score": {
-      "score": 36,
+      "score": 52,
       "eb": {
         "low": 38,
         "high": 68,
@@ -478,16 +478,16 @@
       {
         "icon": "→N+",
         "priority": "warning",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>11.6%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Afrecho de cervecería (spent grain)</b> a <b>5.4%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "harina_alfalfa",
-          "value": 11.6
+          "id": "afrecho_cerveceria",
+          "value": 5.4
         },
-        "deltaEb": 0.5,
+        "deltaEb": 4.6,
         "deltaEbRange": [
-          -29.5,
-          30.5
+          -25.4,
+          34.6
         ]
       },
       {

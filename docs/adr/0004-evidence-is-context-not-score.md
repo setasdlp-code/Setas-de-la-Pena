@@ -77,6 +77,16 @@ split (the three autoclave-requirement reads fall back to `supplementation_max`,
 no species changes behavior until the catalog defines the field). The SHA-256 in
 `scoring-integrity.test.js` was updated with that change.
 
+Further `scoring.js` edits on 2026-12-09, approved by the owner (hash updated each time):
+
+- **C0b.** `detectSeverity`'s `ebWarn` compares `suppEffectiveP` (not `suppP`) with the
+  autoclave threshold (fallback `supplementation_max`).
+- **C5.** With `an.phSource === 'estimated'` (strict comparison; fixtures without
+  `phSource` are unchanged) the estimated pH no longer penalizes `scoreRisk`, no longer
+  enters `severity`, and `phLow`/`phHigh` count as warnings, not criticals. The marks
+  themselves are kept: they feed the Perito's mineral suggestions. `scoreNutrition`
+  still reads the estimated `avgPh` (weight 0.15) and was left alone.
+
 ## Source
 
 `PRODUCTION_LEARNING_LOOP_V1.md`, "Perito integration boundary" and
