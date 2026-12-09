@@ -88,7 +88,7 @@ sobre la receta normalizada); no hay cambio de EB por ello.
 - **A5, resto:** un solo `describePeritoEvidence` y mostrar `historicalEvidence` en el Formulador
   (ambos tocan `simulador-app.jsx`); solo se aplicó la guarda `null` de `historicalEvidenceFor`.
   `perito-scenarios-bridge.js` ya lee `localStorage` dentro de `try/catch`; no se cambió.
-- **`phMeasured`:** sin cablear desde `lote.phMedido`.
+- **`phMeasured`:** cableado solo en `peritoContextFor` (análisis de la receta de un Lote, con `lote.phMedido`). El Formulador no lo recibe: diseña antes de mezclar y no hay medición.
 - **C3, B6:** ver «No aplicado».
 
 ## Verificación de cierre (rama fusionada con `main`)
