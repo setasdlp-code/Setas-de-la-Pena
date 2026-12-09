@@ -1,0 +1,80 @@
+'use strict';
+// A1 del plan de predicción: propiedades que analyze() debe cumplir sin importar el
+// valor exacto de la EB. Las que hoy FALLAN son defectos conocidos y se declaran
+// `todo`: no rompen la suite, pero salen en el reporte y se activan (se les quita
+// `todo`) en el cambio del modelo que las corrige (C0a, C1, C4, C5b …).
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+
+const cat = require('./substrate-catalog.js');
+const { analyze } = require('./substrate-analysis.js');
+
+const an = (recipe, sKey) => analyze(recipe, sKey, cat.INGS, cat.SPP);
+const scale = (recipe, k) => recipe.map((r) => ({ ...r, p: +(r.p * k).toFixed(6) }));
+
+// ── Propiedades vigentes ──────────────────────────────────────────────────────
+
+test('toda receta de PRESETS da EB finita, ≥ 0 y ≤ eb_optimal de su especie', () => {
+  for (const [key, preset] of Object.entries(cat.PRESETS)) {
+    const sp = cat.SPP[preset.s];
+    const a = an(preset.i, preset.s);
+    assert.ok(Number.isFinite(a.eb), `${key}: EB no finita`);
+    assert.ok(a.eb >= 0, `${key}: EB negativa (${a.eb})`);
+    assert.ok(a.eb <= sp.eb_optimal + 1e-9, `${key}: EB ${a.eb} sobre eb_optimal ${sp.eb_optimal}`);
+  }
+});
+
+test('la banda de incertidumbre contiene la EB central y no es negativa', () => {
+  for (const [key, preset] of Object.entries(cat.PRESETS)) {
+    const a = an(preset.i, preset.s);
+    assert.ok(a.ebLow >= 0, `${key}: ebLow negativa`);
+    assert.ok(a.ebLow <= Math.round(a.eb) && Math.round(a.eb) <= a.ebHigh, `${key}: banda ${a.ebLow}–${a.ebHigh} no contiene ${a.eb}`);
+  }
+});
+
+test('analyze es determinista', () => {
+  for (const preset of Object.values(cat.PRESETS)) {
+    assert.equal(an(preset.i, preset.s).eb, an(preset.i, preset.s).eb);
+  }
+});
+
+test('receta vacía no produce análisis', () => {
+  assert.equal(analyze([], 'p_ostreatus_gris', cat.INGS, cat.SPP), null);
+});
+
+test('cambiar el orden de los ingredientes no cambia la EB', () => {
+  const preset = cat.PRESETS.orellana_gris_basica;
+  const a = an(preset.i, preset.s);
+  const b = an([...preset.i].reverse(), preset.s);
+  assert.equal(b.eb, a.eb);
+});
+
+// ── Defectos conocidos (todo): se activan en el cambio que los corrige ───────
+
+test('C0a: la EB no depende de la escala de los porcentajes (receta ×0,5)', { todo: 'C0a: porcentajes sin normalizar a base 100' }, () => {
+  const preset = cat.PRESETS.orellana_gris_basica;
+  const a = an(preset.i, preset.s);
+  const b = an(scale(preset.i, 0.5), preset.s);
+  assert.ok(Math.abs(a.suppEffectiveP - b.suppEffectiveP) < 1e-6, `suplemento ${a.suppEffectiveP} vs ${b.suppEffectiveP}`);
+});
+
+test('C1: una receta con aserrín de pino fresco (prohibido) no predice EB > 0', { todo: 'C1: ingrediente inhibitorio sin bloqueo' }, () => {
+  const recipe = [{ id: 'aserrin_pino', p: 79 }, { id: 'salvado_trigo', p: 20 }, { id: 'carbonato_calcio', p: 1 }];
+  assert.equal(an(recipe, 'p_ostreatus_gris').eb, 0);
+});
+
+test('C4: sobre supplementation_max la EB no crece al añadir más suplemento (gris 20 % vs 50 %)', { todo: 'C4: sin curva de dosis' }, () => {
+  const at = (s) => an([{ id: 'paja_trigo', p: 99 - s }, { id: 'salvado_trigo', p: s }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris').eb;
+  assert.ok(at(50) <= at(20), `50 % → ${at(50)} sobre 20 % → ${at(20)}`);
+});
+
+test('C5b: yeso al 30 % no deja la EB igual que al 2 %', { todo: 'C5b: exceso de aditivo sin efecto' }, () => {
+  const at = (y) => an([{ id: 'paja_trigo', p: 78 - y + 2 }, { id: 'salvado_trigo', p: 20 }, { id: 'yeso', p: y }], 'p_ostreatus_gris').eb;
+  assert.ok(at(30) < at(2));
+});
+
+test('C3: sin nitrógeno ni C:N en rango la EB baja del piso plano (gris con 0 % de salvado)', { todo: 'C3/C7: piso plano sin marca' }, () => {
+  const a = an([{ id: 'paja_trigo', p: 99 }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris');
+  const sp = cat.SPP.p_ostreatus_gris;
+  assert.ok(a.eb < sp.eb_baseline || a.ebAtFloor === true);
+});
