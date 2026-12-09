@@ -62,8 +62,9 @@
       const autoclaveAt = Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : sp.supplementation_max;
       if (Number.isFinite(autoclaveAt) && suppEff > autoclaveAt) push('supp_over', 'error', (suppEff - autoclaveAt) / Math.max(1, autoclaveAt), `Suplementación efectiva ${fmtPct(suppEff)} sobre ${Number.isFinite(sp.autoclave_threshold) ? 'el umbral de autoclave' : 'el tope'} ${autoclaveAt} % (exige autoclave)`);
       const ph = sp.ph_optimal;
-      if (ph && an.avgPh < ph.min) push('ph_low', 'error', ph.min - an.avgPh, `pH estimado ${fmt1(an.avgPh)} bajo ${ph.min}`);
-      else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH estimado ${fmt1(an.avgPh)} sobre ${ph.max}`);
+      const phEst = an.phSource === 'estimated'; // sin pH medido de la mezcla: aviso, no error
+      if (ph && an.avgPh < ph.min) push('ph_low', phEst ? 'warning' : 'error', ph.min - an.avgPh, `pH ${phEst ? 'estimado (sin medir)' : 'medido'} ${fmt1(an.avgPh)} bajo ${ph.min}`);
+      else if (ph && an.avgPh > ph.max) push('ph_high', 'warning', an.avgPh - ph.max, `pH ${phEst ? 'estimado (sin medir)' : 'medido'} ${fmt1(an.avgPh)} sobre ${ph.max}`);
     }
     if (an.baseP < 50) push('base_low', 'warning', (50 - an.baseP) / 50, `Base de carbono ${fmtPct(an.baseP)}, mínimo 50 %`);
     if (an.addP < MIN_MINERAL_PCT) push('no_minerals', 'warning', (MIN_MINERAL_PCT - an.addP) / MIN_MINERAL_PCT, `Minerales ${fmtPct(an.addP)}: dosis de referencia 0,6 % (carbonato 0,5–1 % o yeso 1–2 %)`);
