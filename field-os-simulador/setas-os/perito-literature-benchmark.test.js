@@ -176,3 +176,25 @@ test('la línea base fija dba6d399 se reproduce exactamente (10,0 / 18,0 / 2 de 
     assert.equal(rows.inBand, ref.inBand);
   } finally { handle.cleanup(); }
 });
+
+test('orderAgreement: cuenta pares del mismo estudio que conservan el orden publicado', () => {
+  const { orderAgreement } = require('./perito-literature-benchmark.js');
+  const rows = [
+    { study: 'A', reported: 50, predicted: 60 },
+    { study: 'A', reported: 60, predicted: 70 }, // orden conservado
+    { study: 'A', reported: 70, predicted: 55 }, // invierte respecto de los otros dos
+    { study: 'B', reported: 80, predicted: 10 }, // estudio sin par: no cuenta
+  ];
+  const o = orderAgreement(rows);
+  assert.equal(o.pairs, 3);
+  assert.equal(o.agree, 1);
+  assert.equal(orderAgreement([rows[3]]).fraction, null);
+});
+
+test('la entrada de Xu 2020 queda fuera de las métricas y dice por qué', () => {
+  const b = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'literature-eb-benchmark.json'), 'utf8'));
+  const xu = b.entries.find((e) => /^xu2020/.test(e.id));
+  assert.ok(xu);
+  assert.equal(xu.useInMetrics, false);
+  assert.ok(xu.excludedReason);
+});

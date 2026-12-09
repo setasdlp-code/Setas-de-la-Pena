@@ -127,6 +127,24 @@ const evaluateRows = (entries, model, analyzeFn) => {
   return { rows, unevaluable };
 };
 
+// Orden dentro de cada estudio: de los pares de tratamientos del mismo estudio con EB
+// reportada distinta, qué fracción conserva el orden en la predicción (empates de la
+// predicción cuentan como fallo). Sin pares evaluables devuelve null; no sustituye al error.
+const orderAgreement = (rows) => {
+  const byStudy = {};
+  rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r); });
+  let pairs = 0, agree = 0;
+  for (const rs of Object.values(byStudy)) {
+    for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+      const dr = rs[i].reported - rs[j].reported;
+      if (dr === 0) continue;
+      pairs++;
+      if (dr * (rs[i].predicted - rs[j].predicted) > 0) agree++;
+    }
+  }
+  return { pairs, agree, fraction: pairs ? agree / pairs : null };
+};
+
 const summarizeRows = ({ rows, unevaluable }) => {
   const byStudy = {};
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r.error); });
@@ -135,6 +153,7 @@ const summarizeRows = ({ rows, unevaluable }) => {
     meanAbsErrorEB: mean(rows.map((r) => r.error)),
     maxAbsErrorEB: rows.length ? Math.max(...rows.map((r) => r.error)) : null,
     inBand: rows.filter((r) => r.inBand).length,
+    order: orderAgreement(rows),
     byStudy: Object.fromEntries(Object.entries(byStudy).map(([k, xs]) => [k, { n: xs.length, meanAbsErrorEB: mean(xs) }])),
   };
 };
@@ -248,6 +267,7 @@ const render = (out) => {
     lines.push(`${v.label}`);
     lines.push(`  error medio ${f1(v.meanAbsErrorEB)} · máximo ${f1(v.maxAbsErrorEB)} · dentro de la banda visible ${v.inBand}/${v.rows.length}`);
     for (const r of v.rows) lines.push(`    ${r.id}: publicada ${r.reported} · predicha ${f1(r.predicted)} (${r.band.low}–${r.band.high}) · error ${f1(r.error)}`);
+    if (v.order && v.order.pairs) lines.push(`  orden dentro de estudio: ${v.order.agree}/${v.order.pairs} pares (${f1(v.order.fraction * 100)} %)`);
     for (const [s, x] of Object.entries(v.byStudy)) lines.push(`    estudio ${s}: n=${x.n} · error medio ${f1(x.meanAbsErrorEB)}`);
     const l = v.limits;
     if (l.treatmentsWorsened.length) lines.push(`    empeora > ${out.limits.maxTreatmentWorseningEB} pts: ${l.treatmentsWorsened.map((x) => `${x.id} (+${f1(x.delta)})`).join(', ')}`);
@@ -302,6 +322,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  orderAgreement,
   run, render, loadBenchmark, loadModel, evaluateRevision, compareRows, loadJustifications,
   VARIANTS, LIMITS, EXIT, HEADER,
 };
