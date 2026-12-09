@@ -41,9 +41,12 @@ const diagnose=(a,sKey)=>{
     }
   }
   if(baseP<50) s.push({t:'warning',i:'↓',tx:`Base carbono baja (${baseP.toFixed(0)}%). Mínimo 50%.`});
-  if(addP<2) s.push({t:'warning',i:'!',tx:`Sin minerales. Agregar 2–4% carbonato/yeso.`});
+  // KB supplementation.md: 0,6 % de CaCO₃ o CaSO₄ es la dosis mínima reportada por Cenicafé, no un mínimo demostrado (DOC-0163); dosis 0,5–1 % carbonato, 1–2 % yeso.
+  if(addP<0.6) s.push({t:'warning',i:'!',tx:`Sin minerales (${addP.toFixed(1)}%). Agregar 0,5–1% carbonato de calcio o 1–2% yeso (dosis de referencia 0,6%).`});
   if(cafeP>30) s.push({t:'error',i:'!',tx:`Borra café ${cafeP.toFixed(0)}% — compactación. Máx 30%.`});
-  if(eucPct>20) s.push({t:'warning',i:'!',tx:`Aserín de eucalipto ${eucPct.toFixed(0)}% — aceites esenciales (cineol, terpineol) reducen colonización 20–35%. Máximo recomendado: 20%.`});
+  // Sin aviso para shiitake: El Sebaaly 2024 dio EB 65 % con 80 % eucalipto (2026-12-06).
+  // Para otras especies se conserva el tope de 20 % como precaución sin cita.
+  if(eucPct>20&&sp?.id!=='shiitake'&&sp?.name!=='Shiitake') s.push({t:'warning',i:'!',tx:`Aserín de eucalipto ${eucPct.toFixed(0)}% — sus aceites esenciales podrían frenar la colonización (precaución sin dato verificado). Máximo prudente: 20%.`});
   if(pescPct>3) s.push({t:'error',i:'!',tx:`Harina de pescado ${pescPct.toFixed(0)}% supera el 3% — riesgo elevado de ácaros y Sciaridae por olor. Reducir a ≤3% o eliminar.`});
   else if(cafeP>0) s.push({t:'success',i:'',tx:`Café en proporción saludable (${cafeP.toFixed(0)}%).`});
   if(densaP>60&&airP<10) s.push({t:'error',i:'',tx:`Riesgo anaerobiosis: ${densaP.toFixed(0)}% material denso + solo ${airP.toFixed(0)}% aireador. Agregar 10–15% cascarilla de arroz o tamo.`});

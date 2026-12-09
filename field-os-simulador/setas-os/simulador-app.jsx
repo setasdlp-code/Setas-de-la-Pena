@@ -459,6 +459,96 @@ const SetasSpeciesTargetsApi=(typeof SetasSpeciesTargets!=='undefined'?SetasSpec
 // Presentación de Escenarios del generador (duplicados, «No ejecutar», búsquedas
 // vacías, insumos sin precio). No puntúa ni reordena: eso es del Perito.
 const SetasGeneratorPresentationApi=(typeof SetasGeneratorPresentation!=='undefined'?SetasGeneratorPresentation:(typeof require!=='undefined'?require('./generator-presentation.js'):null));
+// Correcciones cuantificadas y sustitutos del Perito (perito-advisor.js). Cada
+// propuesta está verificada con analyze(); no puntúa ni reordena Escenarios.
+const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPeritoAdvisor:(typeof require!=='undefined'?require('./perito-advisor.js'):null));
+const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
+const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
+const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
+const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
+  const [onlyStock,setOnlyStock]=useState(false);
+  const [plan,setPlan]=useState(null);
+  const [removeId,setRemoveId]=useState('');
+  const [subs,setSubs]=useState(null);
+  const [buys,setBuys]=useState(null);
+  const [robust,setRobust]=useState(null);
+  const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
+  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
+  const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
+  const allowedIds=onlyStock?stockIds:null;
+  const nameOf=id=>(ings||[]).find(g=>g.id===id)?.name||id;
+  // Banda de EB de escala B, la misma que muestran todas las vistas (ebBandFor).
+  const bandOf=rec=>{const b=ebBandFor(analyze(rec,sKey,ings,spp));return b?`${b.low}–${b.high} %`:'—';};
+  const runPlan=()=>{setPlan(SetasPeritoAdvisorApi.planCorrections({recipe,sKey,ings,spp,allowedIds}));
+    // Con solo Bodega, además: qué compra cambiaría la receta de forma significativa.
+    setBuys(onlyStock&&SetasPeritoAdvisorApi.suggestPurchases?SetasPeritoAdvisorApi.suggestPurchases({recipe,sKey,ings,spp,stockIds,batchDryKg}):null);};
+  // Robustez: Monte Carlo determinista (seed fija por receta) sobre analyze(); ~200 muestras, <300 ms.
+  const runRobust=()=>{const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+    const r=SetasPeritoAdvisorApi.assessRobustness({recipe,sKey,ings,spp,seed:1});
+    r.ms=Math.round((typeof performance!=='undefined'?performance.now():Date.now())-t0);setRobust(r);};
+  const robustColor={'robusta':'var(--moss-700)','sensible':'var(--ochre-600)','frágil':'var(--coral-700)'};
+  const robustText={'robusta':'Robusta: los problemas y la EB casi no cambian dentro de la incertidumbre de los datos.','sensible':'Sensible: dentro de la incertidumbre de los datos aparecen problemas o la EB se mueve de forma apreciable.','frágil':'Frágil: solo funciona en el punto exacto; con variaciones normales de pesaje o composición aparecen problemas críticos o la EB cae o se dispara.'};
+  const provLabel={medida:'medida',catalogo:'de catálogo',estimada:'estimada'};
+  const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
+  const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
+  return(
+    <div className="adv-panel" data-testid="perito-advisor">
+      <div className="sec" style={{marginTop:8}}>Correcciones del Perito</div>
+      <label className="adv-opt"><input type="checkbox" checked={onlyStock} onChange={e=>setOnlyStock(e.target.checked)} data-testid="advisor-only-stock"/> Solo insumos con existencias en Bodega</label>
+      <div style={{display:'flex',gap:6,flexWrap:'wrap',margin:'6px 0',alignItems:'center'}}>
+        <button type="button" className="tog" onClick={runPlan} data-testid="advisor-plan">Proponer correcciones</button>
+        {SetasPeritoAdvisorApi.assessRobustness&&<button type="button" className="tog" onClick={runRobust} data-testid="advisor-robust">Evaluar robustez</button>}
+        <label className="adv-opt">Si falta:{' '}
+          <select value={removeId} onChange={e=>runSubs(e.target.value)} data-testid="advisor-remove">
+            <option value="">elegir insumo</option>
+            {recipe.filter(r=>Number(r.p)>0).map(r=><option key={r.id} value={r.id}>{nameOf(r.id)} ({Math.round(r.p)} %)</option>)}
+          </select>
+        </label>
+      </div>
+      {plan&&(<div className="dbox" data-testid="advisor-plan-result">
+        <div className="dtxt">{statusText[plan.status]||''}</div>
+        {plan.issuesBefore.length>0&&<ul className="adv-list">{plan.issuesBefore.map(i=>{const open=plan.issuesAfter.some(x=>x.code===i.code);return <li key={i.code}>{open?'Pendiente':'Resuelto'}: {i.label}</li>;})}</ul>}
+        {plan.steps.length>0&&(<>
+          <ol className="adv-steps">{plan.steps.map((st,i)=><li key={i}><strong>{st.text}</strong><br/><AdvisorMetrics m={st.after}/></li>)}</ol>
+          <p className="adv-sum">EB estimada: {bandOf(recipe)} → <strong>{bandOf(plan.recipe)}</strong> (centro {advSigned(plan.ebDelta)} pts) · costo de insumos {advCOP(plan.costDelta)}/kg seco.</p>
+          <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
+        </>)}
+        <p className="adv-note">{plan.note}</p>
+      </div>)}
+      {robust&&robust.status==='ok'&&(<div className="dbox" data-testid="advisor-robust-result">
+        <div className="dtxt"><strong style={{color:robustColor[robust.verdict]}} data-testid="advisor-robust-verdict">Receta {robust.verdict}</strong>. {robustText[robust.verdict]}</div>
+        <p className="adv-sum">EB estimada con datos perturbados: <strong>{robust.eb.p10}–{robust.eb.p90} %</strong> (P10–P90; mediana {robust.eb.p50} %, punto exacto {robust.eb.base} %). {robust.samples} simulaciones, {robust.ms} ms.</p>
+        {robust.problems.length>0?<ul className="adv-list" data-testid="advisor-robust-problems">{robust.problems.map(i=><li key={i.code}>{i.severity==='error'?'Crítico':'Aviso'} en {i.pct} % de las simulaciones: {i.label}{robust.baselineIssues.includes(i.code)?' (ya presente en el punto exacto)':''}</li>)}</ul>:<div className="dtxt">Ningún problema aparece en las simulaciones.</div>}
+        {robust.mostInfluential&&<p className="adv-sum" data-testid="advisor-robust-top">Insumo que más pesa: <strong>{robust.mostInfluential.name}</strong> (composición {provLabel[robust.mostInfluential.provenance]}); por sí solo mueve la EB {robust.mostInfluential.ebSpread} pts (P10–P90).</p>}
+        <p className="adv-note">Supuestos: pesaje ±{Math.round(robust.assumptions.weighRel*100)} % relativo (mín. ±{robust.assumptions.weighMinPp} pp); C y N ±{Math.round(robust.assumptions.tol.medida*100)} % si es medido, ±{Math.round(robust.assumptions.tol.catalogo*100)} % de catálogo sin trazar, ±{Math.round(robust.assumptions.tol.estimada*100)} % si es estimado. Humedad objetivo no simulada (el modelo no la usa en EB). {robust.note}</p>
+      </div>)}
+      {buys&&(<div className="dbox" data-testid="advisor-buys-result">
+        <div className="dtxt"><strong>Compras clave</strong>{buys.status!=='ok'?': ningún insumo fuera de Bodega cambia la receta de forma significativa.':` (frente a lo mejor con Bodega, EB centro ${buys.stockOnly.eb??'—'} %):`}</div>
+        {buys.status==='ok'&&<ul className="adv-steps">{buys.options.map(o=><li key={o.id}>
+          <strong>Comprar {o.name}</strong> · incluir {o.pct} %{o.kg!=null?` (${o.kg.toLocaleString('es-CO')} kg secos para el lote)`:''} · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebGain)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco
+          {o.resolves.length>0&&<div className="adv-adj">Resuelve: {o.resolves.join('; ')}</div>}
+          {o.pending.length>0&&<div className="adv-adj">Queda: {o.pending.join('; ')}</div>}
+          <div className="adv-adj">Receta: {o.steps.map(s=>s.text).join(' ')}</div>
+          <button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-buy">Usar con la compra</button>
+          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}<button type="button" className="tog" onClick={()=>onApply(o.pair.recipe)} data-testid="advisor-use-buy-pair">Usar con las dos compras</button></div>}
+        </li>)}</ul>}
+        <p className="adv-note">{buys.note}</p>
+      </div>)}
+      {subs&&(<div className="dbox" data-testid="advisor-subs-result">
+        {subs.status!=='ok'?<div className="dtxt">No hay sustituto de {nameOf(removeId)} que deje la receta sin problemas críticos{onlyStock?' con lo que hay en Bodega':''}.</div>:(<>
+          <div className="dtxt">Sustitutos de {subs.removed.name} ({Math.round(subs.removed.p)} %){subs.sameRole?'':'; ninguno del mismo rol, se muestran de otro rol'}:</div>
+          <ul className="adv-steps">{subs.options.map(o=><li key={o.id}>
+            <strong>{o.name}</strong> · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebDelta)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
+            {o.adjustments.length>0&&<div className="adv-adj">Ajuste: {o.adjustments.map(a=>a.text).join(' ')}</div>}
+            <div><AdvisorMetrics m={o.metrics}/>{' '}<button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-sub">Usar</button></div>
+          </li>)}</ul>
+        </>)}
+        <p className="adv-note">{subs.note}</p>
+      </div>)}
+    </div>
+  );
+};
 
 // ── Metas de BE por especie y semaforo de contaminacion (propuesta KB 2026-10).
 //    El modulo registra globalThis.SetasKpiThresholds, que tambien lee el shell .dc.html.
@@ -855,7 +945,7 @@ const NitrogenChart=({recipe})=>{
             <div role="listitem" key={i} style={{display:'contents'}}>
               <span title={it.name} style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-700)',fontWeight:500,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:180}}>{it.name}</span>
               <div aria-hidden="true" style={{height:8,background:'var(--paper-200)',borderRadius:2,overflow:'hidden'}}>
-                <div style={{height:'100%',width:`${share*100}%`,background:'var(--viz-series-1, #2F78B8)',borderRadius:'0 2px 2px 0',transition:'width .35s'}}/>
+                <div style={{height:'100%',width:`${share*100}%`,background:'var(--ink-700)',borderRadius:'0 2px 2px 0',transition:'width .35s'}}/>
               </div>
               <strong style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-900)',textAlign:'right'}}>{(share*100).toFixed(1)}%</strong>
             </div>
@@ -2097,7 +2187,22 @@ const IconPause = ({ size = 12, color = 'currentColor' }) => (
   </svg>
 );
 
-const RecipeGauges=({an,sp,optimalAn,historical,forecast})=>{
+// EB acumulada según oleadas a cosechar (flush-model.js, 2026-12-05, sin validar).
+const SetasFlushModelApi=(typeof SetasFlushModel!=='undefined'?SetasFlushModel:(typeof require!=='undefined'?require('./flush-model.js'):null));
+const FlushEBNote=({an,sKey,forecast})=>{
+  const p=SetasFlushModelApi?.PARAMS?.[sKey];
+  const [n,setN]=useState(null);
+  if(!an||!p) return null;
+  // Con historial la banda ya refleja las oleadas reales de esos lotes: no se reescala.
+  if(forecast?.history) return (<div data-testid="flush-eb" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-4,marginBottom:8,paddingLeft:2}}>Rango calibrado con lotes propios: refleja las oleadas que se cosecharon; no se ajusta por oleadas.</div>);
+  const k=n??p.refFlushes, f=SetasFlushModelApi.flushFactor(sKey,k), b=ebBandFor(an,forecast);
+  return (<div data-testid="flush-eb" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-4,marginBottom:8,paddingLeft:2,display:'flex',gap:6,alignItems:'center',flexWrap:'wrap'}}>
+    <label htmlFor="flush-eb-n">Oleadas a cosechar</label>
+    <select id="flush-eb-n" className="inv-input" style={{width:'auto',padding:'2px 6px'}} value={k} onChange={e=>setN(Number(e.target.value))}>{[1,2,3,4,5].map(i=><option key={i} value={i}>{i}</option>)}</select>
+    <span>→ EB {Math.round(b.low*f)}–{Math.round(b.high*f)} % (rango base = {p.refFlushes} oleadas · confianza {p.confidence} · sin validar)</span>
+  </div>);
+};
+const RecipeGauges=({an,sp,sKey,optimalAn,historical,forecast})=>{
   if(!sp||!an||!an.cn) return (
     <aside className="bg-wrap recipe-live-evaluation is-empty" id="recipe-live-evaluation" aria-labelledby="recipe-live-title">
       <div className="bg-eyebrow" id="recipe-live-title">Evaluación en vivo</div>
@@ -2135,6 +2240,7 @@ const RecipeGauges=({an,sp,optimalAn,historical,forecast})=>{
         scaleMin={0} scaleMax={Math.max(200,Math.ceil(sp.eb_optimal*1.4/10)*10,forecast?.high||0)}
         color="var(--brand-accent-text)" warnColor="var(--accent-terracotta)"/>
       {an&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',marginTop:-6,marginBottom:8,paddingLeft:2,fontWeight:500}}>Rango {ebBandFor(an,forecast).low}–{ebBandFor(an,forecast).high}% · índice de fórmula {an.ebIndex}/100 · la aguja es el valor central</div>}
+      <FlushEBNote an={an} sKey={sKey} forecast={forecast}/>
       <div style={{marginTop:2,padding:'8px 10px',borderRadius:6,background:hasHist?'rgba(122,142,96,0.12)':'rgba(0,0,0,0.04)',border:'1px solid '+(hasHist?'var(--accent-olive)':'var(--border-soft)')}}>
         {hasHist?(
           <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-800)',lineHeight:1.5}}>
@@ -2238,6 +2344,10 @@ const hybridRoleCaps=sp=>({
   aireador:30,
 });
 const hybridIngredientCaps=(ings,sp)=>{
+  // Dosis máximas documentadas en knowledge_base/02_substrates/supplementation.md
+  // (CaCO₃ 0,5–1 %, yeso 1–2 % del peso seco); prevalecen sobre el tope de rol.
+  // Aprobado 2026-12-05. Mismo mapa que KB_ADDITIVE_MAX_PCT en perito-advisor.js.
+  const KB_ADDITIVE_MAX_PCT={carbonato_calcio:1,yeso:2};
   const caps={};const suppMax=Number(sp?.supplementation_max)||20;
   (ings||[]).forEach(g=>{
     if(g.role==='suplemento_n'||g.role==='suplemento_medio') caps[g.id]=suppMax;
@@ -2245,6 +2355,7 @@ const hybridIngredientCaps=(ings,sp)=>{
     else if(g.role==='aditivo_estructura') caps[g.id]=15;
     else if(g.role==='aditivo_micronutriente') caps[g.id]=5;
     else if(g.role==='aireador') caps[g.id]=30;
+    if(Number.isFinite(KB_ADDITIVE_MAX_PCT[g.id])) caps[g.id]=KB_ADDITIVE_MAX_PCT[g.id];
   });
   return caps;
 };
@@ -2270,6 +2381,9 @@ const runHybridRecipeSearch=({
   spp=SPP,
   // Todas las candidatas permitidas (vista Mejor con Bodega); no altera ranked.
   includePool=false,
+  // Kg secos del lote real: el costo FIFO se asigna sobre esta masa. Sin dato,
+  // perito-scenarios usa 1 kg (comportamiento anterior).
+  batchDryKg=null,
 })=>{
   const engine=globalThis.SetasPeritoScenarios;
   if(!engine?.searchScenarios) throw new Error('SetasPeritoScenarios no disponible');
@@ -2299,7 +2413,7 @@ const runHybridRecipeSearch=({
   };
   return engine.searchScenarios({
     recipe,
-    context:{sKey:targetKey,spp,stockIds},
+    context:{sKey:targetKey,spp,stockIds,...(Number(batchDryKg)>0?{batchDryKg:Number(batchDryKg)}:{})},
     searchMode:'hybrid',
     targetKey,
     spp,
@@ -4452,7 +4566,10 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     'bit-codigo':[bitNuevoForm.codigo,{required:true},'text'], 'bit-especie':[bitNuevoForm.especie,{required:true},'text'],
     'bit-bags':[bitNuevoForm.numBolsas,{required:true,min:1,integer:true}],
     'bit-wet-kg':[bitNuevoForm.pesoHumedo,{min:0}], 'bit-spawn':[bitNuevoForm.spawnPct,{min:0,max:100}],
-    'bit-moisture':[bitNuevoForm.humedad,{min:0,max:100}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
+    'bit-moisture':[bitNuevoForm.humedad,{min:0,max:100}],
+    'bit-ph':[bitNuevoForm.phMedido,{min:0,max:14}], 'bit-density':[bitNuevoForm.densidadKgL,{min:0,max:2}],
+    'bit-steril-psig':[bitNuevoForm.esterilPsig,{min:0,max:30}], 'bit-steril-temp':[bitNuevoForm.esterilTempC,{min:0,max:135}],
+    'bit-steril-min':[bitNuevoForm.esterilMin,{min:0,max:600,integer:true}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
     'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:'',{required:true},'text'],
     'harvest-flush':[bitCosechaForm.flush,{required:true,min:1,integer:true}],
     'harvest-date':[bitCosechaForm.fecha,{required:true},'text'],
@@ -4460,7 +4577,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     'harvest-peso-primera':[bitCosechaForm.pesoPrimera,{min:0,integer:true}],
     'harvest-peso-segunda':[bitCosechaForm.pesoSegunda,{min:0,integer:true}],
     'harvest-peso-descarte':[bitCosechaForm.pesoDescarte,{min:0,integer:true}],
-    'harvest-firmeza':[bitCosechaForm.firmeza,{min:1,max:5,integer:true}]
+    'harvest-firmeza':[bitCosechaForm.firmeza,{min:1,max:5,integer:true}],
+    'harvest-imm-h':[bitCosechaForm.inmersionHoras,{min:0,max:72}],
+    'harvest-imm-water':[bitCosechaForm.inmersionAguaC,{min:0,max:40}],
+    'harvest-imm-before':[bitCosechaForm.inmersionMasaAntesG,{min:0,integer:true}],
+    'harvest-imm-after':[bitCosechaForm.inmersionMasaDespuesG,{min:0,integer:true}]
   };
   const captureFieldError=id=>{const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
   const validateCaptureField=id=>setCaptureErrors(p=>({...p,[id]:captureFieldError(id)}));
@@ -5725,9 +5846,12 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         ingredients:INGS,
         profileKey:optProfile||'produccion',
         spp:SetasSpeciesTargetsApi.applyToSpp(SPP,sKey,[],INGS),
+        batchDryKg:(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100),
       });
-      const cand=[...(r.recommended||[]),...(r.ranked||[]),...(r.pareto||[]),r.best]
-        .find(c=>c?.evaluation?.allowed&&c.recipe?.length);
+      // Primero el mejor puntuado (ranked[0]); antes se tomaba recommended[0],
+      // que en receta vacía nunca coincidía con él. Nunca un Escenario 'critical'.
+      const cand=[...(r.ranked||[]),...(r.recommended||[]),...(r.pareto||[]),r.best]
+        .find(c=>c?.evaluation?.allowed&&c.evaluation?.status!=='critical'&&c.recipe?.length);
       if(!cand||!cand.recipe||!cand.recipe.length){
         setNoticeDlg({
           title:'Sin combinación viable con stock actual',
@@ -6181,6 +6305,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     <div className="sec" style={{marginTop:8}}>A considerar</div>
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
+                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} onApply={r=>setRecipe(r)}/>
         </>)}
       </section>
     );
@@ -9107,6 +9232,82 @@ body{margin:0;padding:20px 24px;background:#fff;}
       </div>
   );
 
+  // Datos del proceso del lote (antes en una ficha heredada que no se renderizaba).
+  // Muestra solo lo que la ficha no muestra ya; un dato ausente se rotula como no
+  // registrado en vez de imprimir "undefined" o "?".
+  const renderProcessData=(lote,{mobile=false}={})=>{
+    const num=v=>{if(v==null||v==='') return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;};
+    const f=(v,d=1)=>v.toLocaleString('es-CO',{maximumFractionDigits:d});
+    const hum=num(lote.humedad),ph=num(lote.phMedido),den=num(lote.densidadKgL);
+    const ps=num(lote.esterilPsig),tc=num(lote.esterilTempC),mn=num(lote.esterilMin);
+    const ster=[ps!=null&&`${f(ps)} psig`,tc!=null&&`${f(tc)} °C`,mn!=null&&`${f(mn,0)} min`].filter(Boolean).join(' · ');
+    const txt=v=>(v!=null&&String(v).trim())?String(v).trim():null;
+    const rows=[['Cepa / proveedor',txt(lote.cepa)],['Tratamiento',txt(lote.tratamiento)],['Humedad objetivo',hum!=null?`${f(hum)} %`:null],['pH tras mezcla',ph!=null?f(ph):null],['Densidad',den!=null?`${f(den,2)} kg/L`:null],['Esterilización',ster||null],['Objetivo',txt(lote.objetivo)]];
+    const notas=txt(lote.notas);
+    return <section className="os-detail-panel" data-testid="batch-process-data" style={{marginTop:mobile?14:12}}>
+      <h2>Datos del proceso</h2>
+      <dl style={{margin:0}}>{rows.map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}>
+        <dt style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-sm)',color:'var(--ink-700)',width:140,flexShrink:0}}>{lb}</dt>
+        <dd style={{margin:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)',color:v?'var(--ink-900)':'var(--ink-500)'}}>{v||'no registrado'}</dd></div>))}</dl>
+      {notas&&<p style={{margin:'8px 0 0',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',color:'var(--ink-700)'}}><b>Notas:</b> {notas}</p>}
+    </section>;
+  };
+
+  // Calendario de producción del lote (harvest-calendar.js › buildProductionCalendar).
+  // Solo se muestra si la especie tiene perfil; sin fecha de inoculación explica
+  // qué falta en vez de inventar fechas. Todo es heurístico y se rotula así.
+  const renderProductionCalendar=(lote,{mobile=false}={})=>{
+    const HC=typeof window!=='undefined'?window.SetasHarvestCalendar:null;
+    if(!HC||typeof HC.buildProductionCalendar!=='function') return null;
+    let cal;try{cal=HC.buildProductionCalendar(lote,{today:new Date()});}catch(e){return null;}
+    if(!cal||!cal.supported) return null;
+    const fmt=d=>{if(!d) return '—';const [,m,dd]=d.split('-');return `${dd}/${m}`;};
+    const fmtFull=d=>d?d.split('-').reverse().join('/'):'—';
+    if(!cal.ok){
+      return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="sin-fecha" style={{marginTop:mobile?14:12}}>
+        <h2>Calendario</h2>
+        <p className="os-v2-empty" style={{margin:0}}>{cal.message} Edite el lote y registre la inoculación.</p>
+      </section>;
+    }
+    const totalDays=cal.stages[cal.stages.length-1].dayTo+1;
+    const stageColor=id=>id==='incubacion'?'var(--paper-300)':id==='maduracion'?'var(--ochre-200)':id==='induccion'?'var(--ochre-700)':id.startsWith('oleada')?'var(--moss-600)':'var(--moss-200)';
+    const overlaps=(()=>{try{
+      const others=(Array.isArray(bitLotes)?bitLotes:[]).filter(l=>l&&l.id!==lote.id&&['Cerrado','cerrado','closed','descartado','discarded'].indexOf(l.estado||l.lifecycleState)<0);
+      const r=HC.detectRoomOverlaps([lote,...others],{today:new Date()});
+      return r.conflicts.filter(c=>c.lotIds.includes(lote.id));
+    }catch(e){return [];}})();
+    const nameOf=id=>{const l=(Array.isArray(bitLotes)?bitLotes:[]).find(x=>x.id===id);return l?l.codigo:id;};
+    const next=cal.nextTasks.slice(0,5);
+    return <section className="os-detail-panel" data-testid="batch-production-calendar" data-calendar-status="ok" style={{marginTop:mobile?14:12}}>
+      <h2>Calendario</h2>
+      <p style={{margin:'4px 0 10px',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-500)'}} data-testid="calendar-provenance">
+        {cal.provenance.label} · fechas nominales desde la inoculación ({fmtFull(cal.inoculation)}), día {cal.daysSinceInoculation}
+      </p>
+      <div role="img" aria-label={`Línea de tiempo: ${cal.stages.map(s=>`${s.label} ${fmt(s.start)}–${fmt(s.end)}`).join('; ')}`} data-testid="calendar-timeline" style={{display:'flex',height:18,border:'1px solid var(--border-heavy)',overflow:'hidden'}}>
+        {cal.stages.map(s=>(<div key={s.id} title={`${s.label}: ${fmtFull(s.start)} → ${fmtFull(s.end)}`} style={{flex:`${s.dayTo-s.dayFrom+1} 0 0`,minWidth:2,background:stageColor(s.id),outline:s.status==='en_curso'?'2px solid var(--ink-900)':'none',outlineOffset:-2,borderRight:'1px solid var(--paper-50)'}}/>))}
+      </div>
+      <ol style={{listStyle:'none',margin:'8px 0 0',padding:0,display:'grid',gridTemplateColumns:'1fr',gap:'2px'}} data-testid="calendar-stages">
+        {cal.stages.map(s=>(<li key={s.id} data-stage-status={s.status} style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:s.status==='pasada'?'var(--ink-500)':'var(--ink-900)',fontWeight:s.status==='en_curso'?700:400}}>
+          {s.label}: {fmt(s.start)}–{fmt(s.end)}{s.status==='en_curso'?' · en curso':''}{s.bandDays?` · banda ${s.bandDays[0]}–${s.bandDays[1]} d`:''}
+        </li>))}
+      </ol>
+      <p style={{margin:'10px 0 4px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)'}} data-testid="calendar-first-harvest">
+        <b>1ª cosecha esperada:</b> {fmtFull(cal.firstHarvest.expectedDate)} (día {cal.firstHarvest.nominalDays}); <b>banda de incertidumbre</b> {fmtFull(cal.firstHarvest.earliest)} – {fmtFull(cal.firstHarvest.latest)} ({cal.firstHarvest.bandDays[0]}–{cal.firstHarvest.bandDays[1]} d, rango de literatura, no calibrado).
+      </p>
+      <h3 style={{margin:'12px 0 2px',fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',fontWeight:800,letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)'}}>Próximas tareas</h3>
+      {next.length===0?<p className="os-v2-empty" style={{margin:0}}>No quedan tareas en el calendario.</p>:
+        <div data-testid="calendar-next-tasks">{next.map(t=>(
+          <div className="os-event-row" key={t.id}>
+            <span className="os-task-marker" aria-hidden="true"></span>
+            <div><div className="os-event-row__title">{t.label}</div>
+              <div className="os-event-row__meta">{fmtFull(t.date)}{t.endDate?` – ${fmtFull(t.endDate)}`:''}{t.windowStart?` (ventana ${fmt(t.windowStart)}–${fmt(t.windowEnd)})`:''} · {t.daysFromToday===0?'hoy':t.daysFromToday>0?`en ${t.daysFromToday} d`:`hace ${-t.daysFromToday} d`}</div></div>
+          </div>))}</div>}
+      {overlaps.length>0&&<div data-testid="calendar-overlaps" role="status" style={{marginTop:8,fontFamily:'var(--font-body)',fontSize:'var(--text-sm)',color:'var(--ochre-700)'}}>
+        {overlaps.map((c,i)=>(<div key={i}>{c.tipo==='capacidad'?'Capacidad excedida':c.tipo==='sala'?'Misma sala y etapa':'Fructificación simultánea'}{c.sala?` · ${c.sala}`:c.salaNoAsignada?' · sala sin asignar':''} con {c.lotIds.filter(x=>x!==lote.id).map(nameOf).join(', ')}: {fmt(c.from)}–{fmt(c.to)} ({c.dias} d)</div>))}
+      </div>}
+    </section>;
+  };
+
   // TodayV2 (la pantalla "Hoy" con buckets crítico/vencido/ahora) nunca se
   // montaba en ningún return: era exactamente el mismo cálculo de vencimientos
   // fabricados que el cockpit real ya no usa (ver operationalQueue arriba,
@@ -9173,6 +9374,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
         </section>
       )}
       <div className="os-metric-grid"><div className="os-metric"><span className="os-metric__label">Bolsas sanas</span><span className="os-metric__value">{stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Contaminación</span><span className="os-metric__value">{stats?stats.contPct.toFixed(0)+'%':'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Cosechado</span><span className="os-metric__value">{stats?stats.totalFresco.toFixed(3)+' kg':'—'}</span><span className="sdp-provenance" data-provenance="measured">Medido</span></div></div>
+      {renderProcessData(lote)}
+      {renderProductionCalendar(lote)}
       {stats&&(
         <section className="os-finance-panel" data-testid="batch-financial-closure">
           <div className="os-finance-header">
@@ -9625,6 +9828,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
 
+
+        {renderProcessData(lote,{mobile:true})}
+        {renderProductionCalendar(lote,{mobile:true})}
 
         <section style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
           {secondaryActions.map(a => (
@@ -10397,7 +10603,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowCoCultivationModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--accent-olive)', color: 'var(--accent-olive)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Analizar compatibilidad de especies e intersección de setpoints en la misma carpa"
             >
               <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Co-Cultivo Multiespecie
@@ -10406,7 +10612,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowAutoclaveModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--accent-terracotta)', color: 'var(--accent-terracotta)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Simulador de ciclo de autoclave All American a 2.600 msnm (19.04 PSI / F0)"
             >
               <AppIcon name="flame" size={13} style={{marginRight:4}} /> Autoclave Tenjo (F₀)
@@ -10415,7 +10621,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowPostHarvestModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--status-info)', color: 'var(--status-info)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Predicción de vida útil, transpiración y empaque en frío"
             >
               <AppIcon name="snowflake" size={13} style={{marginRight:4}} /> Poscosecha & Frío
@@ -10424,7 +10630,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               type="button"
               onClick={() => setShowEsp32ConfigModal(true)}
               className="inv-btn inv-btn-sec"
-              style={{ minHeight: 34, padding: '4px 10px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--line-0)', color: 'var(--ink-1)', fontWeight: 700 }}
+              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
               title="Generar y descargar firmware ESPHome YAML para este cuarto de cultivo"
             >
               <AppIcon name="bolt" size={13} style={{marginRight:4}} /> Exportar ESPHome YAML
@@ -10940,9 +11146,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`Temperatura: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
                   {/* Sombreado de banda óptima */}
-                  {tempBand && <rect data-testid="climate-band-temp" x="0" y={tempBand.y} width="500" height={tempBand.height} fill="color-mix(in srgb, var(--viz-series-2, #C4552B) 12%, transparent)" />}
-                  {tempBand && tempBand.target != null && <line x1="0" y1={tempBand.target} x2="500" y2={tempBand.target} stroke="color-mix(in srgb, var(--viz-series-2, #C4552B) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-2, #C4552B)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={tempPoints} />
+                  {tempBand && <rect data-testid="climate-band-temp" x="0" y={tempBand.y} width="500" height={tempBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
+                  {tempBand && tempBand.target != null && <line x1="0" y1={tempBand.target} x2="500" y2={tempBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={tempPoints} />
                 </svg>
               </div>
             </div>
@@ -10956,9 +11162,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`Humedad relativa: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
                   {/* Sombreado de banda óptima */}
-                  {rhBand && <rect data-testid="climate-band-rh" x="0" y={rhBand.y} width="500" height={rhBand.height} fill="color-mix(in srgb, var(--viz-series-1, #2F78B8) 12%, transparent)" />}
-                  {rhBand && rhBand.target != null && <line x1="0" y1={rhBand.target} x2="500" y2={rhBand.target} stroke="color-mix(in srgb, var(--viz-series-1, #2F78B8) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-1, #2F78B8)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={rhPoints} />
+                  {rhBand && <rect data-testid="climate-band-rh" x="0" y={rhBand.y} width="500" height={rhBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
+                  {rhBand && rhBand.target != null && <line x1="0" y1={rhBand.target} x2="500" y2={rhBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={rhPoints} />
                 </svg>
               </div>
             </div>
@@ -10971,8 +11177,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </div>
               <div className="climate-svg-wrap">
                 <svg role="img" aria-label={`CO₂: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
-                  {co2LimitY != null && <line data-testid="climate-limit-co2" x1="0" y1={co2LimitY} x2="500" y2={co2LimitY} stroke="color-mix(in srgb, var(--viz-series-3, #0F8F6A) 55%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--viz-series-3, #0F8F6A)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={co2Points} />
+                  {co2LimitY != null && <line data-testid="climate-limit-co2" x1="0" y1={co2LimitY} x2="500" y2={co2LimitY} stroke="color-mix(in srgb, var(--ink-700) 55%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
+                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={co2Points} />
                 </svg>
               </div>
             </div>
@@ -11292,7 +11498,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                               <td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}>{c.fecha}</td>
                               <td style={{textAlign:'right',fontFamily:'var(--font-num)',fontSize:"var(--text-base)"}}>{c.pesoFresco}</td>
                               <td style={{textAlign:'center',fontSize:"var(--text-sm)"}}>{c.calidad ? `${c.calidad}/5` : '—'}</td>
-                              <td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{c.observaciones}</td>
+                              <td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{c.observaciones}{(c.inmersionHoras!=null||c.inmersionMasaAntesG!=null)&&<div data-testid="harvest-row-immersion" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>Inmersión {c.inmersionHoras??'?'} h{c.inmersionAguaC!=null?` · agua ${c.inmersionAguaC} °C`:''}{c.inmersionMasaAntesG>0&&c.inmersionMasaDespuesG!=null?` · +${Math.round(c.inmersionMasaDespuesG-c.inmersionMasaAntesG)} g (${(100*(c.inmersionMasaDespuesG/c.inmersionMasaAntesG-1)).toLocaleString('es-CO',{maximumFractionDigits:1})} %)`:''}</div>}</td>
                               <td>
                                 <div style={{display:'flex',gap:4,justifyContent:'flex-end'}}>
                                   <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Imprimir etiqueta de canastilla para ${c.codigo}, flush ${c.flush}`} title="Imprimir etiqueta térmica de canastilla" onClick={()=>openThermalForCosecha(bitActiveLoteId, c)}><AppIcon name="print" size={12} /></button>
@@ -11323,44 +11529,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
             {bitTab==='bit_ficha'&&bitActiveLoteId&&(()=>{
               const lote=bitLotes.find(lt=>lt.id===bitActiveLoteId);if(!lote) return null;
-              const cosechas=[...bitCosechas.filter(c=>c.loteId===bitActiveLoteId)].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
-              const stats=calcLoteStats(bitActiveLoteId);const score=stats?calcLoteScore(stats):null;
               return isMobileViewport ? <BatchDetailMobile lote={lote}/> : <BatchDetailV2 lote={lote}/>;
-              /* Legacy printable sheet retained below during migration, but no longer rendered. */
-              return(
-                <div className="panel prod-sheet" style={{padding:'26px 28px'}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',borderBottom:'2px solid var(--ink-900)',paddingBottom:12,marginBottom:16}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--ink-500)'}}>Setas de la Peña · Bitácora experimental</div>
-                      <div style={{fontFamily:'var(--font-num)',fontSize:26,fontWeight:700,color:'var(--ink-900)',lineHeight:1.1,marginTop:2}}>Ficha experimental</div>
-                      <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-base)",color:'var(--ink-900)',marginTop:2}}>{lote.especie}{lote.especieCientifico&&<> · <i>{lote.especieCientifico}</i></>}</div>
-                    </div>
-                    <div style={{textAlign:'right',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>
-                      <div>Lote: <b style={{color:'var(--ink-900)'}}>{lote.codigo}</b></div>
-                      <div>Inoculación: {lote.fechaInoculacion}</div>
-                      <div>{lote.numBolsas} bolsas × {lote.pesoHumedo} kg · {lote.humedad}% H₂O</div>
-                      {lote.veredicto&&<div style={{fontWeight:700,color:'var(--moss-700)',marginTop:4}}>{lote.veredicto}</div>}
-                    </div>
-                  </div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Datos del experimento</div>
-                      {[['Cepa/proveedor',lote.cepa||'—'],['Operador',lote.operador||'—'],['Humedad obj.',lote.humedad+'%'],['Tratamiento',lote.tratamiento||'—'],['Objetivo',lote.objetivo||'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</span></div>))}
-                    </div>
-                    <div>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-800)',marginBottom:6}}>Resultados</div>
-                      {[['Bolsas sanas',stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'],['Contaminación',stats?stats.contPct.toFixed(0)+'%':'—'],['BE estimada',stats?.be!=null?stats.be.toFixed(1)+'%':'—'],['Total cosechado',stats?stats.totalFresco.toFixed(3)+' kg':'—'],['Score',score!==null?score+'/100':'—']].map(([lb,v])=>(<div key={lb} style={{display:'flex',gap:8,padding:'3px 0',borderBottom:'1px solid var(--paper-300)'}}><span style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",color:'var(--ink-700)',width:110,flexShrink:0}}>{lb}</span><span style={{fontFamily:'var(--font-num)',fontSize:"var(--text-base)",color:'var(--ink-900)'}}>{v}</span></div>))}
-                    </div>
-                  </div>
-                  {lote.recipeRef&&(<div style={{border:'1px solid var(--paper-300)',padding:'10px 14px',marginBottom:14,background:'var(--paper-50)'}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)',marginBottom:5}}>Receta vinculada — {lote.recipeRef.name}</div><div style={{display:'flex',flexWrap:'wrap',gap:3,marginBottom:5}}>{lote.recipeRef.recipe.map(r=>{const g=INGS.find(i=>i.id===r.id);return g?<span key={r.id} style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 6px',background:'var(--paper-200)',border:'1px solid var(--paper-300)',borderRadius:3}}>{g.name} {parseFloat(r.p).toFixed(1)}%</span>:null;})}</div><div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>C:N {lote.recipeRef.cn} · EB ~{lote.recipeRef.eb}% · Score {lote.recipeRef.score}/100{lote.recipeRef.cost?` · $${lote.recipeRef.cost.toLocaleString('es-CO')}/kg`:''}</div></div>)}
-                  {cosechas.length>0&&(<div><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)',marginBottom:6}}>Registro de cosechas</div><table className="prod-tbl" style={{marginBottom:14}}><thead><tr><th>Bolsa</th><th style={{textAlign:'center'}}>Flush</th><th>Fecha</th><th style={{textAlign:'right'}}>Peso fresco (g)</th><th style={{textAlign:'center'}}>Calidad</th><th>Obs.</th></tr></thead><tbody>{cosechas.map(c=><tr key={c.id}><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>{c.codigo}</td><td style={{textAlign:'center'}}>{c.flush}</td><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>{c.fecha}</td><td className="num">{c.pesoFresco}</td><td style={{textAlign:'center'}}>{c.calidad ? `${c.calidad}/5` : '—'}</td><td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",color:'var(--ink-600)'}}>{c.observaciones}</td></tr>)}<tr className="tot"><td colSpan={3}>Total</td><td className="num">{cosechas.reduce((s,c)=>s+(parseFloat(c.pesoFresco)||0),0).toFixed(0)} g</td><td colSpan={2}></td></tr></tbody></table></div>)}
-                  {lote.notas&&<div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-700)',padding:'8px 12px',background:'var(--paper-100)',border:'1px solid var(--paper-300)',marginBottom:12}}><b>Notas:</b> {lote.notas}</div>}
-                  <div style={{marginTop:16,paddingTop:12,borderTop:'2px solid var(--ink-900)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-400)'}}>Setas de la Peña · Tenjo 2.600 msnm · {new Date().toLocaleDateString('es-CO')}</div>
-                    <button className="no-print" onClick={()=>window.print()} style={{padding:'7px 14px',background:'var(--moss-700)',color:'var(--paper-0)',border:'none',borderRadius:'var(--sim-r-sm)',fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-sm)",letterSpacing:'var(--sim-tracking-label)',textTransform:'uppercase',cursor:'pointer'}}>Imprimir ficha</button>
-                  </div>
-                </div>
-              );
             })()}
           </div>
   );
@@ -13333,7 +13502,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               {renderPeritoPanel()}
               <details className="review-details" data-testid="form-review-gauges">
                 <summary>Medidores y comparación del modelo</summary>
-                <RecipeGauges an={an} sp={sp} optimalAn={optimalAn} historical={histStats} forecast={ebForecast}/>
+                <RecipeGauges an={an} sp={sp} sKey={sKey} optimalAn={optimalAn} historical={histStats} forecast={ebForecast}/>
               </details>
           {recipe.length>0&&(
           <details className="form-support-details" data-testid="formulator-provenance-details">
@@ -15074,6 +15243,17 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 <div><label className="inv-label" htmlFor="bit-moisture">Humedad medida % · opcional</label><input id="bit-moisture" aria-invalid={!!captureErrors["bit-moisture"]} aria-describedby={captureErrors["bit-moisture"]?"bit-moisture-error":undefined} onBlur={()=>validateCaptureField("bit-moisture")} name="moisturePercent" type="number" className="inv-input" min={0} max={100} value={bitNuevoForm.humedad??''} onChange={e=>setBitNuevoForm(p=>({...p,humedad:e.target.value}))}/>{captureErrorNode("bit-moisture")}</div>
               </div>
               <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-ph">pH medido tras mezcla · opcional</label><input id="bit-ph" aria-invalid={!!captureErrors["bit-ph"]} aria-describedby={captureErrors["bit-ph"]?"bit-ph-error":undefined} onBlur={()=>validateCaptureField("bit-ph")} type="number" step="0.1" className="inv-input" min={0} max={14} value={bitNuevoForm.phMedido??''} onChange={e=>setBitNuevoForm(p=>({...p,phMedido:e.target.value}))}/>{captureErrorNode("bit-ph")}</div>
+                <div><label className="inv-label" htmlFor="bit-density">Densidad aparente kg/L · opcional</label><input id="bit-density" aria-invalid={!!captureErrors["bit-density"]} aria-describedby={captureErrors["bit-density"]?"bit-density-error":undefined} onBlur={()=>validateCaptureField("bit-density")} type="number" step="0.01" className="inv-input" min={0} max={2} value={bitNuevoForm.densidadKgL??''} onChange={e=>setBitNuevoForm(p=>({...p,densidadKgL:e.target.value}))}/>{captureErrorNode("bit-density")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-steril-psig">Esterilización: presión psig · opcional</label><input id="bit-steril-psig" aria-invalid={!!captureErrors["bit-steril-psig"]} aria-describedby={captureErrors["bit-steril-psig"]?"bit-steril-psig-error":undefined} onBlur={()=>validateCaptureField("bit-steril-psig")} type="number" step="0.5" className="inv-input" min={0} max={30} value={bitNuevoForm.esterilPsig??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilPsig:e.target.value}))}/>{captureErrorNode("bit-steril-psig")}</div>
+                <div><label className="inv-label" htmlFor="bit-steril-temp">Temperatura medida °C · opcional</label><input id="bit-steril-temp" aria-invalid={!!captureErrors["bit-steril-temp"]} aria-describedby={captureErrors["bit-steril-temp"]?"bit-steril-temp-error":undefined} onBlur={()=>validateCaptureField("bit-steril-temp")} type="number" step="0.5" className="inv-input" min={0} max={135} value={bitNuevoForm.esterilTempC??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilTempC:e.target.value}))}/>{captureErrorNode("bit-steril-temp")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
+                <div><label className="inv-label" htmlFor="bit-steril-min">Minutos a temperatura · opcional</label><input id="bit-steril-min" aria-invalid={!!captureErrors["bit-steril-min"]} aria-describedby={captureErrors["bit-steril-min"]?"bit-steril-min-error":undefined} onBlur={()=>validateCaptureField("bit-steril-min")} type="number" step="1" className="inv-input" min={0} max={600} value={bitNuevoForm.esterilMin??''} onChange={e=>setBitNuevoForm(p=>({...p,esterilMin:e.target.value}))}/>{captureErrorNode("bit-steril-min")}</div>
+              </div>
+              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
                 <div><label className="inv-label" htmlFor="bit-treatment">Tratamiento</label><select id="bit-treatment" aria-invalid={!!captureErrors["bit-treatment"]} aria-describedby={captureErrors["bit-treatment"]?"bit-treatment-error":undefined} onBlur={()=>validateCaptureField("bit-treatment")} name="treatment" className="inv-input" value={bitNuevoForm.tratamiento||''} onChange={e=>setBitNuevoForm(p=>({...p,tratamiento:e.target.value}))}><option value="">—</option>{['Pasteurización','Autoclave','Cal hidratada (CWLP)','Sin tratamiento'].map(t=><option key={t} value={t}>{t}</option>)}</select>{captureErrorNode("bit-treatment")}</div>
                 <div><label className="inv-label" htmlFor="bit-dry-weight">Peso seco medido total (kg) · opcional</label><input id="bit-dry-weight" aria-invalid={!!captureErrors["bit-dry-weight"]} aria-describedby={captureErrors["bit-dry-weight"]?"bit-dry-weight-error":undefined} onBlur={()=>validateCaptureField("bit-dry-weight")} name="dryWeight" type="number" className="inv-input" step={0.01} value={bitNuevoForm.peseSeco??''} min={0} placeholder="Sin medición" onChange={e=>setBitNuevoForm(p=>({...p,peseSeco:e.target.value}))}/>{captureErrorNode("bit-dry-weight")}</div>
               </div>
@@ -15103,6 +15283,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 <div><label className="inv-label" htmlFor="harvest-date">Fecha</label><input id="harvest-date" aria-invalid={!!captureErrors["harvest-date"]} aria-describedby={captureErrors["harvest-date"]?"harvest-date-error":undefined} onBlur={()=>validateCaptureField("harvest-date")} name="harvestDate" type="date" className="inv-input" value={bitCosechaForm.fecha||''} onChange={e=>setBitCosechaForm(p=>({...p,fecha:e.target.value}))}/>{captureErrorNode("harvest-date")}</div>
                 <div><label className="inv-label" htmlFor="harvest-weight">Peso fresco (g)</label><input id="harvest-weight" aria-invalid={!!captureErrors["harvest-weight"]} aria-describedby={captureErrors["harvest-weight"]?"harvest-weight-help harvest-weight-error":"harvest-weight-help"} onBlur={()=>validateCaptureField("harvest-weight")} name="harvestWeight" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 430…" value={bitCosechaForm.pesoFresco??''} onChange={e=>setBitCosechaForm(p=>({...p,pesoFresco:e.target.value}))}/>{captureErrorNode("harvest-weight")}</div>
               </div>
+              <details data-testid="harvest-immersion" style={{marginBottom:12}}>
+                <summary className="inv-label">Inmersión previa a esta oleada · opcional</summary>
+                <p className="harvest-capture-help">Shiitake desde la 2ª oleada: 2–24 h en agua limpia a 7–15 °C (referencia de literatura, sin validar en finca). Pesar la bolsa antes y después.</p>
+                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
+                  <div><label className="inv-label" htmlFor="harvest-imm-h">Horas en agua</label><input id="harvest-imm-h" aria-invalid={!!captureErrors["harvest-imm-h"]} aria-describedby={captureErrors["harvest-imm-h"]?"harvest-imm-h-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-h")} type="number" step="0.5" className="inv-input" min={0} max={72} value={bitCosechaForm.inmersionHoras??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionHoras:e.target.value}))}/>{captureErrorNode("harvest-imm-h")}</div>
+                  <div><label className="inv-label" htmlFor="harvest-imm-water">Agua °C</label><input id="harvest-imm-water" aria-invalid={!!captureErrors["harvest-imm-water"]} aria-describedby={captureErrors["harvest-imm-water"]?"harvest-imm-water-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-water")} type="number" step="0.5" className="inv-input" min={0} max={40} value={bitCosechaForm.inmersionAguaC??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionAguaC:e.target.value}))}/>{captureErrorNode("harvest-imm-water")}</div>
+                </div>
+                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
+                  <div><label className="inv-label" htmlFor="harvest-imm-before">Masa bolsa antes (g)</label><input id="harvest-imm-before" aria-invalid={!!captureErrors["harvest-imm-before"]} aria-describedby={captureErrors["harvest-imm-before"]?"harvest-imm-before-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-before")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaAntesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaAntesG:e.target.value}))}/>{captureErrorNode("harvest-imm-before")}</div>
+                  <div><label className="inv-label" htmlFor="harvest-imm-after">Masa bolsa después (g)</label><input id="harvest-imm-after" aria-invalid={!!captureErrors["harvest-imm-after"]} aria-describedby={captureErrors["harvest-imm-after"]?"harvest-imm-after-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-after")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaDespuesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaDespuesG:e.target.value}))}/>{captureErrorNode("harvest-imm-after")}</div>
+                </div>
+                {Number(bitCosechaForm.inmersionMasaAntesG)>0&&Number(bitCosechaForm.inmersionMasaDespuesG)>0&&<p className="harvest-capture-help" data-testid="harvest-immersion-gain">Agua absorbida: {Math.round(Number(bitCosechaForm.inmersionMasaDespuesG)-Number(bitCosechaForm.inmersionMasaAntesG))} g ({(100*(Number(bitCosechaForm.inmersionMasaDespuesG)/Number(bitCosechaForm.inmersionMasaAntesG)-1)).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})} %)</p>}
+              </details>
               <div style={{marginBottom:12}}><HarvestQualityFields idPrefix="harvest" defaultOpen={true} value={bitCosechaForm} onChange={patch=>setBitCosechaForm(p=>({...p,...patch}))} speciesKey={harvestSpeciesKeyOf(bitLotes.find(l=>l.id===(bitCosechaForm.loteId||bitActiveLoteId)))} netGrams={parseFloat(bitCosechaForm.pesoFresco)}/></div>
               <div style={{marginBottom:12}}><span className="inv-label">Puntaje global (heredado) · opcional, sin evaluar hasta seleccionar</span><div role="group" aria-label="Calidad de la cosecha" className="harvest-quality-options">{[1,2,3,4,5].map(n=>(<button key={n} aria-label={`${n} de 5 estrellas`} aria-pressed={(bitCosechaForm.calidad||0)===n} onClick={()=>setBitCosechaForm(p=>({...p,calidad:p.calidad===n?'':n}))} type="button" className="harvest-quality-choice" data-filled={(bitCosechaForm.calidad||0)>=n}>{n}</button>))}</div></div>
               {/* Fenotipo · phenotype_dictionary_v0.1. Todo opcional: es la
@@ -16806,7 +16999,8 @@ interval:
                 moisturePct: autoclaveMoisturePct,
                 ambientPressureKpa: 74.5,
               })
-            : { f0Total: 15, isSterile: true, verdict: 'ESTERILIZACIÓN ADECUADA', riskLevel: 'seguro', steamTemp: 121.1, peakCoreTemp: 118, logReductionStearothermophilus: 8, recommendations: [] };
+            // Sin motor no hay dictamen: nunca presentar un ciclo como adecuado por defecto.
+            : { f0Total: 0, isSterile: false, verdict: 'SIN DICTAMEN: motor de esterilización no disponible', riskLevel: 'alto', steamTemp: 0, peakCoreTemp: 0, logReductionStearothermophilus: 0, recommendations: [] };
 
           const comp15 = typeof engineCalcTimeCompFactorAt15Psi === 'function'
             ? engineCalcTimeCompFactorAt15Psi(74.5)
@@ -16976,7 +17170,7 @@ interval:
                   <div style={{ fontFamily: 'var(--font-mono)', fontVariantNumeric: 'tabular-nums', fontSize: 18, fontWeight: 700, color: cycle.logReductionStearothermophilus >= 6 ? 'var(--moss-800)' : 'var(--accent-rust)' }}>
                     {cycle.logReductionStearothermophilus} D
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--ink-2)' }}>Meta esterilidad: ≥ 6D (D₁₂₁=1.8 min)</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-2)' }}>Referencia de alimentos: ≥ 6D (D₁₂₁=1.8 min); no aprueba el lote</div>
                 </div>
 
                 <div className="climate-kpi-card" style={{ padding: 10 }}>

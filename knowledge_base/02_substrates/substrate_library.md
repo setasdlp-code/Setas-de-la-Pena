@@ -3,7 +3,7 @@ title: Biblioteca de Sustratos
 document_id: DOC-0013
 category: substrates
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-06
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -58,7 +58,7 @@ Las mezclas de serrín de madera dura suplementado son una familia relevante par
 Supported by:
 - Rodríguez Valencia & Jaramillo López 2005 (Cenicafé/FNC — paper_006)
 
-Los subproductos del café (borra, pulpa, aserrín de tallo) sirven como sustrato para hongos medicinales en mezclas formuladas a relación C/N objetivo (≈40 para shiitake; 40–60 para ganoderma). La mejor formulación de shiitake medida (T2: 28% aserrín de café + 50% borra + 19% salvado de maíz) alcanzó rendimiento medio reportado de 57,6%. La definición de rendimiento debe conservarse y no asumirse automáticamente como BE comparable ni como umbral comercial del proyecto. La pulpa de café **sola no fructifica**; debe ir en mezcla y ≤15% en ganoderma.
+Los subproductos del café (borra, pulpa, aserrín de tallo) sirven como sustrato para hongos medicinales en mezclas formuladas a relación C/N objetivo (≈40 para shiitake; 40–60 para ganoderma). Ese ≈40 es el objetivo de diseño de Cenicafé para subproductos de café, no un óptimo medido; en aserrín + salvado el único conjunto con C/N y BE por fórmula (Xu 2020) obtuvo la mejor BE con C/N ≈46 y la peor con 37,7 (DOC-0163). La mejor formulación de shiitake medida (T2: 28% aserrín de café + 50% borra + 19% salvado de maíz) alcanzó rendimiento medio reportado de 57,6%. La definición de rendimiento debe conservarse y no asumirse automáticamente como BE comparable ni como umbral comercial del proyecto. La pulpa de café **sola no fructifica**; debe ir en mezcla y ≤15% en ganoderma.
 **Strength of evidence:** ★★★☆☆ (una sola fuente, medida con réplicas, pero en clima de zona cafetera 18–23°C — más cálido que Tenjo)
 **Conflicting evidence:** BE de café inferior a Master's Mix; revalidar bajo régimen térmico de Tenjo. Otros autores reportan BE mayores sobre cascarilla/borra (Leifa et al. 85–88%), lo que sugiere dependencia fuerte de cepa y proceso.
 

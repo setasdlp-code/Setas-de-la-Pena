@@ -3,7 +3,7 @@ title: Pleurotus ostreatus — Oyster / Orellana
 document_id: DOC-0009
 category: species
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-06
 confidence: medium
 primary_sources:
   - Stamets 2000
@@ -102,7 +102,7 @@ Mismo fenómeno físico ya documentado para *L. edodes*; aquí se consigna para 
 
 | Sustrato | BE Literatura | Tratamiento Térmico |
 |---|---|---|
-| Paja de trigo | 80–130% | Pasteurización (agua caliente 65–75 °C o vapor) |
+| Paja de trigo | 80–130% (sin cita; los estudios de paja revisados el 2026-12-06 dan 15–73 %, DOC-0163) | Pasteurización (agua caliente 65–75 °C o vapor) |
 | Serrín suplementado | 80–120% | Esterilización en autoclave (121 °C) |
 | Bagazo de caña | 70–100% | Pasteurización |
 | Cartón / papel | 40–60% | Pasteurización (uso secundario) |

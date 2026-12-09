@@ -127,12 +127,20 @@
       name: 'Shiitake',
       scientific: 'Lentinula edodes',
       flushes: [
+        // Verificado 2026-12-06: primera cosecha 92 d se mantiene (banda 70–150 d:
+        // El Sebaaly 79,5 d, Garden City 70–105, Tailandia 114–118); ~18 d entre
+        // picos de oleada (Royse) con reposo 7–14 d. Reparto 55/30/15 sin fuente.
         { flush: 1, pct: 0.55, daysAfterInoc: 92, label: '1ª Cosecha (Bloque pardeado)' },
-        { flush: 2, pct: 0.30, daysAfterInoc: 122, label: '2ª Cosecha (Inmersión previa)' },
-        { flush: 3, pct: 0.15, daysAfterInoc: 152, label: '3ª Cosecha' },
+        { flush: 2, pct: 0.30, daysAfterInoc: 110, label: '2ª Cosecha (Inmersión previa)' },
+        { flush: 3, pct: 0.15, daysAfterInoc: 128, label: '3ª Cosecha (Inmersión previa)' },
       ],
-      restDaysBetweenFlushes: 21,
+      firstFlushBandDays: [70, 150],
+      restDaysBetweenFlushes: 12,
       requiresWaterImmersion: true,
+      // Inmersión opcional, desde la 2ª oleada (con pardeamiento en bolsa la 1ª no
+      // la necesita): 2–24 h en agua limpia a 7–15 °C (Royse 2–4 h a 12 °C; Kim 2009
+      // 4–15 h a 15 °C). Registrar masa antes y después.
+      immersion: { hours: [2, 24], waterTempC: [7, 15], fromFlush: 2, recordMassBeforeAfter: true },
       maxCommercialFlushes: 3,
       tBase: 6.5,
       tRef: 24,

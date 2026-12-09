@@ -442,7 +442,7 @@ function LabExtraction() {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20, marginBottom: 32 }}>
         <div style={{ background: "var(--paper-50)", border: "1px solid var(--border-soft)", borderRadius: 0, padding: 20 }}>
-          <h3 style={{ margin: "0 0 16px 0", fontSize: "1.1rem", borderBottom: "1px solid var(--border-soft)", paddingBottom: 8 }}>
+          <h3 style={{ margin: "0 0 16px 0", fontFamily: "var(--font-editorial)", fontSize: "var(--size-heading-03, 19px)", fontWeight: 700, borderBottom: "1px solid var(--rule)", paddingBottom: 8 }}>
             Configurar lote de extracción
           </h3>
           
@@ -567,7 +567,7 @@ function LabExtraction() {
 
         <div style={{ background: "var(--paper-100)", border: "1px solid var(--border-soft)", borderRadius: 0, padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div>
-            <h3 style={{ margin: "0 0 16px 0", fontSize: "1.1rem", borderBottom: "1px solid var(--border-soft)", paddingBottom: 8 }}>
+            <h3 style={{ margin: "0 0 16px 0", fontFamily: "var(--font-editorial)", fontSize: "var(--size-heading-03, 19px)", fontWeight: 700, borderBottom: "1px solid var(--rule)", paddingBottom: 8 }}>
               Proyección de rendimiento y costos
             </h3>
 
@@ -634,7 +634,7 @@ function LabExtraction() {
 
       <div style={{ background: "var(--paper-50)", border: "1px solid var(--border-soft)", borderRadius: 0, padding: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h3 style={{ margin: 0, fontSize: "1.15rem", color: "var(--ink-900)" }}>
+          <h3 style={{ margin: 0, fontFamily: "var(--font-editorial)", fontSize: "var(--size-heading-03, 19px)", fontWeight: 700, color: "var(--ink-900)" }}>
             Lotes de extracción registrados ({batches.length})
           </h3>
         </div>

@@ -150,6 +150,11 @@
   const normalizeTrialCapture = form => ({...form,
     numBolsas:captureNumber(form.numBolsas),pesoHumedo:captureNumber(form.pesoHumedo),
     peseSeco:captureNumber(form.peseSeco),spawnPct:captureNumber(form.spawnPct),humedad:captureNumber(form.humedad),
+    // Medidos por lote (2026-12-05): pH tras mezcla, densidad aparente y ciclo
+    // térmico real. Vacío = no medido; nunca se rellenan con valores del modelo.
+    phMedido:captureNumber(form.phMedido),densidadKgL:captureNumber(form.densidadKgL),
+    esterilPsig:captureNumber(form.esterilPsig),esterilTempC:captureNumber(form.esterilTempC),
+    esterilMin:captureNumber(form.esterilMin),
     fechaMezcla:form.fechaMezcla||null,fechaInoculacion:form.fechaInoculacion||null,
     tratamiento:form.tratamiento||null
   });
@@ -263,6 +268,12 @@
       crateCode: form.crateCode || null,
       pesoBrutoGramos: bruto,
       taraGramos: tara,
+      // Inmersión previa a la oleada (2026-12-06), opcional: horas en agua, °C del
+      // agua y masa de la bolsa antes/después en gramos. Vacío = no se hizo o no se midió.
+      inmersionHoras: captureNumber(form.inmersionHoras),
+      inmersionAguaC: captureNumber(form.inmersionAguaC),
+      inmersionMasaAntesG: captureNumber(form.inmersionMasaAntesG),
+      inmersionMasaDespuesG: captureNumber(form.inmersionMasaDespuesG),
       taraSource: form.taraSource || (tara !== null ? 'manual' : 'unverified'),
       pesoFresco: neto,
       pesoFrescoGramos: neto,

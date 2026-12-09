@@ -72,10 +72,12 @@
       id: 'shiitake',
       name: 'Shiitake (Lentinula edodes)',
       cluster: 'cluster_templado_especializado',
-      tempC: [14, 17, 21, 25],
-      rhPct: [75, 82, 88, 93], // Prefiere HR ligeramente menor para evitar pardeamiento bacteriano
-      co2Ppm: [400, 600, 1000, 1400],
-      lux: [400, 700, 1200, 1800],
+      // Verificado 2026-12-06 (cepa media): 12–18 °C, HR 80–92 %, CO₂ < 1.000 ppm,
+      // 500–2.000 lux. Ver room-cycle-targets.js y la auditoría de shiitake.
+      tempC: [10, 12, 18, 21],
+      rhPct: [75, 80, 92, 95],
+      co2Ppm: [400, 600, 900, 1000],
+      lux: [500, 800, 1500, 2000],
       sporeLoad: 'moderada',
       co2Sensitivity: 'moderada',
     },

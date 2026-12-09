@@ -67,11 +67,12 @@ test('orellana: fructificación con temperatura, HR y techo de CO₂', () => {
   });
 });
 
-test('shiitake: fructificación sin consigna de temperatura; HR solo de literatura', () => {
+test('shiitake: consignas verificadas 2026-12-06 (cepa media)', () => {
   const { targets } = T.suggestTargets('shiitake', 'fruiting');
-  assert.deepEqual(targets, { rh_pct: { min: 80, max: 95, source: 'kb-literature' } });
+  assert.deepEqual(targets.temperature_c && [targets.temperature_c.min, targets.temperature_c.max], [12, 18]);
+  assert.deepEqual([targets.rh_pct.min, targets.rh_pct.max], [80, 92]);
   const inc = T.suggestTargets('shiitake', 'incubation').targets;
-  assert.deepEqual(inc.temperature_c, { min: 21, max: 27, target: 25, source: 'kb-operational' });
+  assert.deepEqual(inc.temperature_c, { min: 21, max: 25, target: 25, source: 'kb-operational' });
 });
 
 test('melena de león: solo referencias de literatura', () => {

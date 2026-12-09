@@ -30,7 +30,7 @@
 
       var notice = document.createElement('aside');
       notice.setAttribute('aria-label', 'Actualización disponible');
-      notice.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:var(--z-auth-gate);max-width:620px;margin-inline:auto;padding:16px;background:#FAF5E9;color:#222;border:1px solid #222;box-shadow:0 4px 18px rgba(0,0,0,.2);font:14px/1.5 Arial,sans-serif;';
+      notice.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;z-index:var(--z-auth-gate);max-width:620px;margin-inline:auto;padding:16px;background:#FAF5E9;color:#222;border:1px solid #222;box-shadow:none;font:14px/1.5 Arial,sans-serif;';
 
       var message = document.createElement('p');
       message.setAttribute('role', 'status');
@@ -200,7 +200,7 @@
   .rail-flyout-item:hover { color:var(--ink-1); }
   .rail-flyout-item.on { color:var(--ink-0); background:var(--paper-2); }
   .rail-flyout-item.on::before { content:''; position:absolute; left:-8px; top:8px; bottom:8px; width:3px; background:var(--accent-terracotta); }
-  .workspace-subnav { position:sticky; top:0; z-index:var(--z-sticky-subnav); display:flex; align-items:center; gap:4px; min-height:45px; padding:0 26px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:color-mix(in oklab, var(--paper-1) 94%, transparent); border-bottom:1px solid var(--border-soft); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .workspace-subnav { position:sticky; top:0; z-index:var(--z-sticky-subnav); display:flex; align-items:center; gap:4px; min-height:45px; padding:0 26px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:var(--paper-1); border-bottom:1px solid var(--border-soft); }
   .workspace-subnav::-webkit-scrollbar { display:none; }
   .workspace-tab { flex:none; min-height:44px; padding:8px 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--text-metadata); cursor:pointer; font:var(--t-label); white-space:nowrap; transition:color .15s ease, border-color .15s ease, transform .12s cubic-bezier(.32,.72,.36,1); }
   .workspace-tab:hover { color:var(--ink-1); }
@@ -467,7 +467,7 @@
       <!-- SESSION HOME (ledger) -->
       <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
       <div style="animation:fos-screen .4s cubic-bezier(.32,.72,.36,1);min-height:100vh;display:flex;flex-direction:column;">
-        <div style="position:sticky;top:0;z-index:var(--z-sticky-header);background:color-mix(in oklab, var(--paper-1) 84%, transparent);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1);padding:16px 26px 12px;border-bottom:1px solid var(--border-soft);">
+        <div style="position:sticky;top:0;z-index:var(--z-sticky-header);background:var(--paper-1);padding:16px 26px 12px;border-bottom:1px solid var(--border-soft);">
           <div class="col" style="display:flex;align-items:center;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:9px;">
               <span style="width:9px;height:9px;border-radius:50%;background:var(--accent-olive);"></span>
@@ -565,7 +565,7 @@
 
         <div style="height:24px;flex:none;"></div>
 
-        <div style="position:sticky;bottom:0;margin-top:auto;padding:16px 26px 22px;background:linear-gradient(to top, var(--paper-1) 62%, transparent);">
+        <div style="position:sticky;bottom:0;margin-top:auto;padding:16px 26px 22px;background:var(--paper-1);border-top:1px solid var(--border-soft);">
           <div class="col" style="display:flex;flex-direction:column;gap:10px;">
             <button onClick="{{ openCapture }}" style="cursor:pointer;width:100%;border:none;background:var(--accent-terracotta);color:#fff;border-radius:var(--radius-md);padding:18px;font:var(--t-button);font-size:17px;letter-spacing:.02em;">Registrar</button>
             <div style="display:flex;gap:10px;">
@@ -907,7 +907,7 @@
       <!-- CAPTURE SHEET OVERLAY -->
       <sc-if value="{{ isCapture }}" hint-placeholder-val="{{ false }}">
       <div onClick="{{ closeCapture }}" role="dialog" aria-modal="true" aria-label="Registrar evento" style="position:fixed;inset:0;z-index:var(--z-capture-sheet);background:color-mix(in oklab,var(--ink-0) 40%, transparent);animation:fos-fade .2s ease;display:flex;flex-direction:column;justify-content:flex-end;">
-        <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:26px 26px 0 0;padding:10px 20px 34px;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
+        <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:0;padding:10px 20px 34px;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
           <div class="col">
             <div style="width:38px;height:4px;border-radius:2px;background:var(--border-strong);margin:6px auto 14px;"></div>
             <div style="font:var(--t-label);color:var(--ink-0);padding:0 4px 12px;">Registrar un evento</div>
@@ -1175,7 +1175,7 @@
               <sc-for list="{{ weekCells }}" as="d" hint-placeholder-count="7">
                 <div style="{{ d.style }}">
                   <div style="display:flex;align-items:baseline;gap:5px;">
-                    <span style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-metadata);">{{ d.dow }}</span>
+                    <span style="font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-metadata);">{{ d.dow }}</span>
                     <span style="font-family:var(--font-mono);font-size:15px;color:var(--ink-0);">{{ d.num }}</span>
                   </div>
                   <sc-for list="{{ d.items }}" as="it" hint-placeholder-count="1">
@@ -1396,7 +1396,7 @@
           <div style="display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:4px 0;">
             <sc-for list="{{ traceChain }}" as="t" hint-placeholder-count="5">
               <div style="min-width:150px;padding:14px;border:1px solid var(--border-soft);">
-                <small style="font-family:var(--font-mono);font-size:10px;color:var(--text-metadata);text-transform:uppercase;letter-spacing:.06em;">{{ t.label }}</small>
+                <small style="font-family:var(--font-mono);font-size:11px;color:var(--text-metadata);text-transform:uppercase;letter-spacing:.06em;">{{ t.label }}</small>
                 <strong style="display:block;margin-top:6px;font-size:13px;color:var(--ink-0);">{{ t.value }}</strong>
                 <span style="display:block;margin-top:2px;color:var(--text-metadata);font-size:11.5px;">{{ t.detail }}</span>
               </div>
@@ -1492,7 +1492,7 @@
                 <span style="font-family:var(--font-mono);color:{{ c.markColor }};flex:none;">{{ c.mark }}</span>
                 <span style="display:flex;flex-direction:column;gap:2px;">
                   <span style="font-size:13px;color:var(--ink-1);">{{ c.label }}</span>
-                  <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--text-metadata);">{{ c.by }}</span>
+                  <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-metadata);">{{ c.by }}</span>
                 </span>
               </button>
             </sc-for>
@@ -1590,7 +1590,7 @@
                 <div style="border:1px solid var(--border-soft);border-left:3px solid {{ d.accent }};padding:13px 15px;">
                   <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
                     <span style="font:var(--t-label);color:var(--ink-0);">{{ d.c }}</span>
-                    <span style="flex:none;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:{{ d.accent }};">{{ d.p }}</span>
+                    <span style="flex:none;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:{{ d.accent }};">{{ d.p }}</span>
                   </div>
                   <div style="font:var(--t-body-sm);color:var(--text-secondary);margin-top:6px;line-height:1.5;">{{ d.a }}</div>
                   <button onClick="{{ d.log }}" style="cursor:pointer;margin-top:10px;border:1px solid var(--ink-0);background:var(--ink-0);color:var(--paper-0);border-radius:var(--radius-sm);padding:8px 13px;font:var(--t-caption);font-weight:600;">Registrar acción</button>
@@ -1691,13 +1691,13 @@
   <!-- BUSCADOR GLOBAL -->
   <sc-if value="{{ cmdOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeCmd }}" role="dialog" aria-modal="true" aria-label="Buscar" style="position:fixed;inset:0;z-index:var(--z-command-palette);background:color-mix(in oklab,var(--ink-0) 44%, transparent);animation:fos-fade .16s ease;display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px 20px;">
-    <div onClick="{{ stop }}" style="background:var(--paper-1);border:1px solid var(--border-strong);border-radius:16px;width:100%;max-width:540px;overflow:hidden;animation:fos-screen .2s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-1);border:1px solid var(--border-strong);border-radius:0;width:100%;max-width:540px;overflow:hidden;animation:fos-screen .2s cubic-bezier(.32,.72,.36,1);">
       <input value="{{ cmdQ }}" onInput="{{ setCmdQ }}" placeholder="Buscar lote, contenedor, cámara, especie, módulo…" aria-label="Buscar" name="setas-search" autocomplete="off" style="width:100%;box-sizing:border-box;border:none;border-bottom:1px solid var(--border-soft);background:var(--paper-0);padding:17px 20px;font-family:var(--font-sans);font-size:16px;color:var(--ink-0);">
       <sc-if value="{{ hasCmdResults }}" hint-placeholder-val="{{ false }}">
       <div class="fos-scroll" style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;">
         <sc-for list="{{ cmdResults }}" as="r" hint-placeholder-count="4">
           <button onClick="{{ r.go }}" style="cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:none;border-bottom:1px solid var(--border-soft);padding:13px 20px;">
-            <span style="flex:none;font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-metadata);width:78px;">{{ r.k }}</span>
+            <span style="flex:none;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-metadata);width:78px;">{{ r.k }}</span>
             <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
               <span style="font:var(--t-label);color:var(--ink-0);">{{ r.label }}</span>
               <span style="font:var(--t-caption);color:var(--text-metadata);">{{ r.sub }}</span>
@@ -1716,7 +1716,7 @@
   <!-- PÁGINA PÚBLICA DEL LOTE -->
   <sc-if value="{{ publicOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closePublic }}" role="dialog" aria-modal="true" aria-label="Página pública del lote" style="position:fixed;inset:0;z-index:var(--z-info-modal);background:color-mix(in oklab,var(--ink-0) 44%, transparent);animation:fos-fade .18s ease;display:flex;align-items:center;justify-content:center;padding:24px;">
-    <div onClick="{{ stop }}" style="background:var(--paper-0);border-radius:20px;max-width:400px;width:100%;overflow:hidden;animation:fos-screen .24s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-0);border-radius:0;max-width:400px;width:100%;overflow:hidden;animation:fos-screen .24s cubic-bezier(.32,.72,.36,1);">
       <div style="background:var(--ink-0);color:var(--paper-0);padding:22px 24px;">
         <div style="font-family:var(--font-editorial);font-style:italic;font-weight:var(--weight-medium);font-size:15px;">Setas de la Peña</div>
         <div style="font-family:var(--font-editorial);font-weight:var(--weight-black);font-size:29px;letter-spacing:var(--tracking-display);margin-top:8px;">{{ pubSpecies }}</div>
@@ -1743,7 +1743,7 @@
   <!-- AVISO DE RETIRADA -->
   <sc-if value="{{ recallOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeRecall }}" role="dialog" aria-modal="true" aria-label="Aviso de retirada" style="position:fixed;inset:0;z-index:var(--z-info-modal);background:color-mix(in oklab,var(--ink-0) 44%, transparent);animation:fos-fade .18s ease;display:flex;align-items:center;justify-content:center;padding:24px;">
-    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:18px;max-width:520px;width:100%;padding:22px 24px;animation:fos-screen .24s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:0;max-width:520px;width:100%;padding:22px 24px;animation:fos-screen .24s cubic-bezier(.32,.72,.36,1);">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;">
         <span style="font:var(--t-label);color:var(--status-error);">Retirada · lote {{ recallLote }}</span>
         <button onClick="{{ closeRecall }}" style="cursor:pointer;background:none;border:none;font:var(--t-label);color:var(--accent-blue-grey-dark);">Cerrar</button>
@@ -1764,14 +1764,14 @@
   <!-- QR LABEL OVERLAY -->
   <sc-if value="{{ showLabel }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeLabel }}" role="dialog" aria-modal="true" aria-label="Etiqueta QR" style="position:fixed;inset:0;z-index:var(--z-qr-label);background:color-mix(in oklab,var(--ink-0) 42%, transparent);animation:fos-fade .2s ease;display:flex;align-items:center;justify-content:center;padding:24px;">
-    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:22px;padding:22px;max-width:430px;width:100%;animation:fos-screen .28s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:0;padding:22px;max-width:430px;width:100%;animation:fos-screen .28s cubic-bezier(.32,.72,.36,1);">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <span style="font:var(--t-label);color:var(--ink-0);">Etiqueta de contenedor<sc-if value="{{ multiLabel }}" hint-placeholder-val="{{ false }}">s · {{ labelCount }}</sc-if></span>
         <button onClick="{{ closeLabel }}" style="cursor:pointer;background:none;border:none;font:var(--t-label);color:var(--accent-blue-grey-dark);">Cerrar</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto;">
       <sc-for list="{{ labelItems }}" as="li" hint-placeholder-count="1">
-      <div class="qr-print" style="border:1px solid var(--border-strong);border-radius:12px;padding:18px;background:#fff;display:flex;gap:16px;align-items:center;">
+      <div class="qr-print" style="border:1px solid var(--border-strong);border-radius:0;padding:18px;background:#fff;display:flex;gap:16px;align-items:center;">
         <img ref="{{ li.qrRef }}" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Código QR del contenedor" width="120" height="120" style="width:120px;height:120px;flex:none;">
         <div style="min-width:0;flex:1;">
           <div style="font-family:var(--font-sans);font-weight:900;font-size:27px;color:var(--ink-0);line-height:1;letter-spacing:-.01em;">{{ li.id }}</div>
@@ -1821,7 +1821,7 @@
   <!-- CORRECTION SHEET -->
   <sc-if value="{{ correctionOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeCorrection }}" role="dialog" aria-modal="true" aria-label="Registrar una enmienda" style="position:fixed;inset:0;z-index:var(--z-sheet-secondary);background:color-mix(in oklab,var(--ink-0) 40%, transparent);animation:fos-fade .2s ease;display:flex;align-items:flex-end;justify-content:center;">
-    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:26px 26px 0 0;padding:22px 24px 34px;width:100%;max-width:560px;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:0;padding:22px 24px 34px;width:100%;max-width:560px;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
       <div style="font:var(--t-eyebrow);letter-spacing:.16em;text-transform:uppercase;color:var(--text-metadata);">Corregir evento</div>
       <h3 style="font-family:var(--font-editorial);font-weight:var(--weight-bold);font-size:23px;letter-spacing:var(--tracking-tight);color:var(--ink-0);margin:4px 0 6px;">Registrar una enmienda</h3>
       <p style="font:var(--t-body-sm);color:var(--text-secondary);margin:0 0 16px;">El evento original no se borra. La corrección se añade a la cadena, fechada y atribuida.</p>
@@ -1837,7 +1837,7 @@
   <!-- SYNC QUEUE SHEET -->
   <sc-if value="{{ syncQueueOpen }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ closeSyncQueue }}" role="dialog" aria-modal="true" aria-label="Cola de sincronización" style="position:fixed;inset:0;z-index:var(--z-sheet-secondary);background:color-mix(in oklab,var(--ink-0) 40%, transparent);animation:fos-fade .2s ease;display:flex;align-items:flex-end;justify-content:center;">
-    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:26px 26px 0 0;padding:22px 24px 34px;width:100%;max-width:560px;max-height:78vh;overflow-y:auto;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
+    <div onClick="{{ stop }}" style="background:var(--paper-1);border-radius:0;padding:22px 24px 34px;width:100%;max-width:560px;max-height:78vh;overflow-y:auto;animation:fos-sheet-up .32s cubic-bezier(.32,.72,.36,1);">
       <div style="display:flex;justify-content:space-between;align-items:baseline;">
         <div>
           <div style="font:var(--t-eyebrow);letter-spacing:.16em;text-transform:uppercase;color:var(--text-metadata);">Sincronización</div>
@@ -1971,7 +1971,7 @@ const KB_SPP = {
   pleurotus_djamor:   { prio:1, phase:'Activa · Fase 1', fruitT:[22,30], incT:[24,30], hr:[85,90], co2:2000, fae:[5,8], be:[35,75], cycle:[28,40] },
   pleurotus_ostreatus:{ prio:4, phase:'Validación',      fruitT:[13,24], incT:[20,24], hr:[85,95], co2:1000, fae:[5,8], be:[70,100], cycle:[35,50], incCoreMaxT:28 },
   hericium_erinaceus: { prio:2, phase:'Objetivo Fase 2', fruitT:[16,22], incT:[21,24], hr:[85,95], co2:1000, fae:[8,12], be:[80,120], cycle:[60,90] },
-  lentinula_edodes:   { prio:3, phase:'Objetivo Fase 2', fruitT:[12,18], incT:[21,25], hr:[80,90], co2:1500, fae:[4,6], be:[40,70], cycle:[90,150], incCoreMaxT:28 },
+  lentinula_edodes:   { prio:3, phase:'Objetivo Fase 2', fruitT:[12,18], incT:[21,25], hr:[80,92], co2:1000, fae:[4,6], be:[45,85], cycle:[70,150], incCoreMaxT:28 },
   ganoderma_lucidum:  { prio:5, phase:'Objetivo Fase 3', fruitT:[27,32], incT:[25,32], hr:[30,90], co2:1000, fae:[4,6], be:[5,20], cycle:[90,150] },
 };
 // Sustratos (substrates.yaml). be = rango de eficiencia biológica documentado.
@@ -2974,7 +2974,7 @@ class Component extends DCLogic {
     else if (color === 'var(--accent-terracotta)') c = 'var(--accent-terracotta-dark)';
     else if (color === 'var(--accent-mushroom)') c = 'color-mix(in oklab, var(--accent-mushroom) 85%, black)';
     else if (color === 'var(--accent-olive)') c = 'color-mix(in oklab, var(--accent-olive) 80%, black)';
-    return 'display:inline-flex;align-items:center;border:1px solid '+color+';color:'+c+';padding:2px 9px;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;';
+    return 'display:inline-flex;align-items:center;border:1px solid '+color+';color:'+c+';padding:2px 9px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;';
   }
   tabStyle(sel){
     const base='cursor:pointer;flex:none;border:none;background:none;padding:10px 2px;font:var(--t-label);position:relative;';
@@ -3078,7 +3078,7 @@ class Component extends DCLogic {
     ];
     const sopSteps = KNOWLEDGE_LIFECYCLE.map((k,i)=>{ const state = i<2?'done':(i===2?'active':'pending'); return {
       num:k.n, label:k.label,
-      boxStyle:'width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;font-family:var(--font-mono);font-size:10.5px;border:1px solid '+(state==='active'?'var(--ink-0)':(state==='done'?'var(--accent-olive)':'var(--border-strong)'))+';'+(state==='active'?'background:var(--ink-0);color:var(--paper-0);':(state==='done'?'color:var(--accent-olive);':'color:var(--text-metadata);')),
+      boxStyle:'width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;font-family:var(--font-mono);font-size:11px;border:1px solid '+(state==='active'?'var(--ink-0)':(state==='done'?'var(--accent-olive)':'var(--border-strong)'))+';'+(state==='active'?'background:var(--ink-0);color:var(--paper-0);':(state==='done'?'color:var(--accent-olive);':'color:var(--text-metadata);')),
       textStyle:'font-family:var(--font-sans);font-size:13px;font-weight:'+(state==='active'?800:500)+';color:'+(state==='pending'?'var(--text-metadata)':'var(--ink-0)')+';' }; });
     const commercialClients = s.salidas.map(x=>({ date:x.fecha, client:CLIENTS[x.dest]||destLabel(x.dest), detail:spName(x.spp)+' · '+(x.pesoG/1000).toFixed(2)+' kg', status:'Entregado', statusStyle:this.tagStyle('var(--accent-olive)'), ref:x.lote }));
     const salidasTotalKg = (s.salidas.reduce((a,x)=>a+x.pesoG,0)/1000).toFixed(2);
@@ -3243,7 +3243,7 @@ class Component extends DCLogic {
       goComercial:()=>this.setState({module:'comercial',capture:false}),
       showPlan:ROLE_GATE.plan.includes(s.role), showInventario:ROLE_GATE.inventario.includes(s.role), showCalidad:ROLE_GATE.calidad.includes(s.role), showAprender:ROLE_GATE.aprender.includes(s.role), showComercial:ROLE_GATE.comercial.includes(s.role),
       roleOptions: ROLE_LABELS.map((r,i)=>{ const sel = s.role===r.key; return { label:r.label, sel, select:()=>this.setRole(r.key),
-        style:'cursor:pointer;padding:8px 14px;border:none;'+(i<ROLE_LABELS.length-1?'border-right:1px solid var(--border-hairline);':'')+'background:'+(sel?'var(--ink-0)':'var(--paper-0)')+';color:'+(sel?'var(--paper-0)':'var(--ink-1)')+';font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;' }; }),
+        style:'cursor:pointer;padding:8px 14px;border:none;'+(i<ROLE_LABELS.length-1?'border-right:1px solid var(--border-hairline);':'')+'background:'+(sel?'var(--ink-0)':'var(--paper-0)')+';color:'+(sel?'var(--paper-0)':'var(--ink-1)')+';font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;' }; }),
       // plan
       planMetrics:PLAN_METRICS, scheduleRows, demandRows,
       // inventario

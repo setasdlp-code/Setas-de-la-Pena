@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-06
 confidence: high
 primary_sources:
   - Internal records
@@ -60,6 +60,8 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH15 | ¿Qué requisitos, costo y plazo tiene importar micelio de *L. edodes* al país? | Respuesta de Cuarentena Vegetal del ICA; texto y vigencia de las resoluciones citadas | Baja (solo si fallan los nacionales) |
 | SH16 | ¿La luz LED azul tenue (~450–460 nm, ~4 μmol/m²/s) tras la incubación oscura acorta el ciclo o mejora el pardeamiento y el rendimiento con la cepa del proyecto a 10–20 °C? | Luz registrada en batch log desde el lote 1; contraste exploratorio de un factor con cepa caracterizada (DOC-0144, H5–H6) | Media (posterior al lote 1) |
 | SH17 | ¿La sustitución parcial del aserrín/pellet por tusa de maíz o bagazo mantiene la BE en Tenjo, y en qué rango de C:N? | Ensayo posterior al lote 1 con C:N, masa seca y denominador de BE registrados (DOC-0144, H2–H3) | Baja (fuera del piloto) |
+| SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
+| SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % en la oleada 1 (DOC-0163) | Media |
 
 ## Evidencia consultiva para SH01–SH04/SH07/SH08 — 2026-11-05
 
