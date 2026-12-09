@@ -44,7 +44,7 @@ banda (solo shiitake, n = 4: señal débil, no sustituye al corpus).
 | 14 | C7: `ebAtFloor` (marca; EB igual) | peritaje §2 | sin cambio de EB |
 | 15 | C2: semirrango asimétrico en C:N y N (exponente 1,5 y pesos 0,6/0,4 intactos) | lógica interna | Benchmark: error medio 10,0 → 9,6; 64 de 64 corridas con deriva, 33 `best` cambian |
 | 16 | C4: curva de dosis `supplementDoseFactor(s, smax) = clamp(1 − 0,15 (s − smax) / (0,5 smax), 0,45, 1)` **sustituye** el ×0,85 fijo; continua en el umbral | dirección: `supplementation.md:49-61`; pendiente y suelo **Tier 3** | Presets con 33–50 % de suplemento: factor 0,62–0,82 (antes 0,85); 36 de 64 corridas con deriva, 18 `best` cambian |
-| 17 | C5: `phSource` (`estimated`/`measured`); con pH estimado `phF = 1` y aviso `phEstimateOutOfRange`; `analyze(..., { phMeasured })` conserva la fórmula | peritaje §3 | Benchmark: error medio 9,6 → 10,2 (roble +1,3 y +0,9; dentro del límite) |
+| 17 | C5: `phSource` (`estimated`/`measured`); con pH estimado `phF = 1` y aviso `phEstimateOutOfRange`; `analyze(..., { phMeasured })` conserva la fórmula | peritaje §3 | Benchmark: error medio 9,6 → 10,2 (roble +1,3 y +0,9; dentro del límite). Paridad: 22 de 64 corridas con deriva, 2 `best` cambian |
 
 Propiedades de `analyze()` en `analyze-properties.test.js`; los defectos aún abiertos
 quedan como `todo` (C3).
