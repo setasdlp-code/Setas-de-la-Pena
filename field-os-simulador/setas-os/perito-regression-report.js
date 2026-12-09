@@ -219,12 +219,45 @@ const buildScoreShifts = (current, baseline) => {
   return shifts;
 };
 
+// ── Casos por especie y por tratamiento ───────────────────────────
+// Los primeros lotes son evidencia preliminar, no validación: el reporte dice
+// cuántos casos respaldan cada especie y cada tratamiento. No fija un umbral de
+// n (lo define el dueño); solo lo hace visible. Tratamiento = campo `tratamiento`
+// de la fixture si existe; si no, la receta normalizada (ids ordenados + %).
+const treatmentKey = (f) => {
+  const label = typeof f.tratamiento === 'string' && f.tratamiento.trim()
+    ? f.tratamiento.trim()
+    : (Array.isArray(f.recipe) ? f.recipe : [])
+      .map((r) => ({ id: String(r && r.id), p: Math.round((Number(r && r.p) || 0) * 100) / 100 }))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+      .map((r) => `${r.id} ${r.p}`).join(' + ');
+  return `${f.sKey} · ${label}`;
+};
+const buildCaseCounts = (fixtures) => {
+  const bySpecies = {};
+  const byTreatment = {};
+  (fixtures || []).forEach((f) => {
+    bySpecies[f.sKey] = (bySpecies[f.sKey] || 0) + 1;
+    const k = treatmentKey(f);
+    byTreatment[k] = (byTreatment[k] || 0) + 1;
+  });
+  return { total: (fixtures || []).length, bySpecies, byTreatment };
+};
+const PRELIMINARY_NOTE = 'evidencia preliminar: los primeros lotes no validan el modelo; '
+  + 'el n por especie y tratamiento dice cuánto respaldo hay. Umbral de n: lo define el dueño.';
+
 const printReport = (report) => {
   const { corpus, current, baseline, delta, verdict } = report;
   const line = (s = '') => process.stdout.write(`${s}\n`);
   line('── Regresión del perito contra evidencia de campo ──────────────');
   line(`corpus:          ${corpus.path}`);
   line(`fixtures usadas: ${corpus.loaded}`);
+  if (corpus.cases) {
+    line(`casos por especie:    ${Object.entries(corpus.cases.bySpecies).map(([k, n]) => `${k}=${n}`).join(' · ')}`);
+    line('casos por tratamiento:');
+    Object.entries(corpus.cases.byTreatment).forEach(([k, n]) => line(`  ${n} × ${k}`));
+    line(`⚠ ${corpus.preliminaryNote}`);
+  }
   line(`fixtures skipped (loadFixtures, forma inválida): ${corpus.skipped}`);
   line(`fixtures no evaluables (analyze/score falló):    ${current.failed}`);
   line();
@@ -266,7 +299,8 @@ const HELP = `perito-regression-report — compuerta de regresión del perito co
   --allow-skipped    fixtures descartadas → aviso en vez de fallo
   --json             emite el reporte como JSON
 
-  exit 0 ok · 1 ${NO_CORPUS_MSG} · 2 regresión · 3 corpus sucio · 4 error operativo`;
+  exit 0 ok · 1 NO_CORPUS (${NO_CORPUS_MSG}; solo archivo ausente) · 2 regresión
+       · 3 corpus sucio (inválido o sin casos utilizables) · 4 error operativo`;
 
 const main = (argv) => {
   const opts = parseArgs(argv);
@@ -282,21 +316,24 @@ const main = (argv) => {
   try {
     raw = fs.readFileSync(opts.fixtures, 'utf8');
   } catch (_) {
-    process.stderr.write(`${NO_CORPUS_MSG}: ${opts.fixtures} no existe.\n`);
+    process.stderr.write(`NO_CORPUS (exit ${EXIT.NO_CORPUS}) — ${NO_CORPUS_MSG}: ${opts.fixtures} no existe.\n`);
     process.stderr.write('Poblarlo con lotes reales (sKey + recipe + ebReal) — ver ground-truth-fixtures.example.json.\n');
     return EXIT.NO_CORPUS;
   }
 
   const harness = require(path.join(HERE, 'ground-truth-regression.js'));
   const { fixtures, skipped, error } = harness.loadFixtures(raw);
+  // `1 / NO_CORPUS` es solo para archivo ausente. Un corpus presente pero
+  // inválido o sin casos utilizables es corpus sucio (3): CI tolera el 1, y no
+  // debe tolerar un corpus defectuoso.
   if (error) {
-    process.stderr.write(`${NO_CORPUS_MSG}: ${opts.fixtures} es inválido (${error}).\n`);
-    return EXIT.NO_CORPUS;
+    process.stderr.write(`corpus sucio: ${opts.fixtures} es inválido (${error}).\n`);
+    return EXIT.DIRTY_CORPUS;
   }
   if (!fixtures.length) {
-    process.stderr.write(`${NO_CORPUS_MSG}: ${opts.fixtures} no tiene ninguna fixture usable`
+    process.stderr.write(`corpus sucio: ${opts.fixtures} no tiene ninguna fixture usable`
       + `${skipped ? ` (${skipped} descartada(s) por forma inválida)` : ' (corpus vacío)'}.\n`);
-    return EXIT.NO_CORPUS;
+    return EXIT.DIRTY_CORPUS;
   }
 
   let current;
@@ -367,7 +404,10 @@ const main = (argv) => {
   if (!notes.length) notes.push('✓ sin regresión respecto a la base, sin fixtures descartadas y sin cambios de score/status.');
 
   const report = {
-    corpus: { path: opts.fixtures, loaded: fixtures.length, skipped },
+    corpus: {
+      path: opts.fixtures, loaded: fixtures.length, skipped,
+      cases: buildCaseCounts(fixtures), preliminary: true, preliminaryNote: PRELIMINARY_NOTE,
+    },
     current: current.summary,
     baseline: baseline && { rev: baseline.rev, summary: baseline.summary },
     delta,
@@ -396,5 +436,5 @@ if (require.main === module) {
 
 module.exports = {
   parseArgs, extractLiteral, loadProductionCatalog, loadProductionAnalyze, materializeBaseline, resolveRev,
-  buildDelta, main, EXIT, NO_CORPUS_MSG,
+  buildDelta, buildCaseCounts, main, EXIT, NO_CORPUS_MSG,
 };

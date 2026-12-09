@@ -51,25 +51,31 @@ node field-os-simulador/setas-os/perito-regression-report.js --baseline=main --j
 | Código | Significado |
 |---|---|
 | `0` | corpus evaluado; sin regresión ni umbrales excedidos |
-| `1` | **`no corpus — regression not validated`** |
+| `1` | **`NO_CORPUS` — `no corpus — regression not validated`**: solo cuando `ground-truth-fixtures.json` **no existe** |
 | `2` | regresión vs base, o umbral absoluto excedido |
-| `3` | corpus sucio: fixtures descartadas o no evaluables |
+| `3` | corpus sucio: archivo presente pero JSON inválido, sin casos utilizables (vacío o todo descartado), o fixtures descartadas / no evaluables |
 | `4` | error operativo (catálogo no extraíble, revisión base rota) |
 
 ### Por qué el exit 1 es un fallo y no un "todo bien"
 
-Si `ground-truth-fixtures.json` no existe, está vacío, o no tiene ni una fixture
-usable, el runner **sale 1**. No sale 0 con "0 regresiones".
+Si `ground-truth-fixtures.json` no existe, el runner **sale 1** (`NO_CORPUS`). No
+sale 0 con "0 regresiones". Un corpus que **existe pero está vacío, es inválido o
+no tiene ni una fixture usable** sale **3** (corpus sucio), no 1: son defectos del
+corpus, no su ausencia.
 
 Un pass sin corpus es un pass vacuo: reportaría "sin regresión" habiendo validado
 cero lotes reales, y convertiría la herramienta en un sello de goma que da luz verde
 justo cuando menos evidencia hay. Esa es exactamente la falla que esta herramienta
 existe para prevenir.
 
-Corolario: **no silenciar el exit 1 en CI con `|| true`.** Si el corpus todavía no
-existe (hoy no existe: Bitácora aún no acumula suficientes cosechas con `ebReal`),
-la respuesta correcta es no cablear la compuerta como bloqueante todavía, o
-poblarla — no fingir que pasó.
+Corolario para CI: **no silenciar el exit 1 con `|| true`.** El paso de CI ejecuta
+siempre el reporte y pasa su código por `scripts/ci-corpus-gate.sh`: **solo el 1
+(`NO_CORPUS`) deja continuar**, con `NO_CORPUS` y `exit 1` visibles en el log y en el
+resumen del job; 2, 3 y 4 bloquean. Por eso el 3 es distinto del 1: si CI tolera el
+1, un corpus defectuoso no puede viajar con ese código. Mientras no haya corpus, los
+cambios que muevan EB o ranking avanzan con la etiqueta **«no validado con corpus de
+campo»**; los primeros lotes son evidencia preliminar (el reporte da n de casos por
+especie y tratamiento), no validación.
 
 ## Cómo leer el reporte
 

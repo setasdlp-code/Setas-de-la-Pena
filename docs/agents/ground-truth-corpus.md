@@ -76,11 +76,20 @@ en el PR (ver `agronomic-claims` y ADR 0006/0007).
 npm run perito:regression -- --baseline=origin/main
 ```
 
-Códigos de salida: `0` sin regresión · `1` sin corpus · `2` regresión o umbral
-excedido · `3` corpus sucio · `4` error de operación.
+Códigos de salida: `0` sin regresión · `1` `NO_CORPUS` (el archivo no existe) ·
+`2` regresión o umbral excedido · `3` corpus sucio (archivo presente pero JSON
+inválido, vacío o sin casos utilizables, o fixtures descartadas) · `4` error de
+operación.
 
 Que salga `1` sin corpus es a propósito. Un "pass" sin datos sería vacuo, y ese
 pass vacuo es justamente lo que la herramienta existe para evitar.
+
+En CI (`scripts/ci-corpus-gate.sh`) **solo el `1` deja continuar**, con `NO_CORPUS`
+y `exit 1` visibles; `2`, `3` y `4` bloquean. El `1` es exclusivo del archivo
+ausente precisamente para que un corpus defectuoso (`3`) no pueda pasar por él.
+Mientras no haya corpus, un cambio que mueva EB o ranking puede avanzar etiquetado
+**«no validado con corpus de campo»**; los primeros lotes son evidencia
+preliminar, con n de casos por especie y tratamiento, no validación.
 
 ## Por qué el corpus no está en git
 

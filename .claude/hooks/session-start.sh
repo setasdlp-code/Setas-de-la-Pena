@@ -37,7 +37,7 @@ if [ -f "$APP/simulador-app.js" ] && [ -f "$APP/simulador-app.jsx" ] && command 
   fi
 fi
 
-# Corpus de campo: sin él, perito-regression-report.js sale con código 1 y
+# Corpus de campo: sin el archivo, perito-regression-report.js sale con código 1 (NO_CORPUS) y
 # ningún cambio al modelo (analyze/scoring/perito-scenarios) es verificable.
 if [ -s "$APP/ground-truth-fixtures.json" ]; then
   n=$(node -e 'const f=require("node:fs");try{const a=JSON.parse(f.readFileSync(process.argv[1],"utf8"));process.stdout.write(String(Array.isArray(a)?a.length:0))}catch(e){process.stdout.write("?")}' "$APP/ground-truth-fixtures.json" 2>/dev/null)
