@@ -58,6 +58,11 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     // C1: ingrediente inhibitorio (p. ej. pino fresco) → la receta no es viable: EB 0.
     if(g.inhibitory&&p>0) blockedBy.push({id:g.id,reason:g.inhibitory.reason,source:g.inhibitory.source});
   });
+  // C0a: los porcentajes de composición se normalizan a base 100 de la receta declarada
+  // (`tot`). Una receta escrita en 50/10/… describe la misma mezcla que 100/20/…; antes
+  // suppP, densaP, etc. quedaban a la mitad y movían umbrales y castigos. `tot` se
+  // sigue reportando tal cual: el castigo ×0,95 por balance fuera de banda no cambia.
+  if(Math.abs(tot-100)>1e-9){const k=100/tot;suppP*=k;suppMedP*=k;baseP*=k;addP*=k;cafeP*=k;manP*=k;airP*=k;densaP*=k;}
   const avgN=nP?wN/nP:0,cn=avgN>0?(nP?wC/nP:0)/avgN:0;
   // pH/dig/cra sobre la masa reconocida: un id ausente del catálogo no diluye el promedio.
   const avgPh=kP?wPh/kP:7;
@@ -133,13 +138,13 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     var ebIndex=Math.round(Math.max(0,Math.min(100,(eb-sp.eb_baseline)/Math.max(1,sp.eb_optimal-sp.eb_baseline)*100)));
     dynSpawn=Math.min(15,(sp.spawn_rate||8)+Math.floor(suppEffectiveP/5));
   }
-    const eucPct=recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy};
+    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy};
 };
 
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-10'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09)
+const EB_MODEL_VERSION = 'eb-heuristic-11'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09)
 const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;

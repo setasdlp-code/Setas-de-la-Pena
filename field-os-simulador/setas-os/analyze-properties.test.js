@@ -51,11 +51,21 @@ test('cambiar el orden de los ingredientes no cambia la EB', () => {
 
 // ── Defectos conocidos (todo): se activan en el cambio que los corrige ───────
 
-test('C0a: la EB no depende de la escala de los porcentajes (receta ×0,5)', { todo: 'C0a: porcentajes sin normalizar a base 100' }, () => {
+test('C0a: los porcentajes de composición no dependen de la escala de la receta (×0,5)', () => {
   const preset = cat.PRESETS.orellana_gris_basica;
   const a = an(preset.i, preset.s);
   const b = an(scale(preset.i, 0.5), preset.s);
-  assert.ok(Math.abs(a.suppEffectiveP - b.suppEffectiveP) < 1e-6, `suplemento ${a.suppEffectiveP} vs ${b.suppEffectiveP}`);
+  for (const k of ['suppP', 'suppMedP', 'suppEffectiveP', 'baseP', 'addP', 'cafeP', 'airP', 'densaP', 'cn', 'avgN']) {
+    assert.ok(Math.abs(a[k] - b[k]) < 1e-6, `${k}: ${a[k]} vs ${b[k]}`);
+  }
+});
+
+test('C0a: el efecto del balance sobre la EB se conserva aparte (×0,95 fuera de 95–105)', () => {
+  const preset = cat.PRESETS.orellana_gris_basica;
+  const a = an(preset.i, preset.s);
+  const b = an(scale(preset.i, 0.5), preset.s);
+  assert.ok(Math.abs(b.eb - a.eb * 0.95) < 1e-9, `${b.eb} vs ${a.eb * 0.95}`);
+  assert.equal(b.tot, 50);
 });
 
 test('C1: una receta con aserrín de pino fresco (prohibido) no predice EB > 0', () => {
