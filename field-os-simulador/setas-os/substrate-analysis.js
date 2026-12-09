@@ -34,6 +34,13 @@ const { INGS, SPP } = catalog;
 // (literature_database.md:874-875). No validado con corpus de campo.
 const ADDITIVE_DOSE_MAX_PCT={carbonato_calcio:1,yeso:2};
 const EB_PENALTY_BALANCE_BAND={min:95,max:105}; // castigo de EB por balance muy fuera de 100 — no es la tolerancia de guardado
+// C4: factor de EB por suplementación sobre el umbral de autoclave. Pendiente 0,15 por cada
+// 50 % del umbral de exceso y suelo 0,45 son Tier 3 (sin fuente numérica); la dirección
+// (más suplemento por encima del umbral no sube la EB) sale de supplementation.md:49-61.
+const supplementDoseFactor=(s,smax)=>{
+  if(!Number.isFinite(s)||!Number.isFinite(smax)||smax<=0||s<=smax) return 1;
+  return Math.min(1,Math.max(0.45,1-0.15*(s-smax)/(0.5*smax)));
+};
 const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
   if(!recipe.length) return null;
   const estimatedCompositionIds=recipe.filter(r=>Number(r.p)>0&&ings.find(g=>g.id===r.id)?.compositionStatus==='estimated').map(r=>r.id);
@@ -110,7 +117,9 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     // queda en la ruta de autoclave obligatoria (supp_over).
     const nThresh=nMax*1.15;
     if(avgN>nThresh){eb*=.45;if(!needsAutoclave) trichoderma=true;}
-    else if(needsAutoclave) eb*=.85;
+    // C4: la curva de dosis SUSTITUYE el castigo fijo ×0,85 (no se acumula con él): es continua
+    // en el umbral (vale 1 en él) y baja con el exceso. Con N > 1,15·nMax sigue mandando ×0,45.
+    else if(needsAutoclave) eb*=supplementDoseFactor(suppEffectiveP,autoclaveAt);
     if(incompat.length) eb*=.9;
     if(tot<EB_PENALTY_BALANCE_BAND.min||tot>EB_PENALTY_BALANCE_BAND.max) eb*=.95;
     // ── Modificadores multifactor de EB (penalizaciones ≤1: una receta en óptimo no se ve afectada) ──
@@ -166,8 +175,8 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-15'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09)
-const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
+const EB_MODEL_VERSION = 'eb-heuristic-16'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09). 16: C4, curva de dosis de suplemento sobre el umbral de autoclave en lugar del ×0,85 fijo (pendiente y suelo Tier 3) — no validado con corpus de campo (2026-12-09)
+const api = { analyze, supplementDoseFactor, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;
 

@@ -73,7 +73,7 @@ test('C1: una receta con aserrín de pino fresco (prohibido) no predice EB > 0',
   assert.equal(an(recipe, 'p_ostreatus_gris').eb, 0);
 });
 
-test('C4: sobre supplementation_max la EB no crece al añadir más suplemento (gris 20 % vs 50 %)', { todo: 'C4: sin curva de dosis' }, () => {
+test('C4: sobre supplementation_max la EB no crece al añadir más suplemento (gris 20 % vs 50 %)', () => {
   const at = (s) => an([{ id: 'paja_trigo', p: 99 - s }, { id: 'salvado_trigo', p: s }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris').eb;
   assert.ok(at(50) <= at(20), `50 % → ${at(50)} sobre 20 % → ${at(20)}`);
 });
@@ -144,4 +144,33 @@ test('C2: el crédito de C:N cae monótonamente a cada lado del ideal y llega a 
   assert.ok(Math.abs(ebAt(10) - (50 + 50 * 0.4)) < 1e-9, `mín ${ebAt(10)}`);
   assert.ok(Math.abs(ebAt(40) - (50 + 50 * 0.4)) < 1e-9, `máx ${ebAt(40)}`);
   assert.ok(Math.abs(ebAt(20) - 100) < 1e-9);
+});
+
+// ── C4: factor de dosis aislado ───────────────────────────────────────────────
+const { supplementDoseFactor } = require('./substrate-analysis.js');
+
+test('C4 (factor): vale 1 hasta el umbral, no crece, está en [0,45; 1] y es continuo en el umbral', () => {
+  for (const smax of [15, 20, 25, 55]) {
+    assert.equal(supplementDoseFactor(0, smax), 1);
+    assert.equal(supplementDoseFactor(smax, smax), 1);
+    assert.ok(supplementDoseFactor(smax + 1e-9, smax) > 1 - 1e-6, 'continuo en el umbral');
+    let prev = 1;
+    for (let s = smax; s <= 100; s += 0.5) {
+      const f = supplementDoseFactor(s, smax);
+      assert.ok(f <= prev + 1e-12 && f >= 0.45 && f <= 1, `smax ${smax}, s ${s}: ${f}`);
+      prev = f;
+    }
+  }
+  assert.equal(supplementDoseFactor(NaN, 20), 1);
+  assert.equal(supplementDoseFactor(40, undefined), 1);
+});
+
+test('C4 (recetas de referencia, medido): sustituye el ×0,85 fijo, no se acumula con él', () => {
+  // Gris, umbral 20: 25 % de suplemento → factor 0,625 de exceso 5 → 1 - 0,15·5/10 = 0,925.
+  const mk = (s) => an([{ id: 'paja_trigo', p: 99 - s }, { id: 'salvado_trigo', p: s }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris');
+  const a = mk(25);
+  assert.ok(Math.abs(supplementDoseFactor(25, cat.SPP.p_ostreatus_gris.supplementation_max) - 0.925) < 1e-12);
+  assert.ok(a.eb > 0);
+  // Observación (no propiedad del factor): la EB total sí baja de 20 % a 50 %.
+  assert.ok(mk(50).eb < mk(20).eb);
 });

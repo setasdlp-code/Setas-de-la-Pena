@@ -41,10 +41,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 23.4,
+        "deltaEb": 14.8,
         "deltaEbRange": [
-          -8.1,
-          54.9
+          -15.2,
+          44.8
         ]
       },
       {
@@ -56,10 +56,10 @@
           "id": "lombricompost",
           "value": 19.1
         },
-        "deltaEb": 20,
+        "deltaEb": 12.7,
         "deltaEbRange": [
-          -11,
-          51
+          -17.3,
+          42.7
         ]
       },
       {
@@ -343,10 +343,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 31.9,
+        "deltaEb": 28.7,
         "deltaEbRange": [
-          -1.1,
-          64.9
+          -3.8,
+          61.2
         ]
       },
       {
@@ -358,25 +358,25 @@
           "id": "sms",
           "value": 20
         },
-        "deltaEb": 8.3,
+        "deltaEb": 15.4,
         "deltaEbRange": [
-          -21.7,
-          38.3
+          -14.6,
+          45.4
         ]
       },
       {
         "icon": "↑EB",
         "priority": "warning",
-        "action": "Agregar <b>Harina de Pescado Deshidratada</b> 8% · quedan 20% de margen seguro",
+        "action": "Agregar <b>Estiércol de Gallina Deshidratado</b> 8% · quedan 20% de margen seguro",
         "apply": {
           "mode": "add",
-          "id": "harina_pescado",
+          "id": "estierc_gallina_deshid",
           "delta": 8
         },
-        "deltaEb": 15.2,
+        "deltaEb": 4.2,
         "deltaEbRange": [
-          -14.8,
-          45.2
+          -25.8,
+          34.2
         ]
       },
       {
@@ -441,9 +441,9 @@
       }
     ],
     "analyze": {
-      "eb": 52.5,
-      "ebLow": 31,
-      "ebHigh": 73,
+      "eb": 49.4,
+      "ebLow": 30,
+      "ebHigh": 69,
       "cn": 52.6,
       "avgN": 1,
       "cost": 3295.5,
@@ -452,9 +452,9 @@
     "score": {
       "score": 36,
       "eb": {
-        "low": 37,
-        "high": 67,
-        "central": 52,
+        "low": 34,
+        "high": 64,
+        "central": 49,
         "confidence": "low"
       }
     },
@@ -469,10 +469,10 @@
           "id": "estierc_gallina_deshid",
           "value": 15.7
         },
-        "deltaEb": 20.2,
+        "deltaEb": 3.3,
         "deltaEbRange": [
-          -9.8,
-          50.2
+          -26.7,
+          33.3
         ]
       },
       {
@@ -484,10 +484,10 @@
           "id": "harina_alfalfa",
           "value": 11.6
         },
-        "deltaEb": 13,
+        "deltaEb": 1.8,
         "deltaEbRange": [
-          -17,
-          43
+          -28.2,
+          31.8
         ]
       },
       {
@@ -499,10 +499,10 @@
           "id": "carbonato_calcio",
           "value": 1
         },
-        "deltaEb": 0.2,
+        "deltaEb": 0.5,
         "deltaEbRange": [
-          -29.8,
-          30.2
+          -29.5,
+          30.5
         ]
       },
       {
@@ -514,10 +514,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -0.5,
+        "deltaEb": 2.6,
         "deltaEbRange": [
-          -30.5,
-          29.5
+          -27.4,
+          32.6
         ]
       },
       {

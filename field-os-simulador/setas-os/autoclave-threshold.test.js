@@ -81,11 +81,12 @@ for (const [sKey, s, treatment, safety, safetyThermal] of BASELINE) {
   });
 }
 
-test('caracterización: eryngii cruza el umbral de autoclave con un escalón de EB y una banda más ancha', () => {
+test('caracterización: eryngii cruza el umbral de autoclave sin escalón de EB (C4) y con banda relativa más ancha', () => {
   const at = measure('p_eryngii', 25, PRE_B1_SPP);
   const over = measure('p_eryngii', 25.1, PRE_B1_SPP);
-  assert.ok(over.eb < at.eb * 0.9, `${at.eb} → ${over.eb}`);
-  assert.ok(over.ebHigh - over.ebLow > 0);
+  // Antes de C4 la EB caía ×0,85 de golpe al cruzar; la curva de dosis la hace continua.
+  assert.ok(over.eb > at.eb * 0.99, `${at.eb} → ${over.eb}`);
+  assert.ok((over.ebHigh - over.ebLow) / over.eb > (at.ebHigh - at.ebLow) / at.eb, 'el CV +0,10 se conserva sobre el umbral');
 });
 
 test('ninguna especie del catálogo define autoclave_threshold: el campo no cambia nada por defecto', () => {
