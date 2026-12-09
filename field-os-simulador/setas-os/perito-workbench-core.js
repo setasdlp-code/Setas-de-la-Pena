@@ -86,8 +86,14 @@
     }
 
     // 3. Suplementación agregada vs límite de la especie y tipo de tratamiento
-    const suppMax = Number(sp.supplementation_max) || 20;
-    const suppP = Number.isFinite(an.suppP) ? an.suppP : 0;
+    // Con autoclave rige el tope de ingredientes suplemento (supplementation_max); sin autoclave,
+    // el umbral de autoclave sobre la suplementación efectiva (autoclave_threshold, si la especie
+    // lo define; si no, coinciden). ADR-0012.
+    const capMax = Number(sp.supplementation_max) || 20;
+    const suppRaw = Number.isFinite(an.suppP) ? an.suppP : 0;
+    const suppEff = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : suppRaw;
+    const suppMax = isAutoclave ? capMax : (Number.isFinite(Number(sp.autoclave_threshold)) ? Number(sp.autoclave_threshold) : capMax);
+    const suppP = isAutoclave ? suppRaw : suppEff;
     if (suppP > suppMax) {
       const over = round1(suppP - suppMax);
       const isCritical = !isAutoclave && over > 3;

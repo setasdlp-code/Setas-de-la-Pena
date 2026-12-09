@@ -259,3 +259,13 @@ test('simulateSuggestionDelta: el rango de ΔEB contiene la estimación (positiv
   }
   assert.ok(negatives >= 1, 'se esperaba al menos un caso con ΔEB negativo');
 });
+
+test('calcRestrictiveFactor: sin autoclave usa autoclave_threshold y la suplementación efectiva (ADR-0012)', () => {
+  const core = require('./perito-workbench-core.js');
+  const sp = { name: 'Eryngii', supplementation_max: 55, autoclave_threshold: 25, n_optimal: { min: 1.2, max: 1.8 }, cn_optimal: { min: 25, max: 40 } };
+  const an = { suppP: 30, suppEffectiveP: 30, avgN: 1.5, cn: 30, avgPh: 6.5, trichoderma: false };
+  const sin = core.calcRestrictiveFactor(an, sp, { treatment: { col: 'pasteurizacion' } });
+  assert.equal(sin.factor, 'excess_supplementation');
+  const con = core.calcRestrictiveFactor(an, sp, { treatment: { col: 'autoclave' } });
+  assert.notEqual(con.factor, 'excess_supplementation', 'con autoclave rige el tope de 55 %');
+});
