@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-09
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -62,7 +62,7 @@ La inducción debe depender también de indicadores de madurez:
 
 Rocha (2025) evaluó de forma comparativa la inducción por inmersión frente a inyección directa de agua a presión en bloques de shiitake de 2,0 kg y 3,5 kg:
 
-1. **Interacción con masa del bloque:** El formato y masa del bloque condicionan la absorción hídrica y la respuesta reproductiva. Los bloques de 2,0 kg y 3,5 kg exhiben cinéticas de hidratación y deshidratación distintas entre flushes.
+1. **Interacción con masa del bloque:** El formato y masa del bloque condicionan la absorción hídrica y la respuesta reproductiva. Con 4 oleadas y sustrato de eucalipto 72 % + salvados 25 %, la BE en base seca fue 41,55 % (2 kg, inmersión), 27,7 % (2 kg, inyección), 28,25 % (3,5 kg, inmersión) y 32,52 % (3,5 kg, inyección); el estudio reporta aparte el Yield sobre masa húmeda (16,62 % en 2 kg con inmersión). En bloques de 2 kg la 1.ª oleada fue la mayor (tabla 2; DOC-0164). Los bloques de 2,0 kg y 3,5 kg exhiben cinéticas de hidratación y deshidratación distintas entre flushes.
 2. **Dinámica de rehidratación:** La ganancia de agua no es homogénea ni constante entre flushes sucesivos; la masa previa y posterior a la inducción debe registrarse como variable crítica de lote.
 3. **Riesgo crítico de bioseguridad:** El uso de agujas o lanzas de inyección que penetran el bloque representa una vía severa de transferencia cruzada de *Trichoderma* spp. entre unidades si no se esterilizan térmicamente entre cada bloque. Para Setas de la Peña, cualquier ensayo de inyección exige protocolo estricto de desinfección térmica inter-bloque; la inmersión controlada en agua limpia permanece como ruta base.
 
@@ -110,7 +110,7 @@ Ese “rendimiento” debe conservar la definición del estudio y no asumirse au
 
 | Variable | Evidencia | Uso en Setas de la Peña |
 |---|---|---|
-| Temperatura aire | 22–25°C en tronco sintético (book_007); óptimo 25°C y rango 21–27°C en paper_006 | Banda base de control ambiental en ESPHome |
+| Temperatura aire | 22–25°C en tronco sintético (book_007); máximo crecimiento a 25 °C y rango 21–27 °C en paper_006 | Banda base de control ambiental en ESPHome |
 | Temperatura núcleo | Lag térmico de 2–4 h y elevación metabólica (paper_026) | Sensor DS18B20 testigo en núcleo; alarma si T_núcleo > 28 °C |
 | Duración | ~50–60 días a señales de madurez en book_007; 60–120 días según cepa en paper_006 | Planificación provisional de 90–150 días para el ciclo total |
 | Inoculación | 3,6% spawn comercial y 5–7,5% spawn propio en paper_006; interacción cepa×inóculo (paper_023) | Registrar peso seco, tipo de grano y procedencia en batch log |
@@ -157,13 +157,13 @@ Tier: A experimental, B extensión/revisión, C industria. Confianza: A alta, M 
 
 | Parámetro | Rango | Setpoint | Tier | Confianza | Referencia |
 |---|---|---|---|---|---|
-| Incubación T aire | 21–25 °C (núcleo ≤28 °C) | 23 °C | B/A | M-A | Ohio State F-0041 (P); micelio óptimo 25 °C en agar (P); Chang & Miles 2004 (K). Agar no se transfiere a bloque: el calor metabólico eleva el núcleo |
+| Incubación T aire | 21–25 °C (núcleo ≤28 °C) | 23 °C | B/A | M-A | Ohio State F-0041 (P); máximo crecimiento del micelio a 25 °C en agar (P); Chang & Miles 2004 (K). Agar no se transfiere a bloque: el calor metabólico eleva el núcleo |
 | Maduración / browning | 22–25 °C, 50–60 d | señales, no calendario | B | B-M | Chang & Miles 2004 (K). Sin fuente verificada de HR/luz: registrar en piloto |
 | Fructificación T (cepa media) | 12–18 °C; 8–14 °C si cepa fría | 15 °C | B/A | M (B si cepa desconocida) | Ohio State F-0041 (P); Cornell Small Farms (P); estudio de 13 cepas core.ac.uk/works/25006519 (P). Condicionar a la clase térmica de la cepa |
 | Fructificación HR | 80–92 % | 85 % (88–90 % al inicio del pinning) | B/A | M | Ohio State F-0041; 13 cepas 80–95 % (P) |
 | Fructificación CO₂ | 800–2.000 ppm; techo operativo 1.500 | ≤1.200 ppm | — | **B** (decisión de ingeniería) | Sin umbral específico de L. edodes. Lee et al. 2012, Mycobiology 40(3):164–167 (V) es fase de colonización en bolsa, no aplica a la sala |
-| BE | 45–85 % (base seca, bolsa de aserrín suplementado; 2026-12-05) | — | B | B | Típico 45–65 %, buena ejecución 75–95 %: El Sebaaly 2024 59,7–74,1 % (2 oleadas), Zhou 2025 92,4 % (5 oleadas), Moonmoon 2010 76,6 %. Altitud andina con pasteurización 40–51 % (Holgado-Rojas 2019). Sin ensayos colombianos verificados. Ver `docs/research/investigacion_eb_shiitake_2026-12-05.md`. Escala del Formulador (línea base–techo); el techo 85 depende de Zhou (5 oleadas, bolsa 2,5 kg) y no es meta del piloto. Los indicadores usan otra escala (40/55/75, `06_operations/production_schedule.md`). Oleada 1 = 46–80 % del total de 2 según tratamiento (roble: 46 %, la 2.ª fue mayor) en El Sebaaly; ver DOC-0163 |
-| C:N y N de la mezcla | C:N 35–70; N 0,6–1,2 % | C:N ≈ 50; N ≈ 0,9 % | A | B | Xu 2020 (aserrín + salvado, 3 oleadas): mejor BE (61–64 %) con C/N 46–47 y N 0,92 %; la peor (50,5 %) con C/N 37,7 y N 1,12 %; método de C/N no declarado. No se adopta ideal 40: es el objetivo de formulación de Cenicafé 2005 (paper_006) para subproductos de café en zona cafetera, no un óptimo medido en aserrín + salvado. N y C:N no son independientes: con el catálogo actual, N 0,6–1,2 % equivale a C:N ≈ 43–86. El C:N real depende del N de la madera o pellet, que no está medido (SH18). Ver DOC-0163 |
+| BE | 45–85 % (base seca, bolsa de aserrín suplementado; 2026-12-05) | — | B | B | Típico 45–65 % (Delpech & Olivier 1991, Rinker 1991, Levanon 1993, citados por Ramírez-Carrillo & Leal-Lara 2002); Royse 1997 reportó 75–125 %; el «75–95 %» de buena ejecución es síntesis propia. Ramírez-Carrillo & Leal-Lara 2002: 24–261 % según la cepa (7 cepas, bolsa de 2 kg, 3 oleadas, base seca explícita). Rocha 2025: 41,55 % (bolsa de 2 kg, eucalipto suplementado, inmersión, 4 oleadas, base seca). El Sebaaly 2024 59,7–74,1 % (2 oleadas): base incierta, porque cada BE es el total dividido por 1.000 g y las bolsas eran de 1 kg de sustrato húmedo (DOC-0164). Zhou 2025 92,4 % (5 oleadas). Moonmoon et al. 2011 (*Saudi J Biol Sci* 18(4):323–328, en línea en 2010, doi 10.1016/j.sjbs.2010.12.008) 76,6 % con 25 % de salvado, bolsas de 500 g, oleadas no indicadas. Altitud andina con pasteurización 40–51 % (Holgado-Rojas 2019). Sin ensayos colombianos verificados. Ver `docs/research/investigacion_eb_shiitake_2026-12-05.md`. Escala del Formulador (línea base–techo); el techo 85 depende de Zhou (5 oleadas, bolsa 2,5 kg) y no es meta del piloto. Los indicadores usan otra escala (40/55/75, `06_operations/production_schedule.md`). Oleada 1 = 46–80 % del total de 2 según sustrato (roble: 46 %, la 2.ª fue mayor; El Sebaaly 2024) y 19–69 % del total de 3 según cepa (Ramírez-Carrillo & Leal-Lara 2002); ver DOC-0163 y DOC-0164 |
+| C:N y N de la mezcla | C:N 35–70; N 0,6–1,2 % | C:N ≈ 50; N ≈ 0,9 % | A | B | Xu 2020 (aserrín + salvado, 3 oleadas): mejor BE (61–64 %) con C/N 46–47 y N 0,92 %; la peor (50,5 %) con C/N 37,7 y N 1,12 %; método de C/N no declarado. No se adopta ideal 40: es el objetivo de formulación de Cenicafé 2005 (paper_006) para subproductos de café en zona cafetera, no un óptimo medido en aserrín + salvado. N y C:N no son independientes: con el catálogo actual, N 0,6–1,2 % equivale a C:N ≈ 43–86. El C:N real depende del N de la madera o pellet, que no está medido (SH18). No es un óptimo: Yu 2022 midió C/N 67,21 en su mejor fórmula (80,23 % BE, roble + tusa + salvado) y Chen 2022 obtuvo ≈ 65 % en una cosecha con N 0,5–0,8 % (abedul). Los estudios miden el C de formas distintas (combustión, oxidación húmeda o calculado desde la ceniza), así que sus C:N no son comparables sin el método. Ver DOC-0163 y DOC-0165 |
 | Ciclo | 90–150 d | — | B | M | Compatible con Chang & Miles + Cenicafé (K) |
 
 Sin cambio en la app por baja confianza: CO₂ (1.500), BE, C:N y N. Citas heredadas no auditadas: Rocha 2025, Shi 2026, Holgado-Rojas 2019, Gaitán-Hernández 2014, Lu 2024.
