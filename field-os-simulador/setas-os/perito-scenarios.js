@@ -1239,6 +1239,8 @@
       else if (targetKey && Array.isArray(ingredient.cs) && ingredient.cs.length && !ingredient.cs.includes(targetKey)) {
         failures.push(`species_incompatible:${id}`);
       }
+      // C1: ingrediente inhibitorio (pino fresco): inviable para cualquier especie.
+      if (ingredient && ingredient.inhibitory) failures.push(`ingredient_inhibitory:${id}`);
     });
 
     Object.entries(ingredientCaps || {}).forEach(([id, cap]) => {

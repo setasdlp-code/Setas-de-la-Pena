@@ -58,7 +58,7 @@ test('C0a: la EB no depende de la escala de los porcentajes (receta ×0,5)', { t
   assert.ok(Math.abs(a.suppEffectiveP - b.suppEffectiveP) < 1e-6, `suplemento ${a.suppEffectiveP} vs ${b.suppEffectiveP}`);
 });
 
-test('C1: una receta con aserrín de pino fresco (prohibido) no predice EB > 0', { todo: 'C1: ingrediente inhibitorio sin bloqueo' }, () => {
+test('C1: una receta con aserrín de pino fresco (prohibido) no predice EB > 0', () => {
   const recipe = [{ id: 'aserrin_pino', p: 79 }, { id: 'salvado_trigo', p: 20 }, { id: 'carbonato_calcio', p: 1 }];
   assert.equal(an(recipe, 'p_ostreatus_gris').eb, 0);
 });
@@ -77,4 +77,19 @@ test('C3: sin nitrógeno ni C:N en rango la EB baja del piso plano (gris con 0 %
   const a = an([{ id: 'paja_trigo', p: 99 }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris');
   const sp = cat.SPP.p_ostreatus_gris;
   assert.ok(a.eb < sp.eb_baseline || a.ebAtFloor === true);
+});
+
+test('C1: evaluateScenario descarta una receta con aserrín de pino fresco', () => {
+  Object.assign(globalThis, cat);
+  globalThis.SetasScoring = require('./scoring.js');
+  const S = require('./perito-scenarios.js');
+  const recipe = [{ id: 'aserrin_pino', p: 79 }, { id: 'salvado_trigo', p: 20 }, { id: 'carbonato_calcio', p: 1 }];
+  const r = S.evaluateScenario({
+    recipe, context: { sKey: 'p_ostreatus_gris' }, ingredients: cat.INGS,
+    profile: { maxSupp: 100, maxCafe: 100 },
+    analyze: (rec) => analyze(rec, 'p_ostreatus_gris', cat.INGS, cat.SPP),
+    score: (a) => ({ score: 50, provenance: {}, a }),
+  });
+  assert.equal(r.allowed, false);
+  assert.ok(r.constraintFailures.includes('ingredient_inhibitory:aserrin_pino'), r.constraintFailures.join());
 });
