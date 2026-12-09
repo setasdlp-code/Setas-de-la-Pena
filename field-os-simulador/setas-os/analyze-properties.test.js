@@ -123,3 +123,11 @@ test('C5b: las dosis coinciden con KB_ADDITIVE_MAX_PCT del Perito', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, 'substrate-analysis.js'), 'utf8');
   assert.match(src, /ADDITIVE_DOSE_MAX_PCT=\{carbonato_calcio:1,yeso:2\}/);
 });
+
+test('C6: la melena (madera dura es su base) no recibe castigo de digestibilidad; enoki sí', () => {
+  const dig = [{ id: 'paja_arroz', p: 60 }, { id: 'salvado_trigo', p: 38 }, { id: 'carbonato_calcio', p: 1 }, { id: 'yeso', p: 1 }];
+  assert.equal(an(cat.PRESETS.melena_leon_bioest.i, 'lions_mane').ebMods.digF, 1);
+  const lowDig = an([{ id: 'aserrin_roble', p: 79 }, { id: 'salvado_trigo', p: 20 }, { id: 'carbonato_calcio', p: 1 }], 'enoki');
+  assert.ok(lowDig.avgDig < 6 && lowDig.ebMods.digF < 1, `digF enoki ${lowDig.ebMods.digF}`);
+  assert.equal(an(dig, 'lions_mane').ebMods.digF, 1);
+});

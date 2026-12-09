@@ -126,7 +126,8 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     else if(densaP>40&&airP<8) aerF=.93;
     // Digestibilidad: sustratos muy lignificados colonizan lento y rinden algo menos
     // F-19: shiitake/reishi son degradadores de lignina — digF no aplica en madera dura
-    const isLigninSpp=['shiitake','reishi'].includes(sKey);
+    // C6: la melena también (su base de referencia es aserrín de madera dura suplementado: hericium_erinaceus.md:68,148).
+    const isLigninSpp=['shiitake','reishi','lions_mane'].includes(sKey);
     var digF=isLigninSpp?1:(avgDig>=6?1:Math.max(.85,1-(6-avgDig)*0.03));
     var additiveExcess=[];
     recipe.forEach(r=>{const mx=ADDITIVE_DOSE_MAX_PCT[r.id];if(mx===undefined) return;
@@ -156,7 +157,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-12'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09)
+const EB_MODEL_VERSION = 'eb-heuristic-13'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09)
 const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;
