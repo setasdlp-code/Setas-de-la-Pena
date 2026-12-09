@@ -86,7 +86,7 @@ Esta recirculación propuesta **no ventila directamente el cable bajo el alumini
 
 Identificar el Noctua de 12 cm seleccionado y contrastar su etiqueta con el NF-P12 del inventario. El propietario confirmó que todavía no está instalado. Sujetarlo independientemente de las láminas y con cables fuera de la zona caliente. Comprobar tensión, corriente, conector y tacómetro de la unidad antes de alimentarlo desde una fuente adecuada; el diseño requiere detectar su parada, no limitarse a enviar una orden de encendido.
 
-El **Inkbird actual es una referencia de medición preliminar**. Registrar modelo, posición y resultados; no asumir que corta el calefactor. El control previsto usa **SHT45 protegido → ESP32/ESPHome → relé adecuado → dos cables en serie**. El ESP32 manda la señal del relé; no alimenta los cables de 120 V. La clasificación, polaridad, aislamiento y alimentación del relé requieren verificación técnica antes de adaptar el circuito real.
+El **Inkbird actual es una referencia de medición preliminar**. Registrar modelo, posición y resultados; no asumir que corta el calefactor. El control previsto usa **Klanata FS304 SHT45 (candidata por validar) → ESP32/ESPHome → relé adecuado → dos cables en serie**. El ESP32 manda la señal del relé; no alimenta los cables de 120 V. La clasificación, polaridad, aislamiento y alimentación del relé requieren verificación técnica antes de adaptar el circuito real.
 
 Mantener el lazo de control en el ESP32, con respuesta segura ante sensor inválido, ventilador detenido, sobretemperatura y corte/retorno de energía. Home Assistant y Setas OS supervisan y registran; no sustituyen el control local ni los cortes térmicos físicos. No fijar una consigna biológica ni reutilizar umbrales de otro lote por defecto. El archivo de control del piloto es de banco, contiene parámetros y direcciones por completar y no se carga directamente como adaptación aprobada a esta incubadora.
 
@@ -96,7 +96,7 @@ Identificar cada sonda física y marcar aire a altura de carga, cara superior de
 
 | Elemento para la incubadora | Asignación propuesta y condición previa |
 |---|---|
-| Aire: temperatura y HR | Un SHT45 breakout de los dos registrados. Instalar únicamente después de comprobar membrana o capuchón protector equivalente; no exponer la placa desnuda al ambiente húmedo. |
+| Aire: temperatura y HR | Klanata FS304 encapsulada, ficha comercial aportada: I²C 3,3 V, 1,5 m, IP67 declarado. Confirmar pinout, dirección, pull-ups, estabilidad y respuesta térmica; breakout protegido como comparación o alternativa. No conectar ambos 0x44 al mismo bus. |
 | Nodo de lectura | Uno de los tres ESP32-WROOM-32. Identidad lógica propuesta: `setas-incubacion-01`; verificar y registrar qué unidad física recibe ese nombre. |
 | Gabinete y alimentación | Los dos TICONN documentados están propuestos para Martha y Cloudlab; el gabinete del tercer nodo sigue pendiente. Verificar alimentación del ESP32 y protección del conjunto. Las fuentes Mean Well registradas son de 12 V: no conectarlas directamente a los pines de alimentación lógica. |
 | Mapa térmico y núcleo | No se confirmó stock de DS18B20 ni direcciones de sondas. Las exigencias de calificación siguen vigentes; el SHT45 de aire no las sustituye. No habilitar lecturas de núcleo o sustrato a partir de valores de ejemplo. |
@@ -106,7 +106,7 @@ Identificar cada sonda física y marcar aire a altura de carga, cara superior de
 
 El perfil [esphome-incubacion.yaml](../../field-os-simulador/setas-os/telemetry-publisher/esphome-incubacion.yaml) propone I²C con SDA en GPIO21, SCL en GPIO22 y dirección `0x44`. Confirmar el pinout y la alimentación de la sonda concreta antes de conectar; estos valores de firmware no identifican colores ni terminales de un cable físico. El perfil es **solo de telemetría**: no reemplaza el firmware de control térmico ni añade acciones de relé.
 
-La ruta propuesta es **SHT45 → ESP32/ESPHome → HTTPS en Raspberry Pi Zero 2 W → Firestore → Módulos de Setas OS**. El Pi 4 conserva su función de Home Assistant. El sistema operativo, alimentación, almacenamiento, dirección de red y certificado del Pi Zero aún requieren verificación; su existencia en inventario no demuestra que el publicador esté instalado.
+La ruta inicial aprobada por el propietario es **FS304 → ESP32/ESPHome → HTTPS en Raspberry Pi 4 → Firestore → Setas OS**. El Pi 4 aloja también Home Assistant; Zero 2 W reservado para segunda incubadora. Validar plataforma, alimentación, almacenamiento, red y TLS. Ver [guía de armado](../../esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md). No hay despliegue verificado.
 
 Para preparar y comprobar la conexión:
 
@@ -127,7 +127,7 @@ Un electricista debe revisar y documentar: identificación, aislamiento y termin
 
 Con límites de interrupción definidos por el técnico y fichas de los componentes, ensayar supervisadamente el conjunto actual de acero, aluminio y dos cables en serie. No modificar simultáneamente soporte, ventilador, carga y control durante una comparación. Registrar potencia medida, ambiente, temperaturas del aire, placa, zona próxima al cable y aislamiento; detener ante cualquier falla de ventilación, sensor crítico, protección, olor, humo o deformación. No inferir temperatura del conductor a partir de una sonda cercana.
 
-Luego ensayar con masa de agua y una disposición representativa. El agua muestra inercia y recuperación, pero no reproduce la geometría exacta ni el calor metabólico de las bolsas. Un ciclo biológico requiere especificación del lote, aprobación y vigilancia de aire y sustrato; 22 °C es únicamente una consigna experimental, no un valor biológico aprobado.
+Luego ensayar con masa de agua y una disposición representativa. El agua muestra inercia y recuperación, pero no reproduce la geometría exacta ni el calor metabólico de las bolsas. Un ciclo biológico requiere especificación del lote, aprobación y vigilancia de aire y sustrato; 22 °C y 0,5 °C de histéresis están aprobados para el lote piloto en DOC-0122 v2 (DEC-033), sujetos a cierre de compuertas; no son valores universales.
 
 La [QuietWarmth Float](https://mpglobalproducts.com/floor-heating-systems/float/) se conserva intacta: su uso expuesto en la cámara no está validado. El fabricante limita el corte al largo y exige seguir su manual; no doblar ni instalar en paredes. No cortar antes de confirmar una aplicación compatible.
 

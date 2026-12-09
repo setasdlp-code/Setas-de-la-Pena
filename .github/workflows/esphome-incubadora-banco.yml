@@ -1,0 +1,38 @@
+name: ESPHome incubadora — compilación de banco
+on:
+  pull_request:
+    paths:
+      - 'esphome/**'
+      - '.github/workflows/esphome-incubadora-banco.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install ESPHome pinned to repository validation version
+        run: python -m pip install 'esphome==2026.10.2'
+      - name: Validate and compile with synthetic credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          cp esphome/incubadora_piloto.yaml "$temp_dir/"
+          cd "$temp_dir"
+          cat > secrets.yaml <<'EOF'
+          wifi_ssid: "CI_ONLY_DO_NOT_FLASH"
+          wifi_password: "CI_ONLY_NOT_REAL"
+          api_key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
+          ota_password: "CI_ONLY_NOT_REAL"
+          EOF
+          esphome version
+          esphome -s setpoint_c 22.0 -s histeresis_c 0.5 config incubadora_piloto.yaml
+          esphome -s setpoint_c 22.0 -s histeresis_c 0.5 compile incubadora_piloto.yaml
+          echo "CI compilation only; no binary distributed or flashed. SCD30 extraction not implemented."
