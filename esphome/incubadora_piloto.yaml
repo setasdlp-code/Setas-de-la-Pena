@@ -74,6 +74,8 @@ substitutions:
   # Alarma de aire del piloto según DEC-033/DOC-0122 v2. Debe validarse en banco;
   # no equivale a medir temperatura de núcleo ni a validar la respuesta biológica.
   aire_max_c: "28.0"
+  # Mismo mínimo OFF existente; se aplica también al relé comandado tras un corte de seguridad.
+  min_heating_off_s: "60"
 
 esphome:
   name: ${device_name}
@@ -112,6 +114,10 @@ globals:
     type: bool
     restore_value: no
     initial_value: "false"
+  - id: ultimo_off_calefactor_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
 
 esp32:
   board: esp32dev
@@ -150,8 +156,11 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_off:
-      - switch.turn_off: rele_calefactor
-      # El interval lleva el termostato a OFF; evita controlarlo durante setup.
+      - if:
+          condition:
+            lambda: 'return id(arranque_ok);'
+          then:
+            - switch.turn_off: rele_calefactor
   # Indicador local de alarma (LED o zumbador externo).
   - platform: gpio
     id: indicador_alarma
@@ -166,6 +175,10 @@ switch:
       number: ${relay_heater_pin}
       inverted: ${relay_active_low}
     restore_mode: ALWAYS_OFF
+    on_turn_off:
+      # ESPHome dispara este callback al cambiar el estado comandado.
+      - lambda: |-
+          id(ultimo_off_calefactor_ms) = millis();
 
 # --- Bus ---
 i2c:
@@ -255,7 +268,7 @@ climate:
         default_target_temperature_low: ${setpoint_c}
     heat_deadband: ${histeresis_c}
     heat_overrun: ${histeresis_c}
-    min_heating_off_time: 60s
+    min_heating_off_time: ${min_heating_off_s}s
     min_heating_run_time: 60s
     min_idle_time: 30s
     heat_action:
@@ -263,9 +276,10 @@ climate:
     idle_action:
       - switch.turn_off: rele_calefactor
 
-# Única ruta de encendido. Evalúa los valores actuales, no solo el estado
-# publicado de las alarmas. El interval vuelve a evaluarla aun si no cambia
-# la demanda del termostato. OFF no espera los tiempos mínimos de contacto.
+# Única ruta de encendido; se reevalúa incluso si no cambia la demanda.
+# El contacto real no se mide: el tiempo OFF corresponde al estado comandado.
+# El mínimo OFF no se reinicia por publicaciones repetidas de OFF ni se omite
+# al rearmar durante una demanda persistente. El corte de seguridad no espera.
 script:
   - id: aplicar_permiso_calefactor
     mode: restart
@@ -283,7 +297,10 @@ script:
                      !id(alarma_ventilador).state &&
                      !id(alarma_sobretemp_aire).state &&
                      id(incubadora).mode == climate::CLIMATE_MODE_HEAT &&
-                     id(incubadora).action == climate::CLIMATE_ACTION_HEATING;
+                     id(incubadora).action == climate::CLIMATE_ACTION_HEATING &&
+                     (id(rele_calefactor).state ||
+                       static_cast<uint32_t>(millis() - id(ultimo_off_calefactor_ms)) >=
+                         ${min_heating_off_s} * 1000UL);
           then:
             - switch.turn_on: rele_calefactor
           else:
@@ -335,6 +352,14 @@ interval:
               - binary_sensor.is_on: alarma_sensor_invalido
               - binary_sensor.is_on: alarma_ventilador
               - binary_sensor.is_on: alarma_sobretemp_aire
+              # Revisar datos crudos también: no depender del orden de publicación
+              # de las entidades de alarma para retirar el permiso.
+              - lambda: |-
+                  const float t = id(t_aire).state;
+                  const float rpm = id(rpm_ventilador).state;
+                  return id(arranque_ok) &&
+                         (!std::isfinite(t) || t > ${aire_max_c} ||
+                          !std::isfinite(rpm) || rpm < ${fan_min_rpm});
           then:
             - switch.turn_off: rele_calefactor
             - climate.control:
@@ -359,7 +384,12 @@ interval:
                 condition:
                   lambda: 'return !id(arranque_ok) || !id(habilitar_calefaccion).state;'
                 then:
-                  - climate.control:
-                      id: incubadora
-                      mode: "OFF"
+                  - switch.turn_off: rele_calefactor
+                  - if:
+                      condition:
+                        lambda: 'return id(incubadora).mode != climate::CLIMATE_MODE_OFF;'
+                      then:
+                        - climate.control:
+                            id: incubadora
+                            mode: "OFF"
       - script.execute: aplicar_permiso_calefactor
