@@ -26,7 +26,13 @@ const ERYNGII_PRE_B1 = {
   n_optimal: { min: 0.8, max: 1.6, ideal: 1.2 },
   supplementation_max: 25,
 };
-const PRE_B1_SPP = { ...cat.SPP, p_eryngii: { ...cat.SPP.p_eryngii, ...ERYNGII_PRE_B1, autoclave_threshold: undefined } };
+// Gris con el N máximo anterior a B2 (2,0 %; hoy 1,5 %), por la misma razón.
+const GRIS_PRE_B2 = { n_optimal: { min: 0.8, max: 2.0, ideal: 1.4 } };
+const PRE_B1_SPP = {
+  ...cat.SPP,
+  p_eryngii: { ...cat.SPP.p_eryngii, ...ERYNGII_PRE_B1, autoclave_threshold: undefined },
+  p_ostreatus_gris: { ...cat.SPP.p_ostreatus_gris, ...GRIS_PRE_B2 },
+};
 
 const recipeAt = (s) => [
   { id: 'paja_trigo', p: +(99 - s).toFixed(2) },
