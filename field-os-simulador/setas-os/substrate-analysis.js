@@ -26,6 +26,13 @@ const catalog = (typeof SetasSubstrateCatalog !== 'undefined' && SetasSubstrateC
 if (!catalog) throw new Error('substrate-analysis.js requiere substrate-catalog.js cargado antes.');
 const { INGS, SPP } = catalog;
 
+// C5b: dosis máximas de aditivos de calcio documentadas en
+// knowledge_base/02_substrates/supplementation.md (yeso 1–2 %, carbonato 0,5–1 %).
+// Igual a KB_ADDITIVE_MAX_PCT de perito-advisor.js (test de paridad). Por encima de la
+// dosis, cada punto de exceso resta 1 % de la EB: pendiente Tier 3, sin fuente
+// numérica; la literatura solo dice que el yeso a 2,5–5 % redujo el rendimiento
+// (literature_database.md:874-875). No validado con corpus de campo.
+const ADDITIVE_DOSE_MAX_PCT={carbonato_calcio:1,yeso:2};
 const EB_PENALTY_BALANCE_BAND={min:95,max:105}; // castigo de EB por balance muy fuera de 100 — no es la tolerancia de guardado
 const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
   if(!recipe.length) return null;
@@ -121,9 +128,14 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     // F-19: shiitake/reishi son degradadores de lignina — digF no aplica en madera dura
     const isLigninSpp=['shiitake','reishi'].includes(sKey);
     var digF=isLigninSpp?1:(avgDig>=6?1:Math.max(.85,1-(6-avgDig)*0.03));
-    eb=eb*phF*aerF*digF;
+    var additiveExcess=[];
+    recipe.forEach(r=>{const mx=ADDITIVE_DOSE_MAX_PCT[r.id];if(mx===undefined) return;
+      const pct=Math.max(0,parseFloat(r.p)||0)*(Math.abs(tot-100)>1e-9?100/tot:1);
+      if(pct>mx) additiveExcess.push({id:r.id,pct,doseMax:mx,excess:pct-mx});});
+    const addF=Math.max(0,1-additiveExcess.reduce((t,x)=>t+x.excess,0)/100);
+    eb=eb*phF*aerF*digF*addF;
     if(blockedBy.length) eb=0;
-    var ebMods={phF,aerF,digF};
+    var ebMods={phF,aerF,digF,addF};
     // ── Banda de incertidumbre EB — CV base 18%, crece con penalizadores activos ──
     var ebCvVal=0.18;
     if(ebMods.phF<0.95) ebCvVal+=0.05;
@@ -138,13 +150,13 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     var ebIndex=Math.round(Math.max(0,Math.min(100,(eb-sp.eb_baseline)/Math.max(1,sp.eb_optimal-sp.eb_baseline)*100)));
     dynSpawn=Math.min(15,(sp.spawn_rate||8)+Math.floor(suppEffectiveP/5));
   }
-    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy};
+    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy,additiveExcess:typeof additiveExcess!=='undefined'?additiveExcess:[]};
 };
 
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-11'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09)
+const EB_MODEL_VERSION = 'eb-heuristic-12'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09)
 const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;

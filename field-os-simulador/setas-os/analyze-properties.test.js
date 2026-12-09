@@ -78,7 +78,7 @@ test('C4: sobre supplementation_max la EB no crece al añadir más suplemento (g
   assert.ok(at(50) <= at(20), `50 % → ${at(50)} sobre 20 % → ${at(20)}`);
 });
 
-test('C5b: yeso al 30 % no deja la EB igual que al 2 %', { todo: 'C5b: exceso de aditivo sin efecto' }, () => {
+test('C5b: yeso al 30 % no deja la EB igual que al 2 %', () => {
   const at = (y) => an([{ id: 'paja_trigo', p: 78 - y + 2 }, { id: 'salvado_trigo', p: 20 }, { id: 'yeso', p: y }], 'p_ostreatus_gris').eb;
   assert.ok(at(30) < at(2));
 });
@@ -102,4 +102,24 @@ test('C1: evaluateScenario descarta una receta con aserrín de pino fresco', () 
   });
   assert.equal(r.allowed, false);
   assert.ok(r.constraintFailures.includes('ingredient_inhibitory:aserrin_pino'), r.constraintFailures.join());
+});
+
+test('C5b: dosis dentro de la KB (yeso 2 %, carbonato 1 %) no reciben castigo', () => {
+  const a = an([{ id: 'paja_trigo', p: 77 }, { id: 'salvado_trigo', p: 20 }, { id: 'yeso', p: 2 }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris');
+  assert.equal(a.ebMods.addF, 1);
+  assert.deepEqual(a.additiveExcess, []);
+});
+
+test('C5b: el exceso se informa y cada punto resta 1 % (carbonato 5 % → 4 puntos de exceso)', () => {
+  const a = an([{ id: 'paja_trigo', p: 74 }, { id: 'salvado_trigo', p: 20 }, { id: 'carbonato_calcio', p: 5 }, { id: 'yeso', p: 1 }], 'p_ostreatus_gris');
+  assert.equal(a.additiveExcess.length, 1);
+  assert.equal(a.additiveExcess[0].id, 'carbonato_calcio');
+  assert.ok(Math.abs(a.ebMods.addF - 0.96) < 1e-9);
+});
+
+test('C5b: las dosis coinciden con KB_ADDITIVE_MAX_PCT del Perito', () => {
+  const { KB_ADDITIVE_MAX_PCT } = require('./perito-advisor.js');
+  assert.deepEqual(KB_ADDITIVE_MAX_PCT, { carbonato_calcio: 1, yeso: 2 });
+  const src = require('fs').readFileSync(require('path').join(__dirname, 'substrate-analysis.js'), 'utf8');
+  assert.match(src, /ADDITIVE_DOSE_MAX_PCT=\{carbonato_calcio:1,yeso:2\}/);
 });

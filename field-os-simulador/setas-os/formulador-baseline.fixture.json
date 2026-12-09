@@ -226,9 +226,9 @@
       }
     ],
     "analyze": {
-      "eb": 80,
-      "ebLow": 66,
-      "ebHigh": 94,
+      "eb": 79.2,
+      "ebLow": 65,
+      "ebHigh": 93,
       "cn": 57.4,
       "avgN": 0.8,
       "cost": 3171.4,
@@ -237,9 +237,9 @@
     "score": {
       "score": 46,
       "eb": {
-        "low": 64,
-        "high": 96,
-        "central": 80,
+        "low": 63,
+        "high": 95,
+        "central": 79,
         "confidence": "low"
       }
     },
@@ -256,8 +256,8 @@
         },
         "deltaEb": 13.9,
         "deltaEbRange": [
-          -21.1,
-          48.9
+          -20.6,
+          48.4
         ]
       },
       {
