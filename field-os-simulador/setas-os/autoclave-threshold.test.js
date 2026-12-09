@@ -19,6 +19,15 @@ const RO = require('./recipe-optimizer.js');
 const { analyze } = require('./substrate-analysis.js');
 const { scoreRecipe } = require('./scoring.js');
 
+// Catálogo de eryngii ANTERIOR a B1, congelado aquí: la caracterización de la sección 1
+// describe el comportamiento previo al cambio, no el catálogo vigente.
+const ERYNGII_PRE_B1 = {
+  cn_optimal: { min: 40, max: 65, ideal: 50 },
+  n_optimal: { min: 0.8, max: 1.6, ideal: 1.2 },
+  supplementation_max: 25,
+};
+const PRE_B1_SPP = { ...cat.SPP, p_eryngii: { ...cat.SPP.p_eryngii, ...ERYNGII_PRE_B1, autoclave_threshold: undefined } };
+
 const recipeAt = (s) => [
   { id: 'paja_trigo', p: +(99 - s).toFixed(2) },
   { id: 'salvado_trigo', p: s },
@@ -56,7 +65,7 @@ const BASELINE = [
 
 for (const [sKey, s, eb, treatment, ebLow, ebHigh, safety, safetyThermal] of BASELINE) {
   test(`caracterización: ${sKey} con ${s} % de suplemento efectivo`, () => {
-    const m = measure(sKey, s);
+    const m = measure(sKey, s, PRE_B1_SPP);
     assert.equal(m.eb, eb);
     assert.equal(m.trichoderma, false);
     assert.equal(m.treatment, treatment);
@@ -79,14 +88,14 @@ test('ninguna especie del catálogo define autoclave_threshold: el campo no camb
 // ── Sección 2: el campo separa umbral de autoclave y tope de suplemento ───────
 
 const withThreshold = (sKey, threshold, suppMax) => ({
-  ...cat.SPP,
-  [sKey]: { ...cat.SPP[sKey], supplementation_max: suppMax, autoclave_threshold: threshold },
+  ...PRE_B1_SPP,
+  [sKey]: { ...PRE_B1_SPP[sKey], supplementation_max: suppMax, autoclave_threshold: threshold },
 });
 
 test('autoclave_threshold ausente equivale a supplementation_max', () => {
-  const explicit = withThreshold('p_eryngii', cat.SPP.p_eryngii.supplementation_max, cat.SPP.p_eryngii.supplementation_max);
+  const explicit = { ...PRE_B1_SPP, p_eryngii: { ...PRE_B1_SPP.p_eryngii, autoclave_threshold: 25 } };
   for (const s of [20, 25, 25.1, 26, 40]) {
-    const a = measure('p_eryngii', s);
+    const a = measure('p_eryngii', s, PRE_B1_SPP);
     const b = measure('p_eryngii', s, explicit);
     assert.equal(b.eb, a.eb, `eb a ${s} %`);
     assert.equal(b.ebLow, a.ebLow);
@@ -109,7 +118,7 @@ test('con supplementation_max 55 y autoclave_threshold 25, el umbral de autoclav
   assert.equal(at25.safetyThermal, 'approved');
   assert.equal(at251.safetyThermal, 'hold');
   // Mismo castigo ×0,85 y mismo CV por encima del umbral de autoclave.
-  const base = measure('p_eryngii', 25.1);
+  const base = measure('p_eryngii', 25.1, PRE_B1_SPP);
   assert.equal(at251.eb, base.eb);
   assert.equal(at251.ebLow, base.ebLow);
   assert.equal(at251.ebHigh, base.ebHigh);
@@ -118,8 +127,43 @@ test('con supplementation_max 55 y autoclave_threshold 25, el umbral de autoclav
 test('autoclave_threshold mayor que supplementation_max pospone el castigo y la exigencia de autoclave', () => {
   const spp = withThreshold('p_eryngii', 40, 25);
   const m = measure('p_eryngii', 30, spp);
-  const base = measure('p_eryngii', 30);
+  const base = measure('p_eryngii', 30, PRE_B1_SPP);
   assert.equal(base.treatment, 'autoclave');
   assert.ok(m.eb > base.eb, 'sin sobre-umbral no hay ×0,85');
   assert.equal(m.safetyThermal, 'approved');
+});
+
+// ── Paso 2c / B1: catálogo de eryngii ─────────────────────────────────────────
+// Se aísla el efecto del tope (25 → 55 + autoclave_threshold 25) del efecto de los
+// rangos C:N / N nuevos: con los rangos ANTERIORES y los dos campos nuevos, la misma
+// receta debe dar la misma EB, bandera de riesgo, tratamiento y seguridad.
+const oldSpp = PRE_B1_SPP;
+const splitSpp = { ...PRE_B1_SPP, p_eryngii: { ...PRE_B1_SPP.p_eryngii, supplementation_max: 55, autoclave_threshold: 25 } };
+
+for (const s of [20, 25, 25.1, 26, 40, 55]) {
+  test(`B1 aislado: eryngii a ${s} % no cambia EB, riesgo, tratamiento ni seguridad por separar tope y umbral`, () => {
+    const a = measure('p_eryngii', s, oldSpp);
+    const b = measure('p_eryngii', s, splitSpp);
+    for (const k of ['eb', 'trichoderma', 'ebLow', 'ebHigh', 'treatment', 'safety', 'safetyThermal']) {
+      assert.equal(b[k], a[k], `${k} a ${s} %`);
+    }
+  });
+}
+
+test('B1: el catálogo de eryngii sigue la KB (pleurotus_eryngii.md:32)', () => {
+  const sp = cat.SPP.p_eryngii;
+  assert.deepEqual(sp.cn_optimal, { min: 25, max: 40, ideal: 28.6 });
+  assert.deepEqual(sp.n_optimal, { min: 1.2, max: 1.8, ideal: 1.5 });
+  assert.equal(sp.supplementation_max, 55);
+  assert.equal(sp.autoclave_threshold, 25);
+});
+
+test('B1: eringii_tecnico mejora al centrar C:N y N en el rango de la KB', () => {
+  const preset = cat.PRESETS.eringii_tecnico;
+  const before = analyze(preset.i, 'p_eryngii', cat.INGS, PRE_B1_SPP);
+  const after = analyze(preset.i, 'p_eryngii', cat.INGS, cat.SPP);
+  assert.ok(after.eb > before.eb, `antes ${before.eb}, ahora ${after.eb}`);
+  // Sigue bajo el piso (74) porque con 40 % de suplemento efectivo recibe el ×0,85 fijo
+  // de needsAutoclave: la curva de dosis (C4) es el cambio que lo trata, no este.
+  assert.ok(after.eb < cat.SPP.p_eryngii.eb_baseline);
 });

@@ -23,6 +23,12 @@ const FORMULA_A = [
   { id: 'cascarilla_arroz', p: 10 }, { id: 'carbonato_calcio', p: 3 }, { id: 'yeso', p: 2 }];
 const CN_FLAG = /C:N demasiado (bajo|alto)/;
 const sppA = () => T.applyToSpp(X.SPP, 'p_eryngii', FORMULA_A, X.INGS);
+// SPP "heredado" de control: eryngii con los rangos anteriores a B1 (C:N 40–65, ideal 50;
+// N 0,8–1,6, tope 25 %). El catálogo vigente ya sigue la KB, así que el control se fija aquí para
+// seguir distinguiendo entre objetivos resueltos y un SPP desfasado.
+const LEGACY_SPP = { ...X.SPP, p_eryngii: { ...X.SPP.p_eryngii,
+  cn_optimal: { min: 40, max: 65, ideal: 50 }, n_optimal: { min: 0.8, max: 1.6, ideal: 1.2 },
+  supplementation_max: 25, autoclave_threshold: undefined } };
 
 test('recipe-optimizer.analyze devuelve moistureTarget y targets igual que el analyze del JSX', () => {
   const spp = sppA();
@@ -45,8 +51,8 @@ test('generateOptimizer con objetivos resueltos no marca "C:N demasiado bajo/alt
   assert.ok(!o.items.some(it => CN_FLAG.test(it.label || '')), o.items.map(i => i.label).join(' | '));
   // Control: con el SPP heredado (C:N ideal 50) la misma receta sí se marca —
   // el test distingue de verdad entre las dos fuentes.
-  const anLegacy = X.analyze(FORMULA_A, 'p_eryngii', X.INGS, X.SPP);
-  const oLegacy = RO.generateOptimizer(anLegacy, 'p_eryngii', new Set(), FORMULA_A, X.INGS, [], null, false, {}, X.SPP, {});
+  const anLegacy = X.analyze(FORMULA_A, 'p_eryngii', X.INGS, LEGACY_SPP);
+  const oLegacy = RO.generateOptimizer(anLegacy, 'p_eryngii', new Set(), FORMULA_A, X.INGS, [], null, false, {}, LEGACY_SPP, {});
   assert.ok(oLegacy.items.some(it => it.priority === 'critical' && CN_FLAG.test(it.label)));
 });
 
@@ -61,7 +67,7 @@ test('la cantidad sugerida para afinar C:N apunta al ideal resuelto (28), no al 
   };
   assert.ok(Math.abs(applyCn(spp) - spp.p_eryngii.targets.cn.ideal) <= 0.5);
   // Mezclar an resuelto con SPP heredado (el bug) deja el C:N lejos del ideal.
-  assert.ok(Math.abs(applyCn(X.SPP) - spp.p_eryngii.targets.cn.ideal) > 0.5);
+  assert.ok(Math.abs(applyCn(LEGACY_SPP) - spp.p_eryngii.targets.cn.ideal) > 0.5);
 });
 
 test('autoImproveRecipe (Auto-mejorar) mantiene la Fórmula A dentro del rango C:N resuelto', () => {

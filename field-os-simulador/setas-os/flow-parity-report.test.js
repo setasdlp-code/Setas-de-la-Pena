@@ -106,7 +106,7 @@ test('sensibilidad: cambiar supplementation_max de eryngii en una copia mueve el
     fs.cpSync(__dirname, tmp, { recursive: true, filter: (src) => !/node_modules|[\\/]\.git|test-results|[\\/]e2e/.test(src) });
     const catFile = path.join(tmp, 'substrate-catalog.js');
     const src = fs.readFileSync(catFile, 'utf8');
-    const mod = src.replace(/(p_eryngii:\{[^\n]*?supplementation_max:)25/, '$155');
+    const mod = src.replace(/(p_eryngii:\{[^\n]*?supplementation_max:)55/, '$130');
     assert.notEqual(mod, src, 'el parche de la copia no aplicó');
     fs.writeFileSync(catFile, mod);
     const only = ['eryngii-s26'];
