@@ -29,7 +29,7 @@ jobs:
           cat > secrets.yaml <<'EOF'
           wifi_ssid: "CI_ONLY_DO_NOT_FLASH"
           wifi_password: "CI_ONLY_NOT_REAL"
-          api_key: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+          api_key: "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="
           ota_password: "CI_ONLY_NOT_REAL"
           EOF
           esphome version
