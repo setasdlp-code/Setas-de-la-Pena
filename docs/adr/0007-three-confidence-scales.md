@@ -38,9 +38,10 @@ if (h.n >= 8 && sim >= 0.8) ebConfidence = 'high';
 else if (h.n >= 3 && sim >= 0.6) ebConfidence = 'medium';
 ```
 
-The `high` branch now reads `recentN >= EB_HIGH_MIN_RECENT_N && sim >= 0.8` with
-`EB_HIGH_MIN_RECENT_N = 20`. The snippet above is kept because it is the behavior
-the decision below was made against.
+**Update (2026-12-09):** the `high` branch no longer exists. `EB_HIGH_MIN_RECENT_N`
+was removed; `scoring.js` (≈ lines 225–227) caps `ebConfidence` at `medium` because
+no independent validation of the history exists. The snippet above is kept because
+it is the behavior the decision below was made against.
 
 `h` is `ctx.historyCalibration`, fed from real batch history via
 `recetario-model-bridge.js:84`. The level is not cosmetic — it narrows the interval
@@ -201,7 +202,7 @@ superseded. Current code: `scoring.js:210-232` (`buildUncertainty`) and
 | Criterion | Current state | Gap |
 |---|---|---|
 | Same species/substrate/process/envelope | Species enforced via `sKey` upstream (`recetario-model-bridge.js:50`). Substrate/process/envelope match is *approximated* by recipe-composition distance (`similarity >= 0.55` to enter the pool, `>= 0.8` to promote), not an explicit categorical match. | **Open, unchanged.** Distance-based similarity is a proxy, not the same guarantee as matching on substrate family/process/envelope directly. |
-| `n >= 20` | **Closed.** `EB_HIGH_MIN_RECENT_N = 20`; promotion requires `recentN >= 20 && sim >= 0.8` (`scoring.js`). | None — and the implementation is *stricter* than this ADR asked: it requires 20 **recent** lots, not 20 of any age. `h.n` (total pool) still drives `medium` and the band width. |
+| `n >= 20` | **Superseded (2026-12-09).** `EB_HIGH_MIN_RECENT_N` no longer exists: `scoring.js` caps `ebConfidence` at `medium` (≈ lines 225–227), so `high` is unreachable on this scale until an independent validation exists. `recentN` is still computed by `historical-calibration.js`. | Intentional: stricter than the criterion this ADR set. `h.n` (total pool) drives `medium` and the band width. |
 | Recent data window | **Closed.** `RECENCY_WINDOW_DAYS = 365`; `weightedCalibration` counts `recentN` as pool rows whose `fecha` parses inside the window. A row with no parseable date never counts as recent — absence of evidence does not promote. | The 365-day value is provisional and flagged in-code as not validated against the farm's real substrate/process drift cycle. |
 | No known material/process shift | Not implemented. No data source anywhere in the app detects a material or process change. | **Open.** This is the half of criterion 3 that `recentN` does not satisfy; recency is a proxy for stability, not a check for it. Left explicit rather than treated as solved by the window. |
 | Calibrated against held-out outcomes | Not implemented in the live path. `ground-truth-regression.js` evaluates predictions against real `ebReal` fixtures, but is **offline** — it is not imported by `scoring.js`, `historical-calibration.js`, or `recetario-model-bridge.js`. `halfWidth` derives from `h.sd` on the same in-sample pool that produced `meanEB`. | **Open, unchanged.** Would need held-out validation integrated into the promotion decision itself, not run as a separate report. |

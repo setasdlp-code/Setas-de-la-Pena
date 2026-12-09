@@ -116,7 +116,7 @@ current state:
 | Criterion | Current code |
 |---|---|
 | Categorical match | Still approximated by recipe-distance `similarity`, not a categorical match — open |
-| `n >= 20` recent lots | **Closed.** `scoring.js` gates `high` on `recentN >= EB_HIGH_MIN_RECENT_N` (20), not raw `h.n`. `historical-calibration.js`'s `weightedCalibration` computes `recentN` from `parseRowDate` against a `recencyWindowDays` window (default 365, flagged as a provisional value — not validated with Sebastián, worth revisiting). Absence of a parseable date on a row never counts it as recent. |
+| `n >= 20` recent lots | **Superseded.** `EB_HIGH_MIN_RECENT_N` no longer exists: `scoring.js` caps `ebConfidence` at `medium` (≈ lines 225–227), so `high` is unreachable on scale B without independent validation. `historical-calibration.js`'s `weightedCalibration` still computes `recentN` from `parseRowDate` against a `recencyWindowDays` window (default 365, provisional — not validated with Sebastián). Absence of a parseable date on a row never counts it as recent. |
 | Recency window | **Closed** as the 365-day count above. |
 | "No known material/process shift" | Still open — no data source anywhere in the app for detecting a shift; this is the half of the ADR-0007 criterion #3 that `recentN` alone does not satisfy. Was left as an explicit gap, not silently assumed solved by the recency window. |
 | Held-out calibration | Still open. `halfWidth` uses `h.sd` from the same in-sample pool that produced `meanEB` (`historical-calibration.js` `weightedCalibration`); `ground-truth-regression.js` is an offline harness, not wired into the live path. |

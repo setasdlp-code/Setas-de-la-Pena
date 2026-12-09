@@ -57,6 +57,26 @@ The Consequences below should be read with that carve-out. "Recommendations do n
 drift on confounded data" is about *ranking and evidence weight*, not about interval
 width, which is governed by ADR-0007.
 
+## Amendment (2026-12-09): history also reaches the ranking
+
+The "Holds" bullet above is narrower than it reads. Reading `scoring.js` shows a
+second path from batch history into the ranking:
+
+- `ctx.blendedEB` (history blended with the model EB) → `resolveCalibration()` →
+  `scoreYield()`, which carries weight 0.15 in `DEFAULT_WEIGHTS`; and
+- `rankingConfidenceScore(calibration)`, which feeds the ranking's confidence term.
+
+So history does move the ranking, not only the interval width. Today the effect is
+nil because there are 0 batches with `ebReal`; it becomes real as the corpus grows.
+This amendment records the fact; it does not decide whether to keep it. Whether
+history should stay in the ranking, or be limited to the displayed band, is the
+owner's decision (open).
+
+Also recorded: `scoring.js` was edited on 2026-12-09 for the `autoclave_threshold`
+split (the three autoclave-requirement reads fall back to `supplementation_max`, so
+no species changes behavior until the catalog defines the field). The SHA-256 in
+`scoring-integrity.test.js` was updated with that change.
+
 ## Source
 
 `PRODUCTION_LEARNING_LOOP_V1.md`, "Perito integration boundary" and
