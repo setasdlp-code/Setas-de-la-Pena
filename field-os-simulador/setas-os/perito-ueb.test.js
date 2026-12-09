@@ -9,6 +9,12 @@ const T = require('./species-targets.js');
 const RO = require('./recipe-optimizer.js');
 const W = require('./perito-workbench-core.js');
 const cat = require('./substrate-catalog.js');
+// B5 (ADR-0012): paja_soya figura ahora con compositionStatus 'estimated', y el optimizador retira
+// el botón «aplicar» de las tarjetas de composición cuando hay un ingrediente así. Estas pruebas
+// ejercitan la lógica de alternativas, no esa política, así que se le quita la marca aquí.
+// La política tiene su propia prueba (composition-status-suggestions.test.js).
+delete cat.INGS.find((g) => g.id === 'paja_soya').compositionStatus;
+
 Object.assign(globalThis, cat);
 globalThis.SetasScoring = require('./scoring.js');
 const { analyze } = require('./substrate-analysis.js');
