@@ -15,7 +15,7 @@
   document.querySelectorAll('a[href]').forEach(link => {
     if (link.getAttribute('href').startsWith('#')) return;
     const target = new URL(link.href);
-    if (target.origin === location.origin && /^\/(home|setas|cocina|tecnicas|cultivo|restaurantes|proyecto|mundo-micelar|shiitake|recetas|recetas-eryngii|recetas-melena|especies\/(shiitake|melena-de-leon|eryngii))$/.test(target.pathname)) {
+    if (target.origin === location.origin && /^\/(home|setas|cocina|tecnicas|cultivo|restaurantes|proyecto|mundo-micelar|cuaderno|shiitake|recetas|recetas-eryngii|recetas-melena|especies\/(shiitake|melena-de-leon|eryngii))$/.test(target.pathname)) {
       target.searchParams.set('pairing', pairing);
       link.href = target.href;
     }

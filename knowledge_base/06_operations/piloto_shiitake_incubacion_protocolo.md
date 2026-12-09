@@ -33,7 +33,7 @@ Este protocolo solo ordena las compuertas y los ensayos. No fija ningún setpoin
 
 # Relación con el primer microlote en pellets (2026-10-28)
 
-Este documento conserva su alcance original de **ensayo de incubadora de 30 bloques × 2,0 kg**; sigue pendiente de las compuertas y de la especificación DOC-0122. El manual Monte Jongas se ha incorporado como **otro ensayo inicial de siembra de 4 × 2,75 kg finales** (4 bolsas con 2,5 kg de sustrato + 250 g spawn de grano) en `shiitake_microlote_pellets_sop_v1.md` y `../02_substrates/shiitake_pellets_microlote_receta_v1.md`. Son cargas y objetivos distintos; la receta no cambia automáticamente `setpoint_c`, `histeresis_c`, el tamaño de bloque ni las compuertas de este piloto de incubación. Cualquier transferencia requiere versión nueva de la especificación y validación de carga.
+DEC-033 y DOC-0122 v2 aprueban el lote 1 de 30 bloques × 2,0 kg antes de spawn. El ensayo histórico de cuatro bolsas no es el lote 1. DOC-0162/DEC-034 propone una hoja de ejecución escalada, pero sigue pendiente de aprobación. Hasta resolverla, no usar las instrucciones históricas de cuatro bolsas ni la ficha propuesta como autorización de preparación o inoculación. Cada carga térmica requiere validación; no calificar ni cargar 30 bloques hasta documentar la revisión exigida por DEC-023 y cerrar las compuertas aplicables.
 
 # 1. Compuertas físicas previas
 
@@ -91,7 +91,7 @@ Con la variante por aire (DEC-023), estos ensayos se ejecutan primero en banco, 
 | Arranque lento del ventilador | Reiniciar el ESP32 con el ventilador parado y arrancarlo después | Sin alarma falsa durante `fan_arranque_gracia_s` (20 s); el termostato arranca en OFF | Caso límite 3 |
 | Corte y retorno de energía | Cortar la energía con el calefactor encendido y restablecerla | El relé y el termostato arrancan en OFF aunque el modo HEAT estuviera guardado. Tras `arranque_estabilizacion_s` (90 s), sin alarmas y con "Calefacción habilitada" encendida, el control se reanuda solo (spec §7). Con alguna alarma tras la estabilización, queda apagado y la habilitación se apaga | Caso límite 2 y spec §7 |
 | Núcleo sobre el límite | Calentar la sonda de núcleo por encima de 28 °C (agua tibia) | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_sobretemp_nucleo` y relé en OFF en cuanto el valor filtrado (EMA α = 0,1, lectura cada 30 s) cruza 28 °C; un salto sostenido de unos 4 °C tarda unos 3–4 min | Sobretemperatura |
-| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, provisional) | `alarma_sobretemp_aire`, indicador local y contacto abierto: objetivo ≤15 s desde cruce físico del límite y ≤5 s más ejecución desde la lectura que lo detecta (DEC-034, medir en banco) | Sobretemperatura del aire |
+| Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` (28 °C, DEC-033) | `alarma_sobretemp_aire`, indicador local y contacto abierto. Registrar latencia desde el cruce físico, lectura publicada, alarma y apertura del contacto. DEC-034 propone ≤15 s desde cruce físico y ≤5 s más ejecución desde la lectura que lo detecta; son criterios de banco no medidos. Mantener No-Go hasta revisión técnica y evidencia de banco. | Sobretemperatura del aire |
 | Núcleo sobre el aire | Núcleo más de 5 °C sobre el aire | Aplazado por DEC-023 (sin sonda). Con sonda: `alarma_dt_nucleo_aire` y relé en OFF | Diferencia núcleo–aire |
 | Pérdida de red / Home Assistant | Apagar el router con el calefactor encendido | El control local sigue regulando y el ESP32 no se reinicia aunque pasen más de 15 min sin red (`reboot_timeout: 0s`); al volver la red se retoma el histórico | Control sin red |
 | Dirección DS18B20 duplicada | Poner la misma dirección en dos sondas del YAML | Aplazado por DEC-023: el YAML por aire no tiene sondas ni esa prueba. Con sondas: la prueba `test_direcciones_ds18b20_distintas` falla | Caso límite 4 |
@@ -167,3 +167,7 @@ El lote 1 usa una cepa no identificada (DEC-019). Además de la incubación, el 
 | Observaciones | |
 
 Cada fila de la hoja se llena en el momento del evento; lo que no se midió se deja en blanco, no se estima.
+
+## Adenda de auditoría — 2026-12-01 (sin nueva aprobación de parámetros)
+
+Los 30 bloques son unidades de observación biológica; la cámara es la unidad de intervención cuando se modifica el ambiente y las cargas térmicas son grupos de proceso. Registrar posición, `thermal_cycle_id`, lote de spawn y fecha; no tratar los 30 como réplicas independientes de una comparación ambiental. La revisión DEC-023, la prueba física del firmware y las compuertas G1–G4 siguen abiertas. Véase [paquete consultivo de remediación](../../docs/audits/pilot_audit_remediation_2026-12-01.md).

@@ -1,0 +1,89 @@
+/* El cuaderno (/cuaderno): obra navegable por capítulos. Reutiliza los tokens y la tipografía de las fichas v2.
+   Los estados se leen como palabra en IBM Plex Mono (componente MD-1); nunca solo color. */
+@media screen {
+  .editorial-page .cuaderno-sheet .cuaderno-bar { display:flex;grid-template-columns:none;gap:0;overflow-x:auto;overflow-y:hidden;margin-inline:0;padding-inline:0;scrollbar-width:thin }
+  .editorial-page .cuaderno-sheet .cuaderno-bar a { flex:1 0 auto;min-width:44px;padding:10px 12px;font-size:15px }
+  .editorial-page .cuaderno-sheet .cuaderno-bar a:first-child, .editorial-page .cuaderno-sheet .cuaderno-bar a:nth-last-child(-n+2) { padding-inline:16px }
+}
+.editorial-page .cuaderno-sheet .state { font:500 .8em/1.4 var(--mono);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;border-bottom:1px solid currentColor;padding-bottom:1px }
+.editorial-page .cuaderno-sheet .cuaderno-cover { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:44px 52px }
+.editorial-page .cuaderno-sheet .cover-copy h1 { font:500 clamp(40px,5vw,68px)/1.06 var(--serif);letter-spacing:-.035em;margin-block:14px 24px;text-wrap:balance }
+.editorial-page .cuaderno-sheet .cover-lede { font-size:19px;max-width:52ch }
+.editorial-page .cuaderno-sheet .cover-copy p { max-width:56ch }
+.editorial-page .cuaderno-sheet .cover-version { font:400 13px/1.6 var(--mono);color:var(--muted);letter-spacing:.03em }
+.editorial-page .cuaderno-sheet .cover-figure img { width:100%;max-height:560px;object-fit:contain }
+.editorial-page .cuaderno-sheet figcaption { margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted) }
+.editorial-page .cuaderno-sheet .reading-states, .editorial-page .cuaderno-sheet .cuaderno-toc, .editorial-page .cuaderno-sheet .closing { padding-block:44px;border-top:1px solid var(--line) }
+.editorial-page .cuaderno-sheet .reading-states { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 56px;align-items:start }
+.editorial-page .cuaderno-sheet .reading-states h2 { grid-row:1/4 }
+.editorial-page .cuaderno-sheet .reading-states>p { max-width:60ch }
+.editorial-page .cuaderno-sheet .state-legend>div { display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:16px;padding-block:12px;border-top:1px solid var(--line) }
+.editorial-page .cuaderno-sheet .state-legend dd { margin:0;font-size:16px;line-height:1.55 }
+.editorial-page .cuaderno-sheet .cuaderno-toc { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px 56px;align-items:start }
+.editorial-page .cuaderno-sheet .cuaderno-toc h2 { grid-row:1/3 }
+.editorial-page .cuaderno-sheet .toc-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px }
+.editorial-page .cuaderno-sheet .toc-part ol { list-style:none;margin:8px 0 0;padding:0 }
+.editorial-page .cuaderno-sheet .toc-part a, .editorial-page .cuaderno-sheet .toc-end a { display:flex;align-items:center;gap:14px;min-height:44px;padding-block:6px;border-top:1px solid var(--line);text-decoration:none;font-size:16px;line-height:1.35 }
+.editorial-page .cuaderno-sheet .toc-part a:hover, .editorial-page .cuaderno-sheet .toc-end a:hover { text-decoration:underline }
+.editorial-page .cuaderno-sheet .toc-num { flex:0 0 2ch;font:400 13px/1 var(--mono);color:var(--muted) }
+.editorial-page .cuaderno-sheet .toc-end { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:20px 0 0 }
+.editorial-page .cuaderno-sheet .milestones+p, .editorial-page .cuaderno-sheet .pending-list+p { margin-top:24px }
+.editorial-page .cuaderno-sheet .chapter { display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:56px;padding-block:64px;border-top:1px solid var(--line);align-items:start }
+.editorial-page .cuaderno-sheet .chapter-num { display:inline-block;margin-right:.3em;font:400 .5em/1 var(--mono);color:var(--muted);vertical-align:.45em;letter-spacing:.04em }
+.editorial-page .cuaderno-sheet .chapter-head h2 { font-size:clamp(30px,3vw,42px) }
+.editorial-page .cuaderno-sheet .chapter-lede { margin-top:14px;font-style:italic;color:var(--muted);max-width:34ch }
+.editorial-page .cuaderno-sheet .chapter-status { margin-top:14px;font-size:14px;color:var(--muted) }
+.editorial-page .cuaderno-sheet .chapter[data-state="espera"] .chapter-status .state { border-bottom-style:dashed }
+.editorial-page .cuaderno-sheet .chapter-head figure { margin-top:28px }
+.editorial-page .cuaderno-sheet .chapter-head figure img { width:100%;height:auto }
+.editorial-page .cuaderno-sheet .chapter-head figure.is-plate img { max-height:560px;object-fit:contain }
+.editorial-page .cuaderno-sheet .chapter-head figure.is-pair { display:grid;grid-template-columns:1fr 1fr;gap:12px }
+.editorial-page .cuaderno-sheet .chapter-head figure.is-pair figcaption { grid-column:1/-1;margin-top:0 }
+.editorial-page .cuaderno-sheet .chapter-body { min-width:0;max-width:68ch }
+.editorial-page .cuaderno-sheet .chapter-body p { font-size:17px }
+.editorial-page .cuaderno-sheet .sub { margin:36px 0 10px;font:400 12px/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase;color:var(--muted) }
+.editorial-page .cuaderno-sheet .milestones, .editorial-page .cuaderno-sheet .pending-list, .editorial-page .cuaderno-sheet .link-list, .editorial-page .cuaderno-sheet .changelog { list-style:none;margin:0;padding:0 }
+.editorial-page .cuaderno-sheet .milestone { display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:4px 16px;padding-block:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.55 }
+.editorial-page .cuaderno-sheet .milestone.no-date .ms-text { grid-column:2 }
+.editorial-page .cuaderno-sheet .ms-date { font:400 13px/1.7 var(--mono);color:var(--muted) }
+.editorial-page .cuaderno-sheet .ms-state { grid-column:2;color:var(--muted);font-size:15px }
+.editorial-page .cuaderno-sheet .milestone:last-child { border-bottom:1px solid var(--line) }
+.editorial-page .cuaderno-sheet .pending-list { border:1px dashed var(--muted);padding:6px 20px }
+.editorial-page .cuaderno-sheet .pending-list li { padding-block:10px;font-size:16px;line-height:1.55 }
+.editorial-page .cuaderno-sheet .pending-list li+li { border-top:1px solid var(--line) }
+.editorial-page .cuaderno-sheet .link-list li { padding-block:2px }
+.editorial-page .cuaderno-sheet .link-list a, .editorial-page .cuaderno-sheet .chapter-link a { display:inline-flex;align-items:center;min-height:44px;gap:6px }
+.editorial-page .cuaderno-sheet .incident-title { margin-top:28px;font-size:24px }
+.editorial-page .cuaderno-sheet .incident-meta { margin-top:6px;font:400 13px/1.6 var(--mono);color:var(--muted) }
+.editorial-page .cuaderno-sheet .incident-facts { margin-bottom:20px }
+.editorial-page .cuaderno-sheet .incident-facts>div { display:grid;grid-template-columns:10rem minmax(0,1fr);gap:16px;padding-block:12px;border-top:1px solid var(--line) }
+.editorial-page .cuaderno-sheet .incident-facts dt { font-weight:500;color:var(--moss) }
+.editorial-page .cuaderno-sheet .incident-facts dd { margin:0;font-size:16px;line-height:1.55 }
+.editorial-page .cuaderno-sheet .changelog li { padding-block:12px;border-top:1px solid var(--line);max-width:72ch }
+.editorial-page .cuaderno-sheet .sources-intro { max-width:72ch;margin-block:12px 24px;color:var(--muted);font-size:15px }
+.editorial-page .cuaderno-sheet .source-list { margin:0;padding-left:28px;max-width:78ch }
+.editorial-page .cuaderno-sheet .source-list li { padding:0 0 18px 6px;font-size:15px;line-height:1.6;overflow-wrap:anywhere }
+.editorial-page .cuaderno-sheet .source-list li:target { outline:2px solid var(--moss);outline-offset:6px }
+.editorial-page .cuaderno-sheet .chapter-body sup a { display:inline-block;min-width:1.2em;text-align:center }
+@media(max-width:1000px) {
+  .editorial-page .cuaderno-sheet .cuaderno-cover, .editorial-page .cuaderno-sheet .reading-states { grid-template-columns:minmax(0,1fr);gap:28px }
+  .editorial-page .cuaderno-sheet .reading-states h2 { grid-row:auto }
+  .editorial-page .cuaderno-sheet .cuaderno-toc { grid-template-columns:minmax(0,1fr) }
+  .editorial-page .cuaderno-sheet .cuaderno-toc h2 { grid-row:auto }
+  .editorial-page .cuaderno-sheet .toc-grid { grid-template-columns:minmax(0,1fr);gap:24px }
+  .editorial-page .cuaderno-sheet .chapter { grid-template-columns:minmax(0,1fr);gap:28px;padding-block:44px }
+  .editorial-page .cuaderno-sheet .chapter-head figure { max-width:420px }
+  .editorial-page .cuaderno-sheet .chapter-head figure.is-pair { max-width:560px }
+  .editorial-page .cuaderno-sheet .cover-figure { max-width:420px }
+}
+@media(max-width:560px) {
+  .editorial-page .cuaderno-sheet .milestone, .editorial-page .cuaderno-sheet .state-legend>div, .editorial-page .cuaderno-sheet .incident-facts>div { grid-template-columns:minmax(0,1fr);gap:4px }
+  .editorial-page .cuaderno-sheet .ms-state, .editorial-page .cuaderno-sheet .milestone.no-date .ms-text { grid-column:1 }
+  .editorial-page .cuaderno-sheet .toc-end { grid-template-columns:minmax(0,1fr) }
+  .editorial-page .cuaderno-sheet .chapter-body p { font-size:16px }
+  .editorial-page .cuaderno-sheet .cuaderno-cover { padding-block:28px 32px }
+}
+@media print {
+  .editorial-page .cuaderno-sheet .cuaderno-bar { display:none }
+  .editorial-page .cuaderno-sheet .chapter { break-inside:avoid-page }
+}

@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-09
 status: active
 ---
 
@@ -24,6 +24,18 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-12-09
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | DOC-0007: evidencia consultiva sobre rehidratación culinaria de shiitake seco (40 °C/30 min; vacío; hipótesis de laminado), fuentes trazables y propuesta de ensayo condicionado a DEC-022. Sin cambios de SOP de cultivo, parámetros canónicos, Setas OS ni autorización comercial. |
+
+### 2026-12-06
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | DOC-0163, verificación de parámetros de shiitake contra fuentes primarias, por instrucción del propietario. Roble de El Sebaaly 2024 bajado a confianza baja (C calculado como MO/1,72; 7,45 % de ceniza; 53,8/0,48 = 112, no 109,8). Nueva fila de C:N y N de mezcla en `lentinula_edodes.md` (C:N 35–70, ideal ≈50; N 0,6–1,2 %; Xu 2020; confianza baja) y aclaración de que el ≈40 de `substrate_library.md` es objetivo de formulación de Cenicafé con café. Relación entre la BE del Formulador (45–85) y los umbrales del indicador (40/55/75) documentada en `production_schedule.md`, sin cambio de valores; reparto de oleadas 46–80 % según tratamiento. Corregido «peso fresco» por base seca en Zhou 2025. Inmersión: fuentes de 7–15 °C citadas. `supplementation.md`: «mínimo funcional ≥0,6 %» pasa a dosis mínima reportada. `pleurotus_ostreatus.md`: BE de paja 80–130 % marcada sin cita (estudios revisados: 15–73 %). Nuevas preguntas SH18 (C y N medidos) y SH19 (reparto por oleada). |
 
 ### 2026-12-01
 

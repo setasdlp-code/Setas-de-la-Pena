@@ -34,5 +34,6 @@ module.exports = [
   'views/autoclave-qualification-panel.jsx',
   'thermal-mapping.js',
   'views/incubation-thermal-panel.jsx',
+  'views/bolsa-trace-panel.jsx',
   'simulador-app.jsx',
 ];

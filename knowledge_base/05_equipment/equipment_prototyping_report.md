@@ -18,6 +18,8 @@ status: active
 **Estado:** operacional.  
 **Uso productivo previsto:** fructificación, cuarentena y lotes de ensayo.  
 **Uso actual en prototipos:** pruebas de humedad relativa, FAE, circulación, ubicación de sensores y configuración de estantes.
+**Iluminación incluida:** LED blanca anunciada a 6500 K en el kit Terra Fungus con luz y temporizador; usar como referencia blanca del ensayo frente a luz azul. La presencia/modelo de la lámpara instalada en la unidad, intensidad (lux/PPFD), distribución y temporizador deben verificarse físicamente antes del ensayo.  
+**Fuente de la especificación:** ficha/listado del kit Terra Fungus MGT_4t_Light, modelo reportado; la temperatura de color corresponde a la oferta del kit, no a una medición de la lámpara instalada.
 
 ### AC Infinity CLOUDLAB 844
 **Cantidad:** 1.  

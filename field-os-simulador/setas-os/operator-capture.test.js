@@ -13,6 +13,11 @@ test('JSON round trip preserves unknown measurements and observed zeros',()=>{
  const zero=JSON.parse(JSON.stringify(normalizeHarvestCapture({pesoFresco:'0',flush:'1',calidad:''})));
  assert.equal(zero.pesoFresco,0);assert.equal(zero.calidad,null);
 });
+test('lot process measurements: empty is unknown, values are numbers',()=>{
+ const c=normalizeTrialCapture({phMedido:'6.8',densidadKgL:'',esterilPsig:'15',esterilTempC:'116.5',esterilMin:'90'});
+ assert.equal(c.phMedido,6.8);assert.equal(c.densidadKgL,null);assert.equal(c.esterilPsig,15);assert.equal(c.esterilTempC,116.5);assert.equal(c.esterilMin,90);
+ assert.equal(captureError('15',{min:0,max:14}),'Valor fuera de rango (0–14).');
+});
 test('harvest storage remains grams, downstream mass is kg and unknown dry mass withholds BE',()=>{
  const c=normalizeHarvestCapture({pesoFresco:'430',flush:'1',calidad:''});assert.equal(c.pesoFresco,430);
  const stats=calcLoteStats({peseSeco:null},[{estado:'sana'}],[c]);assert.equal(stats.totalFresco,0.430);assert.equal(stats.be,null);
@@ -139,4 +144,10 @@ test('fieldDefectsFor',()=>{
 test('las 3 claves sin v01Code no están en el diccionario',()=>{
   assert.deepEqual(HARVEST_QUALITY.FIELD_DEFECTS.filter(d=>d.v01Code===null).map(d=>d.key),['sporulation','stipe_elongated','edge_curl_lost']);
   assert.ok(Object.isFrozen(HARVEST_QUALITY));
+});
+test('inmersión previa: vacío es no medido, valores son números',()=>{
+ const c=normalizeHarvestCapture({pesoFresco:'100',flush:'2',inmersionHoras:'12',inmersionAguaC:'',inmersionMasaAntesG:'1500',inmersionMasaDespuesG:'1800'});
+ assert.equal(c.inmersionHoras,12);assert.equal(c.inmersionAguaC,null);assert.equal(c.inmersionMasaAntesG,1500);assert.equal(c.inmersionMasaDespuesG,1800);
+ const n=normalizeHarvestCapture({pesoFresco:'100',flush:'1'});
+ assert.equal(n.inmersionHoras,null);assert.equal(n.inmersionMasaAntesG,null);
 });

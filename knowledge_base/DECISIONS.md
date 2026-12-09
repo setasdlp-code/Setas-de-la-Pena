@@ -1161,8 +1161,8 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 ## DEC-034 — Simplificación del piloto de 30 bolsas e incubadora
 
-**Fecha:** 2026-12-01  
-**Estado:** Propuesta para aprobación del propietario mediante revisión de este PR; dirección solicitada explícitamente el 2026-12-01. No equivale a evidencia de campo.  
+**Fecha:** 2026-12-01
+**Estado:** Propuesta para aprobación del propietario mediante revisión de este PR; dirección solicitada explícitamente el 2026-12-01. No equivale a evidencia de campo.
 **Área:** Producción / Automatización / Piloto
 
 **Problema:** DEC-033 fija 30 bolsas, pero DEC-023 limita la excepción de instrumentación y DOC-0123 impone duraciones y mediciones diseñadas para una calificación más amplia. La auditoría detectó acceso directo al relé, interbloqueo incompleto, SCD30 innecesario para incubación, latencia F-04, duplicación documental y pseudorreplicación (C-02). El propietario solicita un piloto práctico basado en Monte Jongas, con comisionamiento y montaje proporcionales.

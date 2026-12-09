@@ -72,7 +72,7 @@
    * se conservan los campos que solo existen en local: no hay forma de saber
    * si la copia local es más nueva, y el servidor es lo que comparten todos.
    */
-  const mergeDoc = ({ local, base, remote, ignore = [], resolvers = {} }) => {
+  const mergeDoc = ({ local, base, remote, ignore = [], resolvers = {}, appendOnly = {} }) => {
     const out = {};
     const conflicts = [];
     // Campos ignorados (p. ej. la foto de una bolsa, que nunca sube): se
@@ -85,7 +85,9 @@
       const l = local ? local[k] : undefined;
       const r = remote ? remote[k] : undefined;
       let v;
-      if (!base) {
+      if (typeof appendOnly[k] === 'function') {
+        v = appendOnly[k](l, r);
+      } else if (!base) {
         v = r !== undefined ? r : l;
       } else {
         const b = base[k];
@@ -132,6 +134,7 @@
   const mergeCollection = ({ local = [], base = [], remote = [], fromCache = false, pendingIds = [], spec = {} } = {}) => {
     const ignore = spec.ignore || [];
     const resolvers = spec.resolvers || {};
+    const appendOnly = spec.appendOnly || {};
     const pending = pendingIds instanceof Set ? pendingIds : new Set(pendingIds || []);
     const byId = rows => new Map((rows || []).filter(r => r && r.id != null).map(r => [String(r.id), r]));
     const L = byId(local);
@@ -161,10 +164,16 @@
       if (r) {
         nextBase.set(id, r);
         if (l) {
-          const res = mergeDoc({ local: l, base: b, remote: r, ignore, resolvers });
+          const res = mergeDoc({ local: l, base: b, remote: r, ignore, resolvers, appendOnly });
           merged.set(id, res.doc);
           if (res.conflicts.length) conflicts.push({ id, fields: res.conflicts });
           const fields = diffFields(res.doc, r, ignore);
+          for (const key of Object.keys(appendOnly)) {
+            if (!Array.isArray(fields[key])) continue;
+            const remoteIds = new Set((r[key] || []).map(event => event.id));
+            fields[key] = fields[key].filter(event => !remoteIds.has(event.id));
+            if (!fields[key].length) delete fields[key];
+          }
           if (Object.keys(fields).length) pushes.push({ op: 'update', id, fields });
         } else if (b && sameDoc(r, b, ignore)) {
           // Borrado en este dispositivo y nadie más lo tocó: se propaga.

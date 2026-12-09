@@ -21,6 +21,7 @@
   const mergeApi = () => dep('SetasSyncMerge', './sync-merge.js');
   const entriesApi = () => dep('SetasInventoryEntries', './inventory-entries.js');
   const queueApi = () => dep('SetasSyncQueue', './sync-queue.js');
+  const traceApi = () => dep('SetasBolsaTrace', './bolsa-trace.js');
 
   const BASE_KEY = 'sdp_sync_base_v1';
   const LEDGER_KEY = 'sdp_inv_ledger';
@@ -35,7 +36,12 @@
   const COLLECTIONS = Object.freeze({
     // lifecycleState y revision los escribe solo acceptFieldEvent: en conflicto
     // gana siempre el servidor (las reglas rechazarían la copia local de todos modos).
-    bitacora_lotes: { localKey: 'sdp_bit_lotes', resolvers: () => ({ lifecycleEvents: mergeApi().unionList, lifecycleState: serverWins, revision: serverWins }) },
+    bitacora_lotes: {
+      localKey: 'sdp_bit_lotes',
+      ignore: ['traceEventIds'],
+      resolvers: () => ({ lifecycleEvents: mergeApi().unionList, lifecycleState: serverWins, revision: serverWins }),
+      appendOnly: { traceEvents: (local, remote) => traceApi().mergeEvents(local, remote) },
+    },
     // La foto vive solo en el dispositivo que la tomó (no sube a Firestore).
     bitacora_bolsas: { localKey: 'sdp_bit_bolsas', ignore: ['foto'] },
     bitacora_cosechas: { localKey: 'sdp_bit_cosechas' },
@@ -54,6 +60,7 @@
     // inmutables (sólo-anexar); igual que las revisiones, sin resolvedores.
     autoclave_qualification: { localKey: 'sdp_autoclave_qualification_v1' },
     thermal_mapping: { localKey: 'sdp_thermal_mapping_v1' },
+    registro_incubadora: { localKey: 'sdp_registro_incubadora_v1' },
   });
 
   const BODEGA_COLLECTIONS = Object.freeze(['inventario_movimientos', 'inventario_compras', 'inventario_proveedores', 'inventario_reservas']);
@@ -65,7 +72,7 @@
   const specFor = collection => {
     const c = COLLECTIONS[collection];
     if (!c) return null;
-    return { localKey: c.localKey, ignore: c.ignore || [], resolvers: c.resolvers ? c.resolvers() : {} };
+    return { localKey: c.localKey, ignore: c.ignore || [], resolvers: c.resolvers ? c.resolvers() : {}, appendOnly: c.appendOnly };
   };
 
   /** ids con una operación ya en cola, por colección de Firestore. */
@@ -105,13 +112,21 @@
    * sus tipos y claves de siempre, para que una actualización nueva se fusione
    * con la que ya estaba en cola en vez de llegar después y pisarla.
    */
-  const opsForPushes = (collection, pushes) => (pushes || []).map(p => {
+  const opsForPushes = (collection, pushes) => (pushes || []).flatMap(p => {
     const id = p.id;
     const path = `${collection}/${id}`;
     if (collection === 'bitacora_lotes') {
       const key = 'lote:' + id;
-      if (p.op === 'create') return { type: 'guardarLote', key, args: [p.doc] };
-      if (p.op === 'update') return { type: 'actualizarLote', key, args: [id, p.fields] };
+      if (p.op === 'create' || p.op === 'update') {
+        const { traceEvents, ...fields } = p.op === 'create' ? p.doc : p.fields;
+        const writes = p.op === 'create'
+          ? [{ type: 'guardarLote', key, args: [fields] }]
+          : Object.keys(fields).length ? [{ type: 'actualizarLote', key, args: [id, fields] }] : [];
+        for (const event of traceEvents || []) {
+          writes.push({ type: 'actualizarLote', key: 'traza:' + id + ':' + event.id, args: [id, { traceEvents: [event] }] });
+        }
+        return writes;
+      }
       return { type: 'eliminarLoteCascade', key, args: [id, [], []] };
     }
     if (collection === 'bitacora_bolsas') {
@@ -127,6 +142,7 @@
       return { type: 'eliminarCosecha', key, args: [id] };
     }
     const key = `${collection}:${id}`;
+    if (collection === 'registro_incubadora' && p.op !== 'create') return [];
     if (p.op === 'create') return { type: 'crearDocumento', key, args: [path, p.doc] };
     if (p.op === 'update') return { type: 'actualizarDocumento', key, args: [path, p.fields] };
     return { type: 'eliminarDocumento', key, args: [path] };

@@ -48,6 +48,9 @@ const PROTECTED_APP_SCRIPTS = [
   "../substrate-analysis.js",
   "../perito-composition-scenarios.js",
   "../substrate-diagnosis.js",
+  // Sin dependencias de carga (2026-12-05): correcciones del Perito y EB por oleadas.
+  "../perito-advisor.js",
+  "../flush-model.js",
   // Datos y generadores de texto extraídos del JSX; sin dependencias de carga.
   "../species-editorial.js",
   "../iot-firmware.js",
@@ -57,6 +60,7 @@ const PROTECTED_APP_SCRIPTS = [
   "../bitacora-model.js",
   // La ficha canónica del lote lee SetasBitacora y SetasOSWorkflow en cada
   // llamada, no al cargar, así que puede ir aquí sin atarse al orden de listas.
+  "../bolsa-trace.js",
   "../batch-sheet.js",
   "../task-engine.js",
   "../day-close.js",

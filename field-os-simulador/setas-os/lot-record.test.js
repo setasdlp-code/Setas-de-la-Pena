@@ -555,3 +555,18 @@ test('quality: el detalle por cosecha no cambia answers, gaps ni el resto de la 
   assert.deepEqual(rec.answers, { eb_by_species_and_flush: true, strain_stratification: false, co2_dose_response: false });
   assert.deepEqual(rec.gaps.map((g) => g.code), ['strain_unidentified', 'no_fruiting_cycle_linked', 'phenotype_unrecorded']);
 });
+
+test('substrateProcess: proyecta pH, densidad, esterilización e inmersiones; vacío es no medido', () => {
+  const r = LR.buildLotRecord({
+    lote: { id: 'L1', codigo: 'SHI-1', especie: 'shiitake', humedad: 60, phMedido: 6.2, densidadKgL: null, esterilPsig: 15, esterilTempC: 116.5, esterilMin: 90 },
+    cosechas: [{ id: 'c1', loteId: 'L1', bolsaId: 'b1', flush: 2, pesoFresco: 200, inmersionHoras: 12, inmersionAguaC: 12, inmersionMasaAntesG: 1500, inmersionMasaDespuesG: 1800 }],
+    recordedAt: '2026-12-06T00:00:00Z',
+  });
+  const p = r.substrateProcess;
+  assert.equal(p.phMeasured, 6.2); assert.equal(p.densityKgL, null); assert.equal(p.recorded, true);
+  assert.deepEqual(p.sterilization, { psig: 15, tempC: 116.5, minutes: 90 });
+  assert.equal(p.immersions.length, 1); assert.equal(p.immersions[0].waterGainPct, 20);
+  assert.equal(r.provenance.substrateProcess, 'measured');
+  const empty = LR.buildLotRecord({ lote: { id: 'L2' }, recordedAt: '2026-12-06T00:00:00Z' });
+  assert.equal(empty.substrateProcess.recorded, false); assert.equal(empty.provenance.substrateProcess, 'missing');
+});

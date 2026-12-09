@@ -96,7 +96,7 @@ test('"Sin mineral buffer de pH" aparece sin mineral y sin aviso de calcio, una 
   const items = perito('shiitake', recipe).items;
   const mineralCards = items.filter(i => opsOf(i.apply).some(op => isPhMineral(op.id)));
   assert.equal(mineralCards.length, 1, items.map(i => `${i.label}: ${JSON.stringify(i.apply)}`).join(' | '));
-  assert.ok(!items.some(i => i.label === 'Calcio mineral bajo el mínimo funcional'));
+  assert.ok(!items.some(i => i.label === 'Calcio mineral bajo la dosis de referencia'));
 });
 
 test('sin textos sin fuente en las tarjetas de mineral', () => {

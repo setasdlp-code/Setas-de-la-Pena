@@ -14,7 +14,7 @@ Este protocolo no fija consignas, bandas ni umbrales de cultivo. Solo comprueba 
 - **Protecciones físicas obligatorias, fuera del firmware.** El termostato de corte, el fusible térmico en serie con el calefactor y la protección diferencial no dependen del ESP32 y siguen siendo obligatorios (DEC-023, «Lo que esta decisión no cambia»; DOC-0123, compuertas 1 a 4). Este banco no las sustituye ni las prueba. Ninguna prueba con tensión de red empieza antes de instalarlas y de la revisión eléctrica previa.
 - **El infrarrojo no sustituye ninguna protección.** Mide superficies de forma comparativa, en cada visita (sección 4).
 - **No hay núcleo.** Home Assistant debe mostrar «Núcleo del bloque: sin sensor» y «Mapa térmico: sin sensor». Si alguna pantalla muestra un número de núcleo o de sustrato, es un defecto.
-- **Compilar exige especificación de lote.** Con `setpoint_c` e `histeresis_c` como marcadores, el archivo no compila, y eso es intencional. Para grabar el banco, Sebastián decide los dos valores y se anotan en la hoja como «valor de banco, no consigna». Este protocolo no los propone. Los valores sintéticos que usa la prueba automática (`20.0` y `0.5` en `test_incubadora_piloto.py`) solo validan la sintaxis y no son consignas. DOC-0122 v2 fue aprobada por DEC-033: 22 °C y 0,5 °C para este piloto, no valores universales. Para cargar esa configuración usar `esphome -s setpoint_c 22.0 -s histeresis_c 0.5 run incubadora_piloto.yaml` desde esphome, por USB en banco sin potencia.
+- **Compilar exige especificación de lote.** Con `setpoint_c` e `histeresis_c` como marcadores, el archivo no compila, y eso es intencional. Los valores sintéticos de `test_incubadora_piloto.py` solo validan estructura y sintaxis; no son consignas. DOC-0122 v2 / DEC-033 aprueba 22 °C y 0,5 °C como parámetros de este piloto. No son valores por defecto del YAML ni liberan la carga. La validación de configuración puede compilarse sin grabar el dispositivo: `esphome -s setpoint_c 22.0 -s histeresis_c 0.5 compile incubadora_piloto.yaml`.
 - Se anota cada ensayo en la hoja de la sección 5 con fecha, resultado, versión del YAML (commit) y quién lo ejecutó. Si un ensayo no deja el relé abierto, el banco se detiene y se trata como defecto de diseño.
 
 ## 1. Material
@@ -48,7 +48,7 @@ El resultado esperado de cada alarma es el mismo que en DOC-0123 §3. El relé q
 | B4 | Sensor sin actualizaciones | Si es posible, simular ausencia de publicaciones en banco de baja tensión | El `timeout` publica NaN y el resultado es el mismo que en B3; no demuestra detección de un valor erróneo repetido |
 | B5 | **Ventilador detenido** | Detener el ventilador con la calefacción habilitada | Con el tacómetro bajo `fan_min_rpm` (500, a validar), `ALARMA ventilador detenido` y relé abierto en ≤ 15 s (lectura cada 10 s más el interval de 5 s) |
 | B6 | Arranque lento del ventilador | Reiniciar el ESP32 con el ventilador parado y arrancarlo antes de 20 s | No hay alarma durante `fan_arranque_gracia_s` (20 s). El termostato arranca en OFF |
-| B7 | Aire sobre el límite | Calentar el SHT45 por encima de `aire_max_c` con la mano o con aire tibio, sin mojarlo | `ALARMA aire sobre el límite` y relé abierto. `aire_max_c` vale 28 °C. Registrar tiempo desde cruce físico (objetivo ≤15 s) y desde lectura que lo detecta (objetivo ≤5 s más ejecución); corte físico independiente |
+| B7 | Aire sobre el límite | En banco de baja tensión, elevar el SHT45 por encima de `aire_max_c` sin mojarlo | `ALARMA aire sobre el límite` y contacto abierto. Registrar `t_evento`, `t_lectura_publicada`, `t_alarma` y `t_contacto_abierto`. DEC-034 propone como criterios de banco ≤15 s desde el cruce físico y ≤5 s más ejecución desde la lectura que lo detecta; ambos siguen pendientes de medición. El corte físico independiente no se sustituye. |
 | B8 | **Corte y retorno de energía** | (a) Con la calefacción habilitada y sin alarmas, quitar y devolver la alimentación del ESP32. (b) Repetir con el SHT45 desconectado | (a) El relé y el termostato arrancan en OFF. Tras `arranque_estabilizacion_s` (90 s), el control se reanuda solo (spec §7). (b) El relé sigue abierto y, pasados los 90 s, la habilitación se apaga |
 | B9 | **Pérdida de WiFi** | Apagar el router durante más de 15 min con la calefacción habilitada | El ESP32 no se reinicia (`reboot_timeout: 0s` en `wifi` y `api`; se ve en el log serie). El control local sigue conmutando el relé según el aire. Al volver la red, Home Assistant reconecta |
 | B10 | Rehabilitación manual | Después de B3, reconectar el SHT45 | El relé no se cierra solo. Solo vuelve a funcionar cuando el operador enciende «Calefacción habilitada» |
@@ -68,6 +68,18 @@ La lectura de GPIO26 con multímetro durante B1 y B2 es el único dato del arran
 - **Pasa** si GPIO26 no presenta ningún nivel alto capaz de cerrar el relé (el contacto COM–NO no muestra continuidad en ningún intento). Cualquier pulso visible se anota. Si cierra aunque sea brevemente, se añade un pull-down externo y se repite B2 y B12.
 
 Ningún pin tiene demostrado que no emita pulsos en el arranque, ni siquiera GPIO26. B2 y B12 son la evidencia.
+
+### B13–B17 — Regresiones de remediación (pendientes; sin red eléctrica)
+
+| ID | Ensayo | Aceptación |
+|---|---|---|
+| B13 | Inspección API/HA tras actualizar entidades; intentar comando directo de relé y cambio de modo/consigna | Relé y termostato internos, ninguna ruta directa; el estado comandado del relé es de solo lectura. Retirar entidades antiguas de HA y adaptar cualquier consumidor antes de campo. |
+| B14 | Habilitar/deshabilitar durante demanda, antes de los 90 s, con ventilador detenido, sensor inválido y sobretemperatura; repetir con demanda persistente | Contacto nunca cierra sin todos los permisos; OFF inmediato al deshabilitar y sin reactivación hasta nueva habilitación tras alarma. Comprobar estado desde multímetro, no solo UI. |
+| B15 | Provocar cruces de límite en varios puntos del ciclo de muestreo de 5 s | Registrar las cuatro marcas de tiempo de B7. DEC-034 propone ≤15 s desde evento físico y ≤5 s más ejecución desde lectura detectada; timeout 30 s y evaluación de seguridad 5 s proponen una detección de sensor ausente ≤40 s desde la última lectura válida. Medir cada resultado; no declarar el criterio satisfecho por cálculo. Mantener No-Go hasta revisión técnica y evidencia de banco. |
+| B16 | SCD30 y compensación ASC | No aplica al montaje mínimo vigente: SCD30 fue retirado de la incubadora. No conectar ni añadir una prueba de calibración ASC a este firmware. |
+| B17 | Inducir demanda y retirarla repetidamente; detener ventilador durante tiempo mínimo de marcha | Medir tiempos y demostrar que las protecciones interrumpen el relé independientemente del temporizador. Los valores de contacto siguen pendientes de ficha técnica. |
+
+Resultados B13–B17: pendientes; no se han ejecutado en hardware. Estos criterios no autorizan carga biológica ni uso con tensión de red.
 
 ## 4. Registro de visita con termómetro infrarrojo (DEC-023)
 

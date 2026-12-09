@@ -373,6 +373,38 @@ class IncubadoraYamlTest(unittest.TestCase):
         self.assertEqual(clima["idle_action"], [{"switch.turn_off": "rele_calefactor"}])
         # El estado comandado y los tiempos efectivos se verifican en banco.
 
+    def test_rele_y_termostato_internos(self):
+        self.assertIs(self._switch("rele_calefactor")["internal"], True)
+        self.assertIs(self._climate("incubadora")["internal"], True)
+        espejo = self._binary("estado_rele_calefactor")
+        self.assertEqual(espejo["platform"], "template")
+        self.assertIn("id(rele_calefactor).state", espejo["lambda"])
+
+    def test_unica_ruta_encendido_y_revocacion(self):
+        # Verificación estructural, no reemplaza ensayo de contacto en banco.
+        rutas = []
+        def visitar(nodo, ruta):
+            if isinstance(nodo, dict):
+                for k, v in nodo.items():
+                    if k == "switch.turn_on" and v == "rele_calefactor":
+                        rutas.append(ruta)
+                    visitar(v, ruta + [k])
+            elif isinstance(nodo, list):
+                for i, v in enumerate(nodo):
+                    visitar(v, ruta + [i])
+        visitar(self.cfg, [])
+        self.assertEqual(len(rutas), 1)
+        self.assertEqual(rutas[0][0], "script")
+        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
+        rama = permiso["then"][0]["if"]
+        self.assertIn({"switch.turn_on": "rele_calefactor"}, rama["then"])
+        self.assertIn({"switch.turn_off": "rele_calefactor"}, rama["else"])
+        # La revocación del operador apaga el relé una vez pasado el arranque.
+        self.assertIn('"switch.turn_off": "rele_calefactor"',
+                      json.dumps(self._switch("habilitar_calefaccion")["on_turn_off"]))
+        self.assertIn({"switch.turn_off": "rele_calefactor"},
+                      self._climate("incubadora")["idle_action"])
+
     def test_potencia_y_consigna_no_mandables_desde_red(self):
         self.assertTrue(self._switch("rele_calefactor")["internal"])
         self.assertTrue(self._climate("incubadora")["internal"])

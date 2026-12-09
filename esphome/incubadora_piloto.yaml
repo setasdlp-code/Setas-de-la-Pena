@@ -71,9 +71,8 @@ substitutions:
   # Hasta que pasa esta estabilización (sensor y ventilador) el calefactor no se
   # reanuda ni se apaga la habilitación del operador por alarmas de arranque.
   arranque_estabilizacion_s: "90"
-  # Límite absoluto del aire: PROVISIONAL y SIN banda de lote. 28 °C es el tope
-  # que el KB da al NÚCLEO (01_species/lentinula_edodes.md); no hay un límite de
-  # aire con fuente. Se reemplaza cuando la especificación del lote lo defina.
+  # Alarma de aire del piloto según DEC-033/DOC-0122 v2. Debe validarse en banco;
+  # no equivale a medir temperatura de núcleo ni a validar la respuesta biológica.
   aire_max_c: "28.0"
   # Mismo mínimo OFF existente; se aplica también al relé comandado tras un corte de seguridad.
   min_heating_off_s: "60"
@@ -171,7 +170,6 @@ switch:
     restore_mode: ALWAYS_OFF
   - platform: gpio
     id: rele_calefactor
-    name: "Relé calefactor"
     internal: true
     pin:
       number: ${relay_heater_pin}
@@ -258,7 +256,7 @@ climate:
   - platform: thermostat
     id: incubadora
     name: "Incubadora"
-    internal: true
+    internal: true  # La API no puede cambiar modo ni consigna del lote.
     sensor: t_aire
     # El objetivo vive en un preset (ESPHome ya no admite default_target_temperature_low
     # suelto). Al arrancar se usa siempre el preset, no el valor guardado en flash,
@@ -310,6 +308,7 @@ script:
 
 # --- Alarmas (cada una apaga el calefactor vía el interval de seguridad) ---
 binary_sensor:
+  # Espejo de solo lectura; informa estado comandado, no contacto físico.
   - platform: template
     id: estado_rele_calefactor
     name: "Relé calefactor (estado comandado)"

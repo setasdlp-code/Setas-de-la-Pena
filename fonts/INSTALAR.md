@@ -15,9 +15,9 @@ Una vez instaladas, abrir `Setas-de-la-Pena-Presentacion-Socios-v1.pptx` y la ti
 
 ## Qué son estas fuentes
 
-**Gaya** es la fuente de display oficial de Setas de la Peña, diseñada por Raphaël de La Morinerie en la fundición WrittenShape (Francia, 2021). Es una serif humanista contemporánea con personalidad cálida y orgánica, ideal para el concepto "Sombra y Silencio".
+**Gaya** es la fuente de display oficial de Setas de la Peña, diseñada por Raphaël de La Morinerie y publicada por Out of the Dark Typefaces GmbH (Zúrich), según la tabla de nombres de los propios archivos. Es una serif humanista contemporánea con personalidad cálida y orgánica, ideal para el concepto "Sombra y Silencio".
 
-**Estado de licencia:** trial mientras se compra la licencia oficial en [writtenshape.com](https://writtenshape.com).
+**Estado de licencia:** trial mientras se compra la licencia oficial en [outofthedark.swiss](https://www.outofthedark.swiss) (contrato: `outofthedark.swiss/dokumente/EULA_OutOfTheDark.pdf`).
 
 ## Por qué se llaman "GayaPatched" y no "Gaya"
 
@@ -34,7 +34,7 @@ La versión trial original (`GayaTrial`) deja los glifos con diacríticos del es
 
 Cuando se obtenga la licencia oficial:
 
-1. Descargar `Gaya-Regular.otf` y `Gaya-Italic.otf` de WrittenShape.
+1. Descargar `Gaya-Regular.otf` y `Gaya-Italic.otf` de Out of the Dark Typefaces.
 2. Instalar en el sistema.
 3. Desinstalar `GayaPatched-*.otf` de esta carpeta.
 4. En cualquier `.pptx`, `.docx`, o template de marca, hacer find-and-replace de `GayaPatched` → `Gaya` en el nombre de fuente.

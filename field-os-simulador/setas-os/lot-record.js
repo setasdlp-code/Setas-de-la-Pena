@@ -497,6 +497,30 @@
   // Lo que este lote NO puede responder, y por qué. Mismo patrón que
   // `assessHistory`: un lote inelegible no desaparece, se reporta con su razón.
   // Un hueco en silencio es un lote que parece servir y no sirve.
+  // Proceso del sustrato medido por lote (alta de «Nueva prueba») e inmersiones
+  // registradas en cosecha (2026-12-06). null = no medido; nunca valores del modelo.
+  const procNum = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+  const substrateProcess = (lote, cosechas) => {
+    const sterilization = { psig: procNum(lote.esterilPsig), tempC: procNum(lote.esterilTempC), minutes: procNum(lote.esterilMin) };
+    const immersions = cosechas
+      .filter((c) => procNum(c.inmersionHoras) != null || procNum(c.inmersionMasaAntesG) != null)
+      .map((c) => {
+        const before = procNum(c.inmersionMasaAntesG), after = procNum(c.inmersionMasaDespuesG);
+        return {
+          bagId: c.bagId || c.bolsaId || null, flush: procNum(c.flush), hours: procNum(c.inmersionHoras), waterC: procNum(c.inmersionAguaC),
+          massBeforeG: before, massAfterG: after,
+          waterGainPct: before > 0 && after != null ? Math.round((after / before - 1) * 1000) / 10 : null,
+        };
+      });
+    const block = {
+      moisturePct: procNum(lote.humedad), phMeasured: procNum(lote.phMedido), densityKgL: procNum(lote.densidadKgL),
+      treatment: lote.tratamiento || null, sterilization, immersions,
+    };
+    const measured = [block.phMeasured, block.densityKgL, sterilization.psig, sterilization.tempC, sterilization.minutes].filter((v) => v != null).length;
+    block.recorded = measured > 0;
+    return block;
+  };
+
   const QUESTIONS = {
     EB_BY_SPECIES_AND_FLUSH: 'eb_by_species_and_flush',
     STRAIN_STRATIFICATION: 'strain_stratification',
@@ -584,6 +608,9 @@
     const stages = environmentByStage(lote, effectiveCycles, telemetry);
     const phenotype = phenotypeObservations(loteCosechas);
     const gaps = findGaps({ genetics, be, stages, phenotype, finalOutcome });
+    const process = substrateProcess(lote, loteCosechas);
+    // Sin proceso medido no se separa efecto de receta de efecto de preparación;
+    // queda en provenance.substrateProcess, no en gaps (no bloquea preguntas).
 
     const blocked = new Set(gaps.flatMap((g) => g.blocks));
     const answers = Object.fromEntries(
@@ -607,6 +634,7 @@
       biologicalEfficiency: be,
       environmentByStage: stages,
       phenotype,
+      substrateProcess: process,
       gaps,
       quality: qualityBlock(loteCosechas),
       // `answers` no dice que el lote pruebe nada: dice si puede ENTRAR en el
@@ -621,6 +649,7 @@
         environment: stages.some((s) => Object.values(s.metrics).some((m) => m.validCount > 0))
           ? 'measured' : 'missing',
         phenotype: phenotype.length ? 'observed_field_measured' : 'missing',
+        substrateProcess: process.recorded ? 'measured' : 'missing',
         evidenceClass: 'observational',
       },
     };

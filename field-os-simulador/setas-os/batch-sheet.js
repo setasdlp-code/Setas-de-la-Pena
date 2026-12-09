@@ -472,7 +472,10 @@
     // Eventos ya persistidos en el lote (transiciones de estado y capturas de campo).
     events.forEach(ev => {
       if (ev.type === 'batch_state_transition') {
-        push(ev.at, ev.type, `Transición ${stateLabel(ev.from)} → ${stateLabel(ev.to)}`, ev.reason || ev.operatorId || '', 'manual', { eventId: ev.id || null });
+        const payload = ev.payload || {};
+        const from = payload.from ?? ev.from;
+        const to = payload.to ?? ev.to;
+        push(ev.at, ev.type, `Transición ${stateLabel(from)} → ${stateLabel(to)}`, payload.reason || ev.reason || ev.operatorId || '', 'manual', { eventId: ev.id || null });
       } else {
         const spec = ACTION_CATALOG[ev.action || ev.type];
         push(ev.at, ev.type || ev.action || 'event', (spec && spec.label) || ev.title || 'Evento de campo',
@@ -538,7 +541,7 @@
 
     // Días en la etapa actual: la última transición manda; si el lote nunca ha
     // transicionado se usa la inoculación y, en su defecto, la mezcla.
-    const transitions = loteEventos.filter(e => e.type === 'batch_state_transition' && e.to === state);
+    const transitions = loteEventos.filter(e => e.type === 'batch_state_transition' && (e.payload?.to ?? e.to) === state);
     const lastTransitionAt = transitions.length
       ? transitions.map(e => e.at).sort().slice(-1)[0]
       : (lote.stageSince || null);
