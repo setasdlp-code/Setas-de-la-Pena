@@ -70,6 +70,10 @@ actualizados.
 | C0b: `detectSeverity` usa `suppEffectiveP` frente a `autoclave_threshold` (`scoring.js`, `recipe-optimizer.js`) | Paridad 0 de 64 corridas con deriva |
 | C5 en `scoring.js`: con `phSource === 'estimated'` el pH no penaliza `scoreRisk` y `assessSeverity` lo cuenta como aviso; las marcas `phLow/phHigh` de `detectSeverity` se conservan (alimentan las tarjetas ↑pH/↓pH) | Paridad vs C0b: 31 de 64 corridas con deriva (gris 16, melena 4, rosa 3, shiitake 8); `best` cambia en 10 y `recommended.0` en 10. Presets: `reishi_especialista` 49 → 76 («good»), `bodega_blanca` 55 → 65 |
 | B3: reishi pH 4,2–5,3, humedad 65–70 (ideal 67 %) | `ganoderma_lucidum.md:65-66`; medio Tier 3. Sin el pH informativo habría bajado `reishi_especialista` a «critical» por un artefacto de estimación |
+| B5: los 13 ingredientes «Valor sin diferenciar» llevan `compositionStatus: 'estimated'` | EB de `analyze()` igual (prueba dedicada); paridad de flujos vs revisión previa 0 de 64. Cambian las tarjetas del Formulador: con un ingrediente así, las de composición salen sin ajuste aplicable («Composición estimada: revisar sensibilidad…») |
+| Diagnóstico y Perito: pH estimado como aviso rotulado «(sin medir)»; se muestran `blockedBy` y `additiveExcess`; `ebAtFloor` se oculta si hay bloqueo | Solo texto; sin hash |
+| Workbench: sin autoclave rige `autoclave_threshold` sobre la suplementación efectiva; con autoclave, el tope | Solo afecta a especies con ambos valores distintos (eryngii) |
+| A4: métrica de orden dentro de estudio y entrada Xu 2020 (`useInMetrics:false`) | Orden: 1 de 3 pares (el modelo invierte eucalipto 80/20 frente a roble 80/20 de El Sebaaly 2024) |
 
 `phMeasured` sigue sin uso en producción: ningún llamador lo pasa.
 
