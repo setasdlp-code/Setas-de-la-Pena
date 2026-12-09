@@ -214,3 +214,16 @@ test('assessRobustness: identifica el insumo mas influyente y cabe en el presupu
 test('assessRobustness: receta vacia devuelve status empty', () => {
   assert.equal(A.assessRobustness({ recipe: [], sKey: GRIS }).status, 'empty');
 });
+
+test('shiitake con solo madera como denso no marca anaerobiosis (H-A, como analyze)', () => {
+  const D = require('./substrate-diagnosis.js');
+  const wood = [{ id: 'aserrin_roble', p: 80 }, { id: 'salvado_trigo', p: 18 }, { id: 'yeso', p: 2 }];
+  const an = analyze(wood, 'shiitake');
+  assert.equal(an.woodOnlyDense, true);
+  assert.ok(!codes(an).includes('anaerobic') && !codes(an).includes('dense'));
+  const diag = D.diagnose(an, 'shiitake');
+  assert.ok(!diag.sugs.some((x) => /anaerobiosis|Estructura densa/.test(x.tx)));
+  // Otra especie con la misma receta sigue avisando.
+  const gris = analyze(wood, 'p_ostreatus_gris');
+  assert.ok(!gris.woodOnlyDense);
+});
