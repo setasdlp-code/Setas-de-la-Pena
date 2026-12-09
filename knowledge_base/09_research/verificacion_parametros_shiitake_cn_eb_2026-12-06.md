@@ -36,7 +36,7 @@ Autorización: el propietario pidió el 2026-12-06 corregir la KB según esta ve
 |---|---|---|
 | C 53,80 % | Calculado como materia orgánica / 1,72 (ec. 5); la materia orgánica sale de la ceniza a 600 °C. No usa analizador CHNS | El factor 1,72 (Van Bemmelen) es de materia orgánica de suelo. Los análisis directos de roble dan 48,95 % de media (46–50,6, n = 9; Forest Research 1993). El C está sobrestimado unos 5 puntos |
 | N 0,48 % | Proteína cruda por micro-Kjeldahl (N × 6,25 = 3,04 %) | El método es válido, pero la muestra tenía **7,45 % de ceniza**. La madera limpia suele quedar por debajo de 1 % de ceniza; un valor así apunta a corteza o tierra, que también suben el N |
-| C:N 109,8 | Reportado | 53,80 / 0,48 = 112,1: el cociente no cuadra con sus propios valores |
+| C:N 109,8 | Reportado | 53,80 / 0,48 = 112,1. Sassine 2024 (mismo grupo, misma muestra) reporta N 0,49 %, con el que 53,80 / 0,49 = 109,8: es redondeo del N entre los dos artículos (corregido el 2026-12-09, DOC-0164) |
 
 Rango general de N en madera: 0,1–0,5 % (fichas de combustibles de madera). **Efecto en la receta 79/20/1 (roble/salvado/carbonato):** con N de roble 0,48 % el C:N de la mezcla es ≈ 51; con 0,2 % es ≈ 66. Ninguna meta de C:N de mezcla para shiitake es operable hasta medir C y N de la madera o del pellet que use la finca (nueva pregunta SH18). El piloto usa pellets cuyo C:N 276 también es estimado (hipótesis de mezcla, confianza baja).
 
@@ -58,7 +58,7 @@ Los autores de Xu concluyen que el C/N bajo perjudicó el rendimiento; no dicen 
 
 ## 3. BE: cifras correctas; el techo no es la meta del piloto
 
-Los valores de El Sebaaly (59,7 / 65,0 / 74,1 %, 2 oleadas, base seca) coinciden con el artículo. Gao 2020: control roble 80 + salvado 18 = 48,7 %, **una sola oleada**. El 85 % de la ficha depende de Zhou 2025 (5 oleadas, bolsas de 2,5 kg, 100 °C 24 h). El piloto de Tenjo usa bolsas de 2,0 kg, pellets y cepa no caracterizada.
+Los valores de El Sebaaly (59,7 / 65,0 / 74,1 %, 2 oleadas) coinciden con el artículo, pero su base es incierta: cada BE es el total dividido por 1.000 g y las bolsas eran de 1 kg de sustrato humedecido (DOC-0164). Gao 2020: control roble 80 + salvado 18 = 48,7 %, **una sola oleada**. El 85 % de la ficha depende de Zhou 2025 (5 oleadas, bolsas de 2,5 kg, 100 °C 24 h). El piloto de Tenjo usa bolsas de 2,0 kg, pellets y cepa no caracterizada.
 
 Los umbrales del indicador (40 / 55 / 75, `production_schedule.md`) **son coherentes** con la literatura y no se cambian: 40 queda por debajo del piso típico (45), 55 es el centro del rango típico 45–65 % y 75 es el inicio de «buena ejecución» (≥ 4 oleadas). Son una escala distinta de la del Formulador (45–85 = línea base–techo); la KB no explicaba la relación y ahora lo hace.
 
@@ -72,7 +72,7 @@ El r = 0,57 (`flush-model.js`) es el promedio de los seis tratamientos de El Seb
 | Eucalipto 80 + salvado 20 | 428,6 | 221,4 | 66 % |
 | Arce 80 + salvado 20 | 320,4 | 130,6 | 71 % |
 | Eucalipto 40 + roble 40 + salvado 20 | 389,9 | 351,5 | 53 % |
-| Arce 40 + roble 40 + salvado 20 | 362,0 | 162,6 | 69 % |
+| Arce 40 + roble 40 + salvado 20 | 362,0 | 162,6 (la tabla 4 imprime 164,2; 162,6 cuadra con el total de la tabla 3) | 69 % |
 | Eucalipto 40 + arce 40 + salvado 20 | 461,1 | 113,9 | 80 % |
 
 La «coincidencia» citada en el código (0,72 predicho frente a 0,71 observado entre 2 y 5 oleadas) compara eucalipto de El Sebaaly (65 %) con roble de Zhou (92,4 %); roble contra roble da 59,7 / 92,4 = 0,65. El parámetro queda como hipótesis de confianza baja. No sirve para fijar umbrales por oleada. La regla de 1.ª cosecha de la KB («40–50 % del total en shiitake») cae dentro del rango observado (46–80 %), pero el rango es amplio.
@@ -100,7 +100,7 @@ La auditoría del 2026-12-06 cita 12 °C (Royse), 15 °C (Kim 2009) y 7–10 °C
 
 1. Medir C (CHNS o combustión) y N (Kjeldahl o CHNS) del pellet del piloto y de cualquier aserrín candidato antes de fijar un C:N de mezcla (SH18).
 2. Registrar masa por oleada en el piloto para estimar el reparto propio (SH19).
-3. Mantener C:N 35–70 / ideal 50 y N 0,6–1,2 % como referencia de baja confianza; no adoptar ideal 40.
+3. Mantener C:N 35–70 / ideal 50 y N 0,6–1,2 % como referencia de baja confianza; no adoptar ideal 40. (Ampliado el 2026-12-09, DOC-0165: Yu 2022 midió C/N 67,21 con 80 % de BE y Chen 2022 ≈ 65 % en una cosecha con N 0,5–0,8 %; el C:N depende del método de C, así que el rango no es un óptimo.)
 
 ## Fuentes
 

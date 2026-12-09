@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-09
 confidence: high
 primary_sources:
   - Internal records
@@ -50,9 +50,9 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH05 | ¿Qué ciclo de autoclave funciona con la carga representativa? | Comisionamiento, registro y validación del ciclo | Bloqueante |
 | SH06 | ¿Cuál es el perfil real de temperatura/HR de incubación y fructificación en Tenjo? | Serie de sensores con ubicación y calibración registradas | Alta |
 | SH07 | ¿Se necesita choque frío o basta la fluctuación natural? | Respuesta de la cepa en piloto instrumentado | Alta |
-| SH08 | ¿Qué definición se usará para rendimiento y BE? | Fórmula canónica y masa seca inicial registrada | Alta |
+| SH08 | ¿Qué definición se usará para rendimiento y BE? | Fórmula canónica y masa seca inicial registrada En la literatura de aserrín el denominador varía: El Sebaaly 2024 parece usar la masa húmeda de la bolsa pese a declarar base seca; Rocha 2025 reporta ambas (DOC-0164). | Alta |
 | SH09 | ¿Qué relación CO₂–morfología presenta la cepa bajo el caudal real de la cámara? | Serie de CO₂, caudal, posición y fotografías | Alta antes de escalar |
-| SH10 | ¿Qué pH real dan 1 % Ca(OH)₂ frente a 1 % CaCO₃ en la mezcla de pellets + salvado, antes y después del autoclave, y cuál coloniza mejor? | pH medido con método registrado; comparación exploratoria 2 + 2 (DOC-0130) | Alta |
+| SH10 | ¿Qué pH real dan 1 % Ca(OH)₂ frente a 1 % CaCO₃ en la mezcla de pellets + salvado, antes y después del autoclave, y cuál coloniza mejor? | pH medido con método registrado; comparación exploratoria 2 + 2 (DOC-0130) Revisión 2026-12-09 (DOC-0165): sigue sin estudio que compare ambas; Furlan 2026 mostró que 1 % de CaCO₃ rindió más que 0 % y 2 %, y Li 2023 probó 1–5 % de Ca(OH)₂ sin reportar pH ni BE. | Alta |
 | SH11 | ¿Es el retamo espinoso (*Ulex europaeus*) compatible con shiitake, y en qué proporción de leño? | Análisis N/C del chip leñoso (CERESA/CAR); placa con extracto; microensayo exploratorio (DOC-0129), **aprobado el 2026-12-01** en versión reducida: 2 bolsas de 2 kg de pellets de retamo del propietario, 3 bolsas de 2,0 kg por tratamiento y sustrato agotado retenido en el predio. Requisitos CAR para Tenjo sin confirmar (2026-11-06) | Baja (fuera del piloto); en ejecución cuando se cumplan las condiciones de DOC-0129 §5 |
 | SH12 | ¿Siecha, Nutrisetas o Los Fungis entregan spawn en grano estéril o bloques colonizados de *L. edodes* con código de cepa y lote? | Respuesta escrita al cuestionario Q-01 a Q-06 (DOC-0135) | Alta (no bloquea el lote 1) |
 | SH13 | ¿Cuál es el precio B2B, el mínimo de pedido y el plazo de cada candidato para 5, 15 y 30 kg de spawn? | Cotización con fecha | Media |
@@ -61,7 +61,7 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH16 | ¿La luz LED azul tenue (~450–460 nm, ~4 μmol/m²/s) tras la incubación oscura acorta el ciclo o mejora el pardeamiento y el rendimiento con la cepa del proyecto a 10–20 °C? | Luz registrada en batch log desde el lote 1; contraste exploratorio de un factor con cepa caracterizada (DOC-0144, H5–H6) | Media (posterior al lote 1) |
 | SH17 | ¿La sustitución parcial del aserrín/pellet por tusa de maíz o bagazo mantiene la BE en Tenjo, y en qué rango de C:N? | Ensayo posterior al lote 1 con C:N, masa seca y denominador de BE registrados (DOC-0144, H2–H3) | Baja (fuera del piloto) |
 | SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
-| SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % en la oleada 1 (DOC-0163) | Media |
+| SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % del total de 2 oleadas según sustrato (DOC-0163; en un estudio cuya BE parece calculada sobre masa húmeda) y de 19 % a 69 % del total de 3 según cepa (DOC-0164) | Media |
 
 ## Evidencia consultiva para SH01–SH04/SH07/SH08 — 2026-11-05
 

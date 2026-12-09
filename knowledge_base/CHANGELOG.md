@@ -29,6 +29,13 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | DOC-0164, verificación del informe de Gemini sobre BE por oleada en shiitake. `lentinula_edodes.md`: fuentes del rango típico 45–65 % y de Royse 75–125 %; datos de Ramírez-Carrillo & Leal-Lara 2002 (3 oleadas, 7 cepas) y Rocha 2025 (BE 41,55 % en bolsa de 2 kg); base incierta de la BE de El Sebaaly 2024; cita completa de Moonmoon 2010; «óptimo» → «máximo crecimiento». `production_schedule.md`: «BE de referencia 40–70 %» corregida. DOC-0163: el C:N 109,8 del roble se explica por N 0,49 % en Sassine 2024. SH08 y SH19 ampliadas. |
+| [KB] | DOC-0165, verificación del informe de Gemini sobre química del sustrato de shiitake. `lentinula_edodes.md`: el C:N 35–70 no es un óptimo (Yu 2022: C/N 67,21 con 80 % de BE; Chen 2022: ≈65 % en una cosecha con N 0,5–0,8 %) y depende del método de C; Moonmoon pasa a 2011. `supplementation.md`: evidencia de dosis de CaCO₃ (Furlan 2026), Ca(OH)₂ documentada (Li 2023), tabla de BE por suplementación marcada como no aplicable a shiitake, combinación «1 % CaCO₃ + 1 % CaSO₄» sin fuente. Receta piloto: cita completa del ensayo de cal hidratada. SH10 ampliada. |
+
+### 2026-12-09
+
+| Tipo | Descripción |
+|---|---|
 | [KB] | DOC-0007: evidencia consultiva sobre rehidratación culinaria de shiitake seco (40 °C/30 min; vacío; hipótesis de laminado), fuentes trazables y propuesta de ensayo condicionado a DEC-022. Sin cambios de SOP de cultivo, parámetros canónicos, Setas OS ni autorización comercial. |
 
 ### 2026-12-06

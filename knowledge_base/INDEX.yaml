@@ -2819,3 +2819,29 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  - id: verificacion-informe-gemini-be-oleadas-2026-12-09
+    title: "Verificación del informe de Gemini sobre BE por oleada en shiitake (2026-12-09)"
+    topics: [shiitake, biological-efficiency, flushes, gemini-verification]
+    keywords: ["DOC-0164", "El Sebaaly 2024", "Ramírez-Carrillo 2002", "Rocha 2025", "SH08", "SH19"]
+    path: 09_research/verificacion_informe_gemini_be_oleadas_2026-12-09.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [lentinula-edodes, production-schedule, verificacion-parametros-shiitake-cn-eb-2026-12-06, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active
+
+  - id: verificacion-informe-gemini-sustrato-shiitake-2026-12-09
+    title: "Verificación del informe de Gemini sobre química del sustrato de shiitake: C:N, N, carbonato y cal (2026-12-09)"
+    topics: [shiitake, substrate, carbon-nitrogen, calcium, lime, gemini-verification]
+    keywords: ["DOC-0165", "Furlan 2026", "Yu 2022", "Chen 2022", "Li 2023", "SH10", "SH18"]
+    path: 09_research/verificacion_informe_gemini_sustrato_shiitake_2026-12-09.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [lentinula-edodes, supplementation, shiitake-pellets-microlote-receta-v1, verificacion-parametros-shiitake-cn-eb-2026-12-06, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active
