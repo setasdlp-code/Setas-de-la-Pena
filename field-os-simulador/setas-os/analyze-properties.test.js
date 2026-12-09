@@ -83,10 +83,10 @@ test('C5b: yeso al 30 % no deja la EB igual que al 2 %', () => {
   assert.ok(at(30) < at(2));
 });
 
-test('C3: sin nitrógeno ni C:N en rango la EB baja del piso plano (gris con 0 % de salvado)', { todo: 'C3/C7: piso plano sin marca' }, () => {
+test('C7: sin N ni C:N en rango la EB queda en el piso y se marca como piso del modelo (gris con 0 % de salvado)', () => {
   const a = an([{ id: 'paja_trigo', p: 99 }, { id: 'carbonato_calcio', p: 1 }], 'p_ostreatus_gris');
-  const sp = cat.SPP.p_ostreatus_gris;
-  assert.ok(a.eb < sp.eb_baseline || a.ebAtFloor === true);
+  assert.equal(a.ebAtFloor, true);
+  assert.equal(an(cat.PRESETS.orellana_gris_basica.i, 'p_ostreatus_gris').ebAtFloor, false);
 });
 
 test('C1: evaluateScenario descarta una receta con aserrín de pino fresco', () => {
