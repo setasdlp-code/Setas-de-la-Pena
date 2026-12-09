@@ -41,7 +41,7 @@ const supplementDoseFactor=(s,smax)=>{
   if(!Number.isFinite(s)||!Number.isFinite(smax)||smax<=0||s<=smax) return 1;
   return Math.min(1,Math.max(0.45,1-0.15*(s-smax)/(0.5*smax)));
 };
-const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
+const analyze=(recipe,sKey,ings=INGS,spp=SPP,opts={})=>{
   if(!recipe.length) return null;
   const estimatedCompositionIds=recipe.filter(r=>Number(r.p)>0&&ings.find(g=>g.id===r.id)?.compositionStatus==='estimated').map(r=>r.id);
   const tot=recipe.reduce((s,r)=>s+Math.max(0,parseFloat(r.p)||0),0);if(!tot) return null;
@@ -80,7 +80,14 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
   if(Math.abs(tot-100)>1e-9){const k=100/tot;suppP*=k;suppMedP*=k;baseP*=k;addP*=k;cafeP*=k;manP*=k;airP*=k;densaP*=k;}
   const avgN=nP?wN/nP:0,cn=avgN>0?(nP?wC/nP:0)/avgN:0;
   // pH/dig/cra sobre la masa reconocida: un id ausente del catálogo no diluye el promedio.
-  const avgPh=kP?wPh/kP:7;
+  // C5: el pH de la mezcla NO se puede conocer como promedio lineal de los pH propios de los
+  // insumos (la cal a 12,4 no sube el pH linealmente). Se sigue calculando ese promedio, porque
+  // el Perito lo usa para proponer correcciones minerales (perito-ph-mineral), pero se marca
+  // `phSource:'estimated'` y NO castiga la EB (phF=1). Con un pH medido de la mezcla
+  // (`opts.phMeasured`) se usa ese valor, `phSource:'measured'` y phF conserva su fórmula.
+  const phMeasured=Number.isFinite(opts?.phMeasured)?opts.phMeasured:null;
+  const phSource=phMeasured!==null?'measured':'estimated';
+  const avgPh=phMeasured!==null?phMeasured:(kP?wPh/kP:7);
   const avgDig=kP?wDig/kP:5;
   const avgCra=kP?wCra/kP:3;
   const suppTotalP=suppP+suppMedP;
@@ -125,7 +132,11 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     // ── Modificadores multifactor de EB (penalizaciones ≤1: una receta en óptimo no se ve afectada) ──
     // pH fuera de rango: la acidez excesiva bloquea más que la alcalinidad ligera
     var phF=1;
-    if(sp.ph_optimal){
+    var phEstimateOutOfRange=false;
+    // C5: con pH estimado solo se avisa; el multiplicador phF aplica únicamente a un pH medido.
+    if(sp.ph_optimal&&phSource==='estimated'){
+      phEstimateOutOfRange=avgPh<sp.ph_optimal.min||avgPh>sp.ph_optimal.max;
+    } else if(sp.ph_optimal){
       if(avgPh<sp.ph_optimal.min) phF=Math.max(.70,1-(sp.ph_optimal.min-avgPh)*0.12);
       else if(avgPh>sp.ph_optimal.max) phF=Math.max(.80,1-(avgPh-sp.ph_optimal.max)*0.10);
     }
@@ -169,13 +180,13 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     var ebIndex=Math.round(Math.max(0,Math.min(100,(eb-sp.eb_baseline)/Math.max(1,sp.eb_optimal-sp.eb_baseline)*100)));
     dynSpawn=Math.min(15,(sp.spawn_rate||8)+Math.floor(suppEffectiveP/5));
   }
-    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy,ebAtFloor,additiveExcess:typeof additiveExcess!=='undefined'?additiveExcess:[]};
+    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy,ebAtFloor,phSource,phEstimateOutOfRange:typeof phEstimateOutOfRange!=='undefined'?phEstimateOutOfRange:false,additiveExcess:typeof additiveExcess!=='undefined'?additiveExcess:[]};
 };
 
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-16'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09). 16: C4, curva de dosis de suplemento sobre el umbral de autoclave en lugar del ×0,85 fijo (pendiente y suelo Tier 3) — no validado con corpus de campo (2026-12-09)
+const EB_MODEL_VERSION = 'eb-heuristic-17'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09). 16: C4, curva de dosis de suplemento sobre el umbral de autoclave en lugar del ×0,85 fijo (pendiente y suelo Tier 3) — no validado con corpus de campo (2026-12-09). 17: C5, phSource: el pH estimado ya no castiga la EB (phF=1; solo con pH medido) y avisa con phEstimateOutOfRange — no validado con corpus de campo (2026-12-09)
 const api = { analyze, supplementDoseFactor, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;

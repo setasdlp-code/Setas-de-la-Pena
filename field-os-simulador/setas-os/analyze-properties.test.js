@@ -174,3 +174,29 @@ test('C4 (recetas de referencia, medido): sustituye el ×0,85 fijo, no se acumul
   // Observación (no propiedad del factor): la EB total sí baja de 20 % a 50 %.
   assert.ok(mk(50).eb < mk(20).eb);
 });
+
+// ── C5: procedencia del pH ────────────────────────────────────────────────────
+test('C5: el pH sin medir se marca estimado y no castiga la EB (phF = 1) aunque salga del rango', () => {
+  const a = an(cat.PRESETS.reishi_especialista.i, 'reishi');
+  assert.equal(a.phSource, 'estimated');
+  assert.equal(a.ebMods.phF, 1);
+  assert.equal(a.phEstimateOutOfRange, a.avgPh < cat.SPP.reishi.ph_optimal.min || a.avgPh > cat.SPP.reishi.ph_optimal.max);
+});
+
+test('C5: con pH medido de la mezcla phF recupera su fórmula y la fuente es measured', () => {
+  const recipe = cat.PRESETS.orellana_gris_basica.i;
+  const measured = analyze(recipe, 'p_ostreatus_gris', cat.INGS, cat.SPP, { phMeasured: 4.5 });
+  assert.equal(measured.phSource, 'measured');
+  assert.equal(measured.avgPh, 4.5);
+  assert.ok(measured.ebMods.phF < 1, `phF ${measured.ebMods.phF}`);
+  assert.equal(measured.phEstimateOutOfRange, false);
+  const ok = analyze(recipe, 'p_ostreatus_gris', cat.INGS, cat.SPP, { phMeasured: 6.8 });
+  assert.equal(ok.ebMods.phF, 1);
+  assert.ok(measured.eb < ok.eb);
+});
+
+test('C5: la cal a 12,4 no mueve la EB por el pH estimado (shiitake con 0 % y 1 % de cal)', () => {
+  const at = (cal) => an([{ id: 'aserrin_roble', p: 79 - cal }, { id: 'salvado_trigo', p: 20 }, { id: 'cal_hidratada', p: cal }, { id: 'carbonato_calcio', p: 1 }], 'shiitake');
+  assert.equal(at(1).ebMods.phF, 1);
+  assert.equal(at(0).ebMods.phF, 1);
+});
