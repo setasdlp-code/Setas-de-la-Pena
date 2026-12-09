@@ -45,7 +45,7 @@ Production scheduling framework for *Lentinula edodes* as the primary species. T
 | Intervalo entre flushes | Determinado por rehidratación y respuesta del bloque |
 | Ciclo total | Varios meses; validar localmente antes de fijar cadencia |
 
-No se establece todavía una proyección semanal de rendimiento. Como referencia de BE, la ficha de especie usa 45–85 % (línea base–techo del Formulador) y los indicadores usan 40 / 55 / 75 % (sección de umbrales); ninguna está medida en la finca, y la capacidad y el rendimiento de Setas de la Peña permanecen sin validar. (Corregido el 2026-12-09: decía «40–70 %», cifra que no aparece en otro documento; DOC-0164.)
+No se establece todavía una proyección semanal de rendimiento. La BE de referencia del repositorio es 40–70%, pero la capacidad y el rendimiento de Setas de la Peña permanecen sin validar. Es la referencia general del proyecto que usan los KPI de Setas OS v5 (alerta 40, óptimo 70; `scripts/quality/check_kb_sync.py`); por especie, la ficha de shiitake usa 45–85 % (línea base–techo del Formulador) y los indicadores por especie usan 40 / 55 / 75 % (sección de umbrales). Ninguna está medida en la finca (aclarado el 2026-12-09, DOC-0164).
 
 ## Modelo de escalonamiento
 
