@@ -12,10 +12,20 @@
 // ground-truth-fixtures.json y no satisface la compuerta perito:regression.
 // Ninguna variante cambia producción: se evalúan sobre copias en memoria.
 //
+// Comparación entre revisiones (Paso 1a): `--baseline=<rev>` (deriva acumulada,
+// p. ej. la línea base auditada dba6d399) y `--previous=<rev>` (paso a paso)
+// corren el MISMO benchmark con el modelo de esa revisión (extraída con git
+// archive, como perito-regression-report.js) y diffean error por tratamiento.
+// Un tratamiento cuyo error sube más de LIMITS.maxTreatmentWorseningEB falla,
+// salvo justificación explícita en literature-benchmark-justifications.json
+// (id, maxDelta, reason, source; `against` opcional: baseline | previous).
+//
 // Uso: node perito-literature-benchmark.js [--file=<ruta>] [--json] [--allow-skipped]
+//        [--baseline=<rev>] [--previous=<rev>] [--justifications=<ruta>]
 //
 // Salida: 0 evaluado · 1 benchmark ausente, vacío o inválido · 2 error de
-// operación · 3 entradas no evaluables o resultados no finitos (salvo --allow-skipped).
+// operación · 3 entradas no evaluables o resultados no finitos (salvo --allow-skipped)
+// · 4 algún tratamiento empeora más del límite sin justificación explícita.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -25,7 +35,7 @@ const scoring = require('./scoring.js');
 const { evaluateFixture } = require('./ground-truth-regression.js');
 const { flushFactor } = require('./flush-model.js');
 
-const EXIT = { OK: 0, NO_BENCHMARK: 1, OPERATIONAL: 2, DIRTY: 3 };
+const EXIT = { OK: 0, NO_BENCHMARK: 1, OPERATIONAL: 2, DIRTY: 3, WORSENED: 4 };
 const HEADER = 'Benchmark exploratorio de literatura. No valida ni aprueba cambios.';
 // Límites fijados antes de evaluar (diseño 2026-11-12, rev. 2 §5.3).
 const LIMITS = { maxTreatmentWorseningEB: 5, maxOtherSpeciesPresetShiftEB: 5 };
@@ -42,12 +52,32 @@ const VARIANTS = {
 };
 
 // La banda que ve el usuario (recipeEBForecast sin historial), no la de analyze().
-const visibleBand = (an) => scoring.scoreRecipe(an, { historyCalibration: null, __bridgeRecompute: true }).uncertainty.eb;
+const visibleBand = (an, scoringMod = scoring) => scoringMod.scoreRecipe(an, { historyCalibration: null, __bridgeRecompute: true }).uncertainty.eb;
+
+// Modelo de una revisión: catálogo, analyze, scoring y ajuste por oleadas de ESE
+// árbol. `dir` es el directorio setas-os del árbol de trabajo o de una revisión
+// materializada. Nunca cae a un catálogo de otra revisión: medir contra el
+// catálogo equivocado da un número que parece válido y no lo es.
+const loadModel = (dir) => {
+  const need = (f) => { const p = path.join(dir, f); if (!fs.existsSync(p)) throw new Error(`${f} no existe en ${dir}`); return p; };
+  const cat = require(need('substrate-catalog.js'));
+  if (!cat.INGS || !cat.INGS.length || !cat.SPP) throw new Error(`substrate-catalog.js de ${dir}: SPP/INGS vacíos`);
+  return {
+    dir, ings: cat.INGS, spp: cat.SPP,
+    analyze: require(need('substrate-analysis.js')).analyze,
+    scoring: require(need('scoring.js')),
+    flushFactor: require(need('flush-model.js')).flushFactor,
+  };
+};
+const CURRENT = () => ({ dir: __dirname, ings: catalog.INGS, spp: catalog.SPP, analyze, scoring, flushFactor });
 
 const parseArgs = (argv) => {
-  const opts = { file: path.join(__dirname, 'literature-eb-benchmark.json'), json: false, allowSkipped: false };
+  const opts = { file: path.join(__dirname, 'literature-eb-benchmark.json'), json: false, allowSkipped: false, baselineRev: null, previousRev: null };
   for (const a of argv) {
     if (a.startsWith('--file=')) opts.file = path.resolve(a.slice(7));
+    else if (a.startsWith('--baseline=')) opts.baselineRev = a.slice(11);
+    else if (a.startsWith('--previous=')) opts.previousRev = a.slice(11);
+    else if (a.startsWith('--justifications=')) opts.justificationsFile = path.resolve(a.slice(17));
     else if (a === '--json') opts.json = true;
     else if (a === '--allow-skipped') opts.allowSkipped = true;
     else throw new Error(`Argumento desconocido: ${a}`);
@@ -66,40 +96,99 @@ const loadBenchmark = (file) => {
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-const evaluateVariant = (key, entries, ings) => {
-  const v = VARIANTS[key];
+// Núcleo común: evalúa las entradas con useInMetrics contra un modelo (`model`)
+// usando `analyzeFn(recipe, sKey, ings)`. Lo usan las variantes (modelo actual) y
+// la comparación entre revisiones (modelo de la revisión base).
+const evaluateRows = (entries, model, analyzeFn) => {
+  const { ings, spp, scoring: sc, flushFactor: ff } = model;
   const rows = [];
   const unevaluable = [];
   for (const e of entries) {
     if (!e.useInMetrics) continue;
-    const known = e.recipe.every((r) => ings.some((g) => g.id === r.id)) && catalog.SPP[e.sKey];
+    const known = e.recipe.every((r) => ings.some((g) => g.id === r.id)) && spp[e.sKey];
     // Adaptador explícito y en memoria: ebReported → ebReal, solo para reutilizar evaluateFixture.
     const r = known ? evaluateFixture({ ...e, ebReal: e.ebReported }, {
-      analyzeFn: (f) => v.analyze(f.recipe, f.sKey, ings),
-      scoreFn: (an) => visibleBand(an),
+      analyzeFn: (f) => analyzeFn(f.recipe, f.sKey, ings),
+      scoreFn: (an) => visibleBand(an, sc),
     }) : { error: 'ingrediente-o-especie-desconocida' };
     if (r.error || !Number.isFinite(r.predictedEB) || !Number.isFinite(r.absErrorEB)) {
       unevaluable.push({ id: e.id, reason: r.error || 'resultado-no-finito' });
       continue;
     }
-    const an = v.analyze(e.recipe, e.sKey, ings);
-    const band = visibleBand(an);
+    const an = analyzeFn(e.recipe, e.sKey, ings);
+    const band = visibleBand(an, sc);
     // Ajuste por oleadas cosechadas (flush-model.js) cuando el estudio las declara.
-    const f = flushFactor(e.sKey, e.flushes) ?? 1;
+    const f = ff(e.sKey, e.flushes) ?? 1;
     const predicted = r.predictedEB * f;
     const low = Math.round(band.low * f), high = Math.round(band.high * f);
     rows.push({ id: e.id, study: e.study, reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
       flushFactor: f, band: { low, high }, inBand: e.ebReported >= low && e.ebReported <= high });
   }
+  return { rows, unevaluable };
+};
+
+const summarizeRows = ({ rows, unevaluable }) => {
   const byStudy = {};
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r.error); });
   return {
-    key, label: v.label, rows, unevaluable,
+    rows, unevaluable,
     meanAbsErrorEB: mean(rows.map((r) => r.error)),
     maxAbsErrorEB: rows.length ? Math.max(...rows.map((r) => r.error)) : null,
     inBand: rows.filter((r) => r.inBand).length,
     byStudy: Object.fromEntries(Object.entries(byStudy).map(([k, xs]) => [k, { n: xs.length, meanAbsErrorEB: mean(xs) }])),
   };
+};
+
+const evaluateVariant = (key, entries, ings) => {
+  const v = VARIANTS[key];
+  const model = { ...CURRENT(), ings };
+  const out = summarizeRows(evaluateRows(entries, model, v.analyze));
+  return { key, label: v.label, ...out };
+};
+
+// Una revisión completa: `file` es el benchmark; `model` viene de loadModel(dir).
+// Siempre usa la variante 'actual' de ESA revisión (analyze sin hipótesis).
+const evaluateRevision = (file, model) => {
+  const loaded = loadBenchmark(file);
+  if (loaded.error) throw new Error(loaded.error);
+  return summarizeRows(evaluateRows(loaded.entries, model, (recipe, sKey, ings) => model.analyze(recipe, sKey, ings)));
+};
+
+// ── comparación por tratamiento contra una base ───────────────────────
+const JUSTIFICATIONS_FILE = path.join(__dirname, 'literature-benchmark-justifications.json');
+const isValidJustification = (j) => !!(j && typeof j.id === 'string' && j.id && Number.isFinite(j.maxDelta)
+  && typeof j.reason === 'string' && j.reason.trim() && typeof j.source === 'string' && j.source.trim());
+const loadJustifications = (file) => {
+  if (!fs.existsSync(file)) return { justifications: [], invalid: [] };
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { throw new Error(`${file}: JSON inválido`); }
+  const list = Array.isArray(raw?.justifications) ? raw.justifications : [];
+  const invalid = [];
+  const justifications = [];
+  list.forEach((j) => { if (isValidJustification(j)) justifications.push(j); else invalid.push(j); });
+  return { justifications, invalid };
+};
+
+// Pura: compara filas actuales con filas de la base y aplica el límite.
+const compareRows = (currentRows, baseRows, { label, rev, justifications = [] }) => {
+  const baseById = new Map(baseRows.map((r) => [r.id, r]));
+  const deltas = [];
+  const notComparable = [];
+  currentRows.forEach((r) => {
+    const b = baseById.get(r.id);
+    if (!b) { notComparable.push({ id: r.id, reason: 'la base no evaluó este tratamiento' }); return; }
+    deltas.push({ id: r.id, errorBefore: b.error, errorAfter: r.error, delta: r.error - b.error,
+      predictedBefore: b.predicted, predictedAfter: r.predicted });
+  });
+  const worsened = deltas.filter((d) => d.delta > LIMITS.maxTreatmentWorseningEB);
+  const justified = [];
+  const unjustified = [];
+  worsened.forEach((d) => {
+    const j = justifications.filter(isValidJustification).find((x) => x.id === d.id && (!x.against || x.against === label) && d.delta <= x.maxDelta);
+    if (j) justified.push({ ...d, reason: j.reason, source: j.source, maxDelta: j.maxDelta });
+    else unjustified.push(d);
+  });
+  return { label, rev, deltas, worsened, justified, unjustified, notComparable };
 };
 
 // Presets de otras especies: cuánto movería su EB cada variante (H-B toca un insumo compartido).
@@ -131,9 +220,24 @@ const run = (opts) => {
   const excluded = loaded.entries.filter((e) => !e.useInMetrics).map((e) => ({ id: e.id, reason: e.excludedReason || 'useInMetrics=false' }));
   const unevaluable = base.unevaluable;
   const dirty = unevaluable.length > 0 || !base.rows.length;
+
+  // Comparación entre revisiones: cada base trae su modelo ya cargado.
+  const { justifications, invalid } = loadJustifications(opts.justificationsFile || JUSTIFICATIONS_FILE);
+  const comparisons = (opts.baselines || []).map((b) => {
+    const rev = summarizeRows(evaluateRows(loaded.entries, b.model, (recipe, sKey, ings) => b.model.analyze(recipe, sKey, ings)));
+    const cmp = compareRows(base.rows, rev.rows, { label: b.label, rev: b.rev, justifications });
+    return { ...cmp, base: { meanAbsErrorEB: rev.meanAbsErrorEB, maxAbsErrorEB: rev.maxAbsErrorEB, inBand: rev.inBand, n: rev.rows.length, unevaluable: rev.unevaluable },
+      current: { meanAbsErrorEB: base.meanAbsErrorEB, maxAbsErrorEB: base.maxAbsErrorEB, inBand: base.inBand, n: base.rows.length } };
+  });
+  const baseDirty = comparisons.some((c) => c.base.unevaluable.length || c.notComparable.length);
+  const worsened = comparisons.some((c) => c.unjustified.length);
+
+  let exit = EXIT.OK;
+  if ((dirty || baseDirty) && !opts.allowSkipped) exit = EXIT.DIRTY;
+  else if (worsened) exit = EXIT.WORSENED;
   return {
-    exit: dirty && !opts.allowSkipped ? EXIT.DIRTY : EXIT.OK,
-    header: HEADER, limits: LIMITS, excluded, unevaluable, variants,
+    exit, header: HEADER, limits: LIMITS, excluded, unevaluable, variants,
+    comparisons, invalidJustifications: invalid,
   };
 };
 
@@ -151,18 +255,53 @@ const render = (out) => {
     lines.push(`    dentro de los límites fijados: ${l.withinLimits ? 'sí' : 'no'}`);
     lines.push('');
   }
+  for (const c of out.comparisons || []) {
+    lines.push(`Comparación vs ${c.label} (${c.rev}): error medio ${f1(c.current.meanAbsErrorEB)} (base ${f1(c.base.meanAbsErrorEB)}) · máximo ${f1(c.current.maxAbsErrorEB)} (base ${f1(c.base.maxAbsErrorEB)}) · dentro de banda ${c.current.inBand}/${c.current.n} (base ${c.base.inBand}/${c.base.n})`);
+    for (const d of c.deltas) lines.push(`    ${d.id}: error ${f1(d.errorBefore)} → ${f1(d.errorAfter)} (${d.delta >= 0 ? '+' : ''}${f1(d.delta)})${d.delta > out.limits.maxTreatmentWorseningEB ? '  ▲ excede el límite' : ''}`);
+    c.justified.forEach((d) => lines.push(`    justificado: ${d.id} +${f1(d.delta)} ≤ ${d.maxDelta} — ${d.reason} (${d.source})`));
+    c.unjustified.forEach((d) => lines.push(`    ✗ SIN JUSTIFICAR: ${d.id} empeora +${f1(d.delta)} EB (límite ${out.limits.maxTreatmentWorseningEB})`));
+    c.notComparable.forEach((d) => lines.push(`    ✗ NO COMPARABLE: ${d.id} — ${d.reason}`));
+    c.base.unevaluable.forEach((d) => lines.push(`    ✗ la base no pudo evaluar ${d.id} (${d.reason})`));
+    lines.push('');
+  }
+  if ((out.invalidJustifications || []).length) lines.push(`Justificaciones inválidas (sin id, maxDelta, reason o source) ignoradas: ${out.invalidJustifications.length}`);
   if (out.excluded.length) lines.push(`Excluidas de las métricas (declarado): ${out.excluded.map((x) => `${x.id} — ${x.reason}`).join('; ')}`);
   if (out.unevaluable.length) lines.push(`NO EVALUABLES: ${out.unevaluable.map((x) => `${x.id} (${x.reason})`).join(', ')}`);
   return lines.join('\n');
 };
 
+// Materializa cada revisión pedida (git archive) y carga su modelo. Un fallo
+// (revisión inexistente, árbol sin catálogo) es error operativo: nunca se cae a
+// otro catálogo.
+const materializeBaselines = (opts) => {
+  const { materializeBaseline, resolveRev } = require('./perito-regression-report.js');
+  const handles = [];
+  const baselines = [];
+  for (const [label, requested] of [['baseline', opts.baselineRev], ['previous', opts.previousRev]]) {
+    if (!requested) continue;
+    const h = materializeBaseline(requested);
+    handles.push(h);
+    baselines.push({ label, rev: resolveRev(requested), model: loadModel(h.dir) });
+  }
+  return { baselines, cleanup: () => handles.forEach((h) => h.cleanup()) };
+};
+
 if (require.main === module) {
   let out;
-  try { out = run(parseArgs(process.argv.slice(2))); } catch (e) { console.error(e.message); process.exit(EXIT.OPERATIONAL); }
+  let opts;
+  let mat = { baselines: [], cleanup: () => {} };
+  try {
+    opts = parseArgs(process.argv.slice(2));
+    mat = materializeBaselines(opts);
+    out = run({ ...opts, baselines: mat.baselines });
+  } catch (e) { mat.cleanup(); console.error(e.message); process.exit(EXIT.OPERATIONAL); }
+  mat.cleanup();
   if (out.error) { console.error(`${HEADER}\n${out.error} — nada que comparar.`); process.exit(out.exit); }
-  const opts = parseArgs(process.argv.slice(2));
   console.log(opts.json ? JSON.stringify(out, null, 2) : render(out));
   process.exit(out.exit);
 }
 
-module.exports = { run, render, loadBenchmark, VARIANTS, LIMITS, EXIT, HEADER };
+module.exports = {
+  run, render, loadBenchmark, loadModel, evaluateRevision, compareRows, loadJustifications,
+  VARIANTS, LIMITS, EXIT, HEADER,
+};

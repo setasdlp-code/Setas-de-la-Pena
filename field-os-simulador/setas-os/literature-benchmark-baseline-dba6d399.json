@@ -1,0 +1,56 @@
+{
+  "_comment": "Línea base auditada del benchmark de literatura: main dba6d399 (modelo eb-heuristic-7). Referencia fija para --baseline=dba6d399; no se regenera con cambios posteriores. Exploratorio, no es validación de campo.",
+  "schema": "setas.literature-benchmark-baseline.v1",
+  "rev": "dba6d399",
+  "modelVersion": "eb-heuristic-7",
+  "meanAbsErrorEB": 10.0447,
+  "maxAbsErrorEB": 17.9818,
+  "inBand": 2,
+  "n": 4,
+  "treatments": [
+    {
+      "id": "sebaaly2024-roble-80-20",
+      "reported": 59.7,
+      "predicted": 65.2505,
+      "error": 5.5505,
+      "band": {
+        "low": 52,
+        "high": 79
+      },
+      "inBand": true
+    },
+    {
+      "id": "sebaaly2024-eucalipto-80-20",
+      "reported": 65,
+      "predicted": 47.0182,
+      "error": 17.9818,
+      "band": {
+        "low": 35,
+        "high": 60
+      },
+      "inBand": false
+    },
+    {
+      "id": "sebaaly2024-eucalipto-roble-40-40-20",
+      "reported": 74.1,
+      "predicted": 57.8064,
+      "error": 16.2936,
+      "band": {
+        "low": 46,
+        "high": 70
+      },
+      "inBand": false
+    },
+    {
+      "id": "zhou2025-roble-78-20-yeso-cal",
+      "reported": 92.42,
+      "predicted": 92.0673,
+      "error": 0.3527,
+      "band": {
+        "low": 74,
+        "high": 111
+      },
+      "inBand": true
+    }
+  ]
+}
