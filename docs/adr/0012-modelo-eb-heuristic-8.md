@@ -85,8 +85,10 @@ sobre la receta normalizada); no hay cambio de EB por ello.
 
 - **A6** (`historicalEB` → `weightedCalibration`): cambia el número que el Formulador muestra
   cuando hay lotes históricos; con 0 lotes no se puede comparar ni validar. Se retoma con corpus.
-- **A5, resto:** un solo `describePeritoEvidence` y mostrar `historicalEvidence` en el Formulador
-  (ambos tocan `simulador-app.jsx`); solo se aplicó la guarda `null` de `historicalEvidenceFor`.
+- **A5, resto:** `describePeritoEvidence` ya existe una sola vez (`simulador-app.jsx`; el bundle
+  se genera), y `perito-evidence-display.test.js` lo ejecuta. Solo falta mostrar
+  `historicalEvidence`/`supportingEvidence` dentro del Formulador (hoy salen en el panel del
+  generador de Escenarios): cambio de interfaz sin efecto numérico, pendiente de diseño.
   `perito-scenarios-bridge.js` ya lee `localStorage` dentro de `try/catch`; no se cambió.
 - **`phMeasured`:** cableado solo en `peritoContextFor` (análisis de la receta de un Lote, con `lote.phMedido`). El Formulador no lo recibe: diseña antes de mezclar y no hay medición.
 - **C3, B6:** ver «No aplicado».
