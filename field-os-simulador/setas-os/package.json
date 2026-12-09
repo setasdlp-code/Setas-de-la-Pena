@@ -13,6 +13,8 @@
     "corpus": "node build-ground-truth-corpus.js",
     "perito:regression": "node perito-regression-report.js",
     "perito:drift": "node perito-drift-report.js",
+    "perito:literature": "node perito-literature-benchmark.js",
+    "perito:flows": "node flow-parity-report.js",
     "preview": "python3 -m http.server 4173",
     "lhci": "lhci autorun --config=./lighthouserc.cjs",
     "test:rules": "firebase emulators:exec --only firestore --project setas-os-rules-test \"mocha test/firestore.rules.test.js\"",
