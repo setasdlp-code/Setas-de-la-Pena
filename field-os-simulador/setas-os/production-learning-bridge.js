@@ -143,7 +143,12 @@ import './batch-traceability.js';
 
   const historicalEvidenceFor = ({ speciesId = null, recipeVersionId = null } = {}) => {
     const api = globalThis.SetasCycleEvidence;
-    if (!api) throw new Error('SetasCycleEvidence unavailable');
+    // Sin el módulo de evidencia el Perito debe seguir buscando Escenarios, sin historial:
+    // lanzar aquí rompía searchScenarios entero (lo envuelve attachPeritoEvidenceContext).
+    if (!api) {
+      if (!historicalEvidenceFor.warned) { historicalEvidenceFor.warned = true; console.warn('SetasCycleEvidence no disponible: el Perito sigue sin evidencia histórica'); }
+      return null;
+    }
     return api.buildHistoricalEvidence(readJson(KEYS.evidence), { speciesId, recipeVersionId });
   };
 
