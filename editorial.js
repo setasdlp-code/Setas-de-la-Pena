@@ -48,14 +48,29 @@
     link,
     section: document.getElementById(link.hash.slice(1))
   }));
+  const syncReadingOffset = () => {
+    document.documentElement.style.setProperty('--editorial-index-offset', `${index.getBoundingClientRect().height}px`);
+  };
+  syncReadingOffset();
+  if ('ResizeObserver' in window) new ResizeObserver(syncReadingOffset).observe(index);
   let scheduled = false;
+  let activeChapterLink;
   const updateChapter = () => {
     scheduled = false;
-    for (const { link, section } of chapters) {
-      const edge = Math.max(index.offsetHeight, parseFloat(getComputedStyle(section).scrollMarginTop)) + 1;
-      const bounds = section.getBoundingClientRect();
-      if (bounds.top <= edge && bounds.bottom > edge) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
+    const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0;
+    const active = chapters
+      .filter(({ section }) => {
+        if (!section) return false;
+        const margin = parseFloat(getComputedStyle(section).scrollMarginBlockStart) || 0;
+        const edge = scrollPadding ? scrollPadding + margin + 1 : Math.max(index.offsetHeight, margin) + 1;
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= edge && bounds.bottom > edge;
+      })
+      .sort((a, b) => b.section.getBoundingClientRect().top - a.section.getBoundingClientRect().top)[0];
+    if (active?.link !== activeChapterLink) {
+      activeChapterLink?.removeAttribute('aria-current');
+      activeChapterLink = active?.link;
+      activeChapterLink?.setAttribute('aria-current', 'location');
     }
   };
   const scheduleChapter = () => {
@@ -66,6 +81,15 @@
   window.addEventListener('scroll', scheduleChapter, { passive: true });
   window.addEventListener('resize', scheduleChapter);
   page.addEventListener('toggle', scheduleChapter, true);
+  page.addEventListener('focusin', event => {
+    const target = event.target.closest('.v2-plate-frame a, .v2-plate-frame button');
+    if (!target) return;
+    const bounds = target.getBoundingClientRect();
+    const indexBottom = index.getBoundingClientRect().bottom;
+    if (bounds.top < indexBottom && bounds.bottom > 0) {
+      window.scrollBy({ top: bounds.top - indexBottom - 8, behavior: 'instant' });
+    }
+  });
   scheduleChapter();
 
   // Citations and older shared fragments also reach text inside closed details.

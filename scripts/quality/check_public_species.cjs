@@ -48,10 +48,14 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          // Phone reading length: compact cards and recipe keep the sheet under 7.100 px at 390 px (was 7.256-7.899).
+          // At 390 px, preserve the existing 7,100 px content budget and measure Shiitake's new guide separately.
           if (width === 390) {
             const height = await page.evaluate(() => document.body.scrollHeight);
-            assert.ok(height <= 7100, `${slug} is ${height}px tall at 390px`);
+            const guideHeight = await page.locator('#rehidratacion').count()
+              ? await page.locator('#rehidratacion').evaluate(node => node.offsetHeight)
+              : 0;
+            assert.ok(height - guideHeight <= 7100, `${slug} content outside rehydration is ${height - guideHeight}px tall at 390px`);
+            if (guideHeight) assert.ok(guideHeight <= 900, `${slug} rehydration guide is ${guideHeight}px tall at 390px`);
           }
           const call = page.locator('.plate-call').nth(1);
           const part = await call.getAttribute('data-part');
@@ -73,7 +77,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
           tagTargets.forEach(tag => assert.ok(tag.inCards, `${slug} plate-tag ${tag.href} must point to an article inside .micelar-cards`));
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
-          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);
+          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), slug === 'shiitake' ? ['#identidad', '#cocina', '#rehidratacion', '#conservacion', '#fuentes'] : ['#identidad', '#cocina', '#conservacion', '#fuentes']);
           assert.ok(await page.evaluate(() => document.querySelector('#identidad').compareDocumentPosition(document.querySelector('#cocina')) & Node.DOCUMENT_POSITION_FOLLOWING), 'species stories come before the kitchen');
         } else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
 
