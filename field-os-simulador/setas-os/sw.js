@@ -18,7 +18,7 @@
  */
 
 // build:cache-version
-const CACHE_VERSION = 'b08e6c6f0d23';
+const CACHE_VERSION = 'cd373f46f78d';
 const CACHE = `setas-os-${CACHE_VERSION}`;
 
 // build:release-assets

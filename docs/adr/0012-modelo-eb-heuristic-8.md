@@ -73,6 +73,7 @@ actualizados.
 | B5: los 13 ingredientes «Valor sin diferenciar» llevan `compositionStatus: 'estimated'` | EB de `analyze()` igual (prueba dedicada); paridad de flujos vs revisión previa 0 de 64. Cambian las tarjetas del Formulador: con un ingrediente así, las de composición salen sin ajuste aplicable («Composición estimada: revisar sensibilidad…») |
 | Diagnóstico y Perito: pH estimado como aviso rotulado «(sin medir)»; se muestran `blockedBy` y `additiveExcess`; `ebAtFloor` se oculta si hay bloqueo | Solo texto; sin hash |
 | Workbench: sin autoclave rige `autoclave_threshold` sobre la suplementación efectiva; con autoclave, el tope | Solo afecta a especies con ambos valores distintos (eryngii) |
+| B4: `paramProvenance` en `SPP` (blanca, enoki, nameko: `sin_ficha_kb`; melena EB: `sin_fuente`; rosa pH: `en_conflicto_con_kb`) y aviso en el diagnóstico | Sin cambio de valores. Gris no se marcó: no se verificó qué parte de su EB carece de fuente |
 | A4: métrica de orden dentro de estudio y entrada Xu 2020 (`useInMetrics:false`) | Orden: 1 de 3 pares (el modelo invierte eucalipto 80/20 frente a roble 80/20 de El Sebaaly 2024) |
 
 `phMeasured` sigue sin uso en producción: ningún llamador lo pasa.

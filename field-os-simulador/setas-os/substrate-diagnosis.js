@@ -26,6 +26,13 @@ const diagnose=(a,sKey)=>{
     if(cn<sp.cn_optimal.min) s.push({t:'warning',i:'↓',tx:`C:N bajo (${cn.toFixed(1)}:1). Agregar base carbono. Objetivo ${sp.cn_optimal.min}–${sp.cn_optimal.max}:1.`});
     else if(cn>sp.cn_optimal.max) s.push({t:'warning',i:'↑',tx:`C:N alto (${cn.toFixed(1)}:1). Agregar salvado o café.`});
     else s.push({t:'success',i:'',tx:`C:N óptimo (${cn.toFixed(1)}:1) para ${sp.name}.`});
+    const pv=sp.paramProvenance;
+    if(pv&&Object.keys(pv).length){
+      const L={eb:'EB',cn:'C:N',n:'N',ph:'pH'};
+      const why={sin_ficha_kb:'sin ficha en la KB',sin_fuente:'sin fuente en la KB',en_conflicto_con_kb:'en conflicto con la KB'};
+      const items=Object.entries(pv).map(([k,v])=>`${L[k]||k} (${why[v]||v})`);
+      s.push({t:'warning',i:'!',tx:`Parámetros de ${sp.name} sin respaldo verificado: ${items.join(', ')}. Tómalos como orientación, no como predicción.`});
+    }
     if(a.blockedBy&&a.blockedBy.length) s.push({t:'error',i:'!',tx:`EB 0: ${a.blockedBy.map(b=>b.reason||b.id).join('; ')}`});
     if(Array.isArray(a.additiveExcess)&&a.additiveExcess.length) s.push({t:'warning',i:'↓',tx:`Exceso de aditivo mineral: ${a.additiveExcess.map(x=>`${x.id} ${x.pct.toFixed(1)}% (dosis ${x.doseMax}%)`).join(', ')}. Cada punto sobre la dosis de la KB resta ~1 % de EB.`});
     if(a.ebAtFloor&&!(a.blockedBy&&a.blockedBy.length)) s.push({t:'warning',i:'!',tx:'EB en el piso del modelo: C:N y N están fuera de rango, así que la cifra es el mínimo de la especie, no una predicción de esta receta.'});
