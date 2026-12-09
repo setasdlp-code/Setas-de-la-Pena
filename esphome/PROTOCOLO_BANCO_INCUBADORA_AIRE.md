@@ -1,5 +1,8 @@
 # Protocolo de banco SIN CARGA — incubadora piloto, variante por aire (DEC-023)
 
+> Extracción gobernada por SCD30 solicitada por el propietario: extensión de banco pendiente de selección de extractor/interfaz, firmware, validación térmica y aprobación de umbrales. El montaje mínimo histórico no incluye extracción automática; no confundirlo con el objetivo actualizado. Ver guía de armado en esphome/GUIA_ARMADO_INCUBADORA_PRINCIPIANTES.md. Mantener recirculación continua independiente y entrada de reposición protegida.
+
+
 **Estado:** borrador para ejecutar en banco. **Firmware:** `esphome/incubadora_piloto.yaml`, rotulado BANCO DE PRUEBAS / NO COMISIONADO. Ningún ensayo de este documento se ha ejecutado todavía: los ESP32 no tienen firmware grabado.
 
 **Fuentes:** `knowledge_base/DECISIONS.md` (DEC-001, DEC-023), `knowledge_base/06_operations/piloto_shiitake_incubacion_protocolo.md` (DOC-0123, ensayos de fallo §3), `knowledge_base/05_equipment/environmental_control.md` (interbloqueos y plan de validación), `knowledge_base/05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md` (secuencia de implementación, paso 1).
@@ -20,7 +23,7 @@ Este protocolo no fija consignas, bandas ni umbrales de cultivo. Solo comprueba 
 ## 1. Material
 
 - ESP32-WROOM-32 (`esp32dev`), con alimentación USB.
-- SHT45 breakout protegido en I²C: SDA en GPIO21, SCL en GPIO22, VIN a 3V3 y `3VO` sin conectar (asignación de sensores, restricción 2). Se verifica la serigrafía de cada placa.
+- Klanata FS304 SHT45 encapsulada, candidata primaria: I²C GPIO21/22 a 3,3 V, dirección esperada 0x44, 50 kHz inicial. Identificar conductores mediante ficha del vendedor; no inferir colores. Comprobar pull-ups y estabilidad con cable de 1,5 m. SHT45 breakout como comparación por separado o bus independiente verificado.
 - Módulo de relés optoacoplado de 5 V con jumper de disparo alto/bajo (4 canales), o Hosyond de 2 canales. IN1 va a GPIO26. El jumper queda en disparo ALTO.
 - Ventilador con tacómetro en GPIO25 (pull-up interno; 2 pulsos por vuelta, a confirmar con la ficha del ventilador).
 - LED o zumbador de alarma en GPIO27, con su resistencia.
@@ -34,7 +37,7 @@ Este protocolo no fija consignas, bandas ni umbrales de cultivo. Solo comprueba 
 | P1 | Los pines GPIO26, 25, 27, 21 y 22 coinciden con el cableado real | Coinciden. Ninguno es de arranque según ESPHome (0, 2, 5, 12, 15). Ver el pendiente P-GPIO de la sección 6 |
 | P2 | Compilar con los valores de banco decididos por Sebastián: `esphome -s setpoint_c <banco> -s histeresis_c <banco> compile incubadora_piloto.yaml` | Compila. Sin los `-s`, falla en `PENDIENTE_ESPECIFICACION_LOTE` |
 | P3 | Grabar por USB y abrir el log serie | El log muestra el SHT45 en 0x44, sin errores de I²C |
-| P4 | Comparar el SHT45 y el Inkbird en el mismo aire | Se registra la desviación. No se corrige el firmware con ella |
+| P4 | Comparar el SHT45 y el Inkbird en el mismo aire | Se registra desviación en equilibrio y retardo durante cambios térmicos; comparar con breakout por separado. No se corrige el firmware sin evidencia. Registrar errores I²C durante al menos 60 min como ensayo exploratorio |
 
 ## 3. Ensayos sin carga
 
@@ -52,8 +55,10 @@ El resultado esperado de cada alarma es el mismo que en DOC-0123 §3. El relé q
 | B8 | **Corte y retorno de energía** | (a) Con la calefacción habilitada y sin alarmas, quitar y devolver la alimentación del ESP32. (b) Repetir con el SHT45 desconectado | (a) El relé y el termostato arrancan en OFF. Tras `arranque_estabilizacion_s` (90 s), el control se reanuda solo (spec §7). (b) El relé sigue abierto y, pasados los 90 s, la habilitación se apaga |
 | B9 | **Pérdida de WiFi** | Apagar el router durante más de 15 min con la calefacción habilitada | El ESP32 no se reinicia (`reboot_timeout: 0s` en `wifi` y `api`; se ve en el log serie). El control local sigue conmutando el relé según el aire. Al volver la red, Home Assistant reconecta |
 | B10 | Rehabilitación manual | Después de B3, reconectar el SHT45 | El relé no se cierra solo. Solo vuelve a funcionar cuando el operador enciende «Calefacción habilitada» |
-| B10a | Retirada de permiso y acceso directo | Deshabilitar calefacción durante demanda; revisar entidades HA | Contacto abierto en el siguiente chequeo (objetivo ≤5 s más ejecución); relé y termostato internos no mandables. El estado publicado es solo lectura. |
+| B10a | Retirada de permiso y acceso directo | Deshabilitar calefacción durante demanda; reactivar antes del siguiente chequeo; repetir con alarma y tras recuperación; revisar entidades HA | El comando OFF se emite al retirar permiso sin esperar al intervalo; medir apertura real. No cerrar antes de 60 s desde el último OFF comandado, aunque persista demanda. Alarma exige rearme manual. Relé y termostato internos no mandables; estado publicado de solo lectura. |
 | B11 | Declaración sin sensor | Revisar las entidades en Home Assistant | Aparecen «Núcleo del bloque» y «Mapa térmico» con el texto `sin sensor`. No hay entidades `T núcleo`, `T base`, `T centro`, `T parte superior` ni `dT núcleo-aire` |
+
+**Dentro de B10a (sin pruebas adicionales de montaje):** verificar demanda sostenida, rearme rápido y corte por fallo durante los 60 s mínimos de marcha. Registrar marcas de tiempo del comando, del contacto y de la demanda; el mínimo OFF de 60 s se conserva incluso tras una interrupción de seguridad. No prolongar el encendido para cumplir el mínimo ON si desaparece permiso o demanda; el tiempo mínimo de marcha del termostato puede no coincidir con el contacto tras una interrupción. Confirmar que OFF repetidos no reinician la espera y que el control vuelve a funcionar cuando hay permiso y demanda válidos. El script se evalúa cada 5 s y en la acción de calefacción; no se afirma latencia física sin ensayo. En HA retirar entidades antiguas de control del relé/termostato y verificar consumidores (histórico/automatizaciones): usar el estado comandado de solo lectura y el permiso del operador. No desplegar hasta superar banco, compilación y revisión independiente.
 
 La lectura de GPIO26 con multímetro durante B1 y B2 es el único dato del arranque que el firmware no garantiza por sí mismo. El firmware solo fija el pin después de iniciar.
 

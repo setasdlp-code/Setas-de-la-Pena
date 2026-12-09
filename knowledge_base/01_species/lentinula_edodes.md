@@ -224,3 +224,33 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 ## Procesamiento: jerky (consultivo)
 
 Recetas y rangos de secado para jerky de shiitake (láminas 5–7 mm, 57–60 °C, 5–7 h; Tier 3, sin validación propia) en `../09_research/jerky_setas_procesamiento_2026-11-05.md` (DOC-0138). No modifica DEC-022: el producto comercial sigue siendo fresco entero.
+
+## Procesamiento: rehidratación culinaria del shiitake seco (consultivo, 2026-12-09)
+
+Alcance: cuerpos fructíferos deshidratados para cocinar; no aplica a bloques de cultivo ni modifica DOC-0161. Evidencia externa revisada a nivel de resúmenes; sin ensayo local ni autorización comercial adicional (DEC-022).
+
+| Método | Parámetros | Evidencia y límites |
+|---|---|---|
+| Inmersión tibia | 40 °C, 30 min | Li et al. (2025): absorción próxima al equilibrio, calidad global favorable, umami segundo más alto y menor capacidad de retención de agua que los otros grupos. Estudio individual; no garantiza hidratación completa de todos los tamaños. |
+| Inmersión fría (control) | 4 °C, 8 h | Referencia culinaria propuesta para comparación; no es óptimo local validado. |
+| Hidratación parcial y laminado | 40 °C, 20 min totales; cortar cuando sea posible | Hipótesis culinaria para aumentar superficie; tiempo sin validar. |
+| Inmersión al vacío | 40 °C, 10 min | García-Segovia et al.: menor tiempo de inmersión y textura favorable en sombreros secados al aire, a temperaturas estudiadas de 30–80 °C. Los 10 min y el equipo doméstico son hipótesis de transferencia, no resultado demostrado. |
+| Microondas | Sin parámetros aprobados | Evidencia culinaria no verificada; excluir de la primera comparación. |
+
+Evitar temperaturas muy altas como primera opción: la literatura describe daño estructural a 80 °C en determinadas condiciones. La técnica de secado, espesor y estructura del tejido afectan la velocidad y absorción final.
+
+### Guía culinaria provisional
+
+Usar 20 g de shiitake seco y 350 mL de agua potable (proporción propuesta a partir de recetas internas, no optimizada). Enjuagar brevemente, mantener sumergido a 40 °C durante 30 min, comprobar que el centro esté blando y extender el tiempo si hace falta. Retirar tallos leñosos, colar el líquido para utilizarlo en la cocción y cocinar completamente las setas y el líquido. Cocinar de inmediato tras remojo tibio; para remojo prolongado, refrigerar a 4 °C o menos. Seguir instrucciones del fabricante cuando existan. No considerar la hidratación un tratamiento de inocuidad.
+
+### Ensayo futuro (condicionado a DEC-022)
+
+Comparar control frío, inmersión tibia, laminado y vacío con al menos tres réplicas independientes por tratamiento, mismo lote y tamaños comparables. Registrar curva de secado, masa seca inicial, volumen y temperatura de agua, tiempos, masa tras escurrido estandarizado, hidratación central, firmeza, aroma y evaluación sensorial tras cocción uniforme; evaluar líquido por separado. Rendimiento = masa rehidratada / masa seca; absorción neta aparente (%) = 100 × (masa rehidratada − masa seca) / masa seca. No equivale a contenido real de agua si hay pérdida de sólidos. Registrar desviaciones; no declarar rendimiento, tiempo garantizado ni vida útil comercial hasta validar. Ensayo sin ejecutar.
+
+### Fuentes
+
+- Li Q., Cao X., Zhuo Q., You K., Liang Z., Zhu D. (2025). Changes in Texture and Flavor of Dehydrated Shiitake Mushroom during Rehydration. Food Science 46(3), 46–55. https://doi.org/10.7506/spkx1002-6630-20240627-190 (resumen).
+- Rehydration of air-dried Shiitake mushroom (Lentinus edodes) caps: Comparison of conventional and vacuum water immersion processes. LWT. https://www.sciencedirect.com/science/article/abs/pii/S0023643810002884 (resumen).
+- Investigation on the rehydration mechanism of freeze-dried and hot-air dried shiitake mushrooms from pores and cell wall fibrous material. Food Chemistry (2022). https://pubmed.ncbi.nlm.nih.gov/35180597/ (resumen).
+- Numerical Study on the Variable-Temperature Drying and Rehydration of Shiitake (2024). https://pmc.ncbi.nlm.nih.gov/articles/PMC11545107/ (extracto indexado).
+- Referencias internas: `../../despensa.html`, `../../recetas-encurtidos.html`; `../DECISIONS.md` (DEC-022).

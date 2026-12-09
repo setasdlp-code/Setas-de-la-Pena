@@ -101,6 +101,8 @@ const PROTECTED_APP_SCRIPTS = [
   "../kpi-thresholds.js",
   "../mass-balance.js",
   "../recipe-lifecycle.js",
+  // Formulaciones bibliográficas de solo lectura; no se cargan al modelo operativo.
+  "../research-recipes.js",
   "../launch-plan.js",
   "../experiment-model.js",
   "../prototype-readiness.js",

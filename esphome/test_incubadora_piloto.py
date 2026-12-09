@@ -330,20 +330,48 @@ class IncubadoraYamlTest(unittest.TestCase):
             self.assertIn(clave, seguridad)
 
     def test_heat_action_condicionada_a_alarmas(self):
-        accion = self._climate("incubadora")["heat_action"]
-        self.assertEqual(accion, [{"script.execute": "aplicar_permiso_calefactor"}])
-        permiso = next(x for x in self.cfg["script"] if x["id"] == "aplicar_permiso_calefactor")
-        condicion = permiso["then"][0]["if"]["condition"]["lambda"]
+        # La demanda y el chequeo periódico comparten una sola ruta de ON.
+        self.assertEqual(self._climate("incubadora")["heat_action"],
+                         [{"script.execute": "aplicar_permiso_calefactor"}])
+        script = next(s for s in self.cfg["script"] if s["id"] == "aplicar_permiso_calefactor")
+        permiso = script["then"][0]["if"]
+        lam = permiso["condition"]["lambda"]
         for alarma in self.ALARMAS:
-            self.assertIn(f"!id({alarma}).state", condicion)
-        for requisito in (
-            "id(arranque_ok)", "id(gracia_fan_terminada)",
-            "id(habilitar_calefaccion).state", "std::isfinite(t)",
-            "t <= ${aire_max_c}", "std::isfinite(rpm)",
-            "rpm >= ${fan_min_rpm}", "CLIMATE_MODE_HEAT", "CLIMATE_ACTION_HEATING",
-        ):
-            self.assertIn(requisito, condicion)
-        self.assertIn({"script.execute": "aplicar_permiso_calefactor"}, self.cfg["interval"][0]["then"])
+            self.assertIn(f"!id({alarma}).state", lam)
+        for requisito in ("arranque_ok", "gracia_fan_terminada", "habilitar_calefaccion",
+                          "std::isfinite", "rpm_ventilador", "aire_max_c", "fan_min_rpm",
+                          "CLIMATE_MODE_HEAT", "CLIMATE_ACTION_HEATING"):
+            self.assertIn(requisito, lam)
+        self.assertEqual(permiso["then"], [{"switch.turn_on": "rele_calefactor"}])
+        self.assertEqual(permiso["else"], [{"switch.turn_off": "rele_calefactor"}])
+        self.assertIn({"script.execute": "aplicar_permiso_calefactor"},
+                      self.cfg["interval"][0]["then"])
+        # Todas las referencias a ON deben pasar por el script.
+        self.assertEqual(json.dumps(self.cfg).count('"switch.turn_on": "rele_calefactor"'), 1)
+
+    def test_revocacion_operador_sin_esperar_intervalo(self):
+        acciones = self._switch("habilitar_calefaccion")["on_turn_off"]
+        self.assertIn('"switch.turn_off": "rele_calefactor"', json.dumps(acciones))
+        self.assertIn("arranque_ok", json.dumps(acciones))
+        # También se comprueban valores actuales en la rama que revoca permiso.
+        condicion = self.cfg["interval"][0]["then"][0]["if"]["condition"]
+        raw = json.dumps(condicion)
+        for requisito in ("t_aire", "rpm_ventilador", "std::isfinite", "aire_max_c", "fan_min_rpm"):
+            self.assertIn(requisito, raw)
+
+    def test_minimo_off_rele_tras_interrupcion(self):
+        clima = self._climate("incubadora")
+        self.assertEqual(self._segundos(self._sust(clima["min_heating_off_time"])), 60)
+        self.assertEqual(self._segundos(clima["min_heating_run_time"]), 60)
+        self.assertEqual(self._segundos(clima["min_idle_time"]), 30)
+        rele = self._switch("rele_calefactor")
+        self.assertIn("id(ultimo_off_calefactor_ms) = millis()", json.dumps(rele["on_turn_off"]))
+        lam = next(s for s in self.cfg["script"] if s["id"] == "aplicar_permiso_calefactor")["then"][0]["if"]["condition"]["lambda"]
+        self.assertIn("static_cast<uint32_t>(millis() - id(ultimo_off_calefactor_ms))", lam)
+        self.assertIn("${min_heating_off_s} * 1000UL", lam)
+        self.assertIn("id(rele_calefactor).state ||", lam)
+        self.assertEqual(clima["idle_action"], [{"switch.turn_off": "rele_calefactor"}])
+        # El estado comandado y los tiempos efectivos se verifican en banco.
 
     def test_rele_y_termostato_internos(self):
         self.assertIs(self._switch("rele_calefactor")["internal"], True)
@@ -371,8 +399,9 @@ class IncubadoraYamlTest(unittest.TestCase):
         rama = permiso["then"][0]["if"]
         self.assertIn({"switch.turn_on": "rele_calefactor"}, rama["then"])
         self.assertIn({"switch.turn_off": "rele_calefactor"}, rama["else"])
-        self.assertIn({"switch.turn_off": "rele_calefactor"},
-                      self._switch("habilitar_calefaccion")["on_turn_off"])
+        # La revocación del operador apaga el relé una vez pasado el arranque.
+        self.assertIn('"switch.turn_off": "rele_calefactor"',
+                      json.dumps(self._switch("habilitar_calefaccion")["on_turn_off"]))
         self.assertIn({"switch.turn_off": "rele_calefactor"},
                       self._climate("incubadora")["idle_action"])
 
@@ -382,12 +411,12 @@ class IncubadoraYamlTest(unittest.TestCase):
         self.assertIn("rele_calefactor", self._binary("estado_rele_calefactor")["lambda"])
         self.assertNotIn("internal", self._switch("habilitar_calefaccion"))
 
-    def test_intervalos_de_sensor_y_vigilancia_f4(self):
+    def test_latencia_objetivo_f4(self):
         sht = next(s for s in self.cfg["sensor"] if s.get("platform") == "sht4x")
         self.assertLessEqual(self._segundos(sht["update_interval"]), 5)
         self.assertLessEqual(self._segundos(self.cfg["interval"][0]["interval"]), 5)
         self.assertLessEqual(self._segundos(self._sensores_por_id()["t_aire"]["filters"][0]["timeout"]["timeout"]), 30)
-        # Estos intervalos no acreditan latencia física ni tiempo de apertura del contacto.
+        # Los tiempos físicos se miden en banco; una prueba estática no los acredita.
 
     def test_alarma_sobretemp_aire(self):
         lam = self._binary("alarma_sobretemp_aire")["lambda"]

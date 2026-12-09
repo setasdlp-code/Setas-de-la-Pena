@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-09
 status: active
 ---
 
@@ -24,6 +24,12 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-12-09
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | DOC-0007: evidencia consultiva sobre rehidratación culinaria de shiitake seco (40 °C/30 min; vacío; hipótesis de laminado), fuentes trazables y propuesta de ensayo condicionado a DEC-022. Sin cambios de SOP de cultivo, parámetros canónicos, Setas OS ni autorización comercial. |
 
 ### 2026-12-06
 
