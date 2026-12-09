@@ -81,6 +81,23 @@ actualizados.
 La composición de `dynSpawn` queda normalizada a base 100 con C0a (el spawn se calcula
 sobre la receta normalizada); no hay cambio de EB por ello.
 
+## Diferido
+
+- **A6** (`historicalEB` → `weightedCalibration`): cambia el número que el Formulador muestra
+  cuando hay lotes históricos; con 0 lotes no se puede comparar ni validar. Se retoma con corpus.
+- **A5, resto:** un solo `describePeritoEvidence` y mostrar `historicalEvidence` en el Formulador
+  (ambos tocan `simulador-app.jsx`); solo se aplicó la guarda `null` de `historicalEvidenceFor`.
+  `perito-scenarios-bridge.js` ya lee `localStorage` dentro de `try/catch`; no se cambió.
+- **`phMeasured`:** sin cablear desde `lote.phMedido`.
+- **C3, B6:** ver «No aplicado».
+
+## Verificación de cierre (rama fusionada con `main`)
+
+Unit 2385 y gates 19 en verde; benchmark: error medio 10,2 (base 10,0), máximo 18,0, 2 de 4
+en banda, dentro de los límites; paridad de flujos vs revisión previa 0 de 64 corridas con
+deriva (vs `dba6d399` 64 de 64, esperado); `check_kb_sync` 0; `perito:regression` sale 1
+(`NO_CORPUS`). Todo lo anterior está **no validado con corpus de campo**.
+
 ## Consecuencias
 
 - Las cifras de EB cambian entre revisiones: los pronósticos congelados en lotes
