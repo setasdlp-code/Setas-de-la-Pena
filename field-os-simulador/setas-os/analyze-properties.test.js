@@ -131,3 +131,17 @@ test('C6: la melena (madera dura es su base) no recibe castigo de digestibilidad
   assert.ok(lowDig.avgDig < 6 && lowDig.ebMods.digF < 1, `digF enoki ${lowDig.ebMods.digF}`);
   assert.equal(an(dig, 'lions_mane').ebMods.digF, 1);
 });
+
+test('C2: el crédito de C:N cae monótonamente a cada lado del ideal y llega a 0 en el borde del rango', () => {
+  const sp = { name: 'x', cn_optimal: { min: 10, max: 40, ideal: 20 }, n_optimal: { min: 1, max: 2, ideal: 1.5 }, eb_baseline: 50, eb_optimal: 100, supplementation_max: 20 };
+  const mk = (cnVal) => ({ id: 'x', name: 'x', cat: 'base', cn: cnVal, n: 1.5, c: cnVal * 1.5, moisture: 0, cra: 3, ph: 6.5, dig: 7, role: 'base_carbono', cs: ['sx'], cost: 1 });
+  const ebAt = (cnVal) => analyze([{ id: 'x', p: 100 }], 'sx', [mk(cnVal)], { sx: sp }).eb;
+  const low = [10, 12, 15, 18, 20].map(ebAt);
+  const high = [20, 25, 30, 35, 40].map(ebAt);
+  for (let i = 1; i < low.length; i++) assert.ok(low[i] >= low[i - 1] - 1e-9, `lado bajo ${low}`);
+  for (let i = 1; i < high.length; i++) assert.ok(high[i] <= high[i - 1] + 1e-9, `lado alto ${high}`);
+  // Borde del rango: cF = 0, queda solo el aporte de N (0,4 de 50 → 20).
+  assert.ok(Math.abs(ebAt(10) - (50 + 50 * 0.4)) < 1e-9, `mín ${ebAt(10)}`);
+  assert.ok(Math.abs(ebAt(40) - (50 + 50 * 0.4)) < 1e-9, `máx ${ebAt(40)}`);
+  assert.ok(Math.abs(ebAt(20) - 100) < 1e-9);
+});

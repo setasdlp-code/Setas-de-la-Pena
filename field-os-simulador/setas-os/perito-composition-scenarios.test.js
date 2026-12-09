@@ -48,7 +48,7 @@ test('estimates suppress automatic recipe changes while retaining diagnosis and 
  assert.ok(opt.items.length>0);
  assert.ok(opt.items.every(i=>!i.apply&&!i.comboApply));
  assert.ok(opt.items.some(i=>i.label==='Composición provisional'));
- assert.equal(analyze([{id:'aserrin_roble',p:79},{id:'salvado_trigo',p:20},{id:'carbonato_calcio',p:1}],'shiitake').eb,79.40528683030249); // eb-heuristic-6: shiitake 45–85 % y roble medido (C 53,8 %, N 0,48 %)
+ assert.equal(analyze([{id:'aserrin_roble',p:79},{id:'salvado_trigo',p:20},{id:'carbonato_calcio',p:1}],'shiitake').eb,80.02977366807258); // eb-heuristic-15 (C2, semirrango asimétrico; antes 79,405 en eb-heuristic-6): shiitake 45–85 % y roble medido (C 53,8 %, N 0,48 %)
 });
 test('saved prediction and production records keep detached evidence, parameters and model version',()=>{
  const inputRecipe=structuredClone(recipe),ings=structuredClone(INGS);

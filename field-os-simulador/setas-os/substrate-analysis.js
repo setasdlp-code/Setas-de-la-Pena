@@ -86,8 +86,13 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
     const fin=Number.isFinite;
     const cnI=fin(sp.cn_optimal?.ideal)?sp.cn_optimal.ideal:30,cnMin=fin(sp.cn_optimal?.min)?sp.cn_optimal.min:cnI-5,cnMax=fin(sp.cn_optimal?.max)?sp.cn_optimal.max:cnI+5;
     const nI=fin(sp.n_optimal?.ideal)?sp.n_optimal.ideal:1.4,nMin=fin(sp.n_optimal?.min)?sp.n_optimal.min:nI-0.3,nMax=fin(sp.n_optimal?.max)?sp.n_optimal.max:nI+0.3;
-    const cF=Math.max(0,1-Math.pow(Math.abs(cn-cnI)/Math.max(0.1,(cnMax-cnMin)/2),1.5));
-    const nF=Math.max(0,1-Math.pow(Math.abs(avgN-nI)/Math.max(0.01,(nMax-nMin)/2),1.5));
+    // C2: semirrango asimétrico. La distancia al ideal se mide contra el tramo real de su lado
+    // (ideal→máx o mín→ideal), no contra la mitad del rango: con el ideal descentrado (gris:
+    // C:N 25–50, ideal 35) el lado corto ya no regala crédito en el borde. Exponente 1,5 y
+    // pesos 0,6/0,4 sin cambio. En el borde del rango el factor llega a 0.
+    const halfSide=(v,ideal,lo,hi,eps)=>Math.max(eps,v>=ideal?hi-ideal:ideal-lo);
+    const cF=Math.max(0,1-Math.pow(Math.abs(cn-cnI)/halfSide(cn,cnI,cnMin,cnMax,0.1),1.5));
+    const nF=Math.max(0,1-Math.pow(Math.abs(avgN-nI)/halfSide(avgN,nI,nMin,nMax,0.01),1.5));
     eb=sp.eb_baseline+(sp.eb_optimal-sp.eb_baseline)*(cF*.6+nF*.4);
     // C7: con C:N y N fuera de rango la interpolación se queda en el piso eb_baseline: es el
     // piso del modelo, no una predicción de esta receta.
@@ -161,7 +166,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP)=>{
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-14'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09)
+const EB_MODEL_VERSION = 'eb-heuristic-15'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09)
 const api = { analyze, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;

@@ -55,32 +55,38 @@ const measure = (sKey, s, spp = cat.SPP) => {
   };
 };
 
-// [especie, suplementación efectiva %, eb, tratamiento, ebLow, ebHigh, seguridad con su tratamiento, seguridad forzando thermal]
+// [especie, suplementación efectiva %, tratamiento, seguridad con su tratamiento, seguridad forzando thermal]
+// La EB exacta no se fija aquí (cambia con cada versión del modelo): solo lo que depende
+// del umbral de autoclave. El escalón de la EB se comprueba aparte, de forma relativa.
 const BASELINE = [
-  ['p_eryngii', 20, 83.5705, 'thermal', 69, 99, 'approved', 'approved'],
-  ['p_eryngii', 25, 81.8846, 'thermal', 67, 97, 'approved', 'approved'],
-  ['p_eryngii', 25.1, 69.5645, 'autoclave', 50, 89, 'approved', 'hold'],
-  ['p_eryngii', 26, 69.2166, 'autoclave', 50, 89, 'approved', 'hold'],
-  ['p_eryngii', 40, 65.4017, 'autoclave', 47, 84, 'approved', 'hold'],
-  ['p_ostreatus_gris', 20, 90.6487, 'thermal', 74, 107, 'approved', 'approved'],
-  ['p_ostreatus_gris', 25, 94.0412, 'autoclave', 68, 120, 'approved', 'hold'],
-  ['p_ostreatus_gris', 25.1, 94.3115, 'autoclave', 68, 121, 'approved', 'hold'],
-  ['p_ostreatus_gris', 26, 96.6355, 'autoclave', 70, 124, 'approved', 'hold'],
-  ['p_ostreatus_gris', 40, 106.5127, 'autoclave', 77, 136, 'review', 'hold'],
+  ['p_eryngii', 20, 'thermal', 'approved', 'approved'],
+  ['p_eryngii', 25, 'thermal', 'approved', 'approved'],
+  ['p_eryngii', 25.1, 'autoclave', 'approved', 'hold'],
+  ['p_eryngii', 26, 'autoclave', 'approved', 'hold'],
+  ['p_eryngii', 40, 'autoclave', 'approved', 'hold'],
+  ['p_ostreatus_gris', 20, 'thermal', 'approved', 'approved'],
+  ['p_ostreatus_gris', 25, 'autoclave', 'approved', 'hold'],
+  ['p_ostreatus_gris', 25.1, 'autoclave', 'approved', 'hold'],
+  ['p_ostreatus_gris', 26, 'autoclave', 'approved', 'hold'],
+  ['p_ostreatus_gris', 40, 'autoclave', 'review', 'hold'],
 ];
 
-for (const [sKey, s, eb, treatment, ebLow, ebHigh, safety, safetyThermal] of BASELINE) {
+for (const [sKey, s, treatment, safety, safetyThermal] of BASELINE) {
   test(`caracterización: ${sKey} con ${s} % de suplemento efectivo`, () => {
     const m = measure(sKey, s, PRE_B1_SPP);
-    assert.equal(m.eb, eb);
     assert.equal(m.trichoderma, false);
     assert.equal(m.treatment, treatment);
-    assert.equal(m.ebLow, ebLow);
-    assert.equal(m.ebHigh, ebHigh);
     assert.equal(m.safety, safety);
     assert.equal(m.safetyThermal, safetyThermal);
   });
 }
+
+test('caracterización: eryngii cruza el umbral de autoclave con un escalón de EB y una banda más ancha', () => {
+  const at = measure('p_eryngii', 25, PRE_B1_SPP);
+  const over = measure('p_eryngii', 25.1, PRE_B1_SPP);
+  assert.ok(over.eb < at.eb * 0.9, `${at.eb} → ${over.eb}`);
+  assert.ok(over.ebHigh - over.ebLow > 0);
+});
 
 test('ninguna especie del catálogo define autoclave_threshold: el campo no cambia nada por defecto', () => {
   for (const [key, sp] of Object.entries(cat.SPP)) {

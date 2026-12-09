@@ -41,10 +41,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 23.7,
+        "deltaEb": 23.4,
         "deltaEbRange": [
-          -7.8,
-          55.2
+          -8.1,
+          54.9
         ]
       },
       {
@@ -56,10 +56,10 @@
           "id": "lombricompost",
           "value": 19.1
         },
-        "deltaEb": 17.5,
+        "deltaEb": 20,
         "deltaEbRange": [
-          -13,
-          48
+          -11,
+          51
         ]
       },
       {
@@ -129,9 +129,9 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 79.2,
-      "ebLow": 65,
-      "ebHigh": 93,
+      "eb": 79.9,
+      "ebLow": 66,
+      "ebHigh": 94,
       "cn": 55.1,
       "avgN": 0.9,
       "cost": 3439.1,
@@ -140,9 +140,9 @@
     "score": {
       "score": 52,
       "eb": {
-        "low": 63,
-        "high": 95,
-        "central": 79,
+        "low": 64,
+        "high": 96,
+        "central": 80,
         "confidence": "low"
       }
     },
@@ -157,10 +157,10 @@
           "id": "aserrin_roble",
           "value": 80.5
         },
-        "deltaEb": -1,
+        "deltaEb": -0.8,
         "deltaEbRange": [
-          -32.5,
-          30.5
+          -32.8,
+          31.2
         ]
       },
       {
@@ -188,10 +188,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -15.8,
+        "deltaEb": -15,
         "deltaEbRange": [
-          -46.8,
-          15.2
+          -46,
+          16
         ]
       },
       {
@@ -254,10 +254,10 @@
           "id": "salvado_trigo",
           "value": 20
         },
-        "deltaEb": 13.9,
+        "deltaEb": 21.9,
         "deltaEbRange": [
-          -20.6,
-          48.4
+          -14.1,
+          57.9
         ]
       },
       {
@@ -269,10 +269,10 @@
           "id": "salvado_trigo",
           "delta": 8
         },
-        "deltaEb": 7,
+        "deltaEb": 15.2,
         "deltaEbRange": [
-          -26,
-          40
+          -19.8,
+          50.2
         ]
       },
       {
@@ -343,10 +343,10 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 30.6,
+        "deltaEb": 31.9,
         "deltaEbRange": [
-          -2.4,
-          63.6
+          -1.1,
+          64.9
         ]
       },
       {
@@ -358,10 +358,10 @@
           "id": "sms",
           "value": 20
         },
-        "deltaEb": 7.3,
+        "deltaEb": 8.3,
         "deltaEbRange": [
-          -22.7,
-          37.3
+          -21.7,
+          38.3
         ]
       },
       {
@@ -373,10 +373,10 @@
           "id": "harina_pescado",
           "delta": 8
         },
-        "deltaEb": 15.4,
+        "deltaEb": 15.2,
         "deltaEbRange": [
-          -14.6,
-          45.4
+          -14.8,
+          45.2
         ]
       },
       {
@@ -441,7 +441,7 @@
       }
     ],
     "analyze": {
-      "eb": 51.9,
+      "eb": 52.5,
       "ebLow": 31,
       "ebHigh": 73,
       "cn": 52.6,
@@ -469,10 +469,10 @@
           "id": "estierc_gallina_deshid",
           "value": 15.7
         },
-        "deltaEb": 22.1,
+        "deltaEb": 20.2,
         "deltaEbRange": [
-          -7.9,
-          52.1
+          -9.8,
+          50.2
         ]
       },
       {
@@ -484,10 +484,10 @@
           "id": "harina_alfalfa",
           "value": 11.6
         },
-        "deltaEb": 11.7,
+        "deltaEb": 13,
         "deltaEbRange": [
-          -18.3,
-          41.7
+          -17,
+          43
         ]
       },
       {
@@ -514,10 +514,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -1,
+        "deltaEb": -0.5,
         "deltaEbRange": [
-          -31,
-          29
+          -30.5,
+          29.5
         ]
       },
       {
