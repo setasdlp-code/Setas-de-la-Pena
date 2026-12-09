@@ -54,17 +54,27 @@ quedan como `todo` (C3).
 - **C3** (colapso en el lado bajo de C:N): el único dato que lo calibraría es Xu 2020
   (T1: C:N 37,7 → 50,5 % frente a 54,8 %), pero la KB no trae la receta por ingrediente
   de T1/T4/T6, así que no se puede codificar en el benchmark ni fijar el ancho.
-- **B3** (reishi pH 4,2–5,3, humedad ideal 67 %): con el pH estimado como promedio lineal,
-  `reishi_especialista` pasa de 77 a 49 («critical») por un artefacto de estimación, no
-  por el rango de la KB. Se aplica cuando se resuelva la lectura de `avgPh` en
-  `scoring.js`.
-- **C0b** (`detectSeverity` con `suppEffectiveP`) y la parte de C5 en `scoring.js` y la UI:
-  tocan `scoring.js` (protegido por hash, ADR-0004) y requieren aprobación humana explícita.
-  C5 se limitó a `analyze()`; `scoring.js` sigue leyendo `an.avgPh` estimado (penalización
-  de riesgo, severidad).
 - **Desviación del plan:** C5 no excluye aditivos del promedio de pH, porque el Perito
   propone correcciones minerales a partir de ese promedio (`perito-ph-mineral.test.js`).
   Por eso la fuente se llama `estimated`, no `estimated_base`.
+
+## Aplicado después, con aprobación del dueño (cambios de `scoring.js` y catálogo)
+
+No mueven la EB de `analyze()`, así que `EB_MODEL_VERSION` sigue en `eb-heuristic-17`.
+Etiqueta: **no validado con corpus de campo**. Hash de `scoring.js` y nota en ADR-0004
+actualizados.
+
+| Cambio | Efecto medido |
+|---|---|
+| Compuertas con `applyToSpp` (`perito-drift-report.js`, `flow-parity-runtime.js`): leen el catálogo como la interfaz | `species-targets.js:59` ya daba a reishi pH 4,2–5,3 y humedad 67 en la interfaz |
+| C0b: `detectSeverity` usa `suppEffectiveP` frente a `autoclave_threshold` (`scoring.js`, `recipe-optimizer.js`) | Paridad 0 de 64 corridas con deriva |
+| C5 en `scoring.js`: con `phSource === 'estimated'` el pH no penaliza `scoreRisk` y `assessSeverity` lo cuenta como aviso; las marcas `phLow/phHigh` de `detectSeverity` se conservan (alimentan las tarjetas ↑pH/↓pH) | Paridad vs C0b: 31 de 64 corridas con deriva (gris 16, melena 4, rosa 3, shiitake 8); `best` cambia en 10 y `recommended.0` en 10. Presets: `reishi_especialista` 49 → 76 («good»), `bodega_blanca` 55 → 65 |
+| B3: reishi pH 4,2–5,3, humedad 65–70 (ideal 67 %) | `ganoderma_lucidum.md:65-66`; medio Tier 3. Sin el pH informativo habría bajado `reishi_especialista` a «critical» por un artefacto de estimación |
+
+`phMeasured` sigue sin uso en producción: ningún llamador lo pasa.
+
+La composición de `dynSpawn` queda normalizada a base 100 con C0a (el spawn se calcula
+sobre la receta normalizada); no hay cambio de EB por ello.
 
 ## Consecuencias
 
