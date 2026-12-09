@@ -13,7 +13,9 @@ const SCORING_PATH = path.join(__dirname, 'scoring.js');
 // three autoclave-requirement reads (scoreRisk, scoreTreatment, suppUnsafe) take
 // `autoclave_threshold` and fall back to `supplementation_max`, so no species
 // changes behavior until the catalog defines the field (autoclave-threshold.test.js).
-const EXPECTED_SHA256 = 'f157f9400a29d09351fcce9c17df4b5f7fb6733b62a6f5d106c19c2501600f6a';
+// Updated for C0b (2026-12-09, approved by the owner): detectSeverity's ebWarn uses
+// suppEffectiveP against autoclave_threshold (fallback supplementation_max).
+const EXPECTED_SHA256 = '2da3ad369a8780859cdcc3776f4e1c0ff784c600e385c08dcf82fa5df1370c84';
 
 test('ADR-0004: scoring.js es estrictamente inmutable y coincide con el hash SHA-256 de referencia', () => {
   assert.ok(fs.existsSync(SCORING_PATH), 'scoring.js debe existir en field-os-simulador/setas-os/');

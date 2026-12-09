@@ -367,16 +367,16 @@
       {
         "icon": "↑EB",
         "priority": "warning",
-        "action": "Agregar <b>Estiércol de Gallina Deshidratado</b> 8% · quedan 20% de margen seguro",
+        "action": "Agregar <b>Afrecho de cervecería (spent grain)</b> 5% · quedan 5% de margen seguro",
         "apply": {
           "mode": "add",
-          "id": "estierc_gallina_deshid",
-          "delta": 8
+          "id": "afrecho_cerveceria",
+          "delta": 5
         },
-        "deltaEb": 3.1,
+        "deltaEb": 2.1,
         "deltaEbRange": [
-          -26.9,
-          33.1
+          -27.9,
+          32.1
         ]
       },
       {

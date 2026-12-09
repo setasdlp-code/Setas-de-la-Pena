@@ -439,7 +439,11 @@ const detectSeverity = (an) => {
   const nInRange = an.avgN >= sp.n_optimal.min && an.avgN <= sp.n_optimal.max;
   const nDist = Math.abs(an.avgN - sp.n_optimal.ideal) / Math.max(0.01, sp.n_optimal.max - sp.n_optimal.min);
   const nWarn = nInRange && nDist > 0.06;
-  const ebWarn = an.eb < sp.eb_optimal * 0.95 && an.suppP < sp.supplementation_max - 3;
+  // C0b: suplementación EFECTIVA (suplemento_n + 0,6·suplemento_medio) frente al umbral de
+  // autoclave, no solo suplemento_n frente al tope de ingredientes.
+  const suppEff = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : an.suppP;
+  const autoclaveAt = Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : sp.supplementation_max;
+  const ebWarn = an.eb < sp.eb_optimal * 0.95 && suppEff < autoclaveAt - 3;
   const cnWidth = Math.max(0.01, sp.cn_optimal.max - sp.cn_optimal.min);
   const cnOverDist = cnHigh ? (an.cn - sp.cn_optimal.max) / cnWidth : cnLow ? (sp.cn_optimal.min - an.cn) / cnWidth : 0;
   const nWidth = Math.max(0.01, sp.n_optimal.max - sp.n_optimal.min);
