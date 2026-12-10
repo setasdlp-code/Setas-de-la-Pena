@@ -1,8 +1,6 @@
 name: Publicar web en Cloudflare Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
