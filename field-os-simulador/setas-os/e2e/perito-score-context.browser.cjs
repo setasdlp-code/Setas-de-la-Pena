@@ -53,8 +53,11 @@ const root=path.resolve(__dirname,'..');
   const target=withBoth.find(c=>c.label==='Afinar Nitrógeno');
   assert.ok(target,`falta "Afinar Nitrógeno": ${JSON.stringify(cards)}`);
   await panel.locator('.perito-item',{hasText:'Afinar Nitrógeno'}).getByRole('button',{name:/^Aplicar ajuste/}).click();
-  await expect(panel.getByText(`${target.predicted}/100`).first()).toBeVisible();
-  const header=await panel.locator('span',{hasText:/^SCORE$/}).locator('xpath=preceding-sibling::span[1]').textContent();
+  // El veredicto es lo que se compara. Tras aplicar, la receta puede incluir un ingrediente de composición
+  // estimada (ADR-0012 B5), cuyas tarjetas ya no repiten «→ N/100»; por eso no se espera ese texto.
+  const headerLoc=panel.locator('span',{hasText:/^SCORE$/}).locator('xpath=preceding-sibling::span[1]');
+  await expect(headerLoc).toHaveText(String(target.predicted));
+  const header=await headerLoc.textContent();
   assert.equal(Number(header),target.predicted,`veredicto ${header} ≠ predicho ${target.predicted}`);
   await expect(classNote).toHaveAttribute('data-class','bag_supplemented');
   // Cerca del umbral: 1,5 % de salvado avisa del cambio a bolsa suplementada.
