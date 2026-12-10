@@ -48,11 +48,14 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          // Shiitake also includes the rehydration guide published after the original height budget.
+          // At 390 px, preserve the existing 7,100 px content budget and measure Shiitake's new guide separately.
           if (width === 390) {
             const height = await page.evaluate(() => document.body.scrollHeight);
-            const heightBudget = slug === 'shiitake' ? 8000 : 7100;
-            assert.ok(height <= heightBudget, `${slug} is ${height}px tall at 390px`);
+            const guideHeight = await page.locator('#rehidratacion').count()
+              ? await page.locator('#rehidratacion').evaluate(node => node.offsetHeight)
+              : 0;
+            assert.ok(height - guideHeight <= 7100, `${slug} content outside rehydration is ${height - guideHeight}px tall at 390px`);
+            if (guideHeight) assert.ok(guideHeight <= 900, `${slug} rehydration guide is ${guideHeight}px tall at 390px`);
           }
           const call = page.locator('.plate-call').nth(1);
           const part = await call.getAttribute('data-part');
