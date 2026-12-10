@@ -4,7 +4,7 @@
 
 **Goal:** Que la carga de cada bolsa se determine por asignación explícita con conflicto visible, que el código de carga nazca completo y no cambie, y que la inoculación del lote se cierre una sola vez al completar las bolsas activas.
 
-**Architecture:** La proyección pura `bolsa-trace.js` pasa a ser independiente del orden de los eventos para la carga: varias reclamaciones producen un conflicto que solo una `correccion` resuelve. El código de carga se calcula en `makeEvent` y se guarda en el evento. Una función pura `inoculationStatus` decide el cierre; la transición `inoculate` usa un ID de evento determinista que el servidor ya deduplica, y el servidor registra quién la hizo para que un segundo celular se reconcilie.
+**Architecture:** La proyección pura `bolsa-trace.js` pasa a ser independiente del orden de los eventos para la carga: varias reclamaciones producen un conflicto que solo una `correccion` resuelve. El código de carga se calcula en `makeEvent` y se guarda en el evento. Una función pura `inoculationStatus` decide el cierre; la transición `inoculate` usa un ID de evento determinista que el servidor ya deduplica, y un segundo celular que choca con ese ID lee `field_events/inoculate:<loteId>` (ya escrito por el servidor con autor y recibo) para mostrar quién cerró. Sin cambios en Functions ni reglas.
 
 **Tech Stack:** JS clásico (IIFE con `module.exports`/`globalThis`), React JSX empaquetado con `node build.js`, `node:test`, Playwright (`e2e/*.browser.cjs`), Cloud Functions + reglas Firestore.
 
@@ -26,6 +26,7 @@
 - **Corrección emitida antes de conocer una tercera reclamación** (llega por sincronización después): la bolsa vuelve a conflicto, no conserva la resolución → test en Task 1.
 - **Evento de carga sin `data.fecha` válido o lote sin `codigo`**: `makeEvent` rechaza sin fecha; sin `codigo` de lote usa `lote.id` → test en Task 2.
 - **Bolsa que pasa a `contaminada` después de inocular el resto**: el lote se cierra con las activas restantes; con todas descartadas no se cierra → test en Task 3.
+- **Segundo celular sin conexión al chocar con el cierre**: muestra «verificación pendiente», nunca un autor supuesto → escenario en Task 6.
 - **Reintento del cierre desde el mismo celular con otra revisión local** (el lote ya se sincronizó a revisión 1): se reenvía el evento guardado, no se crea uno nuevo → test en Task 4.
 - **Liberación registrada sobre una carga en conflicto**: la carga muestra «liberada» pero la bolsa muestra conflicto, nunca «Liberada» → test en Task 1.
 
@@ -39,7 +40,7 @@
 
 **Interfaces:**
 - Produces: `project(lote, bolsas)` devuelve por bolsa `cargaId: string|null`, `cargaConflicto: string[]|null` (IDs de carga en conflicto, ordenados), `estadoLiberacion: 'pendiente'|'liberada'|'rechazada'|'conflicto'|null`. `fields.correccion = ['field','targetId','reason','previousIds']`, con `previousIds` = IDs separados por coma.
-- Regla: `claims(bag)` = conjunto de IDs de eventos `carga` que incluyen la bolsa. Si `claims.size === 1`: `cargaId` = ese ID. Si `> 1`: se busca la `correccion` más reciente (por `at`, desempate `id`) con `field==='cargaId'` para esa bolsa cuyo `{targetId} ∪ previousIds ⊇ claims` y `targetId ∈ claims`; si existe, `cargaId = targetId`, si no, `cargaId = null` y `cargaConflicto = [...claims].sort()`. La tanda conserva su comportamiento actual.
+- Regla: `claims(bag)` = conjunto de IDs de eventos `carga` que incluyen la bolsa. Se busca la `correccion` más reciente (por `at`, desempate `id`) con `field==='cargaId'` para esa bolsa, cuyo `targetId` es una carga existente y cuyo `{targetId} ∪ previousIds ⊇ claims`. Si existe, `cargaId = targetId` (aunque `targetId` no reclamara la bolsa: corrige una asignación equivocada). Si no existe: con `claims.size === 1`, `cargaId` = ese ID; con `> 1`, `cargaId = null` y `cargaConflicto = [...claims].sort()`. Una reclamación que ninguna corrección contempla reabre el conflicto. La tanda conserva su comportamiento actual.
 - El historial se ordena por `data.fecha || at`, desempate `id` (solo presentación).
 
 - [ ] **Step 1: Write the failing tests**
@@ -67,6 +68,17 @@ test('la corrección confirma cualquiera de las dos cargas y conserva ambas refe
     assert.equal(h.actor.uid, 'UID-B');
     assert.equal(h.data.previousIds, other.id);
   }
+});
+test('la corrección de una asignación equivocada sobrevive a la recarga', () => {
+  const c01 = cycle(['B07'], '01'); const c02 = cycle(['B08'], '02');
+  const fix = event('correccion', ['B07'], { field: 'cargaId', targetId: c02.id, previousIds: c01.id, reason: 'Planilla: estuvo en C02' }, '20', secondActor);
+  const saved = JSON.parse(JSON.stringify([fix, c02, c01]));
+  const p = trace.project({ id: 'P1', traceEvents: saved }, bags);
+  assert.equal(p.bags[0].cargaId, c02.id);
+  const h = p.history.find(x => x.id === fix.id);
+  assert.equal(h.data.previousIds, c01.id); assert.equal(h.data.reason, 'Planilla: estuvo en C02'); assert.equal(h.actor.uid, 'UID-B');
+  const c03 = cycle(['B07'], '30');
+  assert.equal(trace.project({ id: 'P1', traceEvents: [...saved, c03] }, bags).bags[0].cargaId, null);
 });
 test('una tercera reclamación posterior a la corrección reabre el conflicto', () => {
   const c09 = cycle(['B07'], '09'); const c12 = cycle(['B07'], '12'); const c14 = cycle(['B07'], '14');
@@ -173,24 +185,26 @@ test('una bolsa contaminada no bloquea el cierre y cero activas nunca completa',
 - [ ] **Step 2–4:** fallar, implementar, pasar (`node --test bolsa-trace.test.js`).
 - [ ] **Step 5: Commit** — `feat(setas-os): estado de inoculación por bolsas activas`.
 
-### Task 4: Transición `inoculate` con ID determinista y reconciliación
+### Task 4: Transición `inoculate` con ID determinista y autoría desde `field_events`
 
 **Files:**
-- Modify: `field-events-model.js` (`createFieldEvent`), `field-action-sheet.js` (`confirmTransition`), `field-event-sync.js` (rama de error), `functions/accept-field-event.js` (parche del lote), `firebase/firestore.rules` (proteger `lastTransition`)
-- Test: `field-events-model.test.js`, `field-event-sync.test.js`, `tests/functions/accept-field-event.test.js`, `test/firestore.rules.test.js`
+- Modify: `field-events-model.js` (`createFieldEvent`), `field-action-sheet.js` (`confirmTransition`), `field-event-sync.js` (rama de error), `firebase/remote-sync.js` (lectura de un evento aceptado)
+- Test: `field-events-model.test.js`, `field-event-sync.test.js`, `tests/functions/accept-field-event.test.js`
 
 **Interfaces:**
-- Produces: `createFieldEvent(batchId, from, to, operatorId, occurredAt, expectedBatchRevision = null, eventId = null)`; si `eventId` es string no vacío se usa en lugar de `generateEventId()`. `confirmTransition({ …, eventId = null })` lo pasa. El servidor, al aceptar, añade al lote `lastTransition: { eventId, to, operatorId, acceptedAt }`. La sincronización, ante `content_mismatch` con `event.id` que empieza por `inoculate:`, liquida la entrada como `'superseded'` (`errorCode: 'content_mismatch'`) en lugar de `'rejected'`.
+- Produces: `createFieldEvent(batchId, from, to, operatorId, occurredAt, expectedBatchRevision = null, eventId = null)`; con `eventId` string no vacío lo usa en lugar de `generateEventId()`. `confirmTransition({ …, eventId = null })` lo pasa.
+- La sincronización, ante `content_mismatch` con `event.id` que empieza por `inoculate:`, liquida la entrada como `'superseded'` (`errorCode: 'content_mismatch'`), no `'rejected'`.
+- `SetasRemoteSyncDB.leerEventoAceptado(eventId) -> Promise<{ batchId, to, operatorId, acceptedAt } | null>`: lee `field_events/{eventId}` (las reglas ya permiten a los miembros leerlo, `firestore.rules` ~186-193) y devuelve `null` si no existe o no tiene `receipt`. `verifyAcceptedClose(doc, loteId) -> boolean` (pura, en `field-event-sync.js`): `doc.batchId === loteId && doc.payload.to === 'inoculated' && doc.receipt?.eventId === doc.id`.
+- Sin cambios en `functions/accept-field-event.js` ni en `firestore.rules`.
 
 - [ ] **Step 1: Write the failing tests**
   - `field-events-model.test.js`: `createFieldEvent('P1','cooling','inoculated','u',iso,0,'inoculate:P1').id === 'inoculate:P1'`.
-  - `tests/functions/accept-field-event.test.js`: «respuesta perdida tras aceptar el cierre»: aceptar `inoculate:P1`, reenviar el mismo objeto → mismo recibo y `revision === 1`; el lote guarda `lastTransition.operatorId` del primero. «Segundo celular con contenido distinto» con el mismo ID y otro `occurredAt` → `content_mismatch` y el lote conserva `lastTransition` del primero.
-  - `field-event-sync.test.js`: transporte que lanza `content_mismatch` para `inoculate:P1` → resultado `status: 'superseded'`; para un ID normal sigue `'rejected'`.
-  - `test/firestore.rules.test.js`: un cliente que escribe `lastTransition` en `bitacora_lotes` es rechazado.
+  - `tests/functions/accept-field-event.test.js` (caracteriza el contrato existente, sin cambiar la función): aceptar `inoculate:P1`; reenviar el mismo objeto → mismo recibo y `revision === 1`; otro objeto con el mismo ID y otro `occurredAt` → `content_mismatch`; `field_events/inoculate:P1` conserva el `operatorId` del primero.
+  - `field-event-sync.test.js`: transporte que lanza `content_mismatch` para `inoculate:P1` → `status: 'superseded'`; para un ID normal sigue `'rejected'`. `verifyAcceptedClose` acepta el documento correcto y rechaza otro lote, otro `to` o sin recibo.
 - [ ] **Step 2: Run** — `npm run test:unit` (y `node --test tests/functions/accept-field-event.test.js` si el runner no lo incluye); FAIL en los nuevos.
-- [ ] **Step 3: Implement** los cambios de las interfaces. En las reglas, añadir `lastTransition` a las mismas comprobaciones que `lifecycleState`/`revision` (líneas ~143, ~174 y ~397).
-- [ ] **Step 4: Run** — PASS. Las reglas necesitan el emulador como en las pruebas existentes de `test/firestore.rules.test.js`; si no está disponible localmente, dejarlo anotado y ejecutar en CI.
-- [ ] **Step 5: Commit** — `feat(setas-os): cierre de inoculación con id determinista y registro de quién lo cerró`.
+- [ ] **Step 3: Implement** las interfaces.
+- [ ] **Step 4: Run** — PASS.
+- [ ] **Step 5: Commit** — `feat(setas-os): cierre de inoculación con id determinista y autoría verificada`.
 
 ### Task 5: Cableado en la app y el panel
 
@@ -204,7 +218,8 @@ test('una bolsa contaminada no bloquea el cierre y cero activas nunca completa',
   - `onEvent`: pasa `loteCodigo: lote.codigo || lote.id` a `makeEvent`. Tras guardar un evento `inoculacion` (desde cualquiera de las dos entradas), calcula `inoculationStatus` con el lote ya actualizado y solo si `complete` llama a `commitSheetAction(…,'inoculate',{spawnLotId})`. Ya no depende de `traceInoculationRequest` para decidir la transición.
   - `enqueueFieldTransition(lote, from, to, { eventId })`: para `to==='inoculated'` usa `eventId = 'inoculate:' + lote.id`; antes de crear, busca en la cola un evento con ese `id` (cualquier estado salvo `cancelled`) y, si existe, lo reenvía tal cual.
   - Panel: el campo «Lote de semilla usado» aparece y es obligatorio en ambas entradas de inoculación. Cabecera de la sección: «n de N inoculadas» y lista de pendientes desde `inoculationStatus`. En la carga, mostrar el código calculado (`cargaCode` sobre la fecha del formulario y un UUID generado al abrir el formulario, el mismo que se pasa a `makeEvent` como `id`) antes de «Guardar registro». En la ficha de bolsa: «Conflicto de carga · pendiente de resolver» y los códigos en conflicto cuando `cargaConflicto`; «código no registrado en la captura» cuando `codigoNoRegistrado`. La corrección de carga ofrece como destino solo las cargas en conflicto de las bolsas seleccionadas (o todas si no hay conflicto) y rellena `previousIds` con las demás.
-  - Si el cierre queda `'superseded'`, aviso: «El cierre de inoculación ya lo registró otro dispositivo», mostrando `lote.lastTransition.operatorId` cuando llegue por sincronización.
+  - Si el cierre queda `'superseded'`: con conexión, `leerEventoAceptado('inoculate:'+lote.id)` y, si `verifyAcceptedClose`, aviso «El cierre de inoculación ya lo registró <operatorId> el <acceptedAt>»; sin conexión o sin documento verificable, «Cierre registrado en otro dispositivo · verificación pendiente», y se reintenta la lectura al volver la conexión. Funciona aunque el lote ya esté en otra etapa.
+  - **Ruta común de cierre:** `maybeCloseInoculation(lote)` es el único lugar que solicita `inoculate`. Calcula `inoculationStatus(lote, bolsasDelLote)` y, si `complete` y el lote está en `cooling`, llama a `commitSheetAction(…,'inoculate',{spawnLotId})`. Se invoca tras guardar un evento de trazabilidad, tras cambiar el `estado` de una bolsa (p. ej. a `contaminada`) y en un `useEffect` sobre `bitLotes`/`bitBolsas` (llegada por sincronización). La acción de escritorio que hoy solicita `inoculate` con solo el lote de semilla (`simulador-app.jsx` ~9066-9069) deja de solicitarla directamente: guarda el lote de semilla y delega en `maybeCloseInoculation`. La deduplicación de la cola y del servidor por `inoculate:<loteId>` garantiza un solo cierre aunque se invoque varias veces o desde dos teléfonos.
 
 - [ ] **Step 1:** Implementar los cambios.
 - [ ] **Step 2:** `node build.js` y `npm run test:unit`; PASS (incluye las pruebas de build y de bundle al día).
@@ -219,7 +234,8 @@ Usar el arnés de `e2e/lot-lifecycle.browser.cjs` (función `acceptFieldEvent` r
 
 1. **Conflicto de carga:** dos contextos de navegador (dos «celulares») registran sobre B07 cargas de 09:00 y 12:00 sin conexión; se libera la de 09:00; se sincroniza en orden A→B y, en otra corrida, B→A. Tras recargar, ambos muestran «Conflicto de carga · pendiente de resolver» en B07. Resolver hacia la de 09:00 en una corrida y hacia la de 12:00 en otra; el historial muestra las dos referencias, el motivo y quién resolvió.
 2. **Códigos estables:** dos contextos crean cargas con `fecha` idéntica; antes de confirmar, se lee el código mostrado; tras sincronizar en ambos órdenes, la ficha muestra exactamente ese código en cada carga.
-3. **Inoculación en dos días, desde las dos entradas:** con «Inocular» de la ficha, inocular B07; recargar; B08 aparece en pendientes y el lote sigue en su etapa anterior. Inocular B08 → el lote pasa a inoculado una vez (`aceptados` contiene un solo `inoculated`, `revision` sube en 1). Repetir el escenario con «Inoculación por fecha». Variante de respuesta perdida: el `route` de `acceptFieldEvent` acepta y luego devuelve error de red la primera vez; tras reconectar, el reenvío devuelve el mismo recibo y la revisión del lote avanzó una sola vez. Las dos fechas, las cargas y los códigos se conservan.
+3. **Cierre por la ruta común:** (a) B07 inoculada, B08 pasa a `contaminada` → el lote se cierra una vez. (b) La acción de escritorio con solo el lote de semilla y bolsas pendientes no cierra el lote. (c) Dos contextos inoculan por separado B07 y B08 sin conexión y sincronizan: el lote se cierra una vez (`aceptados` con un solo `inoculated`, revisión +1); el otro contexto muestra el autor real del cierre.
+4. **Inoculación en dos días, desde las dos entradas:** con «Inocular» de la ficha, inocular B07; recargar; B08 aparece en pendientes y el lote sigue en su etapa anterior. Inocular B08 → el lote pasa a inoculado una vez (`aceptados` contiene un solo `inoculated`, `revision` sube en 1). Repetir el escenario con «Inoculación por fecha». Variante de respuesta perdida: el `route` de `acceptFieldEvent` acepta y luego devuelve error de red la primera vez; tras reconectar, el reenvío devuelve el mismo recibo y la revisión del lote avanzó una sola vez. Las dos fechas, las cargas y los códigos se conservan.
 
 - [ ] **Step 1:** Escribir los escenarios.
 - [ ] **Step 2:** Ejecutar `node e2e/<archivo>.browser.cjs`; PASS. Ejecutar también `node e2e/lot-lifecycle.browser.cjs` y `node e2e/bag-trace-acceptance.browser.cjs`; PASS.
@@ -228,4 +244,4 @@ Usar el arnés de `e2e/lot-lifecycle.browser.cjs` (función `acceptFieldEvent` r
 ### Task 7: Verificación final
 
 - [ ] `node build.js` sin cambios pendientes; `npm run test:unit`; `npm run test:browser`; `git diff --check`.
-- [ ] Anotar en la adenda del diseño que la función `acceptFieldEvent` cambió (parche `lastTransition`) y requiere despliegue de Functions y reglas.
+- [ ] Confirmar `git diff 03034ce -- functions/ firebase/firestore.rules` vacío (no se requiere despliegue de Functions ni reglas).
