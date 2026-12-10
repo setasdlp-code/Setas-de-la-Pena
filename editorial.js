@@ -58,18 +58,18 @@
   const updateChapter = () => {
     scheduled = false;
     const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart) || 0;
-    const active = chapters
-      .filter(({ section }) => {
-        if (!section) return false;
-        const margin = parseFloat(getComputedStyle(section).scrollMarginBlockStart) || 0;
-        const edge = scrollPadding ? scrollPadding + margin + 1 : Math.max(index.offsetHeight, margin) + 1;
-        const bounds = section.getBoundingClientRect();
-        return bounds.top <= edge && bounds.bottom > edge;
-      })
-      .sort((a, b) => b.section.getBoundingClientRect().top - a.section.getBoundingClientRect().top)[0];
-    if (active?.link !== activeChapterLink) {
+    // Later chapters can be nested inside earlier ones, as with recipes and cooking.
+    let current;
+    for (const { link, section } of chapters) {
+      if (!section) continue;
+      const margin = parseFloat(getComputedStyle(section).scrollMarginBlockStart) || 0;
+      const edge = scrollPadding ? scrollPadding + margin + 1 : Math.max(index.offsetHeight, margin) + 1;
+      const bounds = section.getBoundingClientRect();
+      if (bounds.top <= edge && bounds.bottom > edge) current = link;
+    }
+    if (current !== activeChapterLink) {
       activeChapterLink?.removeAttribute('aria-current');
-      activeChapterLink = active?.link;
+      activeChapterLink = current;
       activeChapterLink?.setAttribute('aria-current', 'location');
     }
   };

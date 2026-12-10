@@ -77,7 +77,9 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
           tagTargets.forEach(tag => assert.ok(tag.inCards, `${slug} plate-tag ${tag.href} must point to an article inside .micelar-cards`));
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
-          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), slug === 'shiitake' ? ['#identidad', '#cocina', '#rehidratacion', '#conservacion', '#fuentes'] : ['#identidad', '#cocina', '#conservacion', '#fuentes']);
+          const extraChapters = slug === 'shiitake' ? ['#rehidratacion'] : [];
+          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))),
+            ['#historia', '#curiosidades', '#cocina', '#recetas', ...extraChapters, '#conservacion', '#fuentes']);
           assert.ok(await page.evaluate(() => document.querySelector('#identidad').compareDocumentPosition(document.querySelector('#cocina')) & Node.DOCUMENT_POSITION_FOLLOWING), 'species stories come before the kitchen');
         } else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
 
