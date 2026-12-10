@@ -12,9 +12,10 @@ const fecha = '2026-12-03';
 const at = (minute) => `${fecha}T15:${minute}:00Z`;
 const event = (type, bagIds, data, minute, who = actor) =>
   trace.makeEvent({ type, bagIds, data, actor: who, at: at(minute) });
-const cycle = (bagIds, minute, configId = '') => event('carga', bagIds, {
-  fecha: at(minute), configId, presion: 0, mantenimientoMin: '', indicador: 'registrado',
-}, minute);
+const cycle = (bagIds, minute, configId = '') => trace.makeEvent({
+  type: 'carga', bagIds, actor, at: at(minute), loteCodigo: 'P1',
+  data: { fecha: at(minute), configId, presion: 0, mantenimientoMin: '', indicador: 'registrado' },
+});
 
 test('la tanda puede contener dos bolsas en cargas distintas y el lote por fecha conserva sus códigos', () => {
   const tanda = event('tanda', ['B07', 'B08'], { fecha, ph: 0, nota: '' }, '00');
@@ -131,4 +132,30 @@ test('el registro diario es independiente por incubadora y distingue cero de sin
   assert.equal(r1.data.aireMin, 0);
   assert.equal(r1.data.nucleo, undefined);
   assert.equal(r2.data.nucleo, 0);
+});
+
+test('el código nace completo, con fecha de pared y sufijo del UUID', () => {
+  const e = trace.makeEvent({ type: 'carga', bagIds: ['B07'], actor, at: at('00'), loteCodigo: 'SDP-261212-SHI-R01', data: { fecha: '2026-12-12T09:00' } });
+  assert.equal(e.data.codigo, `SDP-261212-SHI-R01-C20261212-0900-${e.id.replace(/-/g, '').slice(0, 4).toUpperCase()}`);
+});
+test('dos cargas en el mismo minuto conservan su código en cualquier orden', () => {
+  const mk = () => trace.makeEvent({ type: 'carga', bagIds: ['B07'], actor, at: at('00'), loteCodigo: 'L', data: { fecha: '2026-12-12T09:00' } });
+  const a = mk(), b = mk();
+  for (const order of [[a, b], [b, a]]) {
+    const cs = trace.project({ id: 'P1', codigo: 'L', traceEvents: order }, bags).cargas;
+    assert.equal(cs.find(c => c.id === a.id).codigo, a.data.codigo);
+    assert.equal(cs.find(c => c.id === b.id).codigo, b.data.codigo);
+  }
+  assert.notEqual(a.data.codigo, b.data.codigo);
+});
+test('carga histórica sin código no recibe uno calculado', () => {
+  const legacy = { ...cycle(['B07'], '01') }; legacy.data = { ...legacy.data }; delete legacy.data.codigo;
+  const c = trace.project({ id: 'P1', codigo: 'L', traceEvents: [legacy] }, bags).cargas[0];
+  assert.equal(c.codigo, null); assert.equal(c.codigoNoRegistrado, true);
+});
+test('carga sin código de lote se rechaza', () => {
+  assert.throws(() => trace.makeEvent({ type: 'carga', bagIds: ['B07'], actor, at: at('00'), data: { fecha: '2026-12-12T09:00' } }));
+});
+test('makeEvent acepta id explícito', () => {
+  assert.equal(trace.makeEvent({ type: 'pardeamiento', bagIds: ['B07'], actor, at: at('00'), id: 'X', data: { fecha, observacion: 'o' } }).id, 'X');
 });

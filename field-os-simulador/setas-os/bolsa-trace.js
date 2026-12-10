@@ -5,7 +5,7 @@
   const bagTypes = ['tanda', 'carga', 'inoculacion', 'correccion', 'posicion', 'pardeamiento'];
   const fields = {
     tanda: ['fecha', 'pelletsKg', 'salvadoKg', 'calG', 'aguaKg', 'ph', 'metodoPh', 'nota'],
-    carga: ['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId'],
+    carga: ['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId', 'codigo'],
     inoculacion: ['fecha', 'spawnLotId'],
     correccion: ['field', 'targetId', 'reason', 'previousIds'],
     posicion: ['posicion'],
@@ -22,7 +22,13 @@
   const validDatetime = value => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)
     && validDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 
-  function makeEvent({ type, bagIds = [], actor, at = new Date().toISOString(), data = {} }) {
+  function cargaCode(loteCodigo, fecha, uuid) {
+    const day = String(fecha).slice(0, 10).replace(/-/g, '');
+    const time = String(fecha).slice(11, 16).replace(':', '');
+    return `${loteCodigo}-C${day}-${time}-${String(uuid).replace(/-/g, '').slice(0, 4).toUpperCase()}`;
+  }
+
+  function makeEvent({ type, bagIds = [], actor, at = new Date().toISOString(), data = {}, loteCodigo, id }) {
     if (!Object.hasOwn(fields, type)) throw new Error('Tipo de registro desconocido.');
     if (!text(actor?.uid) || !text(actor?.name)) throw new Error('Se requiere identificar a quien registra.');
     if (!validDatetime(at)) throw new Error('Fecha y hora de registro inválidas.');
@@ -58,9 +64,14 @@
     if (type === 'liberacion' && (!payload.cargaId || !payload.nota || !['liberada', 'rechazada'].includes(payload.decision))) {
       throw new Error('Indica la carga y registra la decisión humana.');
     }
+    const eventId = text(id) || globalThis.crypto.randomUUID();
+    if (type === 'carga') {
+      if (!text(loteCodigo)) throw new Error('Se requiere el código del lote para registrar la carga.');
+      payload.codigo = cargaCode(text(loteCodigo), payload.fecha, eventId);
+    }
     // La identidad no depende de la hora ni de un contador compartido.
     return {
-      schema, id: globalThis.crypto.randomUUID(), type, bagIds: ids,
+      schema, id: eventId, type, bagIds: ids,
       actor: { uid: text(actor.uid), name: text(actor.name) },
       at: new Date(at).toISOString(), data: payload,
     };
@@ -84,8 +95,8 @@
       const record = { ...data, id, at, actor, bagIds };
       if (type === 'tanda') tandas.set(id, { ...record, codigo: `T${String(tandas.size + 1).padStart(2, '0')}` });
       if (type === 'carga') {
-        const codigo = `${lote.codigo || lote.id}-C${String(cargas.size + 1).padStart(2, '0')}`;
-        cargas.set(id, { ...record, codigo, liberacion: null, estadoLiberacion: 'pendiente' });
+        const codigo = data.codigo || null;
+        cargas.set(id, { ...record, codigo, ...(codigo ? {} : { codigoNoRegistrado: true }), liberacion: null, estadoLiberacion: 'pendiente' });
       }
     }
 
@@ -185,7 +196,7 @@
       .sort((a, b) => b.data.fecha.localeCompare(a.data.fecha) || b.at.localeCompare(a.at));
   }
 
-  const api = { makeEvent, mergeEvents, project, roomLogs };
+  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.SetasBolsaTrace = api;
 }());
