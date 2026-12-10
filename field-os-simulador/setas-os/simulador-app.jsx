@@ -8917,6 +8917,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // volver la conexión. No depende de la etapa actual del lote.
   const VERIFIED_CLOSES_KEY='sdp_cierres_inoculacion_verificados';
   const readVerifiedCloses=()=>{try{const v=JSON.parse(localStorage.getItem(VERIFIED_CLOSES_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}};
+  const pendingCloseNoticeRef=useRef(new Set());
   const verifySupersededClose=async(loteId)=>{
     const remote=typeof window!=='undefined'?window.SetasRemoteSyncDB:null;
     const syncApi=typeof window!=='undefined'?window.SetasFieldEventSync:null;
@@ -8932,7 +8933,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${doc.operatorId} el ${when}`});
       return true;
     }
-    setNoticeDlg({title:'Cierre de inoculación',msg:'Cierre registrado en otro dispositivo · verificación pendiente'});
+    // El aviso pendiente se muestra una vez por sesión y lote.
+    if(!pendingCloseNoticeRef.current.has(loteId)){
+      pendingCloseNoticeRef.current.add(loteId);
+      setNoticeDlg({title:'Cierre de inoculación',msg:'Cierre registrado en otro dispositivo · verificación pendiente'});
+    }
     return false;
   };
   // Recorre la cola: cualquier cierre 'superseded' sin verificar se verifica,
@@ -8951,9 +8956,12 @@ body{margin:0;padding:20px 24px;background:#fff;}
       if(!uid||!window.SetasFieldEventQueue) return;
       try{const db=await getFieldDb();await runFieldSync(db,uid,null,()=>{});await verifyPendingCloses(db,uid);}catch(e){}
     };
+    // La sesión se resuelve después de montar: drenar también cuando llega.
+    const onAuth=e=>{if(e?.detail?.authenticated===true) drain();};
     drain();
     window.addEventListener('online',drain);
-    return()=>window.removeEventListener('online',drain);
+    window.addEventListener('setas-auth-state',onAuth);
+    return()=>{window.removeEventListener('online',drain);window.removeEventListener('setas-auth-state',onAuth);};
   },[]);
 
   const requestLotTransition=(lote,to,{from=null,reason=null,logged=false}={})=>{

@@ -228,5 +228,49 @@ const root=path.resolve(__dirname,'..');
   assert.equal(deskLote.lifecycleEvents.filter(e=>e.to==='inoculated'||e.payload?.to==='inoculated').length<=1,true,'un solo cierre en la bitácora local');
   assert.deepEqual(deskErrors,[]);
   console.log('OK E2E escritorio: inoculación masiva cierra por la ruta común; lote sin bolsas avisa 0 de 0.');
+
+  // ── Segundo teléfono: su cierre quedó en cola sin señal; la sesión llega
+  //    después de montar; el servidor responde content_mismatch (otro
+  //    teléfono cerró primero). Primero aviso pendiente, luego autoría.
+  const phone=await browser.newPage({viewport:{width:390,height:844}});
+  phone.setDefaultTimeout(6000);
+  const phoneErrors=[];phone.on('pageerror',e=>phoneErrors.push(e.message));
+  await phone.addInitScript(()=>{
+   if(!sessionStorage.getItem('phone-fixture-init')){
+    sessionStorage.setItem('phone-fixture-init','1');
+    localStorage.clear();
+    localStorage.setItem('sdp_seeded','1');
+    localStorage.setItem('sdp_lotes','[]');
+    localStorage.setItem('sdp_bit_lotes',JSON.stringify([{id:'LOTE-X',codigo:'SHI-X-01',especie:'Shiitake',sKey:'shiitake',estado:'inoculado',lifecycleState:'inoculated',revision:4,operador:'fixture',lifecycleEvents:[]}]));
+    localStorage.setItem('sdp_bit_bolsas','[]');
+    for(const key of ['sdp_bit_cosechas','sdp_bit_tasks','sdp_sync_queue'])localStorage.setItem(key,'[]');
+   }
+   window.__setasFieldMockSync=true;
+  });
+  await phone.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  await phone.waitForFunction(()=>window.SetasFieldEventQueue&&window.SetasFieldEventSync);
+  await phone.evaluate(async()=>{
+   const Q=window.SetasFieldEventQueue,db=await Q.initializeQueue();
+   const id='inoculate:LOTE-X';
+   await Q.persistFieldEvent(db,{id,batchId:'LOTE-X',type:'batch_state_transition',schemaVersion:1,attachmentIds:[],expectedBatchRevision:3,operatorId:'phone-b',payload:{from:'cooling',to:'inoculated'}},{eventId:id,accountId:'phone-b',status:'retry_wait',attempts:1,nextAttemptAt:0},'phone-b');
+   window.SetasFieldEventMockTransport={createMockTransport:()=>({transport:async()=>{throw Object.assign(new Error('content_mismatch'),{code:'content_mismatch'});}})};
+   window.__acceptedDoc=null;
+   window.SetasRemoteSyncDB={...(window.SetasRemoteSyncDB||{}),leerEventoAceptado:async()=>window.__acceptedDoc};
+   // Sesión resuelta después de montar, sin evento 'online'.
+   window.SetasFirebase={auth:{currentUser:{uid:'phone-b',displayName:'Teléfono B'}}};
+   window.dispatchEvent(new CustomEvent('setas-auth-state',{detail:{authenticated:true}}));
+  });
+  await expect(phone.locator('body')).toContainText('Cierre registrado en otro dispositivo · verificación pendiente',{timeout:10000});
+  const status=await phone.evaluate(async()=>{const Q=window.SetasFieldEventQueue,db=await Q.initializeQueue();return (await Q.recoverEventsByAccount(db,'phone-b'))[0].queueEntry.status;});
+  assert.equal(status,'superseded');
+  await phone.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  await phone.evaluate(()=>{
+   const id='inoculate:LOTE-X';
+   window.__acceptedDoc={id,batchId:'LOTE-X',payload:{to:'inoculated'},receipt:{eventId:id,acceptedAt:'2026-12-10T15:30:00.000Z'},operatorId:'phone-a',acceptedAt:'2026-12-10T15:30:00.000Z'};
+   window.dispatchEvent(new Event('online'));
+  });
+  await expect(phone.locator('body')).toContainText('El cierre de inoculación ya lo registró phone-a el ',{timeout:10000});
+  assert.deepEqual(phoneErrors,[]);
+  console.log('OK E2E segundo teléfono: sesión tardía drena la cola; cierre superado avisa pendiente y luego su autor.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
