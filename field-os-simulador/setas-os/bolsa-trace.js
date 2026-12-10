@@ -191,12 +191,21 @@
     };
   }
 
+  function inoculationStatus(lote, bolsas) {
+    const { bags } = project(lote, bolsas);
+    const active = bags.filter(bag => !["descartada", "contaminada"].includes(bag.estado));
+    const activeIds = active.map(bag => bag.id);
+    const inoculatedIds = active.filter(bag => bag.inoculadaEn).map(bag => bag.id);
+    const pendingIds = active.filter(bag => !bag.inoculadaEn).map(bag => bag.id);
+    return { activeIds, inoculatedIds, pendingIds, complete: activeIds.length > 0 && pendingIds.length === 0 };
+  }
+
   function roomLogs(records = [], salaId) {
     return mergeEvents(records).filter(event => event.type === 'sala' && event.data.salaId === salaId)
       .sort((a, b) => b.data.fecha.localeCompare(a.data.fecha) || b.at.localeCompare(a.at));
   }
 
-  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs };
+  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs, inoculationStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.SetasBolsaTrace = api;
 }());

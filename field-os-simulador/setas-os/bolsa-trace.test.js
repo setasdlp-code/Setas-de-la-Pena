@@ -159,3 +159,18 @@ test('carga sin código de lote se rechaza', () => {
 test('makeEvent acepta id explícito', () => {
   assert.equal(trace.makeEvent({ type: 'pardeamiento', bagIds: ['B07'], actor, at: at('00'), id: 'X', data: { fecha, observacion: 'o' } }).id, 'X');
 });
+
+test('inoculación parcial no completa; completar las activas sí', () => {
+  const i07 = event('inoculacion', ['B07'], { fecha }, '01');
+  assert.deepEqual(trace.inoculationStatus({ id: 'P1', traceEvents: [i07] }, bags).pendingIds, ['B08']);
+  assert.equal(trace.inoculationStatus({ id: 'P1', traceEvents: [i07] }, bags).complete, false);
+  const i08 = event('inoculacion', ['B08'], { fecha: '2026-12-04' }, '02');
+  assert.equal(trace.inoculationStatus({ id: 'P1', traceEvents: [i07, i08] }, bags).complete, true);
+});
+test('una bolsa contaminada no bloquea el cierre y cero activas nunca completa', () => {
+  const i07 = event('inoculacion', ['B07'], { fecha }, '01');
+  const withCont = [bags[0], { ...bags[1], estado: 'contaminada' }];
+  assert.equal(trace.inoculationStatus({ id: 'P1', traceEvents: [i07] }, withCont).complete, true);
+  const none = bags.map(b => ({ ...b, estado: 'descartada' }));
+  assert.equal(trace.inoculationStatus({ id: 'P1', traceEvents: [] }, none).complete, false);
+});
