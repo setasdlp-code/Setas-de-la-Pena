@@ -8584,7 +8584,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(snapshot&&snapshot.sKey&&Array.isArray(snapshot.ingredients)&&snapshot.ingredients.length){
       try{
         const receta=snapshot.ingredients.map(i=>({id:i.id,p:i.pct}));
-        const an=analyze(receta,snapshot.sKey,INGS,SPP);
+        // pH medido tras la mezcla del Lote (Bitácora): único sitio donde existe una medición real.
+        // Con él, analyze() marca phSource 'measured' y el pH deja de ser solo informativo.
+        const phRaw=lote.phMedido==null||lote.phMedido===''?null:Number(String(lote.phMedido).replace(',','.'));
+        const phMedido=Number.isFinite(phRaw)&&phRaw>0&&phRaw<=14?phRaw:null;
+        const an=analyze(receta,snapshot.sKey,INGS,SPP,phMedido!==null?{phMeasured:phMedido}:{});
         cnRecalculado=an&&Number.isFinite(an.cn)?an.cn:null;
         const sp=SPP[snapshot.sKey];
         if(an&&sp&&typeof engineCalcRestrictiveFactor==='function'){

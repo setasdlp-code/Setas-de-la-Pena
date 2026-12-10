@@ -26,18 +26,30 @@ const diagnose=(a,sKey)=>{
     if(cn<sp.cn_optimal.min) s.push({t:'warning',i:'↓',tx:`C:N bajo (${cn.toFixed(1)}:1). Agregar base carbono. Objetivo ${sp.cn_optimal.min}–${sp.cn_optimal.max}:1.`});
     else if(cn>sp.cn_optimal.max) s.push({t:'warning',i:'↑',tx:`C:N alto (${cn.toFixed(1)}:1). Agregar salvado o café.`});
     else s.push({t:'success',i:'',tx:`C:N óptimo (${cn.toFixed(1)}:1) para ${sp.name}.`});
+    const pv=sp.paramProvenance;
+    if(pv&&Object.keys(pv).length){
+      const L={eb:'EB',cn:'C:N',n:'N',ph:'pH'};
+      const why={sin_ficha_kb:'sin ficha en la KB',sin_fuente:'sin fuente en la KB',en_conflicto_con_kb:'en conflicto con la KB'};
+      const items=Object.entries(pv).map(([k,v])=>`${L[k]||k} (${why[v]||v})`);
+      s.push({t:'warning',i:'!',tx:`Parámetros de ${sp.name} sin respaldo verificado: ${items.join(', ')}. Tómalos como orientación, no como predicción.`});
+    }
+    if(a.blockedBy&&a.blockedBy.length) s.push({t:'error',i:'!',tx:`EB 0: ${a.blockedBy.map(b=>b.reason||b.id).join('; ')}`});
+    if(Array.isArray(a.additiveExcess)&&a.additiveExcess.length) s.push({t:'warning',i:'↓',tx:`Exceso de aditivo mineral: ${a.additiveExcess.map(x=>`${x.id} ${x.pct.toFixed(1)}% (dosis ${x.doseMax}%)`).join(', ')}. Cada punto sobre la dosis de la KB resta ~1 % de EB.`});
+    if(a.ebAtFloor&&!(a.blockedBy&&a.blockedBy.length)) s.push({t:'warning',i:'!',tx:'EB en el piso del modelo: C:N y N están fuera de rango, así que la cifra es el mínimo de la especie, no una predicción de esta receta.'});
     if(trichoderma) s.push({t:'error',i:'!',tx:`COLAPSO TRICHODERMA: N=${avgN.toFixed(2)}% supera umbral crítico sin autoclave. EB cae ~85%. Opciones: reducir N, usar autoclave 121°C×90min, spawn ${dynSpawn}%+.`});
     else if(avgN<sp.n_optimal.min) s.push({t:'warning',i:'↓',tx:`Nitrógeno bajo (${avgN.toFixed(2)}%). Aumentar salvado o borra de café.`});
     else if(avgN>sp.n_optimal.max) s.push({t:'warning',i:'↑',tx:`Nitrógeno elevado (${avgN.toFixed(2)}%). Riesgo moderado. Spawn ajustado: ${dynSpawn}%.`});
     else s.push({t:'success',i:'',tx:`Nitrógeno óptimo (${avgN.toFixed(2)}%). Spawn dinámico: ${dynSpawn}%.`});
     const suppEff=Number.isFinite(suppEffectiveP)?suppEffectiveP:suppP;
-    if(suppEff>sp.supplementation_max) s.push({t:'error',i:'!',tx:`Suplementación${suppMedP>0?' efectiva':''} ${suppEff.toFixed(0)}%${suppMedP>0?` (N ${suppP.toFixed(0)}% + medio ${suppMedP.toFixed(0)}%×0,6)`:''} excede ${sp.supplementation_max}%. REQUIERE AUTOCLAVE 121°C×90min. Spawn: ${dynSpawn}%.`});
+    const autoclaveAt=Number.isFinite(sp.autoclave_threshold)?sp.autoclave_threshold:sp.supplementation_max;
+    if(suppEff>autoclaveAt) s.push({t:'error',i:'!',tx:`Suplementación${suppMedP>0?' efectiva':''} ${suppEff.toFixed(0)}%${suppMedP>0?` (N ${suppP.toFixed(0)}% + medio ${suppMedP.toFixed(0)}%×0,6)`:''} excede ${autoclaveAt}%. REQUIERE AUTOCLAVE 121°C×90min. Spawn: ${dynSpawn}%.`});
     if(requiresSterilization) s.push({t:'warning',i:'!',tx:'Especie con esterilización obligatoria: solo autoclave. Pasteurización y cal no son aceptables para este lote.'});
     // pH
     if(sp.ph_optimal){
-      if(avgPh<sp.ph_optimal.min) s.push({t:'error',i:'',tx:`pH estimado ${avgPh.toFixed(1)} — demasiado ácido para ${sp.name} (óptimo ${sp.ph_optimal.min}–${sp.ph_optimal.max}). Agregar carbonato de calcio o ceniza vegetal.`});
-      else if(avgPh>sp.ph_optimal.max) s.push({t:'warning',i:'',tx:`pH estimado ${avgPh.toFixed(1)} — ligeramente alcalino para ${sp.name} (óptimo ${sp.ph_optimal.min}–${sp.ph_optimal.max}). Reducir cal/yeso o agregar borra de café/aserrín.`});
-      else s.push({t:'success',i:'',tx:`pH estimado ${avgPh.toFixed(1)} — dentro del rango óptimo para ${sp.name} (${sp.ph_optimal.min}–${sp.ph_optimal.max}).`});
+      const phEst=a.phSource==='estimated',phLbl=phEst?'pH estimado (sin medir)':'pH medido';
+      if(avgPh<sp.ph_optimal.min) s.push({t:phEst?'warning':'error',i:'',tx:`${phLbl} ${avgPh.toFixed(1)} — demasiado ácido para ${sp.name} (óptimo ${sp.ph_optimal.min}–${sp.ph_optimal.max}). Agregar carbonato de calcio o ceniza vegetal.`});
+      else if(avgPh>sp.ph_optimal.max) s.push({t:'warning',i:'',tx:`${phLbl} ${avgPh.toFixed(1)} — ligeramente alcalino para ${sp.name} (óptimo ${sp.ph_optimal.min}–${sp.ph_optimal.max}). Reducir cal/yeso o agregar borra de café/aserrín.`});
+      else s.push({t:'success',i:'',tx:`${phLbl} ${avgPh.toFixed(1)} — dentro del rango óptimo para ${sp.name} (${sp.ph_optimal.min}–${sp.ph_optimal.max}).`});
     }
   }
   if(baseP<50) s.push({t:'warning',i:'↓',tx:`Base carbono baja (${baseP.toFixed(0)}%). Mínimo 50%.`});

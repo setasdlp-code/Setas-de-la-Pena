@@ -61,3 +61,140 @@ test('las variantes no modifican el catálogo de producción', () => {
   B.run({ file: path.join(__dirname, 'literature-eb-benchmark.json') });
   assert.equal(JSON.stringify(cat.INGS.find((g) => g.id === 'aserrin_roble')), before);
 });
+
+// ── Paso 1a: comparación contra una revisión fija ─────────────────────
+// El benchmark ya comparaba variantes dentro del mismo checkout; no comparaba
+// entre revisiones. Estas pruebas fijan el contrato de la comparación.
+const { execFileSync } = require('node:child_process');
+const REAL = path.join(__dirname, 'literature-eb-benchmark.json');
+const currentModel = () => B.loadModel(__dirname);
+// Modelo base de prueba: predice siempre 65 de EB (determinista, sin git).
+const constantModel = (eb) => {
+  const m = currentModel();
+  return { ...m, analyze: (recipe, sKey, ings) => { const an = m.analyze(recipe, sKey, ings); return an && { ...an, eb }; } };
+};
+const justFile = (justifications) => tmp({ schema: 'setas.literature-benchmark-justifications.v1', justifications });
+
+test('compareRows marca como empeorado todo tratamiento que sube más de 5 EB de error', () => {
+  const cur = [{ id: 'a', error: 12 }, { id: 'b', error: 5.9 }, { id: 'c', error: 1 }];
+  const base = [{ id: 'a', error: 6 }, { id: 'b', error: 1 }, { id: 'c', error: 4 }];
+  const c = B.compareRows(cur, base, { label: 'baseline', rev: 'abc1234', justifications: [] });
+  assert.deepEqual(c.deltas.map((d) => [d.id, Math.round(d.delta * 10) / 10]), [['a', 6], ['b', 4.9], ['c', -3]]);
+  assert.deepEqual(c.worsened.map((d) => d.id), ['a']);       // > 5
+  assert.deepEqual(c.unjustified.map((d) => d.id), ['a']);
+});
+
+test('una justificación explícita admite el empeoramiento hasta su maxDelta, no más', () => {
+  const cur = [{ id: 'a', error: 12 }];
+  const base = [{ id: 'a', error: 6 }];
+  const ok = B.compareRows(cur, base, { label: 'baseline', rev: 'r', justifications: [{ id: 'a', maxDelta: 7, reason: 'colapso por N alto', source: 'peritaje §3' }] });
+  assert.equal(ok.unjustified.length, 0);
+  assert.equal(ok.justified[0].reason, 'colapso por N alto');
+  const tooMuch = B.compareRows(cur, base, { label: 'baseline', rev: 'r', justifications: [{ id: 'a', maxDelta: 5.5, reason: 'x', source: 'y' }] });
+  assert.deepEqual(tooMuch.unjustified.map((d) => d.id), ['a']);
+});
+
+test('una justificación sin motivo o sin fuente no cuenta', () => {
+  const cur = [{ id: 'a', error: 12 }];
+  const base = [{ id: 'a', error: 6 }];
+  for (const j of [{ id: 'a', maxDelta: 9 }, { id: 'a', maxDelta: 9, reason: 'x' }, { id: 'a', maxDelta: 9, source: 'y' }]) {
+    assert.deepEqual(B.compareRows(cur, base, { label: 'baseline', rev: 'r', justifications: [j] }).unjustified.map((d) => d.id), ['a']);
+  }
+});
+
+test('una justificación puede limitarse a una base (baseline o previous)', () => {
+  const cur = [{ id: 'a', error: 12 }];
+  const base = [{ id: 'a', error: 6 }];
+  const j = [{ id: 'a', maxDelta: 9, reason: 'r', source: 's', against: 'baseline' }];
+  assert.equal(B.compareRows(cur, base, { label: 'baseline', rev: 'r', justifications: j }).unjustified.length, 0);
+  assert.equal(B.compareRows(cur, base, { label: 'previous', rev: 'r', justifications: j }).unjustified.length, 1);
+});
+
+test('un tratamiento que la base no pudo evaluar no se compara en silencio', () => {
+  const c = B.compareRows([{ id: 'a', error: 1 }, { id: 'n', error: 1 }], [{ id: 'a', error: 1 }], { label: 'baseline', rev: 'r', justifications: [] });
+  assert.deepEqual(c.notComparable.map((d) => d.id), ['n']);
+});
+
+test('run con la misma revisión como base: deltas cero y exit OK', () => {
+  const out = B.run({ file: REAL, baselines: [{ label: 'baseline', rev: 'self', model: currentModel() }] });
+  assert.equal(out.exit, B.EXIT.OK);
+  const cmp = out.comparisons[0];
+  assert.ok(cmp.deltas.length >= 4);
+  assert.ok(cmp.deltas.every((d) => Math.abs(d.delta) < 1e-9));
+  assert.deepEqual(cmp.unjustified, []);
+});
+
+test('run falla (exit WORSENED) si un tratamiento empeora > 5 EB sin justificación', () => {
+  const out = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  assert.equal(out.exit, B.EXIT.WORSENED);
+  assert.ok(out.comparisons[0].unjustified.map((d) => d.id).includes('sebaaly2024-eucalipto-80-20'));
+});
+
+test('run pasa si cada empeoramiento > 5 está justificado, y lo reporta', () => {
+  const out0 = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  const js = out0.comparisons[0].unjustified.map((d) => ({ id: d.id, maxDelta: Math.ceil(d.delta), reason: 'prueba', source: 'prueba' }));
+  const out = B.run({ file: REAL, justificationsFile: justFile(js), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  assert.equal(out.exit, B.EXIT.OK);
+  assert.equal(out.comparisons[0].justified.length, js.length);
+});
+
+test('dos bases a la vez (acumulada y paso a paso) se reportan por separado', () => {
+  const out = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [
+    { label: 'baseline', rev: 'self', model: currentModel() },
+    { label: 'previous', rev: 'const65', model: constantModel(65) },
+  ] });
+  assert.deepEqual(out.comparisons.map((c) => c.label), ['baseline', 'previous']);
+  assert.equal(out.comparisons[0].unjustified.length, 0);
+  assert.ok(out.comparisons[1].unjustified.length > 0);
+  assert.equal(out.exit, B.EXIT.WORSENED);
+});
+
+test('sin bases el comportamiento previo no cambia (sin comparisons)', () => {
+  const out = B.run({ file: REAL });
+  assert.equal(out.exit, B.EXIT.OK);
+  assert.deepEqual(out.comparisons, []);
+});
+
+// Línea base auditada: main dba6d399. Si el árbol de trabajo no trae esa
+// revisión (clon superficial), la prueba se omite en vez de pasar en falso.
+const hasRev = (rev) => { try { execFileSync('git', ['cat-file', '-e', `${rev}^{commit}`], { cwd: __dirname, stdio: 'ignore' }); return true; } catch (_) { return false; } };
+test('la línea base fija dba6d399 se reproduce exactamente (10,0 / 18,0 / 2 de 4)', { skip: !hasRev('dba6d399') && 'revisión dba6d399 no disponible en este clon' }, () => {
+  const ref = JSON.parse(fs.readFileSync(path.join(__dirname, 'literature-benchmark-baseline-dba6d399.json'), 'utf8'));
+  const { materializeBaseline } = require('./perito-regression-report.js');
+  const handle = materializeBaseline('dba6d399');
+  try {
+    const rows = B.evaluateRevision(REAL, B.loadModel(handle.dir));
+    assert.equal(rows.rows.length, ref.treatments.length);
+    ref.treatments.forEach((t) => {
+      const r = rows.rows.find((x) => x.id === t.id);
+      assert.ok(r, `falta ${t.id}`);
+      assert.ok(Math.abs(r.error - t.error) < 1e-3, `${t.id}: ${r.error} vs ${t.error}`);
+      assert.ok(Math.abs(r.predicted - t.predicted) < 1e-3, `${t.id} predicha`);
+    });
+    assert.ok(Math.abs(rows.meanAbsErrorEB - ref.meanAbsErrorEB) < 1e-3);
+    assert.ok(Math.abs(rows.maxAbsErrorEB - ref.maxAbsErrorEB) < 1e-3);
+    assert.equal(rows.inBand, ref.inBand);
+  } finally { handle.cleanup(); }
+});
+
+test('orderAgreement: cuenta pares del mismo estudio que conservan el orden publicado', () => {
+  const { orderAgreement } = require('./perito-literature-benchmark.js');
+  const rows = [
+    { study: 'A', reported: 50, predicted: 60 },
+    { study: 'A', reported: 60, predicted: 70 }, // orden conservado
+    { study: 'A', reported: 70, predicted: 55 }, // invierte respecto de los otros dos
+    { study: 'B', reported: 80, predicted: 10 }, // estudio sin par: no cuenta
+  ];
+  const o = orderAgreement(rows);
+  assert.equal(o.pairs, 3);
+  assert.equal(o.agree, 1);
+  assert.equal(orderAgreement([rows[3]]).fraction, null);
+});
+
+test('la entrada de Xu 2020 queda fuera de las métricas y dice por qué', () => {
+  const b = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, 'literature-eb-benchmark.json'), 'utf8'));
+  const xu = b.entries.find((e) => /^xu2020/.test(e.id));
+  assert.ok(xu);
+  assert.equal(xu.useInMetrics, false);
+  assert.ok(xu.excludedReason);
+});

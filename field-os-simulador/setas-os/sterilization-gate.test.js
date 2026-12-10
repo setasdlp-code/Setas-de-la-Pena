@@ -36,8 +36,8 @@ test('shiitake 79/20/1 con cwlp queda en hold', () => {
 test('shiitake con autoclave no cambia', () => {
   const an = analyze(SHIITAKE_CANONICAL, 'shiitake', INGS, SPP);
   const res = scoreRecipe(an, { treatment: { col: 'autoclave' } });
-  assert.equal(res.score, 83); // 68→83: EB shiitake 45–85 y roble medido (eb-heuristic-6)
-  assert.equal(res.status, 'good');
+  assert.equal(res.score, 85); // 68→83 (eb-heuristic-6) →84 (eb-heuristic-15, C2) →85 (C5: pH estimado informativo): EB shiitake 45–85 y roble medido
+  assert.equal(res.status, 'excellent'); // 85 con el pH estimado informativo (C5); antes 'good'
   assert.notEqual(res.dimensions.safety.status, 'hold');
 });
 

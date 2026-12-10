@@ -103,18 +103,22 @@ jobs:
       # Compuerta empírica: ¿el cambio predice mejor o peor el EB real?
       # El corpus trae rendimientos de la finca y este repositorio es público,
       # así que no está versionado: se inyecta como secret (GROUND_TRUTH_CORPUS,
-      # el JSON completo). Sin secret el paso no se salta en silencio — dice que
-      # el cambio no fue validado contra campo, que es información, no ruido.
+      # el JSON completo). El reporte corre SIEMPRE; scripts/ci-corpus-gate.sh
+      # traduce su código: solo 1 (NO_CORPUS, archivo ausente) deja continuar, con
+      # NO_CORPUS y "exit 1" visibles. 2 (regresión), 3 (corpus sucio: inválido o
+      # sin casos) y 4 (error operativo) bloquean.
       - name: Perito regression against field evidence
         env:
           GROUND_TRUTH_CORPUS: ${{ secrets.GROUND_TRUTH_CORPUS }}
         run: |
-          if [ -z "$GROUND_TRUTH_CORPUS" ]; then
-            echo "::notice title=Sin corpus de campo::No hay GROUND_TRUTH_CORPUS configurado. Los cambios a analyze()/scoring.js/perito-scenarios.js NO fueron validados contra lotes reales — solo contra tests sintéticos."
-            exit 0
+          if [ -n "$GROUND_TRUTH_CORPUS" ]; then
+            printf '%s' "$GROUND_TRUTH_CORPUS" > ground-truth-fixtures.json
           fi
-          printf '%s' "$GROUND_TRUTH_CORPUS" > ground-truth-fixtures.json
+          set +e
           node perito-regression-report.js --baseline=origin/${{ github.base_ref || 'main' }}
+          code=$?
+          set -e
+          sh scripts/ci-corpus-gate.sh "$code"
         continue-on-error: false
 
       - name: Release Status Check (Post-merge audit)

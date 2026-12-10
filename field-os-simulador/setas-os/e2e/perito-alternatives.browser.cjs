@@ -34,12 +34,13 @@ const root=path.resolve(__dirname,'..');
   const cn=async()=>parseFloat(await panel.locator('.mgrid .mc',{hasText:/^C:N/i}).locator('.mval').textContent());
   const card=label=>panel.locator('.perito-item').filter({has:page.locator('.pi-label',{hasText:new RegExp(`^${label}$`)})});
 
-  // Rastrojo de soya sobre su tope: alternativa que baja el C:N.
-  await page.evaluate(r=>window.SetasFormulatorAPI.applyRecipe(r),[{id:'paja_trigo',p:72},{id:'paja_soya',p:28}]);
+  // Cascarilla de girasol sobre su tope (mismo perfil C:N 25 / N 1,8 que la paja de soya, pero con
+  // composición verificada: los ingredientes `compositionStatus:'estimated'` no ofrecen dosis aplicable, ADR-0012 B5).
+  await page.evaluate(r=>window.SetasFormulatorAPI.applyRecipe(r),[{id:'paja_trigo',p:72},{id:'cascarilla_girasol',p:28}]);
   const cnCard=card('C:N demasiado alto');
   await expect(cnCard).toBeVisible();
   await expect(cnCard.locator('.pi-action')).toContainText('Alternativa:');
-  await expect(cnCard.locator('.pi-action')).not.toContainText('Bajar Paja / rastrojo de soya');
+  await expect(cnCard.locator('.pi-action')).not.toContainText('Bajar Cascarilla de Girasol');
   const cnBefore=await cn();
   await cnCard.getByRole('button',{name:/^Aplicar ajuste/}).click();
   await expect.poll(cn).toBeLessThan(cnBefore);

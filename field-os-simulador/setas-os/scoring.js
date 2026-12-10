@@ -69,7 +69,7 @@ const scoreRisk = (an, treatment) => {
   let pen = 0;
   if (an.trichoderma) pen += 35;
   const suppP = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : (Number.isFinite(an.suppP) ? an.suppP : 0);
-  const suppLimit = Number.isFinite(sp.supplementation_max) ? sp.supplementation_max : 20;
+  const suppLimit = Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : (Number.isFinite(sp.supplementation_max) ? sp.supplementation_max : 20);
   const suppOver = Math.max(0, suppP - suppLimit);
   if (suppOver > 0 && treatment && treatment.col !== 'autoclave') pen += 20 + suppOver * 3;
   else if (suppOver > 0) pen += 8 + suppOver * 1.5;
@@ -80,7 +80,9 @@ const scoreRisk = (an, treatment) => {
   const airP = Number.isFinite(an.airP) ? an.airP : 0;
   if (densaP > 60 && airP < 10) pen += 15;
   else if (densaP > 40 && airP < 8) pen += 8;
-  if (sp.ph_optimal && Number.isFinite(an.avgPh)) {
+  // C5: un pH estimado (promedio lineal de los insumos) es informativo: no penaliza el riesgo.
+  // Solo un pH medido de la mezcla (phSource 'measured') o un análisis sin phSource lo hace.
+  if (sp.ph_optimal && Number.isFinite(an.avgPh) && an.phSource !== 'estimated') {
     if (an.avgPh < sp.ph_optimal.min - 0.5 || an.avgPh > sp.ph_optimal.max + 0.5) pen += 12;
     else if (an.avgPh < sp.ph_optimal.min || an.avgPh > sp.ph_optimal.max) pen += 5;
   }
@@ -95,7 +97,7 @@ const scoreTreatment = (an, treatment) => {
   if (an?.trichoderma) return treatment.col === 'autoclave' ? 100 : 10;
   const sp = an?.sp;
   const suppP = Number.isFinite(an?.suppEffectiveP) ? an.suppEffectiveP : (Number.isFinite(an?.suppP) ? an.suppP : 0);
-  const suppMax = Number.isFinite(sp?.supplementation_max) ? sp.supplementation_max : 20;
+  const suppMax = Number.isFinite(sp?.autoclave_threshold) ? sp.autoclave_threshold : (Number.isFinite(sp?.supplementation_max) ? sp.supplementation_max : 20);
   if (sp && suppP >= suppMax && treatment.col === 'autoclave') return 95;
   if (suppP > 12 && treatment.col === 'cwlp') return 40;
   return 65;
@@ -299,7 +301,7 @@ const buildDimensions = (breakdown, ctx, an) => {
     breakdown.cost * 0.60 + breakdown.stock * 0.40
   ));
   const suppP = Number.isFinite(an?.suppEffectiveP) ? an.suppEffectiveP : (Number.isFinite(an?.suppP) ? an.suppP : 0);
-  const suppMax = Number.isFinite(an?.sp?.supplementation_max) ? an.sp.supplementation_max : 20;
+  const suppMax = Number.isFinite(an?.sp?.autoclave_threshold) ? an.sp.autoclave_threshold : (Number.isFinite(an?.sp?.supplementation_max) ? an.sp.supplementation_max : 20);
   const suppUnsafe = !!(an?.sp && suppP > suppMax && ctx.treatment?.col !== 'autoclave');
   const sterilizationUnsafe = !!(an?.requiresSterilization && ctx.treatment?.col !== 'autoclave');
   const nMin = an?.sp?.n_optimal?.min;
@@ -439,15 +441,21 @@ const detectSeverity = (an) => {
   const nInRange = an.avgN >= sp.n_optimal.min && an.avgN <= sp.n_optimal.max;
   const nDist = Math.abs(an.avgN - sp.n_optimal.ideal) / Math.max(0.01, sp.n_optimal.max - sp.n_optimal.min);
   const nWarn = nInRange && nDist > 0.06;
-  const ebWarn = an.eb < sp.eb_optimal * 0.95 && an.suppP < sp.supplementation_max - 3;
+  // C0b: suplementación EFECTIVA (suplemento_n + 0,6·suplemento_medio) frente al umbral de
+  // autoclave, no solo suplemento_n frente al tope de ingredientes.
+  const suppEff = Number.isFinite(an.suppEffectiveP) ? an.suppEffectiveP : an.suppP;
+  const autoclaveAt = Number.isFinite(sp.autoclave_threshold) ? sp.autoclave_threshold : sp.supplementation_max;
+  const ebWarn = an.eb < sp.eb_optimal * 0.95 && suppEff < autoclaveAt - 3;
   const cnWidth = Math.max(0.01, sp.cn_optimal.max - sp.cn_optimal.min);
   const cnOverDist = cnHigh ? (an.cn - sp.cn_optimal.max) / cnWidth : cnLow ? (sp.cn_optimal.min - an.cn) / cnWidth : 0;
   const nWidth = Math.max(0.01, sp.n_optimal.max - sp.n_optimal.min);
   const nOverDist = nHigh ? (an.avgN - sp.n_optimal.max) / nWidth : nLow ? (sp.n_optimal.min - an.avgN) / nWidth : 0;
   const phWidth = sp.ph_optimal ? Math.max(0.01, sp.ph_optimal.max - sp.ph_optimal.min) : 1;
   const phOverDist = phHigh ? (an.avgPh - sp.ph_optimal.max) / phWidth : phLow ? (sp.ph_optimal.min - an.avgPh) / phWidth : 0;
-  const overDist = Math.max(cnOverDist, nOverDist, phOverDist);
-  return { cnHigh, cnLow, nLow, nHigh, trichoderma, phLow, phHigh, cnWarn, nWarn, ebWarn, cnDist, nDist, cnOverDist, nOverDist, phOverDist, overDist };
+  // C5: con pH estimado la distancia de pH no entra en la severidad.
+  const phEstimated = an.phSource === 'estimated';
+  const overDist = Math.max(cnOverDist, nOverDist, phEstimated ? 0 : phOverDist);
+  return { cnHigh, cnLow, nLow, nHigh, trichoderma, phLow, phHigh, phEstimated, cnWarn, nWarn, ebWarn, cnDist, nDist, cnOverDist, nOverDist, phOverDist, overDist };
 };
 
 const assessSeverity = (an) => {
@@ -460,8 +468,10 @@ const assessSeverity = (an) => {
   if (f.nLow) criticals++;
   if (f.nHigh) criticals++;
   if (f.trichoderma) criticals++;
-  if (f.phLow) criticals++;
-  if (f.phHigh) criticals++;
+  // C5: las marcas phLow/phHigh se conservan (alimentan las sugerencias de minerales del
+  // Perito); con pH estimado cuentan como aviso, no como crítico.
+  if (f.phLow) { if (f.phEstimated) warnings++; else criticals++; }
+  if (f.phHigh) { if (f.phEstimated) warnings++; else criticals++; }
   if (f.cnWarn) warnings++;
   if (f.nWarn) warnings++;
   if (f.ebWarn) warnings++;

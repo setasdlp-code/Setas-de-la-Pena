@@ -37,17 +37,20 @@ test('autoImproveIsBetter: menos críticos sin bajar score, o más score con los
   assert.equal(b({ criticals: 3, score: 60 }, { criticals: 2, score: 46 }), false, 'nunca agregar críticos');
 });
 
-test('regresión: con tres críticos y score topado, Auto-mejorar baja críticos (antes se quedaba en 3)', () => {
+// Con el pH estimado informativo (C5) esta receta tiene 2 críticos (antes 3, uno era el pH estimado).
+test('regresión: con varios críticos y score topado, Auto-mejorar baja críticos (antes se quedaba igual)', () => {
   const recipe = [{ id: 'bagazo_caña', p: 97 }, { id: 'pulpa_cafe', p: 3 }];
   const r = run('p_ostreatus_gris', recipe);
-  assert.equal(r.before.criticals, 3);
-  assert.ok(r.after.criticals < 3, `críticos ${r.before.criticals} → ${r.after.criticals}`);
+  assert.equal(r.before.criticals, 2);
+  assert.ok(r.after.criticals < 2, `críticos ${r.before.criticals} → ${r.after.criticals}`);
   assert.ok(r.after.score >= r.before.score);
   assert.equal(r.after.criticals, criticalsOf('p_ostreatus_gris', r.recipe), 'el resumen coincide con la receta resultante');
 });
 
 test('usa la corrección combinada cuando un ajuste solo crearía otro crítico', () => {
-  const r = run('shiitake', [{ id: 'guadua', p: 95 }, { id: 'salvado_trigo', p: 5 }]);
+  // Receta elegida porque, con el pH estimado informativo (C5), la anterior (guadua + salvado) ya no
+  // necesita la corrección combinada.
+  const r = run('shiitake', [{ id: 'guadua', p: 95 }, { id: 'pulpa_cafe', p: 5 }]);
   assert.equal(r.after.criticals, 0);
   assert.ok(r.steps.some(st => st.labels.some(l => /^Aplicar junto con/.test(l))), r.steps.map(s => s.labels.join('+')).join(' → '));
 });

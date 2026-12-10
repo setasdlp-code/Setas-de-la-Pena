@@ -275,9 +275,30 @@ def extract_js_object(text: str, const_name: str) -> object:
     return ast.literal_eval(quoted)
 
 
+def load_spp_catalog() -> dict:
+    """SPP de substrate-catalog.js (el catálogo que lee analyze()), como dict.
+
+    Se evalúa con node en vez de parsear el literal: las `notes` llevan texto
+    con ':' y comillas que el parser por regex de arriba corrompería. Si node
+    no está disponible devuelve {} y los puntos de catálogo se omiten.
+    """
+    import subprocess
+
+    try:
+        out = subprocess.run(
+            ["node", "-e",
+             "process.stdout.write(JSON.stringify(require('./substrate-catalog.js').SPP))"],
+            cwd=SETAS_OS, capture_output=True, text=True, timeout=30, check=True,
+        ).stdout
+        return json.loads(out)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return {}
+
+
 def load_app_data() -> dict:
     text = SHELL_HTML.read_text(encoding="utf-8")
     return {
+        "SPP_CATALOG": load_spp_catalog(),
         "SPECIES": extract_js_object(text, "SPECIES"),
         "KB_SPP": extract_js_object(text, "KB_SPP"),
         "KB_SUB": extract_js_object(text, "KB_SUB"),
@@ -613,6 +634,72 @@ KPI_SYNC_POINTS: list[SyncPoint] = [
 
 
 # ---------------------------------------------------------------------------
+# SPP de substrate-catalog.js (el que lee analyze()) contra knowledge_base/
+#
+# Informativo: sus desajustes salen con severidad "catalog" y NO bloquean con
+# --fail-on-mismatch. Se volverán bloqueantes cuando se cierre el Paso 3 del plan
+# de predicción (docs/adr/0012). Cada punto es explícito y revisable; no es un
+# comparador difuso.
+# ---------------------------------------------------------------------------
+
+
+def catalog_point(key: str, label: str, unit: str, kb_file: str, section: str, row: str,
+                  getter: Callable[[dict], object], app_key: str) -> SyncPoint:
+    return SyncPoint(
+        entity=key,
+        parameter=label,
+        unit=unit,
+        kb_file=KB / "01_species" / kb_file,
+        kb_section_pattern=section,
+        kb_row_pattern=row,
+        app_source=f"substrate-catalog.js SPP.{key}.{app_key}",
+        app_getter=getter,
+    )
+
+
+def _spp_range(key: str, field: str) -> Callable[[dict], object]:
+    def get(d: dict, k: str = key, f: str = field):
+        e = d["SPP_CATALOG"][k][f]
+        return (e["min"], e["max"])
+    return get
+
+
+def _spp_ph(key: str) -> Callable[[dict], object]:
+    return _spp_range(key, "ph_optimal")
+
+
+CATALOG_SYNC_POINTS: list[SyncPoint] = [
+    catalog_point("p_eryngii", "C:N de la mezcla", "C:N", "pleurotus_eryngii.md",
+                  r"Nutrici", r"C:N", _spp_range("p_eryngii", "cn_optimal"), "cn_optimal"),
+    catalog_point("p_eryngii", "N total", "%", "pleurotus_eryngii.md",
+                  r"Nutrici", r"N total", _spp_range("p_eryngii", "n_optimal"), "n_optimal"),
+    catalog_point("p_eryngii", "Suplementación máxima", "%", "pleurotus_eryngii.md",
+                  r"Nutrici", r"suplementaci", lambda d: d["SPP_CATALOG"]["p_eryngii"]["supplementation_max"],
+                  "supplementation_max"),
+    catalog_point("p_ostreatus_gris", "N máximo (inhibición micelial)", "%", "pleurotus_ostreatus.md",
+                  r"Par[áa]metros de Cultivo|C:N y nitr", r"inhibe el crecimiento micelial",
+                  lambda d: d["SPP_CATALOG"]["p_ostreatus_gris"]["n_optimal"]["max"], "n_optimal.max"),
+    catalog_point("reishi", "pH del sustrato", "pH", "ganoderma_lucidum.md",
+                  r"Incubaci", r"pH del sustrato", _spp_ph("reishi"), "ph_optimal"),
+]
+
+
+def check_spp_catalog(app_data: dict, findings: list[Finding]) -> None:
+    """Evalúa CATALOG_SYNC_POINTS y degrada 'real' a 'catalog' (no bloqueante)."""
+    if not app_data.get("SPP_CATALOG"):
+        print("note: SPP de substrate-catalog.js no disponible (¿node?); puntos de catálogo omitidos.")
+        return
+    local: list[Finding] = []
+    for point in CATALOG_SYNC_POINTS:
+        evaluate_sync_point(point, app_data, local)
+    for f in local:
+        if f.category == "value_mismatch" and f.severity == "real":
+            f.severity = "catalog"
+            f.note = (f.note + " " if f.note else "") + "Informativo: SPP de substrate-catalog.js, aún no bloqueante."
+    findings.extend(local)
+
+
+# ---------------------------------------------------------------------------
 # extraction-factors.json coverage (whole-file present-in-app-absent-from-kb)
 # ---------------------------------------------------------------------------
 
@@ -793,11 +880,12 @@ def print_report(findings: list[Finding]) -> None:
     representation = sum(
         1 for f in findings if f.category == "value_mismatch" and f.severity == "representation"
     )
+    catalog = sum(1 for f in findings if f.category == "value_mismatch" and f.severity == "catalog")
     kb_only = sum(1 for f in findings if f.category == "present_in_kb_absent_in_app")
     app_only = sum(1 for f in findings if f.category == "present_in_app_absent_from_kb")
     print(
         f"\nSummary: {real} real mismatch(es), {representation} representation-only "
-        f"mismatch(es), {kb_only} KB-only, {app_only} app-only. "
+        f"mismatch(es), {catalog} catalog (informativo), {kb_only} KB-only, {app_only} app-only. "
         f"({len(findings)} finding(s) total.)"
     )
 
@@ -812,6 +900,7 @@ def main() -> int:
 
     check_extraction_factors(findings)
     check_species_catalog(app_data, findings)
+    check_spp_catalog(app_data, findings)
 
     print_report(findings)
 

@@ -59,3 +59,11 @@ test('bridge no invoca scoring/calibración ni importa/reemplaza motores fuente'
   assert.doesNotMatch(bridge, /import '\.\/perito-scenarios\.js'/);
   assert.match(bridge, /const original = engine\.searchScenarios\.bind\(engine\)/);
 });
+
+test('sin SetasCycleEvidence la evidencia histórica es null y no se lanza (el Perito sigue buscando)', () => {
+  const bridge = read('production-learning-bridge.js');
+  const start = bridge.indexOf('const historicalEvidenceFor');
+  const fn = bridge.slice(start, bridge.indexOf('const contextForPerito'));
+  assert.doesNotMatch(fn, /throw/);
+  assert.match(fn, /if \(!api\) \{[\s\S]*?return null;\s*\}/);
+});

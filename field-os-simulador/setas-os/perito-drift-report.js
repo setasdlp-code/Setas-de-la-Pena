@@ -25,6 +25,7 @@
 //   2  hubo deriva y se pidió --fail-on-drift
 //   4  error de operación (revisión base rota, catálogo no cargable)
 
+const fs = require('node:fs');
 const path = require('node:path');
 const {
   loadProductionCatalog, loadProductionAnalyze, materializeBaseline, resolveRev,
@@ -64,17 +65,22 @@ const runModel = (dir, recipes) => {
   const { SPP, INGS } = loadProductionCatalog(dir);
   const { analyze } = loadProductionAnalyze(dir, legacy);
   const known = new Set(INGS.map((i) => i.id));
+  const targetsPath = path.join(dir, 'species-targets.js');
+  const targets = fs.existsSync(targetsPath) ? require(targetsPath) : null;
 
   return recipes.map(({ key, sKey, recipe }) => {
     const missing = recipe.map((r) => r.id).filter((id) => !known.has(id));
     if (!SPP[sKey]) return { key, sKey, error: `especie ausente: ${sKey}` };
     if (missing.length) return { key, sKey, error: `ingrediente ausente: ${missing.join(', ')}` };
     try {
-      const an = analyze(recipe, sKey, INGS, SPP);
+      // Objetivos resueltos como en la interfaz (applyToSpp); si la revisión es anterior a
+      // species-targets.js, el catálogo crudo.
+      const spp = targets && typeof targets.applyToSpp === 'function' ? targets.applyToSpp(SPP, sKey, recipe, INGS) : SPP;
+      const an = analyze(recipe, sKey, INGS, spp);
       if (!an) return { key, sKey, error: 'analyze devolvió vacío' };
       const sev = scoring.assessSeverity(an);
       const scored = scoring.scoreRecipe(an, {
-        treatment: legacy.calcTreatment(an, sKey, SPP),
+        treatment: legacy.calcTreatment(an, sKey, spp),
         recipe,
         criticals: sev.criticals,
         warnings: sev.warnings,

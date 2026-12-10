@@ -1,0 +1,5 @@
+{
+  "_comment": "Justificaciones explícitas para tratamientos del benchmark de literatura cuyo error sube más de LIMITS.maxTreatmentWorseningEB (5 EB) frente a una revisión base. Cada entrada exige id, maxDelta (tope aceptado), reason y source; `against` opcional (baseline | previous). Vacío = ningún empeoramiento justificado. Agregar una entrada es una decisión que se explica en el ADR del cambio y en el PR.",
+  "schema": "setas.literature-benchmark-justifications.v1",
+  "justifications": []
+}

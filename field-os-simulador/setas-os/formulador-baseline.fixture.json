@@ -13,9 +13,9 @@
       }
     ],
     "analyze": {
-      "eb": 58.1,
-      "ebLow": 40,
-      "ebHigh": 77,
+      "eb": 63.9,
+      "ebLow": 47,
+      "ebHigh": 81,
       "cn": 71.4,
       "avgN": 0.8,
       "cost": 2954.5,
@@ -24,9 +24,9 @@
     "score": {
       "score": 29,
       "eb": {
-        "low": 43,
-        "high": 73,
-        "central": 58,
+        "low": 49,
+        "high": 79,
+        "central": 64,
         "confidence": "low"
       }
     },
@@ -41,25 +41,25 @@
           "id": "estierc_gallina_deshid",
           "value": 20
         },
-        "deltaEb": 23.7,
+        "deltaEb": 11.7,
         "deltaEbRange": [
-          -7.8,
-          55.2
+          -18.3,
+          41.7
         ]
       },
       {
         "icon": "↑N",
         "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Lombricompost</b> a <b>19.1%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Pescado Deshidratada</b> a <b>4.9%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "lombricompost",
-          "value": 19.1
+          "id": "harina_pescado",
+          "value": 4.9
         },
-        "deltaEb": 17.5,
+        "deltaEb": 20.6,
         "deltaEbRange": [
-          -13,
-          48
+          -10.9,
+          52.1
         ]
       },
       {
@@ -71,10 +71,10 @@
           "id": "carbonato_calcio",
           "value": 1
         },
-        "deltaEb": 0.3,
+        "deltaEb": -0.1,
         "deltaEbRange": [
-          -29.7,
-          30.3
+          -30.1,
+          29.9
         ]
       },
       {
@@ -94,10 +94,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": 2.3,
+        "deltaEb": 1,
         "deltaEbRange": [
-          -27.7,
-          32.3
+          -29,
+          31
         ]
       },
       {
@@ -129,20 +129,20 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 79.2,
-      "ebLow": 65,
-      "ebHigh": 93,
+      "eb": 81,
+      "ebLow": 66,
+      "ebHigh": 96,
       "cn": 55.1,
       "avgN": 0.9,
       "cost": 3439.1,
-      "suppEffectiveP": 20
+      "suppEffectiveP": 19.8
     },
     "score": {
-      "score": 52,
+      "score": 82,
       "eb": {
-        "low": 63,
-        "high": 95,
-        "central": 79,
+        "low": 65,
+        "high": 97,
+        "central": 81,
         "confidence": "low"
       }
     },
@@ -157,10 +157,10 @@
           "id": "aserrin_roble",
           "value": 80.5
         },
-        "deltaEb": -1,
+        "deltaEb": -0.6,
         "deltaEbRange": [
-          -32.5,
-          30.5
+          -32.6,
+          31.4
         ]
       },
       {
@@ -188,10 +188,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -15.8,
+        "deltaEb": -16.1,
         "deltaEbRange": [
-          -46.8,
-          15.2
+          -47.1,
+          14.9
         ]
       },
       {
@@ -226,9 +226,9 @@
       }
     ],
     "analyze": {
-      "eb": 80,
-      "ebLow": 66,
-      "ebHigh": 94,
+      "eb": 79.2,
+      "ebLow": 65,
+      "ebHigh": 93,
       "cn": 57.4,
       "avgN": 0.8,
       "cost": 3171.4,
@@ -237,9 +237,9 @@
     "score": {
       "score": 46,
       "eb": {
-        "low": 64,
-        "high": 96,
-        "central": 80,
+        "low": 63,
+        "high": 95,
+        "central": 79,
         "confidence": "low"
       }
     },
@@ -254,10 +254,10 @@
           "id": "salvado_trigo",
           "value": 20
         },
-        "deltaEb": 13.9,
+        "deltaEb": 21.9,
         "deltaEbRange": [
-          -21.1,
-          48.9
+          -14.1,
+          57.9
         ]
       },
       {
@@ -269,10 +269,10 @@
           "id": "salvado_trigo",
           "delta": 8
         },
-        "deltaEb": 7,
+        "deltaEb": 15.2,
         "deltaEbRange": [
-          -26,
-          40
+          -19.8,
+          50.2
         ]
       },
       {
@@ -315,9 +315,9 @@
       }
     ],
     "analyze": {
-      "eb": 59.1,
-      "ebLow": 40,
-      "ebHigh": 78,
+      "eb": 63.9,
+      "ebLow": 47,
+      "ebHigh": 81,
       "cn": 83.9,
       "avgN": 0.7,
       "cost": 1846.6,
@@ -326,9 +326,9 @@
     "score": {
       "score": 25,
       "eb": {
-        "low": 44,
-        "high": 74,
-        "central": 59,
+        "low": 49,
+        "high": 79,
+        "central": 64,
         "confidence": "low"
       }
     },
@@ -337,67 +337,39 @@
       {
         "icon": "↓C:N",
         "priority": "critical",
-        "action": "<b>Paja / rastrojo de soya</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>20%</b> (nuevo)",
-        "apply": {
-          "mode": "set",
-          "id": "estierc_gallina_deshid",
-          "value": 20
-        },
-        "deltaEb": 30.6,
-        "deltaEbRange": [
-          -2.4,
-          63.6
-        ]
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
       },
       {
         "icon": "↑N",
         "priority": "critical",
-        "action": "Agregar <b>Sustrato agotado (SMS)</b> a <b>20%</b> (nuevo)",
-        "apply": {
-          "mode": "set",
-          "id": "sms",
-          "value": 20
-        },
-        "deltaEb": 7.3,
-        "deltaEbRange": [
-          -22.7,
-          37.3
-        ]
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
       },
       {
         "icon": "↑EB",
         "priority": "warning",
-        "action": "Agregar <b>Harina de Pescado Deshidratada</b> 8% · quedan 20% de margen seguro",
-        "apply": {
-          "mode": "add",
-          "id": "harina_pescado",
-          "delta": 8
-        },
-        "deltaEb": 15.4,
-        "deltaEbRange": [
-          -14.6,
-          45.4
-        ]
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
       },
       {
         "icon": "↑pH",
         "priority": "critical",
-        "action": "Agregar <b>Carbonato de calcio</b> a <b>1%</b> (nuevo) · dosis típica documentada 0,5–1 %",
-        "apply": {
-          "mode": "set",
-          "id": "carbonato_calcio",
-          "value": 1
-        },
-        "deltaEb": 0.2,
-        "deltaEbRange": [
-          -29.8,
-          30.2
-        ]
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
       },
       {
         "icon": "Ca",
         "priority": "warning",
-        "action": "Agregar <b>Yeso agrícola</b> hasta 1–1,5%",
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
         "apply": null,
         "deltaEb": null,
         "deltaEbRange": null
@@ -405,22 +377,23 @@
       {
         "icon": "Dig",
         "priority": "tip",
-        "action": "Incorporar <b>Cartón corrugado troceado</b> (dig. 9/10) reemplazando parte de la base",
-        "apply": {
-          "mode": "add",
-          "id": "carton_corrugado",
-          "delta": 10
-        },
-        "deltaEb": 2.2,
-        "deltaEbRange": [
-          -27.8,
-          32.2
-        ]
+        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
       },
       {
         "icon": "⛰",
         "priority": "info",
         "action": "Tratamiento térmico: validar temperatura de núcleo y el tiempo efectivo para el equipo y la carga reales. CWLP: verificar pH≥12 antes de sumergir.",
+        "apply": null,
+        "deltaEb": null,
+        "deltaEbRange": null
+      },
+      {
+        "icon": "≈",
+        "priority": "info",
+        "action": "C y N son hipótesis bibliográficas, no mediciones de estos pellets. No aplicar una reformulación automática.",
         "apply": null,
         "deltaEb": null,
         "deltaEbRange": null
@@ -441,20 +414,20 @@
       }
     ],
     "analyze": {
-      "eb": 51.9,
-      "ebLow": 31,
-      "ebHigh": 73,
+      "eb": 53.5,
+      "ebLow": 32,
+      "ebHigh": 75,
       "cn": 52.6,
       "avgN": 1,
       "cost": 3295.5,
       "suppEffectiveP": 30
     },
     "score": {
-      "score": 36,
+      "score": 52,
       "eb": {
-        "low": 37,
-        "high": 67,
-        "central": 52,
+        "low": 38,
+        "high": 68,
+        "central": 53,
         "confidence": "low"
       }
     },
@@ -469,25 +442,25 @@
           "id": "estierc_gallina_deshid",
           "value": 15.7
         },
-        "deltaEb": 22.1,
+        "deltaEb": 1.2,
         "deltaEbRange": [
-          -7.9,
-          52.1
+          -28.8,
+          31.2
         ]
       },
       {
         "icon": "→N+",
         "priority": "warning",
-        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Harina de Alfalfa</b> a <b>11.6%</b> (nuevo)",
+        "action": "<b>Salvado de trigo</b> ya no acerca N al objetivo dentro de su tope. Alternativa: agregar <b>Afrecho de cervecería (spent grain)</b> a <b>5.4%</b> (nuevo)",
         "apply": {
           "mode": "set",
-          "id": "harina_alfalfa",
-          "value": 11.6
+          "id": "afrecho_cerveceria",
+          "value": 5.4
         },
-        "deltaEb": 11.7,
+        "deltaEb": 4.6,
         "deltaEbRange": [
-          -18.3,
-          41.7
+          -25.4,
+          34.6
         ]
       },
       {
@@ -499,10 +472,10 @@
           "id": "carbonato_calcio",
           "value": 1
         },
-        "deltaEb": 0.2,
+        "deltaEb": 0.3,
         "deltaEbRange": [
-          -29.8,
-          30.2
+          -29.7,
+          30.3
         ]
       },
       {
@@ -514,10 +487,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -1,
+        "deltaEb": 1.7,
         "deltaEbRange": [
-          -31,
-          29
+          -28.3,
+          31.7
         ]
       },
       {
