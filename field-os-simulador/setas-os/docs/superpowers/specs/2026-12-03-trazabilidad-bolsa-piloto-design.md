@@ -57,6 +57,8 @@ Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario eli
 - Sin calificación: registrar y mostrar «pendiente de liberación».
 - Fecha de inoculación capturada confirmando las bolsas inoculadas ese día.
 - Los cuatro puntos comunes; en móvil, historial antes de las tarjetas.
+- **Liberación de una carga:** solo por registro humano explícito «liberada», con quién y cuándo. Asociar una configuración calificada no la libera. Estados de la carga: `pendiente_liberacion` → `liberada`. La acción de liberar queda en el historial del lote.
+- **Una bolsa pasa por una sola carga** en este alcance: `cargaId` es un valor único. La carga es el ciclo físico; reasignarla (corrección A) deja constancia del valor anterior.
 
 ## Decisiones del diseñador (corregibles)
 
