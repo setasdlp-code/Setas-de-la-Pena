@@ -172,7 +172,7 @@ const root=path.resolve(__dirname,'..');
   await expect(history).toContainText('liberacion');
   // La carga de cada bolsa se deriva de las reclamaciones, no de cambios en
   // el historial; el historial conserva la corrección que resolvió B07.
-  await expect(history).toContainText('correccion');
+  await expect(history).toContainText(`Corrección de carga · SHI-PILOTO-01-B07: ${codeC01} → ${codeC03} · Motivo: B07 entró en la carga del 3 · Operario fixture`);
   await reopened.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
   await reopened.locator('button[aria-expanded]').filter({hasText:'B08'}).click();
   const reopenedBag08=reopened.getByTestId('bolsa-trace-detail');

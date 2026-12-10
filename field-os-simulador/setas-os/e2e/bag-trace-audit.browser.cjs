@@ -289,8 +289,12 @@ const seedBolsas=[
     // Las dos referencias, en la bolsa; quién resolvió, en el historial.
     await expect(detail).toContainText(id09);await expect(detail).toContainText(id12);
     const hist=trace.getByRole('heading',{name:'Historial de trazabilidad'}).locator('..').locator('ol');
-    await expect(hist).toContainText('correccion');
-    await expect(hist).toContainText(R.displayName);
+    // Historial: las dos referencias (anterior → nueva), motivo y quién.
+    const linea=hist.locator('li').filter({hasText:'Corrección de carga'});
+    await expect(linea).toHaveCount(1);
+    await expect(linea).toContainText(`B07: ${otra} → ${destino}`);
+    await expect(linea).toContainText(`Motivo: Confirmado en campo: B07 entró en la carga de ${haciaNueve?'09:00':'12:00'}`);
+    await expect(linea).toContainText(R.displayName);
    }
    // El evento persistido conserva motivo, las dos referencias y al autor.
    await goOnline(w,R);await settle(w);

@@ -33,6 +33,21 @@ function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest,
   // Destinos de corrección de carga: las cargas en conflicto de las bolsas
   // seleccionadas; si ninguna está en conflicto, todas las cargas.
   const conflictIds = Array.from(new Set(selected.flatMap(id => allBags.find(b=>b.id===id)?.cargaConflicto || [])));
+  // Referencia legible de una carga o tanda; sin código capturado se dice y
+  // se muestra el id corto para poder distinguirla.
+  const refLabel = (field, id) => {
+    const rec = find(field==='tandaId'?allTandas:allCargas, id);
+    if (rec?.codigo) return rec.codigo;
+    return field==='cargaId' ? `código no registrado en la captura (${String(id).slice(0,8)})` : String(id).slice(0,8);
+  };
+  const correctionLine = h => {
+    const d = h.data || {};
+    const prev = String(d.previousIds||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const before = id => prev.length ? prev : asArray(h.changes).filter(c=>c.bagId===id).map(c=>c.before).filter(Boolean);
+    const kind = d.field==='tandaId' ? 'Corrección de tanda' : 'Corrección de carga';
+    const bagsTxt = (h.bagIds||[]).map(id=>{const pv=before(id);return `${bagLabel(id)}: ${pv.length?pv.map(x=>refLabel(d.field,x)).join(', '):'Sin registrar'} → ${refLabel(d.field,d.targetId)}`;}).join('; ');
+    return `${(h.at||'').slice(0,16).replace('T',' ')} · ${kind} · ${bagsTxt} · Motivo: ${d.reason||'Sin registrar'} · ${h.actor?.name||h.actor?.uid||''}`;
+  };
   const cargaTargets = conflictIds.length ? allCargas.filter(c => conflictIds.includes(c.id)) : allCargas;
   let configs = [];
   try { const state=SetasAutoclaveQualification.foldEvents(qualificationEvents || []); configs=Object.values(state.configurations || {}).filter(c=>SetasAutoclaveQualification.assessRelease(state,{configurationId:c.id}).status==='released'); } catch (_) {}
@@ -49,7 +64,11 @@ function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest,
       if (mode === 'posicion' && !form.posicion) throw Error('Registra la posición.');
       if (mode === 'pardeamiento' && !form.observacion) throw Error('Registra la observación.');
       const data = {...form};
-      if (mode === 'correccion' && form.field === 'cargaId' && conflictIds.length) data.previousIds = conflictIds.filter(id=>id!==form.targetId).join(',');
+      if (mode === 'correccion' && form.field === 'cargaId') {
+        const prev = conflictIds.length ? conflictIds : selected.map(id=>allBags.find(b=>b.id===id)?.cargaId).filter(Boolean);
+        const others = Array.from(new Set(prev)).filter(id=>id!==form.targetId);
+        if (others.length) data.previousIds = others.join(',');
+      }
       onEvent(mode, selected, data, mode === 'carga' ? {id: cargaUuid} : {}); if(mode==='sala') setRoomVersion(roomVersion+1); setMode('');
     } catch (e) { setError(e.message); }
   };
@@ -79,7 +98,7 @@ function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest,
     </div>}
     <h3>Lotes por fecha de inoculación · {status.inoculatedIds.length} de {status.activeIds.length} inoculadas</h3>{asArray(trace.lots).map(group=><p key={group.id}>{group.fecha}: {group.bagIds.map(id=>allBags.find(b=>b.id===id)?.codigo||id).join(', ')}</p>)}<p>Pendientes de inoculación: {status.pendingIds.map(bagLabel).join(', ')||'Ninguna'}</p>
     <h3>Registro de incubadora</h3>{roomRecords.length===0?<p>Sin registros para esta sala en este dispositivo.</p>:<ol>{roomRecords.map(r=><li key={r.id}>{r.data.fecha} · Aire mín/máx: {value(r.data.aireMin)} / {value(r.data.aireMax)} °C · Inkbird: {value(r.data.inkbird)} · Núcleo testigo: {value(r.data.nucleo)} · Relé/alarma: {value(r.data.releAlarma)} · Observación: {value(r.data.observacion)} · Acción: {value(r.data.accion)}</li>)}</ol>}
-    <h3>Historial de trazabilidad</h3>{asArray(trace.history).length===0?<p>Sin registros.</p>:<ol>{asArray(trace.history).map((h,i)=><li key={h.id||i}>{h.at||''} · {h.type||''} · {h.actor?.name||h.actor?.uid||''} {asArray(h.changes).map(c=><span key={c.bagId+c.field}> {c.bagId}: {c.field} {value(c.before)} → {value(c.after)}.</span>)}</li>)}</ol>}
+    <h3>Historial de trazabilidad</h3>{asArray(trace.history).length===0?<p>Sin registros.</p>:<ol>{asArray(trace.history).map((h,i)=>h.type==='correccion'?<li key={h.id||i}>{correctionLine(h)}</li>:<li key={h.id||i}>{h.at||''} · {h.type||''} · {h.actor?.name||h.actor?.uid||''} {asArray(h.changes).map(c=><span key={c.bagId+c.field}> {c.bagId}: {c.field} {value(c.before)} → {value(c.after)}.</span>)}</li>)}</ol>}
     <h3>Bolsas</h3>{allBags.map(b=>{const tanda=find(allTandas,b.tandaId), carga=find(allCargas,b.cargaId);return <div key={b.id} style={{borderTop:'1px solid var(--border-hairline)',padding:'8px 0'}}><button type="button" className="inv-table-link" aria-expanded={openBag===b.id} onClick={()=>setOpenBag(openBag===b.id?'':b.id)}>{b.codigo||b.id}</button><button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" aria-label={`Registrar cosecha para la bolsa ${b.codigo||b.id}`} onClick={()=>onHarvest(b)}>+ Cosecha</button>{openBag===b.id && <div data-testid="bolsa-trace-detail"><p>Tanda: {value(tanda?.codigo||tanda?.id||b.tandaId)}<br/>Carga real: {b.cargaConflicto ? <>Conflicto de carga · pendiente de resolver ({b.cargaConflicto.map(id=>{const c=find(allCargas,id);return c?.codigo||id;}).join(', ')})</> : <>{value(carga?.codigo||carga?.id||b.cargaId)} {carga && <>· {carga.estadoLiberacion === 'liberada' ? 'Liberada' : carga.estadoLiberacion === 'rechazada' ? 'Rechazada' : 'Pendiente de liberación'}</>}{carga?.codigoNoRegistrado && <> · código no registrado en la captura</>}</>}<br/>Inoculación: {value(b.inoculadaEn)}<br/>Posición: {value(b.posicion)}<br/>Observaciones: {value(b.observaciones)}</p><p>Cargas registradas: {asArray(trace.history).filter(h=>h.type==='carga' && (h.bagIds||[]).includes(b.id)).map(h=>`${h.data?.fecha || h.at}: ${h.id}`).join(' · ') || 'Sin registrar'}</p><p>Pardeamiento: {asArray(b.pardeamiento).map(p=>`${p.fecha||''}: ${p.observacion||''}`).join(' · ')||'Sin registrar'}</p><button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={()=>start('posicion',[b.id])}>Registrar posición</button> <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={()=>start('pardeamiento',[b.id])}>Registrar pardeamiento</button> </div>}</div>})}
 
   </section>;
