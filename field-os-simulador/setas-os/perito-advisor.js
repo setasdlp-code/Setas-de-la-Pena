@@ -71,7 +71,9 @@
     if (an.cafeP > 30) push('cafe_over', 'error', (an.cafeP - 30) / 30, `Borra de café ${fmtPct(an.cafeP)}, máximo 30 %`);
     if (an.eucPct > 20 && an.sp?.name !== 'Shiitake') push('euc_over', 'warning', (an.eucPct - 20) / 20, `Aserrín de eucalipto ${fmtPct(an.eucPct)}, máximo 20 %`);
     if (an.pescPct > 3) push('pesc_over', 'error', (an.pescPct - 3) / 3, `Harina de pescado ${fmtPct(an.pescPct)}, máximo 3 %`);
-    if (an.densaP > 60 && an.airP < 10) push('anaerobic', 'error', (10 - an.airP) / 10, `Riesgo de anaerobiosis: ${fmtPct(an.densaP)} denso con ${fmtPct(an.airP)} aireador`);
+    // Shiitake con solo madera como material denso: analyze() no castiga la aireación (H-A).
+    if (an.woodOnlyDense) { /* sin aviso de aireación */ }
+    else if (an.densaP > 60 && an.airP < 10) push('anaerobic', 'error', (10 - an.airP) / 10, `Riesgo de anaerobiosis: ${fmtPct(an.densaP)} denso con ${fmtPct(an.airP)} aireador`);
     else if (an.densaP > 40 && an.airP < 8) push('dense', 'warning', (8 - an.airP) / 8, `Estructura densa: ${fmtPct(an.densaP)} fino con ${fmtPct(an.airP)} aireador`);
     if ((an.incompat || []).length) push('incompat', 'warning', an.incompat.length, `No ideales para la especie: ${an.incompat.join(', ')}`);
     return out;

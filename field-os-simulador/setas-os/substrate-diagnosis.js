@@ -61,7 +61,9 @@ const diagnose=(a,sKey)=>{
   if(eucPct>20&&sp?.id!=='shiitake'&&sp?.name!=='Shiitake') s.push({t:'warning',i:'!',tx:`Aserín de eucalipto ${eucPct.toFixed(0)}% — sus aceites esenciales podrían frenar la colonización (precaución sin dato verificado). Máximo prudente: 20%.`});
   if(pescPct>3) s.push({t:'error',i:'!',tx:`Harina de pescado ${pescPct.toFixed(0)}% supera el 3% — riesgo elevado de ácaros y Sciaridae por olor. Reducir a ≤3% o eliminar.`});
   else if(cafeP>0) s.push({t:'success',i:'',tx:`Café en proporción saludable (${cafeP.toFixed(0)}%).`});
-  if(densaP>60&&airP<10) s.push({t:'error',i:'',tx:`Riesgo anaerobiosis: ${densaP.toFixed(0)}% material denso + solo ${airP.toFixed(0)}% aireador. Agregar 10–15% cascarilla de arroz o tamo.`});
+  // Shiitake con solo madera como material denso: el bloque de aserrín es su sustrato estándar (H-A).
+  if(a.woodOnlyDense) s.push({t:'success',i:'',tx:`Material denso solo de madera (${densaP.toFixed(0)}%): estructura estándar del bloque de shiitake.`});
+  else if(densaP>60&&airP<10) s.push({t:'error',i:'',tx:`Riesgo anaerobiosis: ${densaP.toFixed(0)}% material denso + solo ${airP.toFixed(0)}% aireador. Agregar 10–15% cascarilla de arroz o tamo.`});
   else if(densaP>40&&airP<8) s.push({t:'warning',i:'',tx:`Estructura densa (${densaP.toFixed(0)}% fino, ${airP.toFixed(0)}% aireador). Agregar 8–10% cascarilla.`});
   else s.push({t:'success',i:'',tx:`Buena aireación (${airP.toFixed(0)}% aireador). O₂ adecuado.`});
   // Digestibilidad
