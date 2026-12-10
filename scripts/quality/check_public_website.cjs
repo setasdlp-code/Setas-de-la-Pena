@@ -202,9 +202,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     const speciesLinks = page.locator('#setas-portada a');
     assert.deepEqual(await speciesLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))),
       speciesRoutes.map(([, slug]) => `/especies/${slug}`));
-    const notice = page.locator('main a[href="/shiitake#producto"]');
-    assert.equal(await notice.count(), 1, 'la portada lleva el aviso de primera cosecha (UX-1)');
-    assert.equal((await notice.innerText()).replace(/\s+/g, ' ').trim(), 'Recibir aviso de la primera cosecha →');
+    assert.equal(await page.locator('main a[href="/shiitake#producto"], main a[href="/cuaderno"], main a[href="/restaurantes"]').count(), 0);
     const homeText = await page.locator('main').innerText();
     assert.doesNotMatch(homeText, /cultivadas/i, 'la portada no dice «cultivadas»');
     assert.doesNotMatch(homeText, /sagrada/i, 'la portada no dice «sagrada»');
@@ -214,12 +212,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await visit(page, 'home');
-      assert.equal(await notice.isVisible(), true, `aviso visible a ${width}px`);
-      const box = await notice.boundingBox();
-      assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `aviso dentro del ancho y táctil a ${width}px`);
       const lastSpecies = await speciesLinks.last().boundingBox();
       if (width <= 390) assert.ok(lastSpecies.y + lastSpecies.height <= 640, `tres setas visibles en la primera pantalla a ${width}px`);
-      assert.ok(lastSpecies.y + lastSpecies.height <= box.y, `las tres setas quedan antes del aviso a ${width}px`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `sin desbordamiento a ${width}px`);
     }
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -262,7 +256,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(new URL(page.url()).pathname, '/setas');
     await visit(page, 'home#coleccion');
     await page.waitForURL('**/setas#coleccion');
-    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['three species links at 1280×800', 'species before the harvest notice', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
+    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['three species links at 1280×800', 'three species visible on a small phone', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
     await visit(page, 'mundo-micelar');
     assert.equal(await page.locator('h1').innerText().then(t => t.replace(/\s+/g, ' ')), 'El mundo micelar.');
     assert.equal(await page.locator('.micelar-stages > li').count(), 3);
