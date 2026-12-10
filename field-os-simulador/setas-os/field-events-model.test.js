@@ -247,3 +247,10 @@ test('contentEquals correctly compares v2 events', () => {
   const c = { ...a, entityId: 'BAG-002' };
   assert.equal(contentEquals(a, c), false);
 });
+
+test('createFieldEvent usa el eventId dado en lugar de generar uno', () => {
+  const e = createFieldEvent('P1', 'cooling', 'inoculated', 'u', '2026-09-06T14:30:00Z', 0, 'inoculate:P1');
+  assert.equal(e.id, 'inoculate:P1');
+  const g = createFieldEvent('P1', 'cooling', 'inoculated', 'u', '2026-09-06T14:30:00Z', 0, '');
+  assert.notEqual(g.id, '');
+});

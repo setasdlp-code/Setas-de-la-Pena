@@ -77,7 +77,12 @@
 
         // El conflicto termina esta petición. El operario refresca y confirma
         // de nuevo, y ese evento nuevo lleva un id nuevo.
-        const status = code === 'revision_conflict' ? 'conflict' : 'rejected';
+        // El cierre de inoculación usa un id determinista (`inoculate:<lote>`):
+        // content_mismatch significa que otro dispositivo ya lo aceptó con otro
+        // contenido. No es un rechazo del operario, sino un evento superado.
+        const superseded = code === 'content_mismatch' &&
+          typeof event.id === 'string' && event.id.startsWith('inoculate:');
+        const status = superseded ? 'superseded' : (code === 'revision_conflict' ? 'conflict' : 'rejected');
         await settle(event, queueEntry, status, { errorCode: code });
         return { eventId: event.id, status, code };
       }
@@ -117,7 +122,16 @@
     };
   };
 
-  const api = { createSyncEngine, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
+  // Verifica que el documento field_events aceptado corresponda al cierre de
+  // inoculación del lote: mismo lote, destino 'inoculated' y recibo propio.
+  const verifyAcceptedClose = (doc, loteId) => Boolean(
+    doc &&
+    doc.batchId === loteId &&
+    doc.payload && doc.payload.to === 'inoculated' &&
+    doc.receipt && doc.receipt.eventId === doc.id
+  );
+
+  const api = { createSyncEngine, verifyAcceptedClose, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
 
   if (isNode) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasFieldEventSync = api;

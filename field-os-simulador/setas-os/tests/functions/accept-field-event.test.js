@@ -306,3 +306,22 @@ test('evento v2 sin entityId se rechaza', async () => {
   };
   await assert.rejects(() => accept(badEnv, AUTH), /invalid_envelope/);
 });
+
+test('inoculate:<lote>: reenvío idempotente y mismo id con otro contenido se rechaza', async () => {
+  await seedBatch('P1', { lifecycleState: 'cooling' });
+  const mk = (occurredAt, rev = 0) => ({
+    schemaVersion: 1,
+    accountId: 'acct_1',
+    event: createFieldEvent('P1', 'cooling', 'inoculated', 'ignored_by_server', occurredAt, rev, 'inoculate:P1'),
+  });
+  const env = mk('2026-09-06T14:30:00Z');
+  const first = await accept(env, { uid: 'first_user' });
+  const second = await accept(env, { uid: 'first_user' });
+  assert.deepEqual(second, first);
+  assert.equal(first.eventId, 'inoculate:P1');
+  assert.equal((await db.collection('bitacora_lotes').doc('P1').get()).data().revision, 1);
+
+  await assert.rejects(() => accept(mk('2026-09-06T15:45:00Z'), { uid: 'second_user' }), /content_mismatch/);
+  const stored = (await db.collection('field_events').doc('inoculate:P1').get()).data();
+  assert.equal(stored.operatorId, 'first_user');
+});

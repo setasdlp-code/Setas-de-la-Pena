@@ -191,3 +191,32 @@ test('un fallo sin código se trata como de transporte y se reintenta', async ()
   const entry = await read(db, 'queue_entries', 'evt_7');
   assert.equal(entry.status, 'retry_wait', 'un error desconocido no debe descartar el evento');
 });
+
+test('content_mismatch en un id inoculate: se liquida como superseded', async () => {
+  const db = await freshDb();
+  await seed(db, { eventId: 'inoculate:P1', batchId: 'P1' });
+  const engine = createSyncEngine({ db, accountId: A, transport: async () => { throw coded('content_mismatch'); } });
+  const [r] = await engine.syncOnce();
+  assert.equal(r.status, 'superseded');
+  const entry = await read(db, 'queue_entries', 'inoculate:P1');
+  assert.equal(entry.status, 'superseded');
+  assert.equal(entry.errorCode, 'content_mismatch');
+});
+
+test('content_mismatch en un id normal sigue siendo rejected', async () => {
+  const db = await freshDb();
+  await seed(db, { eventId: 'evt_x', batchId: 'P2' });
+  const engine = createSyncEngine({ db, accountId: A, transport: async () => { throw coded('content_mismatch'); } });
+  const [r] = await engine.syncOnce();
+  assert.equal(r.status, 'rejected');
+});
+
+test('verifyAcceptedClose acepta el cierre correcto y rechaza lo demás', () => {
+  const { verifyAcceptedClose } = require('./field-event-sync.js');
+  const ok = { id: 'inoculate:P1', batchId: 'P1', payload: { to: 'inoculated' }, receipt: { eventId: 'inoculate:P1' } };
+  assert.equal(verifyAcceptedClose(ok, 'P1'), true);
+  assert.equal(verifyAcceptedClose({ ...ok, batchId: 'P2' }, 'P1'), false);
+  assert.equal(verifyAcceptedClose({ ...ok, payload: { to: 'incubation' } }, 'P1'), false);
+  assert.equal(verifyAcceptedClose({ ...ok, receipt: undefined }, 'P1'), false);
+  assert.equal(verifyAcceptedClose(null, 'P1'), false);
+});

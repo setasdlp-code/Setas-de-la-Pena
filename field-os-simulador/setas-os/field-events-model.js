@@ -66,9 +66,9 @@
     return date.toISOString();
   };
 
-  const createFieldEvent = (batchId, from, to, operatorId, occurredAt, expectedBatchRevision = null) => Object.freeze({
+  const createFieldEvent = (batchId, from, to, operatorId, occurredAt, expectedBatchRevision = null, eventId = null) => Object.freeze({
     schemaVersion: 1,
-    id: generateEventId(),
+    id: (typeof eventId === 'string' && eventId) ? eventId : generateEventId(),
     type: 'batch_state_transition',
     batchId,
     expectedBatchRevision,
