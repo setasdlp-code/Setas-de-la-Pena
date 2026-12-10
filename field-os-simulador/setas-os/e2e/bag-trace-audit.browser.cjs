@@ -439,7 +439,7 @@ const seedBolsas=[
    assert.equal(w.db.lote().revision,4,'revisión +1');
    assert.deepEqual(w.rechazos,['content_mismatch'],'el otro cierre queda superado');
    const perdedor=cierre.operatorId==='op_A'?B:A;
-   await expect(perdedor.page.locator('body')).toContainText(`El cierre de inoculación ya lo registró ${cierre.operatorId} el `,{timeout:10000});
+   await expect(perdedor.page.locator('body')).toContainText(new RegExp(`El cierre de inoculación ya lo registró (.+ \\()?${cierre.operatorId}\\)? el \\d`),{timeout:10000});
    await closeAll(w);
    console.log('OK 3c. dos teléfonos inoculan por separado: un cierre, revisión +1, el otro ve al autor real');
   }

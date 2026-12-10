@@ -266,10 +266,10 @@ const root=path.resolve(__dirname,'..');
   await phone.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
   await phone.evaluate(()=>{
    const id='inoculate:LOTE-X';
-   window.__acceptedDoc={id,batchId:'LOTE-X',payload:{to:'inoculated'},receipt:{eventId:id,acceptedAt:'2026-12-10T15:30:00.000Z'},operatorId:'phone-a',acceptedAt:'2026-12-10T15:30:00.000Z'};
+   window.__acceptedDoc={id,batchId:'LOTE-X',payload:{to:'inoculated'},receipt:{eventId:id,acceptedAt:'2026-12-10T15:30:00.000Z'},operatorId:'phone-a',operatorName:'Teléfono A',acceptedAt:'2026-12-10T15:30:00.000Z'};
    window.dispatchEvent(new Event('online'));
   });
-  await expect(phone.locator('body')).toContainText('El cierre de inoculación ya lo registró phone-a el ',{timeout:10000});
+  await expect(phone.locator('body')).toContainText('El cierre de inoculación ya lo registró Teléfono A (phone-a) el 10/12/2026',{timeout:10000});
   assert.deepEqual(phoneErrors,[]);
   console.log('OK E2E segundo teléfono: sesión tardía drena la cola; cierre superado avisa pendiente y luego su autor.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

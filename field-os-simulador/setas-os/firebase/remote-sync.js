@@ -133,6 +133,7 @@ async function leerEventoAceptado(eventId) {
     batchId: d.batchId,
     to: d.payload && d.payload.to,
     operatorId: d.operatorId,
+    operatorName: d.operatorName || null,
     acceptedAt: d.receipt.acceptedAt,
   };
 }

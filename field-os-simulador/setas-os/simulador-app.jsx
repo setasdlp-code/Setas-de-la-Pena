@@ -8930,7 +8930,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const t=doc.acceptedAt;
       const d=t&&typeof t.toDate==='function'?t.toDate():new Date(t);
       const when=Number.isFinite(d?.getTime?.())?d.toLocaleString('es-CO',{timeZone:'America/Bogota',dateStyle:'medium',timeStyle:'short'}):String(t??'');
-      setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${doc.operatorId} el ${when}`});
+      // Nombre visible si lo conocemos (documento o trazas del lote); si no, uid.
+      const lot=bitLotes.find(l=>l.id===loteId);
+      const name=doc.operatorName||(lot?.traceEvents||[]).find(e=>e.actor?.uid===doc.operatorId&&e.actor?.name)?.actor.name;
+      const who=name?`${name} (${doc.operatorId})`:doc.operatorId;
+      setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${who} el ${when}`});
       return true;
     }
     // El aviso pendiente se muestra una vez por sesión y lote.

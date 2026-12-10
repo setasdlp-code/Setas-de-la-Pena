@@ -4,6 +4,12 @@ function bolsaTraceLocalDateTime(date=new Date()) {
   const pad=n=>String(n).padStart(2,'0');
   return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+// Fecha y hora de registro en hora de Bogotá (el `at` se guarda en UTC).
+function bolsaTraceAt(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isFinite(d.getTime()) ? d.toLocaleString('es-CO',{timeZone:'America/Bogota',dateStyle:'short',timeStyle:'short'}) : String(value);
+}
 function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest, inoculationRequest, canRelease, onCancelInoculation, roomId}) {
   const [mode, setMode] = React.useState('');
   const [selected, setSelected] = React.useState([]);
@@ -46,7 +52,7 @@ function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest,
     const before = id => prev.length ? prev : asArray(h.changes).filter(c=>c.bagId===id).map(c=>c.before).filter(Boolean);
     const kind = d.field==='tandaId' ? 'Corrección de tanda' : 'Corrección de carga';
     const bagsTxt = (h.bagIds||[]).map(id=>{const pv=before(id);return `${bagLabel(id)}: ${pv.length?pv.map(x=>refLabel(d.field,x)).join(', '):'Sin registrar'} → ${refLabel(d.field,d.targetId)}`;}).join('; ');
-    return `${(h.at||'').slice(0,16).replace('T',' ')} · ${kind} · ${bagsTxt} · Motivo: ${d.reason||'Sin registrar'} · ${h.actor?.name||h.actor?.uid||''}`;
+    return `${bolsaTraceAt(h.at)} · ${kind} · ${bagsTxt} · Motivo: ${d.reason||'Sin registrar'} · ${h.actor?.name||h.actor?.uid||''}`;
   };
   const cargaTargets = conflictIds.length ? allCargas.filter(c => conflictIds.includes(c.id)) : allCargas;
   let configs = [];
@@ -98,7 +104,7 @@ function BolsaTracePanel({lote, bolsas, onEvent, qualificationEvents, onHarvest,
     </div>}
     <h3>Lotes por fecha de inoculación · {status.inoculatedIds.length} de {status.activeIds.length} inoculadas</h3>{asArray(trace.lots).map(group=><p key={group.id}>{group.fecha}: {group.bagIds.map(id=>allBags.find(b=>b.id===id)?.codigo||id).join(', ')}</p>)}<p>Pendientes de inoculación: {status.pendingIds.map(bagLabel).join(', ')||'Ninguna'}</p>
     <h3>Registro de incubadora</h3>{roomRecords.length===0?<p>Sin registros para esta sala en este dispositivo.</p>:<ol>{roomRecords.map(r=><li key={r.id}>{r.data.fecha} · Aire mín/máx: {value(r.data.aireMin)} / {value(r.data.aireMax)} °C · Inkbird: {value(r.data.inkbird)} · Núcleo testigo: {value(r.data.nucleo)} · Relé/alarma: {value(r.data.releAlarma)} · Observación: {value(r.data.observacion)} · Acción: {value(r.data.accion)}</li>)}</ol>}
-    <h3>Historial de trazabilidad</h3>{asArray(trace.history).length===0?<p>Sin registros.</p>:<ol>{asArray(trace.history).map((h,i)=>h.type==='correccion'?<li key={h.id||i}>{correctionLine(h)}</li>:<li key={h.id||i}>{h.at||''} · {h.type||''} · {h.actor?.name||h.actor?.uid||''} {asArray(h.changes).map(c=><span key={c.bagId+c.field}> {c.bagId}: {c.field} {value(c.before)} → {value(c.after)}.</span>)}</li>)}</ol>}
+    <h3>Historial de trazabilidad</h3>{asArray(trace.history).length===0?<p>Sin registros.</p>:<ol>{asArray(trace.history).map((h,i)=>h.type==='correccion'?<li key={h.id||i}>{correctionLine(h)}</li>:<li key={h.id||i}>{bolsaTraceAt(h.at)} · {h.type||''} · {h.actor?.name||h.actor?.uid||''} {asArray(h.changes).map(c=><span key={c.bagId+c.field}> {c.bagId}: {c.field} {value(c.before)} → {value(c.after)}.</span>)}</li>)}</ol>}
     <h3>Bolsas</h3>{allBags.map(b=>{const tanda=find(allTandas,b.tandaId), carga=find(allCargas,b.cargaId);return <div key={b.id} style={{borderTop:'1px solid var(--border-hairline)',padding:'8px 0'}}><button type="button" className="inv-table-link" aria-expanded={openBag===b.id} onClick={()=>setOpenBag(openBag===b.id?'':b.id)}>{b.codigo||b.id}</button><button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" aria-label={`Registrar cosecha para la bolsa ${b.codigo||b.id}`} onClick={()=>onHarvest(b)}>+ Cosecha</button>{openBag===b.id && <div data-testid="bolsa-trace-detail"><p>Tanda: {value(tanda?.codigo||tanda?.id||b.tandaId)}<br/>Carga real: {b.cargaConflicto ? <>Conflicto de carga · pendiente de resolver ({b.cargaConflicto.map(id=>{const c=find(allCargas,id);return c?.codigo||id;}).join(', ')})</> : <>{value(carga?.codigo||carga?.id||b.cargaId)} {carga && <>· {carga.estadoLiberacion === 'liberada' ? 'Liberada' : carga.estadoLiberacion === 'rechazada' ? 'Rechazada' : 'Pendiente de liberación'}</>}{carga?.codigoNoRegistrado && <> · código no registrado en la captura</>}</>}<br/>Inoculación: {value(b.inoculadaEn)}<br/>Posición: {value(b.posicion)}<br/>Observaciones: {value(b.observaciones)}</p><p>Cargas registradas: {asArray(trace.history).filter(h=>h.type==='carga' && (h.bagIds||[]).includes(b.id)).map(h=>`${h.data?.fecha || h.at}: ${h.id}`).join(' · ') || 'Sin registrar'}</p><p>Pardeamiento: {asArray(b.pardeamiento).map(p=>`${p.fecha||''}: ${p.observacion||''}`).join(' · ')||'Sin registrar'}</p><button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={()=>start('posicion',[b.id])}>Registrar posición</button> <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={()=>start('pardeamiento',[b.id])}>Registrar pardeamiento</button> </div>}</div>})}
 
   </section>;
