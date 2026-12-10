@@ -124,7 +124,12 @@ async function leerEventoAceptado(eventId) {
   if (!snap.exists()) return null;
   const d = snap.data();
   if (!d || !d.receipt) return null;
+  // id, payload y receipt van completos para que verifyAcceptedClose pueda
+  // comprobar el documento tal cual lo escribió el servidor.
   return {
+    id: snap.id,
+    payload: d.payload,
+    receipt: d.receipt,
     batchId: d.batchId,
     to: d.payload && d.payload.to,
     operatorId: d.operatorId,

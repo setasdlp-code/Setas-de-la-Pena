@@ -174,3 +174,16 @@ test('una bolsa contaminada no bloquea el cierre y cero activas nunca completa',
   const none = bags.map(b => ({ ...b, estado: 'descartada' }));
   assert.equal(trace.inoculationStatus({ id: 'P1', traceEvents: [] }, none).complete, false);
 });
+
+test('tras proyectar, una bolsa sin carga queda con cargaId null', () => {
+  const projected = trace.project({ id: 'P1', traceEvents: [] }, bags).bags;
+  for (const b of projected) assert.equal(b.cargaId, null);
+});
+test('corregir a una carga desconocida deja rastro en conflicts', () => {
+  const c = cycle(['B07'], '01');
+  const fix = event('correccion', ['B07'], { field: 'cargaId', targetId: 'NOPE', reason: 'error' }, '02');
+  const p = trace.project({ id: 'P1', codigo: 'L', traceEvents: [c, fix] }, bags);
+  const h = p.history.find(x => x.id === fix.id);
+  assert.deepEqual(h.conflicts, [{ bagId: 'B07', field: 'cargaId', previous: c.id, attempted: 'NOPE' }]);
+  assert.equal(p.bags.find(b => b.id === 'B07').cargaId, c.id);
+});

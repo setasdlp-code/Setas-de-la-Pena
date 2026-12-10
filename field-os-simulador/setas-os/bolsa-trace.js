@@ -159,7 +159,12 @@
         }
         if (type === 'posicion') setField(bag, 'posicion', data.posicion || '');
         if (type === 'pardeamiento') bag.pardeamiento.push({ fecha: data.fecha, observacion: data.observacion, actor, at });
-        if (type === 'correccion' && data.field === 'cargaId') continue;
+        if (type === 'correccion' && data.field === 'cargaId') {
+          if (!cargas.has(data.targetId)) {
+            conflicts.push({ bagId, field: 'cargaId', previous: bag.cargaId, attempted: data.targetId });
+          }
+          continue;
+        }
         if (type === 'correccion') {
           const targets = data.field === 'tandaId' ? tandas : cargas;
           if (targets.has(data.targetId) && targets.has(bag[data.field])) {
@@ -174,6 +179,7 @@
 
     const lots = new Map();
     for (const bag of bags) {
+      bag.cargaId ??= null;
       bag.estadoLiberacion = bag.cargaConflicto ? 'conflicto' : (cargas.get(bag.cargaId)?.estadoLiberacion ?? null);
       if (!validDate(bag.inoculadaEn || '')) continue;
       // El lote operativo por fecha se identifica sin cambiar el id físico

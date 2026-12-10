@@ -8856,22 +8856,36 @@ body{margin:0;padding:20px 24px;background:#fff;}
    * transición pendiente se avisa en vez de encolar una segunda, que es la
    * misma reserva que impide dos avances simultáneos del mismo lote.
    */
-  const enqueueFieldTransition=async(lote,from,to)=>{
+  const enqueueFieldTransition=async(lote,from,to,{eventId=null}={})=>{
     const SHEET=typeof window!=='undefined'?window.SetasFieldActionSheet:null;
     const uid=window.SetasFirebase&&window.SetasFirebase.auth&&window.SetasFirebase.auth.currentUser
       ? window.SetasFirebase.auth.currentUser.uid : null;
     if(!SHEET||!uid) return;
+    // El cierre de inoculación lleva id determinista: dos teléfonos (o dos
+    // llamadas de maybeCloseInoculation) producen el mismo evento y el
+    // servidor acepta solo uno.
+    if(to==='inoculated') eventId='inoculate:'+lote.id;
     try{
       const db=await getFieldDb();
-      const prior=(await window.SetasFieldEventQueue.recoverEventsByAccount(db,uid)).find(({event,queueEntry})=>event.batchId===lote.id&&event.payload?.from===from&&event.payload?.to===to&&event.expectedBatchRevision===(Number.isInteger(lote.revision)?lote.revision:0)&&!['rejected','cancelled'].includes(queueEntry.status));
-      if(prior){await runFieldSync(db,uid,prior.event.id,()=>{});return;}
-      const res=await SHEET.confirmTransition({
-        db,batch:lote,from,to,accountId:uid,operatorId:uid,
-        operatorRole:await getFieldOperatorRole(),
-        expectedBatchRevision:Number.isInteger(lote.revision)?lote.revision:0,
-        confirmed:true,
-      });
-      await runFieldSync(db,uid,res.event.id,()=>{});
+      const queued=await window.SetasFieldEventQueue.recoverEventsByAccount(db,uid);
+      const prior=eventId
+        ? queued.find(({event,queueEntry})=>event.id===eventId&&queueEntry.status!=='cancelled')
+        : queued.find(({event,queueEntry})=>event.batchId===lote.id&&event.payload?.from===from&&event.payload?.to===to&&event.expectedBatchRevision===(Number.isInteger(lote.revision)?lote.revision:0)&&!['rejected','cancelled'].includes(queueEntry.status));
+      let sentId;
+      if(prior){sentId=prior.event.id;}
+      else{
+        const res=await SHEET.confirmTransition({
+          db,batch:lote,from,to,accountId:uid,operatorId:uid,
+          operatorRole:await getFieldOperatorRole(),
+          expectedBatchRevision:Number.isInteger(lote.revision)?lote.revision:0,
+          confirmed:true,
+          ...(eventId?{eventId}:{}),
+        });
+        sentId=res.event.id;
+      }
+      let entry=null;
+      await runFieldSync(db,uid,sentId,e=>{entry=e;});
+      if(to==='inoculated'&&entry?.status==='superseded') verifySupersededClose(lote.id);
     }catch(err){
       setNoticeDlg({title:'No se pudo registrar la transición',msg:err.message});
     }
@@ -8891,6 +8905,34 @@ body{margin:0;padding:20px 24px;background:#fff;}
    * `logged` indica que quien llama ya agregó el evento de transición a la
    * bitácora del lote (la ficha lo hace con applyConsequences).
    */
+  // Cierre superado: otro dispositivo ya cerró la inoculación de este lote.
+  // Se intenta leer el documento aceptado para decir quién y cuándo; sin
+  // conexión o sin documento verificable queda pendiente y se reintenta al
+  // volver la conexión. No depende de la etapa actual del lote.
+  const pendingCloseVerifyRef=useRef(new Set());
+  const verifySupersededClose=async(loteId)=>{
+    const remote=typeof window!=='undefined'?window.SetasRemoteSyncDB:null;
+    const syncApi=typeof window!=='undefined'?window.SetasFieldEventSync:null;
+    let doc=null;
+    if(navigator.onLine!==false&&remote?.leerEventoAceptado){
+      try{doc=await remote.leerEventoAceptado('inoculate:'+loteId);}catch(e){doc=null;}
+    }
+    if(doc&&syncApi?.verifyAcceptedClose?.(doc,loteId)){
+      pendingCloseVerifyRef.current.delete(loteId);
+      const t=doc.acceptedAt;
+      const when=t&&typeof t.toDate==='function'?t.toDate().toISOString():String(t??'');
+      setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${doc.operatorId} el ${when}`});
+      return;
+    }
+    pendingCloseVerifyRef.current.add(loteId);
+    setNoticeDlg({title:'Cierre de inoculación',msg:'Cierre registrado en otro dispositivo · verificación pendiente'});
+  };
+  useEffect(()=>{
+    const onOnline=()=>{[...pendingCloseVerifyRef.current].forEach(id=>verifySupersededClose(id));};
+    window.addEventListener('online',onOnline);
+    return()=>window.removeEventListener('online',onOnline);
+  });
+
   const requestLotTransition=(lote,to,{from=null,reason=null,logged=false}={})=>{
     if(!lote||!workflow) return false;
     const origin=from||loteLifecycleState(lote);
@@ -9019,6 +9061,38 @@ body{margin:0;padding:20px 24px;background:#fff;}
       return false;
     }
   };
+  /**
+   * Único lugar que solicita `inoculate`. Cierra solo si todas las bolsas
+   * activas del lote tienen inoculación registrada y el lote sigue en
+   * `cooling`. Puede llamarse muchas veces: la cola y el servidor deduplican
+   * por `inoculate:<loteId>`, y aquí se recuerda lo ya solicitado en esta
+   * sesión para no repetir la bitácora local. Devuelve true si solicitó.
+   */
+  const inoculationCloseRequestedRef=useRef(new Set());
+  const maybeCloseInoculation=(lote,{bolsas=null,force=false}={})=>{
+    const traceApi=typeof window!=='undefined'?window.SetasBolsaTrace:null;
+    if(!lote||!traceApi?.inoculationStatus) return false;
+    if(loteLifecycleState(lote)!=='cooling') return false;
+    if(!force&&inoculationCloseRequestedRef.current.has(lote.id)) return false;
+    const bolsasDelLote=(bolsas||bitBolsas).filter(b=>b.loteId===lote.id);
+    const status=traceApi.inoculationStatus(lote,bolsasDelLote);
+    if(!status.complete) return false;
+    const events=traceApi.project(lote,bolsasDelLote).history||[];
+    const spawnLotId=lote.spawnLotId||(events.find(h=>h.type==='inoculacion'&&h.data?.spawnLotId)?.data.spawnLotId)||'';
+    if(!spawnLotId) return false;
+    const conSemilla={...lote,spawnLotId};
+    const sheet=buildSheetFor(conSemilla);
+    if(!sheet) return false;
+    inoculationCloseRequestedRef.current.add(lote.id);
+    if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
+    return commitSheetAction(sheet,conSemilla,'inoculate',{spawnLotId});
+  };
+  // Llegada por sincronización o cambio de estado de una bolsa (p. ej. a
+  // contaminada): la última bolsa pendiente puede haber dejado de serlo.
+  useEffect(()=>{
+    bitLotes.forEach(l=>{try{maybeCloseInoculation(l);}catch(e){}});
+  },[bitLotes,bitBolsas]);
+
   const runBatchAction=(action,lote,sheet=null)=>{
     // Toda acción de campo opera sobre un lote concreto: fijarlo primero evita
     // que la captura aterrice en el lote que quedó abierto de la ronda anterior.
@@ -9065,7 +9139,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
     }
     if(action==='inoculate'){
       if(isMobileViewport){setTraceInoculationRequest({loteId:lote.id,nonce:Date.now()});return;}
-      setPromptDlg({title:'Inocular',label:'Lote de semilla usado',defaultValue:lote.spawnLotId||'',placeholder:'Ej. SPW-260101-01',confirmLabel:'Registrar inoculación',onSubmit:spawnLotId=>{const conSemilla={...lote,spawnLotId};if(spawnLotId!==lote.spawnLotId)updateBitLote(lote.id,{spawnLotId});commitSheetAction(buildSheetFor(conSemilla),conSemilla,'inoculate',{spawnLotId});}});
+      // El escritorio solo guarda el lote de semilla: el cierre lo decide
+      // maybeCloseInoculation según las bolsas activas inoculadas.
+      setPromptDlg({title:'Inocular',label:'Lote de semilla usado',defaultValue:lote.spawnLotId||'',placeholder:'Ej. SPW-260101-01',confirmLabel:'Registrar inoculación',onSubmit:spawnLotId=>{const conSemilla={...lote,spawnLotId};if(spawnLotId!==lote.spawnLotId)updateBitLote(lote.id,{spawnLotId});if(!maybeCloseInoculation(conSemilla,{force:true})){const st=window.SetasBolsaTrace?.inoculationStatus(conSemilla,bitBolsas.filter(b=>b.loteId===lote.id));if(st)setNoticeDlg({title:'Inoculación pendiente',msg:`${st.inoculatedIds.length} de ${st.activeIds.length} inoculadas. El lote avanza cuando todas las bolsas activas estén inoculadas.`});}}});
       return;
     }
     if(action==='close'){requestLotTransition(lote,'closed');return;}
@@ -9812,10 +9888,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
         <BolsaTracePanel lote={lote} bolsas={batchBolsas} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
           const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
           openHarvestCapture({bolsaId:bolsa.id,loteId:lote.id,codigo:bolsa.codigo||bolsa.id,flush:cosBolsa.length+1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);
-        }} onEvent={(type,bagIds,data)=>{
+        }} onEvent={(type,bagIds,data,opts={})=>{
           if(type==='liberacion'&&(!window.SetasFirebase?.auth?.currentUser?.uid||!['produccion','direccion'].includes(operatorRole))) throw Error('Solo producción o dirección puede registrar la decisión de liberación.');
           const user=window.SetasFirebase?.auth?.currentUser;
-          const event=window.SetasBolsaTrace.makeEvent({type,bagIds,actor:{uid:user?.uid||'operario_local',name:user?.displayName||lote.operador||'Operario'},data:type==='sala'?{...data,salaId:data.salaId||roomId}:data});
+          const event=window.SetasBolsaTrace.makeEvent({type,bagIds,actor:{uid:user?.uid||'operario_local',name:user?.displayName||lote.operador||'Operario'},data:type==='sala'?{...data,salaId:data.salaId||roomId}:data,loteCodigo:lote.codigo||lote.id,...(opts.id?{id:opts.id}:{})});
           if(type==='sala'){
             const key='sdp_registro_incubadora_v1';
             let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))records=[];writeLocal(key,JSON.stringify([...records,event]));}catch(e){throw Error('No se pudo guardar el registro en este dispositivo.');}
@@ -9824,7 +9900,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
             let current;try{current=SetasPrototype.read(localStorage,'sdp_bit_lotes');const found=current.find(l=>l.id===lote.id);if(!found)throw Error('Lote no encontrado');current=current.map(l=>l.id===lote.id?{...l,traceEvents:[...(l.traceEvents||[]),event]}:l);writeLocal('sdp_bit_lotes',JSON.stringify(current));}catch(e){throw Error('No se pudo guardar la trazabilidad en este dispositivo.');}
             setBitLotes(current);
             encolarSync({type:'actualizarLote',key:'traza:'+lote.id+':'+event.id,args:[lote.id,{traceEvents:[event]}]});
-            if(type==='inoculacion'&&traceInoculationRequest?.loteId===lote.id){const conSemilla={...lote,spawnLotId:data.spawnLotId};if(data.spawnLotId!==lote.spawnLotId)updateBitLote(lote.id,{spawnLotId:data.spawnLotId});commitSheetAction(buildSheetFor(conSemilla),conSemilla,'inoculate',{spawnLotId:data.spawnLotId});setTraceInoculationRequest(null);}
+            if(type==='inoculacion'){const updated=current.find(l=>l.id===lote.id);if(updated)maybeCloseInoculation({...updated,spawnLotId:updated.spawnLotId||data.spawnLotId},{force:true});if(traceInoculationRequest?.loteId===lote.id)setTraceInoculationRequest(null);}
           }
         }}/>
 

@@ -79,22 +79,43 @@ const root=path.resolve(__dirname,'..');
    await expect(trace.getByRole('heading',{name:'Carga de autoclave'})).toBeVisible();
    await selectBag(code);
    await enterDate(date);
+   // El código se calcula al abrir el formulario y se muestra antes de guardar.
+   const shown=(await trace.getByTestId('carga-codigo').innerText()).replace('Código de la carga: ','').trim();
+   assert.match(shown,new RegExp(`^SHI-PILOTO-01-C${date.slice(0,10).replace(/-/g,'')}-${date.slice(11,16).replace(':','')}-[0-9A-F]{4}$`));
    await save();
+   return shown;
   };
-  await registerLoad('B07','2026-12-02T10:00');
-  await registerLoad('B08','2026-12-02T14:00');
+  const codeC01=await registerLoad('B07','2026-12-02T10:00');
+  const codeC02=await registerLoad('B08','2026-12-02T14:00');
 
   await trace.getByRole('button',{name:'Decisión de liberación'}).click();
   await expect(trace.getByRole('heading',{name:'Decisión de liberación'})).toBeVisible();
-  await trace.locator('select').nth(0).selectOption({label:'SHI-PILOTO-01-C01'});
+  await trace.locator('select').nth(0).selectOption({label:codeC01});
   await trace.locator('select').nth(1).selectOption('liberada');
   await trace.getByLabel('Fecha',{exact:true}).fill('2026-12-02');
   await trace.getByLabel('Nota').fill('Liberación fixture de C01');
   await save();
-  await registerLoad('B07','2026-12-03T10:00'); // C03, posterior a la liberación de C01.
+  const codeC03=await registerLoad('B07','2026-12-03T10:00'); // C03, posterior a la liberación de C01.
+
+  // Dos cargas sobre B07: conflicto visible hasta que alguien lo resuelve.
+  await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
+  await expect(trace.getByTestId('bolsa-trace-detail')).toContainText('Conflicto de carga · pendiente de resolver');
+  await expect(trace.getByTestId('bolsa-trace-detail')).toContainText(codeC03);
+  await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
+  await trace.getByRole('button',{name:'Corregir asignación'}).click();
+  await selectBag('B07');
+  await trace.locator('select').nth(0).selectOption('cargaId');
+  const targets=await trace.locator('select').nth(1).locator('option').allInnerTexts();
+  assert.deepEqual(targets.slice(1).sort(),[codeC01,codeC03].sort(),'solo se ofrecen las cargas en conflicto');
+  await trace.locator('select').nth(1).selectOption({label:codeC03});
+  await trace.getByLabel('Motivo de la corrección').fill('B07 entró en la carga del 3');
+  await save();
 
   await trace.getByRole('button',{name:'Inoculación por fecha'}).click();
-  await selectBag('B07');await selectBag('B08');await enterDate('2026-12-03');await save();
+  await selectBag('B07');await selectBag('B08');await enterDate('2026-12-03');
+  await trace.getByLabel('Lote de semilla usado').fill('SPW-261201-01');
+  await save();
+  await expect(trace).toContainText('2 de 2 inoculadas');
 
   const openBag=async(code)=>trace.locator('button[aria-expanded]').filter({hasText:code}).click();
   const bag07=trace.getByTestId('bolsa-trace-detail');
@@ -122,7 +143,7 @@ const root=path.resolve(__dirname,'..');
   const tanda07=firstText.match(/Tanda: ([^\n]+)/)?.[1];
   const carga07=firstText.match(/Carga real: ([^\n]+)/)?.[1];
   assert.ok(tanda07,'B07 debe mostrar su tanda');
-  assert.equal(carga07,'SHI-PILOTO-01-C03 · Pendiente de liberación','B07 debe mostrar C03 pendiente después de liberar C01');
+  assert.equal(carga07,`${codeC03} · Pendiente de liberación`,'B07 debe mostrar C03 pendiente después de liberar C01');
   await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
   await openBag('B08');
   const bag08=trace.getByTestId('bolsa-trace-detail');
@@ -149,12 +170,13 @@ const root=path.resolve(__dirname,'..');
   const history=reopened.getByRole('heading',{name:'Historial de trazabilidad'}).locator('..').locator('ol');
   await expect(history).toContainText('carga');
   await expect(history).toContainText('liberacion');
-  await expect(history).toContainText(cargaIds.c01);
-  await expect(history).toContainText(cargaIds.c03);
+  // La carga de cada bolsa se deriva de las reclamaciones, no de cambios en
+  // el historial; el historial conserva la corrección que resolvió B07.
+  await expect(history).toContainText('correccion');
   await reopened.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
   await reopened.locator('button[aria-expanded]').filter({hasText:'B08'}).click();
   const reopenedBag08=reopened.getByTestId('bolsa-trace-detail');
-  await expect(reopenedBag08).toContainText('SHI-PILOTO-01-C02');
+  await expect(reopenedBag08).toContainText(codeC02);
   await expect(reopenedBag08).toContainText('Pendiente de liberación');
   await expect(reopenedBag08).toContainText(`Tanda: ${tanda07}`);
   await expect(reopenedBag08).toContainText('Inoculación: 2026-12-03');
