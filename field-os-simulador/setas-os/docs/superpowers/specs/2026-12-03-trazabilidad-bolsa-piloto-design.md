@@ -79,3 +79,34 @@ Tras cerrar y volver a abrir la app, en un celular (390 × 844), el operario eli
 - Estructura interna de los registros y nombres de campos.
 - Cómo leer las configuraciones calificadas del módulo existente.
 - Pruebas: unitarias del modelo y una prueba de navegador que reproduzca el criterio de aceptación (B07 y una bolsa de la misma tanda en otra carga, tras recargar).
+
+## Adenda 2026-12-10 — correcciones tras la auditoría de `main` 03034ce
+
+Diseño corto aprobado por Sebastián con tres ajustes. Hallazgos verificados en `bolsa-trace.js` y `simulador-app.jsx` de `03034ce`: los eventos se ordenan por hora de guardado (`at`), la carga se sobrescribe en la bolsa, el código `C<nn>` se recalcula por orden de llegada y «Inocular» avanza el lote con una selección parcial.
+
+### 1. Una bolsa, una carga; conflicto explícito
+- La carga vigente de una bolsa es la **asignación explícita**: la primera carga que la reclama o la que confirme una corrección. Nunca se deduce de la hora.
+- `data.fecha` (hora real del ciclo) solo ordena el historial.
+- Si dos cargas reclaman la misma bolsa, todos los dispositivos muestran «Conflicto de carga · pendiente de resolver», aunque una de las cargas esté liberada. La bolsa no muestra estado de liberación mientras dure el conflicto.
+- Resolución: evento `correccion` que confirma cualquiera de las dos cargas, incluida la original. Registra ambas referencias, el motivo, quién resolvió y cuándo.
+- El resultado no depende del orden de sincronización.
+- **Prueba:** B07 en carga de 09:00 (liberada) y en carga de 12:00 (pendiente), registradas en dos dispositivos. Sincronizar en ambos órdenes: los dos muestran el conflicto. Resolver hacia la original y, en otra corrida, hacia la segunda: el historial conserva las dos referencias.
+
+### 2. La inoculación del lote se cierra al completar las bolsas activas
+- **Bolsa activa:** `estado` distinto de `descartada` y `contaminada`, el mismo criterio que ya usa la vista de salas.
+- Cada bolsa guarda su fecha. La ficha muestra «n de N inoculadas» y la lista de pendientes.
+- La transición `inoculate` del lote se solicita solo cuando todas las bolsas activas tienen fecha. Se solicita una sola vez, con un identificador de evento determinista por lote, para que un reintento tras desconexión no la duplique; el servidor ya rechaza la transición si el lote está inoculado. Lo mismo aplica desde «Inocular» en la ficha y desde «Inoculación por fecha».
+- **Prueba:** desde cada una de las dos entradas, inocular B07 hoy, cerrar la app y comprobar que B08 sigue pendiente y el lote no avanzó. Inocular B08 mañana y comprobar que el lote avanza una vez y que se conservan las dos fechas, las cargas y los códigos. Repetir el último paso con una desconexión y un reintento.
+
+### 3. El código de carga nace completo y no se recalcula
+- Formato: `<código de lote>-C<AAAAMMDD>-<HHMM>-<4 primeros caracteres del UUID en mayúscula>`, con fecha y hora de Tenjo (America/Bogota) tomadas de la hora real del ciclo. Ejemplo: `SDP-…-C20261212-0900-7F3A`.
+- Se calcula al capturar, se muestra al operario antes de confirmar y se guarda en el evento (`data.codigo`). `project()` no lo recalcula.
+- El UUID completo sigue siendo la identidad.
+- **Prueba:** dos dispositivos sin conexión crean cargas con la misma hora real. Cada código leído antes de sincronizar coincide con el que se muestra después, sincronizando en cualquier orden.
+
+### Compatibilidad
+- Los códigos ya guardados en eventos se conservan tal cual.
+- Una carga histórica sin código persistido no recibe un código calculado por su posición, porque ese orden no demuestra qué vio el operario. Se muestra con su hora real y su UUID corto, con la marca «código no registrado en la captura». Si hay datos de campo así, se revisan con Sebastián antes de asignar nada.
+
+### Decisión del diseñador
+- Identificador determinista de la transición: `inoculate:<loteId>`. Verificar en el plan que `acceptFieldEvent` deduplica por identificador; si no lo hace, basta con el rechazo por estado.
