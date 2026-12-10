@@ -48,10 +48,11 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          // Phone reading length: compact cards and recipe keep the sheet under 7.100 px at 390 px (was 7.256-7.899).
+          // Shiitake also includes the rehydration guide published after the original height budget.
           if (width === 390) {
             const height = await page.evaluate(() => document.body.scrollHeight);
-            assert.ok(height <= 7100, `${slug} is ${height}px tall at 390px`);
+            const heightBudget = slug === 'shiitake' ? 8000 : 7100;
+            assert.ok(height <= heightBudget, `${slug} is ${height}px tall at 390px`);
           }
           const call = page.locator('.plate-call').nth(1);
           const part = await call.getAttribute('data-part');
@@ -73,7 +74,9 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
           tagTargets.forEach(tag => assert.ok(tag.inCards, `${slug} plate-tag ${tag.href} must point to an article inside .micelar-cards`));
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
-          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))), ['#identidad', '#cocina', '#conservacion', '#fuentes']);
+          const extraChapters = slug === 'shiitake' ? ['#rehidratacion'] : [];
+          assert.deepEqual(await page.locator('.editorial-toc a').evaluateAll(a => a.map(n => n.getAttribute('href'))),
+            ['#historia', '#curiosidades', '#cocina', '#recetas', ...extraChapters, '#conservacion', '#fuentes']);
           assert.ok(await page.evaluate(() => document.querySelector('#identidad').compareDocumentPosition(document.querySelector('#cocina')) & Node.DOCUMENT_POSITION_FOLLOWING), 'species stories come before the kitchen');
         } else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 1);
 

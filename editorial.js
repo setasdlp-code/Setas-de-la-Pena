@@ -51,10 +51,15 @@
   let scheduled = false;
   const updateChapter = () => {
     scheduled = false;
+    // Later chapters in the index may be nested in an earlier one, as with recipes and cooking.
+    let current = null;
     for (const { link, section } of chapters) {
       const edge = Math.max(index.offsetHeight, parseFloat(getComputedStyle(section).scrollMarginTop)) + 1;
       const bounds = section.getBoundingClientRect();
-      if (bounds.top <= edge && bounds.bottom > edge) link.setAttribute('aria-current', 'location');
+      if (bounds.top <= edge && bounds.bottom > edge) current = link;
+    }
+    for (const { link } of chapters) {
+      if (link === current) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     }
   };

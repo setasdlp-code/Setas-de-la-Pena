@@ -181,15 +181,30 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.ok(await melenaStatic.locator('#melena-posta .recipe-ingredients').first().innerText().then(t=>t.includes('600 g')));
     await melenaNoJs.close();
     report.checks.push({type:'melena-recipes',result:'passed',covers:['local editorial roundtrip','seven recipes','4/8/12 portions','two mushroom cuts','frying bath quantities','repeated anchor','print PDF','no JavaScript']});
+    const speciesRoutes = [
+      ['shiitake', 'shiitake', 'Shiitake'],
+      ['melena', 'melena-de-leon', 'Melena de león'],
+      ['eryngii', 'eryngii', 'Eryngii']
+    ];
+    const editorialSections = [
+      ['Historia', '#historia'],
+      ['Curiosidades', '#curiosidades'],
+      ['Cómo prepararla', '#cocina'],
+      ['Recetas', '#recetas']
+    ];
     await page.setViewportSize({ width: 1280, height: 800 });
     await visit(page, 'home');
     await page.screenshot({ path: path.join(out, 'catalogo-1280.png') });
     assert.equal(await page.locator('#hero-title').innerText().then(text => text.replace(/\s+/g, ' ')), 'Del micelio a la mesa.');
-    assert.equal(await page.locator('.origin-actions a[href="/setas"]').count(), 1);
-    assert.equal(await page.locator('.origin-actions a[href="/cocina"]').count(), 1);
-    assert.equal(await page.locator('.origin-actions a[href="/tecnicas"]').count(), 1);
-    assert.equal(await page.locator('.origin-story a[href="/shiitake#producto"]').count(), 1, 'la portada lleva el aviso de primera cosecha (UX-1)');
-    assert.equal((await page.locator('.origin-story a[href="/shiitake#producto"]').innerText()).replace(/\s+/g, ' ').trim(), 'Recibir aviso de la primera cosecha →');
+    for (const route of ['/setas', '/cocina', '/tecnicas']) {
+      assert.equal(await page.locator(`#primary-nav a[href="${route}"]`).count(), 1);
+    }
+    const speciesLinks = page.locator('#setas-portada a');
+    assert.deepEqual(await speciesLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))),
+      speciesRoutes.map(([, slug]) => `/especies/${slug}`));
+    const notice = page.locator('main a[href="/shiitake#producto"]');
+    assert.equal(await notice.count(), 1, 'la portada lleva el aviso de primera cosecha (UX-1)');
+    assert.equal((await notice.innerText()).replace(/\s+/g, ' ').trim(), 'Recibir aviso de la primera cosecha →');
     const homeText = await page.locator('main').innerText();
     assert.doesNotMatch(homeText, /cultivadas/i, 'la portada no dice «cultivadas»');
     assert.doesNotMatch(homeText, /sagrada/i, 'la portada no dice «sagrada»');
@@ -199,10 +214,12 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await visit(page, 'home');
-      const notice = page.locator('.origin-story a[href="/shiitake#producto"]');
       assert.equal(await notice.isVisible(), true, `aviso visible a ${width}px`);
       const box = await notice.boundingBox();
       assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `aviso dentro del ancho y táctil a ${width}px`);
+      const lastSpecies = await speciesLinks.last().boundingBox();
+      if (width <= 390) assert.ok(lastSpecies.y + lastSpecies.height <= 640, `tres setas visibles en la primera pantalla a ${width}px`);
+      assert.ok(lastSpecies.y + lastSpecies.height <= box.y, `las tres setas quedan antes del aviso a ${width}px`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `sin desbordamiento a ${width}px`);
     }
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -212,10 +229,9 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.catalog-intro-copy').count(), 0);
     assert.equal(await page.locator('.catalog-descriptor').count(), 0);
     assert.ok(await page.locator('#hero-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 44), 'headline reads as the page title, not a caption');
-    assert.deepEqual(await page.locator('main > section').evaluateAll(nodes => nodes.map(el => el.id)), ['inicio'], 'home keeps one introduction; the species catalogue lives on /setas');
     assert.equal(await page.locator('.species-card, #species-dialog').count(), 0);
     assert.deepEqual(await page.locator('footer nav a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['/mundo-micelar'], 'la despensa no se enlaza mientras no haya lote');
-    assert.ok(await page.locator('#hero-title, .origin-actions').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight)), 'headline and project links visible on a small laptop');
+    assert.ok(await page.locator('#hero-title, #setas-portada a').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight)), 'headline and species links visible on a small laptop');
     await page.setViewportSize({ width: 390, height: 900 });
     await visit(page, 'home');
     await page.locator('.menu-toggle').click();
@@ -225,7 +241,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.menu-toggle').evaluate(el => el === document.activeElement), true);
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
-    assert.equal(await page.locator('.origin-story h1 + p').innerText(), 'Shiitake, melena de león y eryngii, desde Tenjo, Cundinamarca.');
+    assert.equal(await page.locator('.home-origin').textContent(), 'Tenjo · Cundinamarca · Colombia');
     await page.locator('.menu-toggle').click();
     await page.locator('#primary-nav a[href="/setas"]').click();
     await page.waitForURL('**/setas');
@@ -246,7 +262,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(new URL(page.url()).pathname, '/setas');
     await visit(page, 'home#coleccion');
     await page.waitForURL('**/setas#coleccion');
-    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['brief introduction and project links at 1280×800', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
+    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['three species links at 1280×800', 'species before the harvest notice', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
     await visit(page, 'mundo-micelar');
     assert.equal(await page.locator('h1').innerText().then(t => t.replace(/\s+/g, ' ')), 'El mundo micelar.');
     assert.equal(await page.locator('.micelar-stages > li').count(), 3);
@@ -339,7 +355,11 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       assert.equal(await page.locator('h1').count(), 1);
     }
     report.checks.push({ type: 'direct-species-navigation', result: 'passed', covers: ['three species illustrations navigate by keyboard', 'no intermediate modal'] });
-    for (const [key, slug, name] of [['shiitake', 'shiitake', 'Shiitake'], ['melena', 'melena-de-leon', 'Melena de león'], ['eryngii', 'eryngii', 'Eryngii']]) {
+    for (const [key, slug, name] of speciesRoutes) {
+      await visit(page, 'home');
+      await page.locator('#setas-portada').getByRole('link', { name, exact: true }).click();
+      await page.waitForURL(`**/especies/${slug}`);
+      assert.equal(await page.locator('h1').innerText(), name);
       await visit(page, 'setas?pairing=bricolage');
       await page.locator(`.card-discover[data-editorial="${key}"]`).click();
       assert.equal(new URL(page.url()).pathname, `/especies/${slug}`);
@@ -347,8 +367,16 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       assert.equal(await page.locator('h1').innerText(), name);
       assert.ok(await page.locator('.editorial-sources li').count() >= 6, `${slug}: retain species sources and research references`);
       assert.equal(await page.locator('.editorial-other').count(), 2);
-      await page.locator('.editorial-toc a[href="#cocina"]').click();
-      assert.equal(new URL(page.url()).hash, '#cocina');
+      const editorialIndex = page.locator('.editorial-toc');
+      for (const [label, fragment] of editorialSections) {
+        const link = editorialIndex.getByRole('link', { name: label, exact: true });
+        assert.equal(await link.getAttribute('href'), fragment);
+        await link.press('Enter');
+        await page.waitForURL(`**${fragment}`);
+        assert.ok(await page.locator(fragment).isVisible());
+      }
+      await page.waitForFunction(() => document.querySelector('.editorial-toc a[aria-current="location"]')?.hash === '#recetas');
+      assert.equal(await editorialIndex.locator('a[aria-current="location"]').count(), 1);
       await page.emulateMedia({ media: 'print' });
       assert.equal(await page.locator('.editorial-utility').isVisible(), false);
       assert.equal(await page.locator('#curiosidades').isVisible(), true);
@@ -360,7 +388,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       await visit(page, `especies/${slug}.html`);
       await page.screenshot({ path: path.join(out, `editorial-${slug}-390.png`) });
     }
-    report.checks.push({ type: 'editorial-species-journeys', result: 'passed', covers: ['all three catalogue links', 'legacy query preserved', 'six sources per page', 'links to other species', 'section navigation', 'print controls hidden', 'desktop and mobile covers'] });
+    report.checks.push({ type: 'editorial-species-journeys', result: 'passed', covers: ['all three home and catalogue links', 'legacy query preserved', 'six sources per page', 'links to other species', 'four editorial links work by keyboard', 'only one current section', 'print controls hidden', 'desktop and mobile covers'] });
     await visit(page, 'restaurantes');
     assert.equal(await page.locator('.chef-steps > li').count(), 2);
     await visit(page, 'recetas.html');
@@ -778,6 +806,12 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
 
     const noJs = await contextWith(undefined, { javaScriptEnabled: false });
     const staticPage = await noJs.newPage();
+    await staticPage.goto(base + 'home');
+    await staticPage.locator('#setas-portada a[href="/especies/shiitake"]').click();
+    await staticPage.waitForURL('**/especies/shiitake');
+    await staticPage.locator('.editorial-toc a[href="#recetas"]').press('Enter');
+    await staticPage.waitForURL('**#recetas');
+    assert.ok(await staticPage.locator('#recetas').isVisible());
     await staticPage.goto(base + 'setas#coleccion');
     assert.equal(await staticPage.locator('.species-card').count(), 3);
     assert.equal(await staticPage.locator('.card-recipes').count(), 3);

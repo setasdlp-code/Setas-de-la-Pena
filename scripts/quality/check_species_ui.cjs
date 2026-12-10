@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require(path.resolve(__dirname, '../../field-os-simulador/setas-os/node_modules/@playwright/test'));
 const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
-// Fichas con la estructura de la spec 2026-11-29: sin índice de la ficha y con #historia como tarjeta visible.
+// Fichas con un índice de lectura y #historia como tarjeta visible.
 const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
@@ -27,7 +27,7 @@ const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
         await page.keyboard.press('Enter');
         assert.equal(await page.evaluate(() => document.activeElement.matches('.editorial-toc')), true, `${slug}: skip link moves focus to section navigation`);
         await page.keyboard.press('Tab');
-        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), redesigned.has(slug) ? '#identidad' : '#cocina', `${slug}: section navigation comes first for keyboard users`);
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('href')), redesigned.has(slug) ? '#historia' : '#cocina', `${slug}: section navigation comes first for keyboard users`);
         const links = page.locator('.editorial-toc a');
         for (const link of await links.all()) {
           const href = await link.getAttribute('href');
