@@ -110,3 +110,8 @@ Diseño corto aprobado por Sebastián con tres ajustes. Hallazgos verificados en
 
 ### Decisión del diseñador
 - Identificador determinista de la transición: `inoculate:<loteId>`. Verificar en el plan que `acceptFieldEvent` deduplica por identificador; si no lo hace, basta con el rechazo por estado.
+
+### Precisiones de aprobación (2026-12-10)
+- **Cierre de la inoculación:** exige al menos una bolsa activa y fecha en todas las activas. Con cero activas no se solicita la transición. El contador, la lista de pendientes y las dos entradas de inoculación usan una única función con este criterio.
+- **Transición única:** `acceptFieldEvent` ya deduplica por ID dentro de la transacción. Un mismo contenido y operador devuelve el recibo original; un contenido distinto devuelve `content_mismatch`. El evento `inoculate:<loteId>` se guarda completo antes del primer envío y se reenvía sin cambios. Si otro celular recibe `content_mismatch`, se reconcilia con el cierre aceptado y conserva quién lo registró.
+- **Prueba decisiva:** el servidor acepta el cierre y la respuesta se pierde; al reconectar, el celular recupera el mismo recibo y la revisión del lote avanza una sola vez.
