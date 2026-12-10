@@ -131,7 +131,24 @@
     doc.receipt && doc.receipt.eventId === doc.id
   );
 
-  const api = { createSyncEngine, verifyAcceptedClose, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
+  // Qué hacer con un cierre `inoculate:<lote>` ya en la cola antes de crear
+  // otro: 'replace' si el servidor no guardó nada (conflict/rejected),
+  // 'reuse' para cualquier otro estado vivo, null si no hay o fue cancelado.
+  const closeEntryAction = (pair) => {
+    const status = pair && pair.queueEntry && pair.queueEntry.status;
+    if (!status || status === 'cancelled') return null;
+    return ['conflict', 'rejected'].includes(status) ? 'replace' : 'reuse';
+  };
+  // Lotes cuyo cierre quedó 'superseded' y aún no se verificó la autoría.
+  const supersededClosesToVerify = (pairs, verified = []) => {
+    const done = new Set(verified);
+    return (pairs || []).filter(({ event, queueEntry }) =>
+      event && typeof event.id === 'string' && event.id.startsWith('inoculate:') &&
+      queueEntry && queueEntry.status === 'superseded' && !done.has(event.id))
+      .map(({ event }) => event.id.slice('inoculate:'.length));
+  };
+
+  const api = { createSyncEngine, verifyAcceptedClose, closeEntryAction, supersededClosesToVerify, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
 
   if (isNode) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasFieldEventSync = api;

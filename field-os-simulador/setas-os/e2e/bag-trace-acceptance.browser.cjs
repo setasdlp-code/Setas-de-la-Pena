@@ -182,5 +182,51 @@ const root=path.resolve(__dirname,'..');
   await expect(reopenedBag08).toContainText('Inoculación: 2026-12-03');
   assert.deepEqual(errors,[]);
   console.log('OK E2E trazabilidad: B07/C01 liberada/C03 posterior, B08/C02 y mismo tanda; posición, observación e historial sobreviven la recarga.');
+
+  // ── Escritorio: inocular sin trazas por bolsa registra un evento masivo y
+  //    cierra por la ruta común; un lote sin bolsas avisa 0 de 0.
+  const desk=await browser.newPage({viewport:{width:1280,height:800}});
+  desk.setDefaultTimeout(6000);
+  const deskErrors=[];desk.on('pageerror',e=>deskErrors.push(e.message));
+  await desk.addInitScript(()=>{
+   if(sessionStorage.getItem('desk-fixture-init'))return;
+   sessionStorage.setItem('desk-fixture-init','1');
+   localStorage.clear();
+   localStorage.setItem('sdp_seeded','1');
+   localStorage.setItem('sdp_lotes','[]');
+   const base={especie:'Shiitake',sKey:'shiitake',estado:'enfriamiento',fechaMezcla:'2026-12-01',operador:'fixture',lifecycleEvents:[]};
+   localStorage.setItem('sdp_bit_lotes',JSON.stringify([
+    {...base,id:'DESK-1',codigo:'SHI-DESK-01',numBolsas:2},
+    {...base,id:'DESK-0',codigo:'SHI-DESK-00',numBolsas:0},
+   ]));
+   localStorage.setItem('sdp_bit_bolsas',JSON.stringify([
+    {id:'D1-01',loteId:'DESK-1',codigo:'SHI-DESK-01-B01',estado:'sana'},
+    {id:'D1-02',loteId:'DESK-1',codigo:'SHI-DESK-01-B02',estado:'sana'},
+   ]));
+   for(const key of ['sdp_bit_cosechas','sdp_bit_tasks','sdp_sync_queue'])localStorage.setItem(key,'[]');
+  });
+  await desk.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  const inocularEscritorio=async(loteId)=>{
+   await desk.locator(`.panel.sdp-lote[data-lote-id="${loteId}"]`).first().click();
+   const d=desk.locator('[data-testid="ux-v2-batch-detail"]');
+   await expect(d).toBeVisible();
+   await d.getByRole('button',{name:/^Inocular/i}).first().click();
+   await desk.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
+   await desk.getByRole('button',{name:'Registrar inoculación'}).click();
+  };
+  await inocularEscritorio('DESK-0');
+  await expect(desk.locator('body')).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
+  await desk.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  await desk.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  await inocularEscritorio('DESK-1');
+  await expect.poll(()=>desk.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='DESK-1').estado)).not.toBe('enfriamiento');
+  const deskLote=await desk.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='DESK-1'));
+  const bulk=(deskLote.traceEvents||[]).filter(e=>e.type==='inoculacion');
+  assert.equal(bulk.length,1,'un solo evento de inoculación masivo');
+  assert.deepEqual(bulk[0].bagIds.sort(),['D1-01','D1-02']);
+  assert.equal(bulk[0].data.spawnLotId,'SPW-DESK-01');
+  assert.equal(deskLote.lifecycleEvents.filter(e=>e.to==='inoculated'||e.payload?.to==='inoculated').length<=1,true,'un solo cierre en la bitácora local');
+  assert.deepEqual(deskErrors,[]);
+  console.log('OK E2E escritorio: inoculación masiva cierra por la ruta común; lote sin bolsas avisa 0 de 0.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});
