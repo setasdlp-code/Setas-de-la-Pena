@@ -50,20 +50,64 @@ test('una carga física posterior muestra pendiente aunque la anterior haya sido
   const c2 = cycle(['B08'], '02');
   const release = event('liberacion', [], { cargaId: c1.id, decision: 'liberada', fecha, nota: 'Evidencia revisada' }, '03');
   const c3 = cycle(['B07'], '04');
+  const confirm = event('correccion', ['B07'], {
+    field: 'cargaId', targetId: c3.id, previousIds: c1.id, reason: 'Se recargó la bolsa',
+  }, '04', secondActor);
   const correction = event('correccion', ['B08'], {
-    field: 'cargaId', targetId: c1.id, reason: 'Verificada la hoja de carga',
+    field: 'cargaId', targetId: c1.id, previousIds: c2.id, reason: 'Verificada la hoja de carga',
   }, '05', secondActor);
-  const p = trace.project({ id: 'P1', traceEvents: [c1, c2, release, c3, correction] }, bags);
+  const p = trace.project({ id: 'P1', traceEvents: [c1, c2, release, c3, confirm, correction] }, bags);
   assert.equal(p.bags[0].cargaId, c3.id);
   assert.equal(p.bags[0].estadoLiberacion, 'pendiente');
   assert.equal(p.bags[1].cargaId, c1.id);
   assert.equal(p.bags[1].estadoLiberacion, 'liberada');
   assert.deepEqual(p.cargas[0].liberacion, { ...release.data, actor, at: release.at });
-  assert.deepEqual(p.history.find(e => e.id === c3.id).changes[0], { bagId: 'B07', field: 'cargaId', before: c1.id, after: c3.id });
-  assert.deepEqual(p.history[0].changes[0], { bagId: 'B08', field: 'cargaId', before: c2.id, after: c1.id });
   assert.deepEqual(p.history[0].actor, secondActor);
+  assert.equal(p.history[0].id, correction.id);
   assert.throws(() => trace.makeEvent({ type: 'liberacion', data: release.data }), /identificar/);
   assert.throws(() => event('liberacion', [], { ...release.data, fecha: '2026-02-30' }, '03'), /fecha/);
+});
+
+test('dos cargas sobre B07 producen conflicto igual en cualquier orden de sincronización', () => {
+  const c09 = cycle(['B07'], '09'); const c12 = cycle(['B07'], '12');
+  const lib = event('liberacion', [], { cargaId: c09.id, decision: 'liberada', fecha, nota: 'ok' }, '13');
+  for (const order of [[c09, c12, lib], [lib, c12, c09]]) {
+    const b07 = trace.project({ id: 'P1', traceEvents: order }, bags).bags[0];
+    assert.equal(b07.cargaId, null);
+    assert.deepEqual(b07.cargaConflicto, [c09.id, c12.id].sort());
+    assert.equal(b07.estadoLiberacion, 'conflicto');
+  }
+});
+test('la corrección confirma cualquiera de las dos cargas y conserva ambas referencias', () => {
+  const c09 = cycle(['B07'], '09'); const c12 = cycle(['B07'], '12');
+  for (const target of [c09, c12]) {
+    const other = target === c09 ? c12 : c09;
+    const fix = event('correccion', ['B07'], { field: 'cargaId', targetId: target.id, previousIds: other.id, reason: 'Revisión de planilla' }, '20', secondActor);
+    const p = trace.project({ id: 'P1', traceEvents: [fix, c12, c09] }, bags);
+    assert.equal(p.bags[0].cargaId, target.id);
+    assert.equal(p.bags[0].cargaConflicto, null);
+    const h = p.history.find(x => x.id === fix.id);
+    assert.equal(h.actor.uid, 'UID-B');
+    assert.equal(h.data.previousIds, other.id);
+  }
+});
+test('la corrección de una asignación equivocada sobrevive a la recarga', () => {
+  const c01 = cycle(['B07'], '01'); const c02 = cycle(['B08'], '02');
+  const fix = event('correccion', ['B07'], { field: 'cargaId', targetId: c02.id, previousIds: c01.id, reason: 'Planilla: estuvo en C02' }, '20', secondActor);
+  const saved = JSON.parse(JSON.stringify([fix, c02, c01]));
+  const p = trace.project({ id: 'P1', traceEvents: saved }, bags);
+  assert.equal(p.bags[0].cargaId, c02.id);
+  const h = p.history.find(x => x.id === fix.id);
+  assert.equal(h.data.previousIds, c01.id); assert.equal(h.data.reason, 'Planilla: estuvo en C02'); assert.equal(h.actor.uid, 'UID-B');
+  const c03 = cycle(['B07'], '30');
+  assert.equal(trace.project({ id: 'P1', traceEvents: [...saved, c03] }, bags).bags[0].cargaId, null);
+});
+test('una tercera reclamación posterior a la corrección reabre el conflicto', () => {
+  const c09 = cycle(['B07'], '09'); const c12 = cycle(['B07'], '12'); const c14 = cycle(['B07'], '14');
+  const fix = event('correccion', ['B07'], { field: 'cargaId', targetId: c09.id, previousIds: c12.id, reason: 'x' }, '20');
+  const b07 = trace.project({ id: 'P1', traceEvents: [c09, c12, fix, c14] }, bags).bags[0];
+  assert.equal(b07.cargaId, null);
+  assert.equal(b07.cargaConflicto.length, 3);
 });
 
 test('primer contacto fusiona eventos concurrentes y encola sólo los que faltan', () => {

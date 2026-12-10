@@ -7,7 +7,7 @@
     tanda: ['fecha', 'pelletsKg', 'salvadoKg', 'calG', 'aguaKg', 'ph', 'metodoPh', 'nota'],
     carga: ['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId'],
     inoculacion: ['fecha', 'spawnLotId'],
-    correccion: ['field', 'targetId', 'reason'],
+    correccion: ['field', 'targetId', 'reason', 'previousIds'],
     posicion: ['posicion'],
     pardeamiento: ['fecha', 'observacion'],
     liberacion: ['cargaId', 'decision', 'fecha', 'nota'],
@@ -89,6 +89,34 @@
       }
     }
 
+    // La carga de cada bolsa se deriva de todas las reclamaciones y correcciones,
+    // sin depender del orden en que se sincronizaron los eventos.
+    const claims = new Map();
+    const fixes = new Map();
+    for (const { id, type, data, bagIds } of events) {
+      for (const bagId of bagIds) {
+        if (type === 'carga') {
+          if (!claims.has(bagId)) claims.set(bagId, new Set());
+          claims.get(bagId).add(id);
+        }
+        if (type === 'correccion' && data.field === 'cargaId' && cargas.has(data.targetId)) {
+          if (!fixes.has(bagId)) fixes.set(bagId, []);
+          fixes.get(bagId).push(data); // events ya viene ordenado por at, id
+        }
+      }
+    }
+    for (const bag of bags) {
+      const mine = claims.get(bag.id) || new Set();
+      bag.cargaConflicto = null;
+      const fix = (fixes.get(bag.id) || []).filter(data => {
+        const covered = new Set([data.targetId, ...String(data.previousIds || '').split(',').map(text).filter(Boolean)]);
+        return [...mine].every(claim => covered.has(claim));
+      }).pop();
+      if (fix) bag.cargaId = fix.targetId;
+      else if (mine.size === 1) bag.cargaId = [...mine][0];
+      else if (mine.size > 1) { bag.cargaId = null; bag.cargaConflicto = [...mine].sort(); }
+    }
+
     const history = events.map(event => {
       const { id, type, data, bagIds, actor, at } = event;
       const changes = [];
@@ -114,13 +142,13 @@
         const bag = byId.get(bagId);
         if (!bag) continue;
         if (type === 'tanda') setField(bag, 'tandaId', id, true);
-        if (type === 'carga') setField(bag, 'cargaId', id);
         if (type === 'inoculacion') {
           setField(bag, 'inoculadaEn', data.fecha, true);
           if (bag.inoculadaEn === data.fecha && data.spawnLotId) setField(bag, 'spawnLotId', data.spawnLotId, true);
         }
         if (type === 'posicion') setField(bag, 'posicion', data.posicion || '');
         if (type === 'pardeamiento') bag.pardeamiento.push({ fecha: data.fecha, observacion: data.observacion, actor, at });
+        if (type === 'correccion' && data.field === 'cargaId') continue;
         if (type === 'correccion') {
           const targets = data.field === 'tandaId' ? tandas : cargas;
           if (targets.has(data.targetId) && targets.has(bag[data.field])) {
@@ -135,7 +163,7 @@
 
     const lots = new Map();
     for (const bag of bags) {
-      bag.estadoLiberacion = cargas.get(bag.cargaId)?.estadoLiberacion ?? null;
+      bag.estadoLiberacion = bag.cargaConflicto ? 'conflicto' : (cargas.get(bag.cargaId)?.estadoLiberacion ?? null);
       if (!validDate(bag.inoculadaEn || '')) continue;
       // El lote operativo por fecha se identifica sin cambiar el id físico
       // de la bolsa, su código QR ni el lote ancla de Bitácora.
@@ -147,7 +175,7 @@
     }
     return {
       bags, tandas: [...tandas.values()], cargas: [...cargas.values()],
-      history: history.reverse(),
+      history: history.sort((a, b) => (b.data.fecha || b.at).localeCompare(a.data.fecha || a.at) || b.id.localeCompare(a.id)),
       lots: [...lots.values()].sort((a, b) => a.fecha.localeCompare(b.fecha)),
     };
   }
