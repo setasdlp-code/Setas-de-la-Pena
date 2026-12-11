@@ -211,13 +211,13 @@ const root=path.resolve(__dirname,'..');
    const d=desk.locator('[data-testid="ux-v2-batch-detail"]');
    await expect(d).toBeVisible();
    await d.getByRole('button',{name:/^Inocular/i}).first().click();
-   if(loteId==='DESK-0')return; // sin bolsas: aviso directo, sin diálogo
+   if(loteId==='DESK-0')return; // sin bolsas: ofrece registrarlas
    await desk.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
    await desk.getByRole('button',{name:'Registrar inoculación'}).click();
   };
   await inocularEscritorio('DESK-0');
   await expect(desk.locator('body')).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
-  await desk.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  await desk.getByRole('dialog',{name:'Registrar bolsas'}).getByRole('button',{name:'Cancelar'}).click();
   await desk.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
   await inocularEscritorio('DESK-1');
   await expect.poll(()=>desk.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='DESK-1').estado)).not.toBe('enfriamiento');

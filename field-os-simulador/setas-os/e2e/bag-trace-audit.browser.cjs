@@ -436,14 +436,33 @@ const seedBolsas=[
    const dz=Z.page.locator('[data-testid="ux-v2-batch-detail"]');
    await expect(dz).toBeVisible();
    await dz.getByRole('button',{name:/^Inocular/i}).first().click();
-   // Sin bolsas no hay nada que confirmar: avisa directamente.
-   await expect(Z.page.locator('body')).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
+   // Sin bolsas no hay nada que confirmar: ofrece registrarlas.
+   const reg=Z.page.getByRole('dialog',{name:'Registrar bolsas'});
+   await expect(reg).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
+   await reg.getByRole('button',{name:'Cancelar'}).click();
    await Z.page.waitForTimeout(500);
+   assert.equal(w0.db.docs('bitacora_bolsas').length,0,'Cancelar no escribe bolsas');
    assert.equal(w0.db.inoculateEvents().length,0,'sin bolsas no se cierra');
    assert.equal(w0.db.lote().revision,3);
    assert.equal(w0.acceptCalls.length,0);
+   // Registrar dos bolsas desde el diálogo; quedan pendientes, sin cierre.
+   await dz.getByRole('button',{name:/^Inocular/i}).first().click();
+   await reg.getByLabel('Bolsas a registrar').fill('2');
+   await reg.getByLabel('Peso húmedo por bolsa (kg)').fill('2');
+   await expect(reg.getByTestId('registrar-bolsas-resumen')).toContainText('-B01 a ');
+   await reg.getByRole('button',{name:'Registrar bolsas'}).click();
+   await expect(Z.page.locator('body')).toContainText('Se registraron 2 bolsas');
+   await cerrarAvisos(Z);
+   // La cola se drena al montar, cada 15 s y con 'online'; se fuerza la pasada.
+   await Z.page.evaluate(()=>window.dispatchEvent(new Event('online')));
+   await expect.poll(()=>w0.db.docs('bitacora_bolsas').map(b=>b.codigo).sort().join(',')).toMatch(/-B01,.*-B02$/);
+   assert.equal(w0.db.inoculateEvents().length,0,'registrar bolsas no cierra la inoculación');
+   await dz.getByRole('button',{name:/^Inocular/i}).first().click();
+   const dlgZ=Z.page.getByRole('dialog',{name:'Confirmar inoculación'});
+   await expect(dlgZ.getByTestId('desktop-inoc-count')).toContainText('Confirmas 2 bolsas');
+   await dlgZ.getByRole('button',{name:'Cancelar'}).click();
    await closeAll(w0);
-   console.log('OK 3b. escritorio: evento masivo y un cierre; sin bolsas avisa 0 de 0 y no cierra');
+   console.log('OK 3b. escritorio: evento masivo y un cierre; sin bolsas ofrece registrarlas, Cancelar no escribe y tras registrar 2 se puede inocular');
   }
 
   // ── 3c. Dos teléfonos inoculan por separado y sincronizan ─────────────────

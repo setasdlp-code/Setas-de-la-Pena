@@ -9226,12 +9226,35 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // sin confirmar. Abre un diálogo con fecha (hoy en Bogotá, editable),
   // bolsas pendientes (marcadas, desmarcables) y lote de semilla; Cancelar no
   // escribe nada. Después decide la ruta común de cierre.
+  // Registrar bolsas en un lote ya creado (lotes antiguos o importados sin
+  // bolsas). Confirma cantidad y peso; Cancelar no escribe nada.
+  const [registrarBolsasDlg,setRegistrarBolsasDlg]=useState(null);
+  const openRegistrarBolsas=(lote,motivo='')=>{
+    const existentes=bitBolsas.filter(b=>b.loteId===lote.id).length;
+    setRegistrarBolsasDlg({loteId:lote.id,existentes,motivo,cantidad:existentes?'':String(lote.numBolsas||''),peso:lote.pesoHumedo==null?'':String(lote.pesoHumedo),error:''});
+  };
+  const submitRegistrarBolsas=()=>{
+    const d=registrarBolsasDlg;if(!d) return;
+    const lote=bitLotes.find(l=>l.id===d.loteId);if(!lote){setRegistrarBolsasDlg(null);return;}
+    let nuevas;
+    try{nuevas=window.SetasBolsaTrace.buildAdditionalBolsas(lote,bitBolsas,d.cantidad===''?NaN:Number(d.cantidad),d.peso,Date.now());}
+    catch(e){setRegistrarBolsasDlg({...d,error:e.message});return;}
+    const todas=[...bitBolsas,...nuevas];
+    try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_bolsas',todas]]);}catch(e){setRegistrarBolsasDlg({...d,error:'No se pudo guardar. Libera espacio y reintenta.'});return;}
+    setBitBolsas(todas);
+    encolarSync({type:'guardarBolsas',key:'lote:'+lote.id+':bolsas:'+nuevas[0].id,args:[nuevas]});
+    const total=todas.filter(b=>b.loteId===lote.id).length;
+    if(Number(lote.numBolsas)!==total) updateBitLote(lote.id,{numBolsas:total});
+    setRegistrarBolsasDlg(null);
+    setNoticeDlg({title:'Bolsas registradas',msg:`Se registraron ${nuevas.length} bolsas (${nuevas[0].codigo} a ${nuevas[nuevas.length-1].codigo}). El lote tiene ${total} bolsas.`});
+  };
   const [desktopInoc,setDesktopInoc]=useState(null);
   const inoculateFromDesktop=lote=>{
     const traceApi=window.SetasBolsaTrace;
     const bolsasDelLote=bitBolsas.filter(b=>b.loteId===lote.id);
     const before=traceApi.inoculationStatus(lote,bolsasDelLote);
     if(!before.activeIds.length){
+      if(!bolsasDelLote.length){openRegistrarBolsas(lote,'0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');return;}
       setNoticeDlg({title:'Inoculación pendiente',msg:'0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.'});
       return;
     }
@@ -10054,7 +10077,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         </section>
 
 
-        <BolsaTracePanel lote={lote} bolsas={batchBolsas} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
+        <BolsaTracePanel lote={lote} bolsas={batchBolsas} onRegisterBags={()=>openRegistrarBolsas(lote)} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
           const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
           openHarvestCapture({bolsaId:bolsa.id,loteId:lote.id,codigo:bolsa.codigo||bolsa.id,flush:cosBolsa.length+1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);
         }} onEvent={(type,bagIds,data,opts={})=>{
@@ -15430,6 +15453,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
           <label style={{display:'block',margin:'8px 0'}}>Lote de semilla usado<input className="inv-input" value={d.spawnLotId} placeholder="Ej. SPW-260101-01" onChange={e=>setDesktopInoc({...d,spawnLotId:e.target.value,error:''})}/></label>
           {d.error&&<p role="alert">{d.error}</p>}
           <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}><button type="button" className="inv-btn" onClick={close}>Cancelar</button><button type="button" className="inv-btn inv-btn-pri" onClick={submitDesktopInoc}>Registrar inoculación</button></div>
+        </AccessibleModal>;})()}
+        {registrarBolsasDlg&&(()=>{const d=registrarBolsasDlg,lote=bitLotes.find(l=>l.id===d.loteId);const close=()=>setRegistrarBolsasDlg(null);const n=Number(d.cantidad);const ok=Number.isInteger(n)&&n>0;return <AccessibleModal onClose={close} title="Registrar bolsas" maxWidth={440}>
+          <h3 style={{marginTop:0}}>Registrar bolsas · {lote?.codigo||d.loteId}</h3>
+          {d.motivo&&<p>{d.motivo}</p>}
+          <p>El lote tiene {d.existentes} bolsas registradas.</p>
+          <label style={{display:'block',margin:'8px 0'}}>Bolsas a registrar<input className="inv-input" type="number" min="1" step="1" inputMode="numeric" value={d.cantidad} onChange={e=>setRegistrarBolsasDlg({...d,cantidad:e.target.value,error:''})}/></label>
+          <label style={{display:'block',margin:'8px 0'}}>Peso húmedo por bolsa (kg)<input className="inv-input" type="number" min="0" step="0.01" inputMode="decimal" value={d.peso} onChange={e=>setRegistrarBolsasDlg({...d,peso:e.target.value,error:''})}/></label>
+          <p data-testid="registrar-bolsas-resumen">{ok?`Se crearán ${n} bolsas, de ${lote?.codigo}-B${String(d.existentes+1).padStart(2,'0')} a ${lote?.codigo}-B${String(d.existentes+n).padStart(2,'0')}.`:'Indica cuántas bolsas registrar.'}</p>
+          {d.error&&<p role="alert">{d.error}</p>}
+          <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}><button type="button" className="inv-btn" onClick={close}>Cancelar</button><button type="button" className="inv-btn inv-btn-pri" onClick={submitRegistrarBolsas}>Registrar bolsas</button></div>
         </AccessibleModal>;})()}
         {versionDlg&&<NewRecipeVersionModal recipe={versionDlg.recipe} onClose={()=>setVersionDlg(null)} onConfirm={()=>confirmNewRecipeVersion(versionDlg.recipe)}/>}
         {noticeDlg&&<NoticeModal dlg={noticeDlg} onClose={()=>setNoticeDlg(null)}/>}
