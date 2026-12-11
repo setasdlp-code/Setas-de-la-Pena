@@ -4466,7 +4466,6 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const qrLotesRef=useRef(bitLotes);
   qrLotesRef.current=bitLotes;
   const [bitBolsas,setBitBolsas]=useState([]);
-  const [closeOutcomes,setCloseOutcomes]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('sdp_cierres_inoculacion_desenlace_v1')||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}});
   const bitBolsasEditRef=useRef(bitBolsas);
   useEffect(()=>{bitBolsasEditRef.current=bitBolsas;},[bitBolsas]);
   // Fotos de bolsas: viven en IndexedDB (bag-photo-store.js), fuera de la cuota
@@ -8649,21 +8648,40 @@ body{margin:0;padding:20px 24px;background:#fff;}
     );
   };
 
-  // Si el cierre de inoculación de este equipo quedó superado, sus
-  // transiciones locales a 'inoculated' se muestran como intento, y el
-  // cierre aceptado (verificado en field_events) aparece una sola vez con
-  // su autor real.
+  // Regla de cierre único (igual en todos los dispositivos, solo con datos
+  // sincronizados): las entradas listadas por una marca
+  // close_attempt_superseded son «Intento de cierre (registrado en otro
+  // dispositivo)». Si alguna marca trae el autor aceptado, el único cierre
+  // confirmado es el del evento aceptado (field_events/inoculate:<lote>) y
+  // cualquier otra transición a 'inoculated' se muestra sin confirmar. Sin
+  // marca, solo la primera transición a 'inoculated' cuenta como cierre y las
+  // demás se muestran sin confirmar. Así nunca hay dos cierres confirmados.
   const closeTimelineEvents=(lote)=>{
     const events=lote.lifecycleEvents||[];
-    const outcome=closeOutcomes[lote.id];
-    if(!outcome?.superseded) return events;
+    const markers=events.filter(e=>e.type==='close_attempt_superseded');
     const toOf=ev=>(ev.payload||{}).to??ev.to;
-    const isAttempt=ev=>(ev.type==='batch_state_transition'&&toOf(ev)==='inoculated')||(ev.action==='inoculate');
-    const out=events.map(ev=>isAttempt(ev)
-      ?{...ev,type:'inoculation_close_attempt',action:undefined,title:'Intento de cierre (registrado en otro dispositivo)',reason:'No es el cierre aceptado'}
-      :ev);
-    const a=outcome.accepted;
-    if(a) out.push({id:'inoculate:'+lote.id,type:'batch_state_transition',batchId:lote.id,from:'cooling',to:'inoculated',at:a.acceptedAt,operatorId:a.name?`${a.name} (${a.operatorId})`:a.operatorId,reason:`Cierre aceptado · ${a.name?`${a.name} (${a.operatorId})`:a.operatorId}`});
+    const isClose=ev=>ev.type==='batch_state_transition'&&toOf(ev)==='inoculated';
+    if(!markers.length&&events.filter(isClose).length<=1) return events;
+    const superseded=new Set(markers.flatMap(m=>m.supersededEntryIds||[]));
+    const accepted=markers.find(m=>m.acceptedOperatorId);
+    const attempt=ev=>({...ev,type:'inoculation_close_attempt',action:undefined,title:'Intento de cierre (registrado en otro dispositivo)',reason:'No es el cierre aceptado'});
+    const unconfirmed=ev=>({...ev,type:'inoculation_close_unconfirmed',action:undefined,title:'Cierre de inoculación sin confirmar',reason:'Registro local; el cierre lo confirma el servidor'});
+    let firstSeen=false;
+    const out=[];
+    for(const ev of events){
+      if(ev.type==='close_attempt_superseded') continue;
+      if(superseded.has(ev.id)){out.push(attempt(ev));continue;}
+      if(isClose(ev)){
+        if(accepted||firstSeen) out.push(unconfirmed(ev));
+        else{firstSeen=true;out.push(ev);}
+        continue;
+      }
+      out.push(ev);
+    }
+    if(accepted){
+      const who=accepted.acceptedOperatorName?`${accepted.acceptedOperatorName} (${accepted.acceptedOperatorId})`:accepted.acceptedOperatorId;
+      out.push({id:'inoculate:'+lote.id,type:'batch_state_transition',batchId:lote.id,from:'cooling',to:'inoculated',at:accepted.acceptedAt,operatorId:who,reason:`Cierre aceptado · ${who}`});
+    }
     return out;
   };
   const buildSheetFor=(lote)=>{
@@ -8934,17 +8952,24 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // conexión o sin documento verificable queda pendiente y se reintenta al
   // volver la conexión. No depende de la etapa actual del lote.
   const VERIFIED_CLOSES_KEY='sdp_cierres_inoculacion_verificados';
-  // Registro local (no se sincroniza) del desenlace de cada cierre propio:
-  // {loteId:{superseded:true, accepted:{operatorId,name,acceptedAt}|null}}.
-  // Sirve para mostrar el intento propio como intento y el cierre aceptado
-  // con su autor real en el historial del lote.
-  const CLOSE_OUTCOME_KEY='sdp_cierres_inoculacion_desenlace_v1';
-  const markCloseOutcome=(loteId,patch)=>{
-    setCloseOutcomes(prev=>{
-      const next={...prev,[loteId]:{...(prev[loteId]||{}),superseded:true,...patch}};
-      try{writeLocal(CLOSE_OUTCOME_KEY,JSON.stringify(next));}catch(e){}
-      return next;
-    });
+  // Ids de las entradas de bitácora que este equipo escribió al pedir el
+  // cierre de inoculación de cada lote; al verificarse superado se marcan.
+  const CLOSE_ENTRIES_KEY='sdp_cierres_inoculacion_entradas_v1';
+  const readCloseEntries=()=>{try{const v=JSON.parse(localStorage.getItem(CLOSE_ENTRIES_KEY)||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}};
+  // Marca sincronizada (se agrega a lifecycleEvents, que sube con arrayUnion):
+  // todos los dispositivos ven el intento como intento y el cierre aceptado.
+  const appendSupersededMarker=(loteId,accepted)=>{
+    let lot=bitLotes.find(l=>l.id===loteId);
+    try{lot=JSON.parse(localStorage.getItem('sdp_bit_lotes')||'[]').find(l=>l.id===loteId)||lot;}catch(e){}
+    if(!lot) return;
+    const uid=window.SetasFirebase?.auth?.currentUser?.uid||'operario_local';
+    const id=`close_superseded:${loteId}:${uid}`;
+    if((lot.lifecycleEvents||[]).some(e=>e.id===id)) return;
+    const own=readCloseEntries()[loteId]||[];
+    const marker={id,type:'close_attempt_superseded',batchId:loteId,eventId:'inoculate:'+loteId,supersededEntryIds:own,
+      acceptedOperatorId:accepted.operatorId,acceptedOperatorName:accepted.name||null,acceptedAt:accepted.acceptedAt,
+      operatorId:uid,at:new Date().toISOString()};
+    updateBitLote(loteId,{lifecycleEvents:[...(lot.lifecycleEvents||[]),marker]});
   };
   const readVerifiedCloses=()=>{try{const v=JSON.parse(localStorage.getItem(VERIFIED_CLOSES_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}};
   const pendingCloseNoticeRef=useRef(new Set());
@@ -8964,11 +8989,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const lot=bitLotes.find(l=>l.id===loteId);
       const name=doc.operatorName||(lot?.traceEvents||[]).find(e=>e.actor?.uid===doc.operatorId&&e.actor?.name)?.actor.name;
       const who=name?`${name} (${doc.operatorId})`:doc.operatorId;
-      markCloseOutcome(loteId,{accepted:{operatorId:doc.operatorId,name:name||null,acceptedAt:d&&Number.isFinite(d.getTime?.())?d.toISOString():String(t??'')}});
+      appendSupersededMarker(loteId,{operatorId:doc.operatorId,name:name||null,acceptedAt:d&&Number.isFinite(d.getTime?.())?d.toISOString():String(t??'')});
       setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${who} el ${when}`});
       return true;
     }
-    markCloseOutcome(loteId,{});
     // El aviso pendiente se muestra una vez por sesión y lote.
     if(!pendingCloseNoticeRef.current.has(loteId)){
       pendingCloseNoticeRef.current.add(loteId);
@@ -9122,7 +9146,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
       }
 
 
-      return true;
+      // Verdadero para quien solo comprueba el éxito; lleva los ids nuevos.
+      return {newEntryIds:applied.log.slice((lote.lifecycleEvents||[]).length).map(e=>e.id).filter(Boolean)};
     }catch(err){
       setNoticeDlg({title:'Acción no válida ahora',msg:err.message});
       return false;
@@ -9172,8 +9197,13 @@ body{margin:0;padding:20px 24px;background:#fff;}
       if(!sheet) return false;
       if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
       const ok=commitSheetAction(sheet,conSemilla,'inoculate',{spawnLotId});
-      if(ok) inoculationCloseRequestedRef.current.add(lote.id);
-      return ok;
+      if(ok){
+        inoculationCloseRequestedRef.current.add(lote.id);
+        // Las entradas nuevas de la bitácora local son las de este cierre.
+        const mine=ok.newEntryIds||[];
+        if(mine.length){try{const all=readCloseEntries();all[lote.id]=[...new Set([...(all[lote.id]||[]),...mine])];writeLocal(CLOSE_ENTRIES_KEY,JSON.stringify(all));}catch(e){}}
+      }
+      return !!ok;
     }finally{inoculationCloseInFlightRef.current.delete(lote.id);}
   };
   // Llegada por sincronización o cambio de estado de una bolsa (p. ej. a

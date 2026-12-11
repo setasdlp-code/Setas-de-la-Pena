@@ -479,13 +479,27 @@ const seedBolsas=[
    await goOnline(w,perdedor);await settle(w);
    await perdedor.page.reload();
    await cerrarAvisos(perdedor);
-   const {detail:fichaPerdedor}=await abrir(perdedor);
-   const items=fichaPerdedor.locator('.sdp-timeline li');
-   await expect(items.filter({hasText:'Intento de cierre (registrado en otro dispositivo)'}).first()).toBeVisible();
-   const confirmados=items.filter({hasText:/→ Inoculad/});
-   await expect(confirmados).toHaveCount(1);
-   await expect(confirmados).toContainText(cierre.operatorId);
-   assert.ok(!(await items.filter({hasText:'Intento de cierre'}).first().innerText()).includes(`Cierre aceptado`),'el intento no se atribuye como cierre');
+   // Regla de cierre único en cualquier dispositivo: un cierre confirmado
+   // con el autor aceptado; las entradas del perdedor, como intento.
+   const ganador=perdedor===A?B:A;
+   const historial=async(p,quien)=>{
+    const {detail}=await abrir(p);
+    const items=detail.locator('.sdp-timeline li');
+    await expect(items.filter({hasText:'Intento de cierre (registrado en otro dispositivo)'}).first(),`${quien}: intento rotulado`).toBeVisible({timeout:10000});
+    const confirmados=items.filter({hasText:/→ Inoculad/});
+    await expect(confirmados,`${quien}: un solo cierre confirmado`).toHaveCount(1);
+    await expect(confirmados).toContainText(`Cierre aceptado · ${ganador.displayName} (${cierre.operatorId})`);
+    for(const t of await items.filter({hasText:'Intento de cierre'}).allInnerTexts()) assert.ok(!t.includes('Cierre aceptado'),`${quien}: el intento no se atribuye como cierre`);
+   };
+   await historial(perdedor,'perdedor');
+   // La marca sube con la bitácora del lote y la ven los demás.
+   await goOnline(w,perdedor);await settle(w);
+   assert.ok((w.db.lote().lifecycleEvents||[]).some(e=>e.type==='close_attempt_superseded'),'la marca llegó al servidor');
+   await ganador.page.reload();await settle(w);
+   await historial(ganador,'ganador');
+   const C=await w.open('C');await settle(w);
+   await expect.poll(async()=>((await lotePhone(C)).lifecycleEvents||[]).some(e=>e.type==='close_attempt_superseded'),{message:'C recibe la bitácora del servidor'}).toBe(true);
+   await historial(C,'instalación nueva');
    await closeAll(w);
    console.log('OK 3c. dos teléfonos inoculan por separado: un cierre, revisión +1, el otro ve al autor real');
   }
