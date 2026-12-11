@@ -288,3 +288,34 @@ test('Auth carga historical-calibration.js antes del bundle que lo consume', () 
   assert.ok(mod > -1, 'historical-calibration.js debe estar en el runtime protegido');
   assert.ok(mod < app, 'debe cargarse antes del bundle que lee el global');
 });
+
+// ── A6 (ADR-0012): una sola calibración por similitud ───────────────────────
+const distance = (a, b) => 1 - recipeOverlap(a, b);
+
+test('A6: con receta activa, historicalEB usa el mismo pool y la misma media que weightedCalibration', () => {
+  const lejana = [{ id: 'paja_trigo', p: 20 }, { id: 'salvado_trigo', p: 20 }, { id: 'borra_cafe', p: 60 }];
+  const rows = [row('p_ostreatus_gris', 90, REC), row('p_ostreatus_gris', 40, lejana)];
+  const h = historicalEB('p_ostreatus_gris', rows, REC);
+  const cal = weightedCalibration(REC, rows.map((r) => ({ ...r, ebReal: r.be })), distance);
+  assert.equal(h.n, cal.n);
+  assert.equal(h.avg, cal.meanEB);
+  assert.equal(h.sd, cal.sd);
+  assert.equal(h.similarity, cal.similarity);
+  assert.equal(h.matched, cal.matched);
+  // El lote lejano (similitud 0,4 < 0,55) ya no arrastra la media: antes daba 65.
+  assert.equal(h.n, 1);
+  assert.equal(h.avg, 90);
+});
+
+test('A6: sin receta activa se conserva la media simple y la similitud neutra', () => {
+  const rows = [row('p_ostreatus_gris', 60, REC), row('p_ostreatus_gris', 80, REC)];
+  const h = historicalEB('p_ostreatus_gris', rows, null);
+  assert.equal(h.avg, 70);
+  assert.equal(h.similarity, 0.5);
+});
+
+test('A6: el peso sigue siendo min(0,65, similitud · n/(n+5)) sobre el pool calibrado', () => {
+  const rows = Array.from({ length: 3 }, () => row('p_ostreatus_gris', 80, REC));
+  const h = historicalEB('p_ostreatus_gris', rows, REC);
+  assert.ok(Math.abs(h.weight - Math.min(0.65, h.similarity * (h.n / (h.n + 5)))) < 1e-12);
+});
