@@ -211,7 +211,24 @@
       .sort((a, b) => b.data.fecha.localeCompare(a.data.fecha) || b.at.localeCompare(a.at));
   }
 
-  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs, inoculationStatus };
+  // Bolsas que se añaden a un lote ya creado (lotes antiguos o importados sin
+  // bolsas). La numeración continúa desde la mayor existente; nunca reutiliza
+  // un código ya emitido.
+  function buildAdditionalBolsas(lote, existing = [], count, pesoInicial, ts = Date.now()) {
+    const n = Number(count);
+    if (!Number.isInteger(n) || n < 1 || n > 500) throw Error('Indica un número entero de bolsas entre 1 y 500.');
+    const own = existing.filter(b => b.loteId === lote.id);
+    const start = own.reduce((max, b) => Math.max(max, Number(b.num) || 0), 0);
+    const peso = pesoInicial === '' || pesoInicial == null ? null : Number(pesoInicial);
+    return Array.from({ length: n }, (_, i) => {
+      const num = start + i + 1;
+      return { id: 'BOLSA_' + ts + '_' + (start + i), loteId: lote.id, codigo: `${lote.codigo}-B${String(num).padStart(2, '0')}`, num,
+        estado: null, col25: null, col50: null, col100: null, pesoInicial: Number.isFinite(peso) ? peso : null,
+        fechaDescarte: null, motivoDescarte: '', observaciones: '', foto: null };
+    });
+  }
+
+  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs, inoculationStatus, buildAdditionalBolsas };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.SetasBolsaTrace = api;
 }());
