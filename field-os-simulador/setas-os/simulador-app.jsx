@@ -4466,6 +4466,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const qrLotesRef=useRef(bitLotes);
   qrLotesRef.current=bitLotes;
   const [bitBolsas,setBitBolsas]=useState([]);
+  const [closeOutcomes,setCloseOutcomes]=useState(()=>{try{const v=JSON.parse(localStorage.getItem('sdp_cierres_inoculacion_desenlace_v1')||'{}');return v&&typeof v==='object'?v:{};}catch(e){return {};}});
   const bitBolsasEditRef=useRef(bitBolsas);
   useEffect(()=>{bitBolsasEditRef.current=bitBolsas;},[bitBolsas]);
   // Fotos de bolsas: viven en IndexedDB (bag-photo-store.js), fuera de la cuota
@@ -8648,6 +8649,23 @@ body{margin:0;padding:20px 24px;background:#fff;}
     );
   };
 
+  // Si el cierre de inoculación de este equipo quedó superado, sus
+  // transiciones locales a 'inoculated' se muestran como intento, y el
+  // cierre aceptado (verificado en field_events) aparece una sola vez con
+  // su autor real.
+  const closeTimelineEvents=(lote)=>{
+    const events=lote.lifecycleEvents||[];
+    const outcome=closeOutcomes[lote.id];
+    if(!outcome?.superseded) return events;
+    const toOf=ev=>(ev.payload||{}).to??ev.to;
+    const isAttempt=ev=>(ev.type==='batch_state_transition'&&toOf(ev)==='inoculated')||(ev.action==='inoculate');
+    const out=events.map(ev=>isAttempt(ev)
+      ?{...ev,type:'inoculation_close_attempt',action:undefined,title:'Intento de cierre (registrado en otro dispositivo)',reason:'No es el cierre aceptado'}
+      :ev);
+    const a=outcome.accepted;
+    if(a) out.push({id:'inoculate:'+lote.id,type:'batch_state_transition',batchId:lote.id,from:'cooling',to:'inoculated',at:a.acceptedAt,operatorId:a.name?`${a.name} (${a.operatorId})`:a.operatorId,reason:`Cierre aceptado · ${a.name?`${a.name} (${a.operatorId})`:a.operatorId}`});
+    return out;
+  };
   const buildSheetFor=(lote)=>{
     if(!batchSheetApi||!lote) return null;
     const room=ROOMS_CONFIG[lote.sala||lote.ubicacion||'']||null;
@@ -8656,7 +8674,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         lote,
         bolsas:bitBolsas,
         cosechas:bitCosechas,
-        events:lote.lifecycleEvents||[],
+        events:closeTimelineEvents(lote),
         room,
         role:operatorRole,
       });
@@ -8916,6 +8934,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // conexión o sin documento verificable queda pendiente y se reintenta al
   // volver la conexión. No depende de la etapa actual del lote.
   const VERIFIED_CLOSES_KEY='sdp_cierres_inoculacion_verificados';
+  // Registro local (no se sincroniza) del desenlace de cada cierre propio:
+  // {loteId:{superseded:true, accepted:{operatorId,name,acceptedAt}|null}}.
+  // Sirve para mostrar el intento propio como intento y el cierre aceptado
+  // con su autor real en el historial del lote.
+  const CLOSE_OUTCOME_KEY='sdp_cierres_inoculacion_desenlace_v1';
+  const markCloseOutcome=(loteId,patch)=>{
+    setCloseOutcomes(prev=>{
+      const next={...prev,[loteId]:{...(prev[loteId]||{}),superseded:true,...patch}};
+      try{writeLocal(CLOSE_OUTCOME_KEY,JSON.stringify(next));}catch(e){}
+      return next;
+    });
+  };
   const readVerifiedCloses=()=>{try{const v=JSON.parse(localStorage.getItem(VERIFIED_CLOSES_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}};
   const pendingCloseNoticeRef=useRef(new Set());
   const verifySupersededClose=async(loteId)=>{
@@ -8934,9 +8964,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const lot=bitLotes.find(l=>l.id===loteId);
       const name=doc.operatorName||(lot?.traceEvents||[]).find(e=>e.actor?.uid===doc.operatorId&&e.actor?.name)?.actor.name;
       const who=name?`${name} (${doc.operatorId})`:doc.operatorId;
+      markCloseOutcome(loteId,{accepted:{operatorId:doc.operatorId,name:name||null,acceptedAt:d&&Number.isFinite(d.getTime?.())?d.toISOString():String(t??'')}});
       setNoticeDlg({title:'Cierre de inoculación',msg:`El cierre de inoculación ya lo registró ${who} el ${when}`});
       return true;
     }
+    markCloseOutcome(loteId,{});
     // El aviso pendiente se muestra una vez por sesión y lote.
     if(!pendingCloseNoticeRef.current.has(loteId)){
       pendingCloseNoticeRef.current.add(loteId);
@@ -9160,9 +9192,12 @@ body{margin:0;padding:20px 24px;background:#fff;}
   };
   const traceActor=lote=>{const user=window.SetasFirebase?.auth?.currentUser;return {uid:user?.uid||'operario_local',name:user?.displayName||lote.operador||'Operario'};};
 
-  // Inoculación desde escritorio: un evento `inoculacion` para todas las
-  // bolsas activas aún sin inocular y luego la ruta común de cierre.
-  const inoculateFromDesktop=async(lote,spawnLotId)=>{
+  // Inoculación desde escritorio. La fecha es dato de campo: nunca se escribe
+  // sin confirmar. Abre un diálogo con fecha (hoy en Bogotá, editable),
+  // bolsas pendientes (marcadas, desmarcables) y lote de semilla; Cancelar no
+  // escribe nada. Después decide la ruta común de cierre.
+  const [desktopInoc,setDesktopInoc]=useState(null);
+  const inoculateFromDesktop=lote=>{
     const traceApi=window.SetasBolsaTrace;
     const bolsasDelLote=bitBolsas.filter(b=>b.loteId===lote.id);
     const before=traceApi.inoculationStatus(lote,bolsasDelLote);
@@ -9170,16 +9205,26 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setNoticeDlg({title:'Inoculación pendiente',msg:'0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.'});
       return;
     }
+    const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'});
+    setDesktopInoc({loteId:lote.id,fecha:hoy,pendingIds:before.pendingIds,selected:[...before.pendingIds],spawnLotId:lote.spawnLotId||'',error:''});
+  };
+  const submitDesktopInoc=async()=>{
+    const dlg=desktopInoc;if(!dlg) return;
+    const traceApi=window.SetasBolsaTrace;
+    const lote=bitLotes.find(l=>l.id===dlg.loteId);if(!lote){setDesktopInoc(null);return;}
+    const spawnLotId=String(dlg.spawnLotId||'').trim();
+    if(!spawnLotId){setDesktopInoc({...dlg,error:'Registra el lote de semilla usado.'});return;}
+    if(dlg.pendingIds.length&&!dlg.selected.length){setDesktopInoc({...dlg,error:'Selecciona al menos una bolsa.'});return;}
     let updated={...lote,spawnLotId};
-    if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
-    if(before.pendingIds.length){
-      const pad=n=>String(n).padStart(2,'0'),d=new Date();
-      const fecha=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    if(dlg.selected.length){
       try{
-        const event=traceApi.makeEvent({type:'inoculacion',bagIds:before.pendingIds,actor:traceActor(lote),data:{fecha,spawnLotId},loteCodigo:lote.codigo||lote.id});
+        const event=traceApi.makeEvent({type:'inoculacion',bagIds:dlg.selected,actor:traceActor(lote),data:{fecha:dlg.fecha,spawnLotId},loteCodigo:lote.codigo||lote.id});
         updated={...saveLotTraceEvent(lote,event),spawnLotId};
-      }catch(err){setNoticeDlg({title:'No se pudo registrar la inoculación',msg:err.message});return;}
+      }catch(err){setDesktopInoc({...dlg,error:err.message});return;}
     }
+    if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
+    setDesktopInoc(null);
+    const bolsasDelLote=bitBolsas.filter(b=>b.loteId===lote.id);
     const ok=await maybeCloseInoculation(updated,{force:true});
     if(!ok){
       const st=traceApi.inoculationStatus(updated,bolsasDelLote);
@@ -9235,7 +9280,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       if(isMobileViewport){setTraceInoculationRequest({loteId:lote.id,nonce:Date.now()});return;}
       // El escritorio solo guarda el lote de semilla: el cierre lo decide
       // maybeCloseInoculation según las bolsas activas inoculadas.
-      setPromptDlg({title:'Inocular',label:'Lote de semilla usado',defaultValue:lote.spawnLotId||'',placeholder:'Ej. SPW-260101-01',confirmLabel:'Registrar inoculación',onSubmit:spawnLotId=>{inoculateFromDesktop(lote,String(spawnLotId||'').trim());}});
+      inoculateFromDesktop(lote);
       return;
     }
     if(action==='close'){requestLotTransition(lote,'closed');return;}
@@ -15347,6 +15392,15 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {moveDlg&&<MoveRoomModal dlg={moveDlg} onClose={()=>setMoveDlg(null)}/>}
         {newVersionFor&&<NewRecipeVersionModal recipe={newVersionFor} onClose={()=>setNewVersionFor(null)} onConfirm={confirmNewRecipeVersion}/>}
         {promptDlg&&<PromptModal dlg={promptDlg} onClose={()=>setPromptDlg(null)}/>}
+        {desktopInoc&&(()=>{const d=desktopInoc,lote=bitLotes.find(l=>l.id===d.loteId),label=id=>bitBolsas.find(b=>b.id===id)?.codigo||id;const close=()=>setDesktopInoc(null);return <AccessibleModal onClose={close} title="Confirmar inoculación" maxWidth={480}>
+          <h3 style={{marginTop:0}}>Confirmar inoculación · {lote?.codigo||d.loteId}</h3>
+          <label style={{display:'block',margin:'8px 0'}}>Fecha de inoculación<input className="inv-input" type="date" value={d.fecha} onChange={e=>setDesktopInoc({...d,fecha:e.target.value,error:''})}/></label>
+          {d.pendingIds.length>0&&<fieldset><legend>Bolsas pendientes</legend>{d.pendingIds.map(id=><label key={id} style={{display:'block',padding:4}}><input type="checkbox" checked={d.selected.includes(id)} onChange={()=>setDesktopInoc({...d,error:'',selected:d.selected.includes(id)?d.selected.filter(x=>x!==id):[...d.selected,id]})}/> {label(id)}</label>)}</fieldset>}
+          <p data-testid="desktop-inoc-count">Confirmas {d.selected.length} bolsas inoculadas el {d.fecha}</p>
+          <label style={{display:'block',margin:'8px 0'}}>Lote de semilla usado<input className="inv-input" value={d.spawnLotId} placeholder="Ej. SPW-260101-01" onChange={e=>setDesktopInoc({...d,spawnLotId:e.target.value,error:''})}/></label>
+          {d.error&&<p role="alert">{d.error}</p>}
+          <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}><button type="button" className="inv-btn" onClick={close}>Cancelar</button><button type="button" className="inv-btn inv-btn-pri" onClick={submitDesktopInoc}>Registrar inoculación</button></div>
+        </AccessibleModal>;})()}
         {versionDlg&&<NewRecipeVersionModal recipe={versionDlg.recipe} onClose={()=>setVersionDlg(null)} onConfirm={()=>confirmNewRecipeVersion(versionDlg.recipe)}/>}
         {noticeDlg&&<NoticeModal dlg={noticeDlg} onClose={()=>setNoticeDlg(null)}/>}
 

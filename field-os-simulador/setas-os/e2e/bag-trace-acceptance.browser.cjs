@@ -211,6 +211,7 @@ const root=path.resolve(__dirname,'..');
    const d=desk.locator('[data-testid="ux-v2-batch-detail"]');
    await expect(d).toBeVisible();
    await d.getByRole('button',{name:/^Inocular/i}).first().click();
+   if(loteId==='DESK-0')return; // sin bolsas: aviso directo, sin diálogo
    await desk.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
    await desk.getByRole('button',{name:'Registrar inoculación'}).click();
   };

@@ -381,18 +381,53 @@ const seedBolsas=[
    await D.page.locator(`.panel.sdp-lote[data-lote-id="${LOTE}"]`).first().click();
    const d=D.page.locator('[data-testid="ux-v2-batch-detail"]');
    await expect(d).toBeVisible();
+   const dlg=D.page.getByRole('dialog',{name:'Confirmar inoculación'});
+   const colaLocal=()=>D.page.evaluate(async uid=>{const Q=window.SetasFieldEventQueue,db=await Q.initializeQueue();return (await Q.recoverEventsByAccount(db,uid)).length;},D.uid);
+   const inocDesk=async()=>(await traceOf(D)).filter(e=>e.type==='inoculacion');
+   // Cancelar y Escape no escriben nada.
+   const hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Bogota'});
+   for(const salir of ['cancelar','escape']){
+    await d.getByRole('button',{name:/^Inocular/i}).first().click();
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByLabel('Fecha de inoculación')).toHaveValue(hoy);
+    await expect(dlg.getByTestId('desktop-inoc-count')).toHaveText(`Confirmas 2 bolsas inoculadas el ${hoy}`);
+    await dlg.getByLabel('Lote de semilla usado').fill('SPW-NO');
+    if(salir==='cancelar')await dlg.getByRole('button',{name:'Cancelar'}).click();else await D.page.keyboard.press('Escape');
+    await expect(dlg).toHaveCount(0);
+    await D.page.waitForTimeout(300);
+    assert.equal((await inocDesk()).length,0,`${salir}: sin evento de inoculación`);
+    assert.notEqual((await lotePhone(D)).spawnLotId,'SPW-NO',`${salir}: el lote no cambia`);
+    assert.equal(await colaLocal(),0,`${salir}: sin entrada en la cola de campo`);
+    assert.equal(w.db.inoculateEvents().length,0,`${salir}: sin cierre`);
+   }
+   // Fecha anterior y selección parcial: se guardan tal cual y no cierra.
    await d.getByRole('button',{name:/^Inocular/i}).first().click();
-   await D.page.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
-   await D.page.getByRole('button',{name:'Registrar inoculación'}).click();
+   await dlg.getByLabel('Fecha de inoculación').fill('2026-12-05');
+   await dlg.getByRole('checkbox',{name:/B08/}).uncheck();
+   await expect(dlg.getByTestId('desktop-inoc-count')).toHaveText('Confirmas 1 bolsas inoculadas el 2026-12-05');
+   await dlg.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
+   await dlg.getByRole('button',{name:'Registrar inoculación'}).click();
+   await expect(D.page.locator('body')).toContainText('1 de 2 inoculadas');
+   await D.page.waitForTimeout(600);
+   const parcial=await inocDesk();
+   assert.equal(parcial.length,1);
+   assert.deepEqual(parcial[0].bagIds,['T-07']);
+   assert.equal(parcial[0].data.fecha,'2026-12-05','la fecha anterior se guarda como se ingresó');
+   assert.equal(w.db.inoculateEvents().length,0,'con una bolsa pendiente no cierra');
+   await cerrarAvisos(D);
+   // Completar la pendiente cierra una vez.
+   await d.getByRole('button',{name:/^Inocular/i}).first().click();
+   await expect(dlg.getByRole('checkbox')).toHaveCount(1);
+   await dlg.getByRole('button',{name:'Registrar inoculación'}).click();
    await expect.poll(()=>w.db.inoculateEvents().length).toBe(1);
    await D.page.waitForTimeout(500);
    assert.equal(w.db.inoculateEvents().length,1);
    assert.equal(w.db.lote().revision,4);
    await goOnline(w,D);
-   await expect.poll(()=>(w.db.lote().traceEvents||[]).filter(e=>e.type==='inoculacion').length,{message:'el evento masivo sube al servidor'}).toBe(1);
+   await expect.poll(()=>(w.db.lote().traceEvents||[]).filter(e=>e.type==='inoculacion').length,{message:'los eventos suben al servidor'}).toBe(2);
    const bulk=(w.db.lote().traceEvents||[]).filter(e=>e.type==='inoculacion');
-   assert.equal(bulk.length,1,'un evento masivo');
-   assert.deepEqual(bulk[0].bagIds.sort(),['T-07','T-08']);
+   assert.equal(bulk.length,2,'un evento por confirmación');
+   assert.deepEqual(bulk.flatMap(e=>e.bagIds).sort(),['T-07','T-08']);
    await closeAll(w);
    // Sin bolsas: avisa 0 de 0 y no cierra.
    const w0=newWorld({bolsas:[],lote:{...seedLote,numBolsas:0}});
@@ -401,8 +436,7 @@ const seedBolsas=[
    const dz=Z.page.locator('[data-testid="ux-v2-batch-detail"]');
    await expect(dz).toBeVisible();
    await dz.getByRole('button',{name:/^Inocular/i}).first().click();
-   await Z.page.getByLabel('Lote de semilla usado').fill('SPW-DESK-00');
-   await Z.page.getByRole('button',{name:'Registrar inoculación'}).click();
+   // Sin bolsas no hay nada que confirmar: avisa directamente.
    await expect(Z.page.locator('body')).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
    await Z.page.waitForTimeout(500);
    assert.equal(w0.db.inoculateEvents().length,0,'sin bolsas no se cierra');
@@ -440,6 +474,18 @@ const seedBolsas=[
    assert.deepEqual(w.rechazos,['content_mismatch'],'el otro cierre queda superado');
    const perdedor=cierre.operatorId==='op_A'?B:A;
    await expect(perdedor.page.locator('body')).toContainText(new RegExp(`El cierre de inoculación ya lo registró (.+ \\()?${cierre.operatorId}\\)? el \\d`),{timeout:10000});
+   // Tras reconectar y recargar, el historial del perdedor muestra un único
+   // cierre confirmado con el autor aceptado y su propio intento como intento.
+   await goOnline(w,perdedor);await settle(w);
+   await perdedor.page.reload();
+   await cerrarAvisos(perdedor);
+   const {detail:fichaPerdedor}=await abrir(perdedor);
+   const items=fichaPerdedor.locator('.sdp-timeline li');
+   await expect(items.filter({hasText:'Intento de cierre (registrado en otro dispositivo)'}).first()).toBeVisible();
+   const confirmados=items.filter({hasText:/→ Inoculad/});
+   await expect(confirmados).toHaveCount(1);
+   await expect(confirmados).toContainText(cierre.operatorId);
+   assert.ok(!(await items.filter({hasText:'Intento de cierre'}).first().innerText()).includes(`Cierre aceptado`),'el intento no se atribuye como cierre');
    await closeAll(w);
    console.log('OK 3c. dos teléfonos inoculan por separado: un cierre, revisión +1, el otro ve al autor real');
   }
