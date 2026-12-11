@@ -185,33 +185,40 @@ const historicalEB = (sKey, rows, recipe = null) => {
 
   let matched = false;
   let similarity = NEUTRAL_SIMILARITY;
+  let n = pool.length;
+  let avg = pool.reduce((s, r) => s + r.be, 0) / n;
+  let sd = Math.sqrt(pool.reduce((s, r) => s + (r.be - avg) ** 2, 0) / n);
   if (recipe && recipe.length) {
-    const scored = pool.map((r) => ({ r, ov: recipeOverlap(recipe, r.recipe) }));
-    const overlapping = scored.filter((s) => s.ov > 0);
-    if (overlapping.length) {
-      matched = true;
-      pool = overlapping.map((s) => s.r);
-      similarity = overlapping.reduce((s, x) => s + x.ov, 0) / overlapping.length;
-    } else {
-      similarity = 0; // misma especie, receta ajena: no aporta evidencia
+    // Con receta activa, el pool y la media salen de la MISMA calibración que usan los Escenarios
+    // (weightedCalibration: umbral de similitud, lotes más parecidos pesan más). Antes esta rama
+    // tenía su propia selección (cualquier solape > 0, media simple) y el Formulador y el Perito
+    // podían calibrar con lotes distintos. ADR-0012 A6.
+    const asTrials = pool.map((r) => ({ ...r, ebReal: r.be }));
+    const cal = weightedCalibration(recipe, asTrials, distanceFromOverlap);
+    if (cal) {
+      const sel = calibrationPool(recipe, asTrials, distanceFromOverlap);
+      pool = sel.pool;
+      n = cal.n; avg = cal.meanEB; sd = cal.sd;
+      similarity = cal.similarity; matched = cal.matched;
     }
   }
 
-  const n = pool.length;
-  const avg = pool.reduce((s, r) => s + r.be, 0) / n;
-  const variance = pool.reduce((s, r) => s + (r.be - avg) ** 2, 0) / n;
   return {
     n,
     avg,
     eligibility,
     meanEB: avg, // alias — resolveCalibration en scoring.js lee h.meanEB, no h.avg
-    sd: Math.sqrt(variance),
+    sd,
     subs: [...new Set(pool.map((r) => r.codigo).filter(Boolean))],
     weight: Math.min(WEIGHT_CAP, similarity * (n / (n + PRIOR_N))),
     matched,
     similarity,
   };
 };
+
+// Distancia 1 - solape: la misma métrica que recipeDistance() del motor de Escenarios
+// (L1 sobre proporciones normalizadas / 200), sin depender de ese módulo.
+const distanceFromOverlap = (a, b) => 1 - recipeOverlap(a, b);
 
 // Adapta bitacoraEBRows() a la forma {recipe, ebReal} que ya esperan los
 // bridges de presentación (perito-scenarios-bridge.js, recetario-model-bridge.js,
@@ -230,6 +237,18 @@ const CALIBRATION_WEIGHT_FLOOR = 0.08;
 // de deriva de sustrato/proceso es más corto o más largo que esto.
 const RECENCY_WINDOW_DAYS = 365;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Selección del pool de calibración: lotes con similitud >= umbral; si ninguno llega, todos los
+// comparables (con `matched` falso). Compartida por weightedCalibration y historicalEB.
+const calibrationPool = (recipe, validRows, recipeDistanceFn) => {
+  const comparable = validRows.map((r) => {
+    const rawDist = recipeDistanceFn(recipe, r.recipe);
+    const dist = Number.isFinite(Number(rawDist)) ? Math.max(0, Math.min(1, Number(rawDist))) : 1;
+    return { ...r, similarity: 1 - dist };
+  });
+  const selected = comparable.filter((r) => r.similarity >= CALIBRATION_SIMILARITY_THRESHOLD);
+  return { comparable, selected, pool: selected.length ? selected : comparable };
+};
 
 // Fórmula única de calibración por similitud para los bridges de presentación
 // (perito-scenarios-bridge.js, recetario-model-bridge.js, perito-ui-bridge.js),
@@ -253,13 +272,7 @@ const weightedCalibration = (recipe, rows, recipeDistanceFn, options = {}) => {
   if (!validRows.length) return null;
   const now = Number.isFinite(options.now) ? options.now : Date.now();
   const recencyWindowDays = Number.isFinite(options.recencyWindowDays) ? options.recencyWindowDays : RECENCY_WINDOW_DAYS;
-  const comparable = validRows.map((r) => {
-    const rawDist = recipeDistanceFn(recipe, r.recipe);
-    const dist = Number.isFinite(Number(rawDist)) ? Math.max(0, Math.min(1, Number(rawDist))) : 1;
-    return { ...r, similarity: 1 - dist };
-  });
-  const selected = comparable.filter((r) => r.similarity >= CALIBRATION_SIMILARITY_THRESHOLD);
-  const pool = selected.length ? selected : comparable;
+  const { selected, pool } = calibrationPool(recipe, validRows, recipeDistanceFn);
   const weights = pool.map((r) => Math.max(CALIBRATION_WEIGHT_FLOOR, r.similarity));
   const weightSum = weights.reduce((a, b) => a + b, 0) || 1;
   const meanEB = pool.reduce((sum, r, i) => sum + Number(r.ebReal) * weights[i], 0) / weightSum;
