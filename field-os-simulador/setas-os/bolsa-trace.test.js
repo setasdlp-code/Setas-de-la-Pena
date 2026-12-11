@@ -187,3 +187,15 @@ test('corregir a una carga desconocida deja rastro en conflicts', () => {
   assert.deepEqual(h.conflicts, [{ bagId: 'B07', field: 'cargaId', previous: c.id, attempted: 'NOPE' }]);
   assert.equal(p.bags.find(b => b.id === 'B07').cargaId, c.id);
 });
+
+test('buildAdditionalBolsas numera desde la mayor bolsa del lote y valida la cantidad', () => {
+  const lote = { id: 'L1', codigo: 'SDP-261212-SHI-R01' };
+  const nuevas = trace.buildAdditionalBolsas(lote, [], 2, 2, 100);
+  assert.deepEqual(nuevas.map(b => [b.id, b.codigo, b.num, b.pesoInicial]), [
+    ['BOLSA_100_0', 'SDP-261212-SHI-R01-B01', 1, 2], ['BOLSA_100_1', 'SDP-261212-SHI-R01-B02', 2, 2]]);
+  const otras = trace.buildAdditionalBolsas(lote, [...nuevas, { loteId: 'L2', num: 9 }], 1, '', 200);
+  assert.equal(otras[0].codigo, 'SDP-261212-SHI-R01-B03');
+  assert.equal(otras[0].pesoInicial, null);
+  assert.equal(trace.inoculationStatus(lote, otras).pendingIds.length, 1);
+  for (const bad of [0, -1, 1.5, '', 'x', 501]) assert.throws(() => trace.buildAdditionalBolsas(lote, [], bad, 2));
+});
