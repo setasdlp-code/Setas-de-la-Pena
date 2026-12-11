@@ -77,7 +77,12 @@
 
         // El conflicto termina esta petición. El operario refresca y confirma
         // de nuevo, y ese evento nuevo lleva un id nuevo.
-        const status = code === 'revision_conflict' ? 'conflict' : 'rejected';
+        // El cierre de inoculación usa un id determinista (`inoculate:<lote>`):
+        // content_mismatch significa que otro dispositivo ya lo aceptó con otro
+        // contenido. No es un rechazo del operario, sino un evento superado.
+        const superseded = code === 'content_mismatch' &&
+          typeof event.id === 'string' && event.id.startsWith('inoculate:');
+        const status = superseded ? 'superseded' : (code === 'revision_conflict' ? 'conflict' : 'rejected');
         await settle(event, queueEntry, status, { errorCode: code });
         return { eventId: event.id, status, code };
       }
@@ -117,7 +122,33 @@
     };
   };
 
-  const api = { createSyncEngine, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
+  // Verifica que el documento field_events aceptado corresponda al cierre de
+  // inoculación del lote: mismo lote, destino 'inoculated' y recibo propio.
+  const verifyAcceptedClose = (doc, loteId) => Boolean(
+    doc &&
+    doc.batchId === loteId &&
+    doc.payload && doc.payload.to === 'inoculated' &&
+    doc.receipt && doc.receipt.eventId === doc.id
+  );
+
+  // Qué hacer con un cierre `inoculate:<lote>` ya en la cola antes de crear
+  // otro: 'replace' si el servidor no guardó nada (conflict/rejected),
+  // 'reuse' para cualquier otro estado vivo, null si no hay o fue cancelado.
+  const closeEntryAction = (pair) => {
+    const status = pair && pair.queueEntry && pair.queueEntry.status;
+    if (!status || status === 'cancelled') return null;
+    return ['conflict', 'rejected'].includes(status) ? 'replace' : 'reuse';
+  };
+  // Lotes cuyo cierre quedó 'superseded' y aún no se verificó la autoría.
+  const supersededClosesToVerify = (pairs, verified = []) => {
+    const done = new Set(verified);
+    return (pairs || []).filter(({ event, queueEntry }) =>
+      event && typeof event.id === 'string' && event.id.startsWith('inoculate:') &&
+      queueEntry && queueEntry.status === 'superseded' && !done.has(event.id))
+      .map(({ event }) => event.id.slice('inoculate:'.length));
+  };
+
+  const api = { createSyncEngine, verifyAcceptedClose, closeEntryAction, supersededClosesToVerify, backoffMs, MAX_ATTEMPTS, MAX_BACKOFF_MS };
 
   if (isNode) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasFieldEventSync = api;

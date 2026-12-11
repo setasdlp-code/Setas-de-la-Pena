@@ -79,22 +79,43 @@ const root=path.resolve(__dirname,'..');
    await expect(trace.getByRole('heading',{name:'Carga de autoclave'})).toBeVisible();
    await selectBag(code);
    await enterDate(date);
+   // El código se calcula al abrir el formulario y se muestra antes de guardar.
+   const shown=(await trace.getByTestId('carga-codigo').innerText()).replace('Código de la carga: ','').trim();
+   assert.match(shown,new RegExp(`^SHI-PILOTO-01-C${date.slice(0,10).replace(/-/g,'')}-${date.slice(11,16).replace(':','')}-[0-9A-F]{4}$`));
    await save();
+   return shown;
   };
-  await registerLoad('B07','2026-12-02T10:00');
-  await registerLoad('B08','2026-12-02T14:00');
+  const codeC01=await registerLoad('B07','2026-12-02T10:00');
+  const codeC02=await registerLoad('B08','2026-12-02T14:00');
 
   await trace.getByRole('button',{name:'Decisión de liberación'}).click();
   await expect(trace.getByRole('heading',{name:'Decisión de liberación'})).toBeVisible();
-  await trace.locator('select').nth(0).selectOption({label:'SHI-PILOTO-01-C01'});
+  await trace.locator('select').nth(0).selectOption({label:codeC01});
   await trace.locator('select').nth(1).selectOption('liberada');
   await trace.getByLabel('Fecha',{exact:true}).fill('2026-12-02');
   await trace.getByLabel('Nota').fill('Liberación fixture de C01');
   await save();
-  await registerLoad('B07','2026-12-03T10:00'); // C03, posterior a la liberación de C01.
+  const codeC03=await registerLoad('B07','2026-12-03T10:00'); // C03, posterior a la liberación de C01.
+
+  // Dos cargas sobre B07: conflicto visible hasta que alguien lo resuelve.
+  await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
+  await expect(trace.getByTestId('bolsa-trace-detail')).toContainText('Conflicto de carga · pendiente de resolver');
+  await expect(trace.getByTestId('bolsa-trace-detail')).toContainText(codeC03);
+  await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
+  await trace.getByRole('button',{name:'Corregir asignación'}).click();
+  await selectBag('B07');
+  await trace.locator('select').nth(0).selectOption('cargaId');
+  const targets=await trace.locator('select').nth(1).locator('option').allInnerTexts();
+  assert.deepEqual(targets.slice(1).sort(),[codeC01,codeC03].sort(),'solo se ofrecen las cargas en conflicto');
+  await trace.locator('select').nth(1).selectOption({label:codeC03});
+  await trace.getByLabel('Motivo de la corrección').fill('B07 entró en la carga del 3');
+  await save();
 
   await trace.getByRole('button',{name:'Inoculación por fecha'}).click();
-  await selectBag('B07');await selectBag('B08');await enterDate('2026-12-03');await save();
+  await selectBag('B07');await selectBag('B08');await enterDate('2026-12-03');
+  await trace.getByLabel('Lote de semilla usado').fill('SPW-261201-01');
+  await save();
+  await expect(trace).toContainText('2 de 2 inoculadas');
 
   const openBag=async(code)=>trace.locator('button[aria-expanded]').filter({hasText:code}).click();
   const bag07=trace.getByTestId('bolsa-trace-detail');
@@ -122,7 +143,7 @@ const root=path.resolve(__dirname,'..');
   const tanda07=firstText.match(/Tanda: ([^\n]+)/)?.[1];
   const carga07=firstText.match(/Carga real: ([^\n]+)/)?.[1];
   assert.ok(tanda07,'B07 debe mostrar su tanda');
-  assert.equal(carga07,'SHI-PILOTO-01-C03 · Pendiente de liberación','B07 debe mostrar C03 pendiente después de liberar C01');
+  assert.equal(carga07,`${codeC03} · Pendiente de liberación`,'B07 debe mostrar C03 pendiente después de liberar C01');
   await trace.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
   await openBag('B08');
   const bag08=trace.getByTestId('bolsa-trace-detail');
@@ -149,16 +170,108 @@ const root=path.resolve(__dirname,'..');
   const history=reopened.getByRole('heading',{name:'Historial de trazabilidad'}).locator('..').locator('ol');
   await expect(history).toContainText('carga');
   await expect(history).toContainText('liberacion');
-  await expect(history).toContainText(cargaIds.c01);
-  await expect(history).toContainText(cargaIds.c03);
+  // La carga de cada bolsa se deriva de las reclamaciones, no de cambios en
+  // el historial; el historial conserva la corrección que resolvió B07.
+  await expect(history).toContainText(`Corrección de carga · SHI-PILOTO-01-B07: ${codeC01} → ${codeC03} · Motivo: B07 entró en la carga del 3 · Operario fixture`);
   await reopened.locator('button[aria-expanded]').filter({hasText:'B07'}).click();
   await reopened.locator('button[aria-expanded]').filter({hasText:'B08'}).click();
   const reopenedBag08=reopened.getByTestId('bolsa-trace-detail');
-  await expect(reopenedBag08).toContainText('SHI-PILOTO-01-C02');
+  await expect(reopenedBag08).toContainText(codeC02);
   await expect(reopenedBag08).toContainText('Pendiente de liberación');
   await expect(reopenedBag08).toContainText(`Tanda: ${tanda07}`);
   await expect(reopenedBag08).toContainText('Inoculación: 2026-12-03');
   assert.deepEqual(errors,[]);
   console.log('OK E2E trazabilidad: B07/C01 liberada/C03 posterior, B08/C02 y mismo tanda; posición, observación e historial sobreviven la recarga.');
+
+  // ── Escritorio: inocular sin trazas por bolsa registra un evento masivo y
+  //    cierra por la ruta común; un lote sin bolsas avisa 0 de 0.
+  const desk=await browser.newPage({viewport:{width:1280,height:800}});
+  desk.setDefaultTimeout(6000);
+  const deskErrors=[];desk.on('pageerror',e=>deskErrors.push(e.message));
+  await desk.addInitScript(()=>{
+   if(sessionStorage.getItem('desk-fixture-init'))return;
+   sessionStorage.setItem('desk-fixture-init','1');
+   localStorage.clear();
+   localStorage.setItem('sdp_seeded','1');
+   localStorage.setItem('sdp_lotes','[]');
+   const base={especie:'Shiitake',sKey:'shiitake',estado:'enfriamiento',fechaMezcla:'2026-12-01',operador:'fixture',lifecycleEvents:[]};
+   localStorage.setItem('sdp_bit_lotes',JSON.stringify([
+    {...base,id:'DESK-1',codigo:'SHI-DESK-01',numBolsas:2},
+    {...base,id:'DESK-0',codigo:'SHI-DESK-00',numBolsas:0},
+   ]));
+   localStorage.setItem('sdp_bit_bolsas',JSON.stringify([
+    {id:'D1-01',loteId:'DESK-1',codigo:'SHI-DESK-01-B01',estado:'sana'},
+    {id:'D1-02',loteId:'DESK-1',codigo:'SHI-DESK-01-B02',estado:'sana'},
+   ]));
+   for(const key of ['sdp_bit_cosechas','sdp_bit_tasks','sdp_sync_queue'])localStorage.setItem(key,'[]');
+  });
+  await desk.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  const inocularEscritorio=async(loteId)=>{
+   await desk.locator(`.panel.sdp-lote[data-lote-id="${loteId}"]`).first().click();
+   const d=desk.locator('[data-testid="ux-v2-batch-detail"]');
+   await expect(d).toBeVisible();
+   await d.getByRole('button',{name:/^Inocular/i}).first().click();
+   if(loteId==='DESK-0')return; // sin bolsas: aviso directo, sin diálogo
+   await desk.getByLabel('Lote de semilla usado').fill('SPW-DESK-01');
+   await desk.getByRole('button',{name:'Registrar inoculación'}).click();
+  };
+  await inocularEscritorio('DESK-0');
+  await expect(desk.locator('body')).toContainText('0 de 0 inoculadas. Registra primero las bolsas del lote para poder inocular.');
+  await desk.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  await desk.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  await inocularEscritorio('DESK-1');
+  await expect.poll(()=>desk.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='DESK-1').estado)).not.toBe('enfriamiento');
+  const deskLote=await desk.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id==='DESK-1'));
+  const bulk=(deskLote.traceEvents||[]).filter(e=>e.type==='inoculacion');
+  assert.equal(bulk.length,1,'un solo evento de inoculación masivo');
+  assert.deepEqual(bulk[0].bagIds.sort(),['D1-01','D1-02']);
+  assert.equal(bulk[0].data.spawnLotId,'SPW-DESK-01');
+  assert.equal(deskLote.lifecycleEvents.filter(e=>e.to==='inoculated'||e.payload?.to==='inoculated').length<=1,true,'un solo cierre en la bitácora local');
+  assert.deepEqual(deskErrors,[]);
+  console.log('OK E2E escritorio: inoculación masiva cierra por la ruta común; lote sin bolsas avisa 0 de 0.');
+
+  // ── Segundo teléfono: su cierre quedó en cola sin señal; la sesión llega
+  //    después de montar; el servidor responde content_mismatch (otro
+  //    teléfono cerró primero). Primero aviso pendiente, luego autoría.
+  const phone=await browser.newPage({viewport:{width:390,height:844}});
+  phone.setDefaultTimeout(6000);
+  const phoneErrors=[];phone.on('pageerror',e=>phoneErrors.push(e.message));
+  await phone.addInitScript(()=>{
+   if(!sessionStorage.getItem('phone-fixture-init')){
+    sessionStorage.setItem('phone-fixture-init','1');
+    localStorage.clear();
+    localStorage.setItem('sdp_seeded','1');
+    localStorage.setItem('sdp_lotes','[]');
+    localStorage.setItem('sdp_bit_lotes',JSON.stringify([{id:'LOTE-X',codigo:'SHI-X-01',especie:'Shiitake',sKey:'shiitake',estado:'inoculado',lifecycleState:'inoculated',revision:4,operador:'fixture',lifecycleEvents:[]}]));
+    localStorage.setItem('sdp_bit_bolsas','[]');
+    for(const key of ['sdp_bit_cosechas','sdp_bit_tasks','sdp_sync_queue'])localStorage.setItem(key,'[]');
+   }
+   window.__setasFieldMockSync=true;
+  });
+  await phone.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`);
+  await phone.waitForFunction(()=>window.SetasFieldEventQueue&&window.SetasFieldEventSync);
+  await phone.evaluate(async()=>{
+   const Q=window.SetasFieldEventQueue,db=await Q.initializeQueue();
+   const id='inoculate:LOTE-X';
+   await Q.persistFieldEvent(db,{id,batchId:'LOTE-X',type:'batch_state_transition',schemaVersion:1,attachmentIds:[],expectedBatchRevision:3,operatorId:'phone-b',payload:{from:'cooling',to:'inoculated'}},{eventId:id,accountId:'phone-b',status:'retry_wait',attempts:1,nextAttemptAt:0},'phone-b');
+   window.SetasFieldEventMockTransport={createMockTransport:()=>({transport:async()=>{throw Object.assign(new Error('content_mismatch'),{code:'content_mismatch'});}})};
+   window.__acceptedDoc=null;
+   window.SetasRemoteSyncDB={...(window.SetasRemoteSyncDB||{}),leerEventoAceptado:async()=>window.__acceptedDoc};
+   // Sesión resuelta después de montar, sin evento 'online'.
+   window.SetasFirebase={auth:{currentUser:{uid:'phone-b',displayName:'Teléfono B'}}};
+   window.dispatchEvent(new CustomEvent('setas-auth-state',{detail:{authenticated:true}}));
+  });
+  await expect(phone.locator('body')).toContainText('Cierre registrado en otro dispositivo · verificación pendiente',{timeout:10000});
+  const status=await phone.evaluate(async()=>{const Q=window.SetasFieldEventQueue,db=await Q.initializeQueue();return (await Q.recoverEventsByAccount(db,'phone-b'))[0].queueEntry.status;});
+  assert.equal(status,'superseded');
+  await phone.locator('.inv-modal-bg').getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  await phone.evaluate(()=>{
+   const id='inoculate:LOTE-X';
+   window.__acceptedDoc={id,batchId:'LOTE-X',payload:{to:'inoculated'},receipt:{eventId:id,acceptedAt:'2026-12-10T15:30:00.000Z'},operatorId:'phone-a',operatorName:'Teléfono A',acceptedAt:'2026-12-10T15:30:00.000Z'};
+   window.dispatchEvent(new Event('online'));
+  });
+  await expect(phone.locator('body')).toContainText('El cierre de inoculación ya lo registró Teléfono A (phone-a) el 10/12/2026',{timeout:10000});
+  assert.deepEqual(phoneErrors,[]);
+  console.log('OK E2E segundo teléfono: sesión tardía drena la cola; cierre superado avisa pendiente y luego su autor.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

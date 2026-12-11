@@ -5,9 +5,9 @@
   const bagTypes = ['tanda', 'carga', 'inoculacion', 'correccion', 'posicion', 'pardeamiento'];
   const fields = {
     tanda: ['fecha', 'pelletsKg', 'salvadoKg', 'calG', 'aguaKg', 'ph', 'metodoPh', 'nota'],
-    carga: ['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId'],
+    carga: ['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId', 'codigo'],
     inoculacion: ['fecha', 'spawnLotId'],
-    correccion: ['field', 'targetId', 'reason'],
+    correccion: ['field', 'targetId', 'reason', 'previousIds'],
     posicion: ['posicion'],
     pardeamiento: ['fecha', 'observacion'],
     liberacion: ['cargaId', 'decision', 'fecha', 'nota'],
@@ -22,7 +22,13 @@
   const validDatetime = value => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)
     && validDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value));
 
-  function makeEvent({ type, bagIds = [], actor, at = new Date().toISOString(), data = {} }) {
+  function cargaCode(loteCodigo, fecha, uuid) {
+    const day = String(fecha).slice(0, 10).replace(/-/g, '');
+    const time = String(fecha).slice(11, 16).replace(':', '');
+    return `${loteCodigo}-C${day}-${time}-${String(uuid).replace(/-/g, '').slice(0, 4).toUpperCase()}`;
+  }
+
+  function makeEvent({ type, bagIds = [], actor, at = new Date().toISOString(), data = {}, loteCodigo, id }) {
     if (!Object.hasOwn(fields, type)) throw new Error('Tipo de registro desconocido.');
     if (!text(actor?.uid) || !text(actor?.name)) throw new Error('Se requiere identificar a quien registra.');
     if (!validDatetime(at)) throw new Error('Fecha y hora de registro inválidas.');
@@ -58,9 +64,14 @@
     if (type === 'liberacion' && (!payload.cargaId || !payload.nota || !['liberada', 'rechazada'].includes(payload.decision))) {
       throw new Error('Indica la carga y registra la decisión humana.');
     }
+    const eventId = text(id) || globalThis.crypto.randomUUID();
+    if (type === 'carga') {
+      if (!text(loteCodigo)) throw new Error('Se requiere el código del lote para registrar la carga.');
+      payload.codigo = cargaCode(text(loteCodigo), payload.fecha, eventId);
+    }
     // La identidad no depende de la hora ni de un contador compartido.
     return {
-      schema, id: globalThis.crypto.randomUUID(), type, bagIds: ids,
+      schema, id: eventId, type, bagIds: ids,
       actor: { uid: text(actor.uid), name: text(actor.name) },
       at: new Date(at).toISOString(), data: payload,
     };
@@ -84,9 +95,37 @@
       const record = { ...data, id, at, actor, bagIds };
       if (type === 'tanda') tandas.set(id, { ...record, codigo: `T${String(tandas.size + 1).padStart(2, '0')}` });
       if (type === 'carga') {
-        const codigo = `${lote.codigo || lote.id}-C${String(cargas.size + 1).padStart(2, '0')}`;
-        cargas.set(id, { ...record, codigo, liberacion: null, estadoLiberacion: 'pendiente' });
+        const codigo = data.codigo || null;
+        cargas.set(id, { ...record, codigo, ...(codigo ? {} : { codigoNoRegistrado: true }), liberacion: null, estadoLiberacion: 'pendiente' });
       }
+    }
+
+    // La carga de cada bolsa se deriva de todas las reclamaciones y correcciones,
+    // sin depender del orden en que se sincronizaron los eventos.
+    const claims = new Map();
+    const fixes = new Map();
+    for (const { id, type, data, bagIds } of events) {
+      for (const bagId of bagIds) {
+        if (type === 'carga') {
+          if (!claims.has(bagId)) claims.set(bagId, new Set());
+          claims.get(bagId).add(id);
+        }
+        if (type === 'correccion' && data.field === 'cargaId' && cargas.has(data.targetId)) {
+          if (!fixes.has(bagId)) fixes.set(bagId, []);
+          fixes.get(bagId).push(data); // events ya viene ordenado por at, id
+        }
+      }
+    }
+    for (const bag of bags) {
+      const mine = claims.get(bag.id) || new Set();
+      bag.cargaConflicto = null;
+      const fix = (fixes.get(bag.id) || []).filter(data => {
+        const covered = new Set([data.targetId, ...String(data.previousIds || '').split(',').map(text).filter(Boolean)]);
+        return [...mine].every(claim => covered.has(claim));
+      }).pop();
+      if (fix) bag.cargaId = fix.targetId;
+      else if (mine.size === 1) bag.cargaId = [...mine][0];
+      else if (mine.size > 1) { bag.cargaId = null; bag.cargaConflicto = [...mine].sort(); }
     }
 
     const history = events.map(event => {
@@ -114,13 +153,18 @@
         const bag = byId.get(bagId);
         if (!bag) continue;
         if (type === 'tanda') setField(bag, 'tandaId', id, true);
-        if (type === 'carga') setField(bag, 'cargaId', id);
         if (type === 'inoculacion') {
           setField(bag, 'inoculadaEn', data.fecha, true);
           if (bag.inoculadaEn === data.fecha && data.spawnLotId) setField(bag, 'spawnLotId', data.spawnLotId, true);
         }
         if (type === 'posicion') setField(bag, 'posicion', data.posicion || '');
         if (type === 'pardeamiento') bag.pardeamiento.push({ fecha: data.fecha, observacion: data.observacion, actor, at });
+        if (type === 'correccion' && data.field === 'cargaId') {
+          if (!cargas.has(data.targetId)) {
+            conflicts.push({ bagId, field: 'cargaId', previous: bag.cargaId, attempted: data.targetId });
+          }
+          continue;
+        }
         if (type === 'correccion') {
           const targets = data.field === 'tandaId' ? tandas : cargas;
           if (targets.has(data.targetId) && targets.has(bag[data.field])) {
@@ -135,7 +179,8 @@
 
     const lots = new Map();
     for (const bag of bags) {
-      bag.estadoLiberacion = cargas.get(bag.cargaId)?.estadoLiberacion ?? null;
+      bag.cargaId ??= null;
+      bag.estadoLiberacion = bag.cargaConflicto ? 'conflicto' : (cargas.get(bag.cargaId)?.estadoLiberacion ?? null);
       if (!validDate(bag.inoculadaEn || '')) continue;
       // El lote operativo por fecha se identifica sin cambiar el id físico
       // de la bolsa, su código QR ni el lote ancla de Bitácora.
@@ -147,9 +192,18 @@
     }
     return {
       bags, tandas: [...tandas.values()], cargas: [...cargas.values()],
-      history: history.reverse(),
+      history: history.sort((a, b) => (b.data.fecha || b.at).localeCompare(a.data.fecha || a.at) || b.id.localeCompare(a.id)),
       lots: [...lots.values()].sort((a, b) => a.fecha.localeCompare(b.fecha)),
     };
+  }
+
+  function inoculationStatus(lote, bolsas) {
+    const { bags } = project(lote, bolsas);
+    const active = bags.filter(bag => !["descartada", "contaminada"].includes(bag.estado));
+    const activeIds = active.map(bag => bag.id);
+    const inoculatedIds = active.filter(bag => bag.inoculadaEn).map(bag => bag.id);
+    const pendingIds = active.filter(bag => !bag.inoculadaEn).map(bag => bag.id);
+    return { activeIds, inoculatedIds, pendingIds, complete: activeIds.length > 0 && pendingIds.length === 0 };
   }
 
   function roomLogs(records = [], salaId) {
@@ -157,7 +211,7 @@
       .sort((a, b) => b.data.fecha.localeCompare(a.data.fecha) || b.at.localeCompare(a.at));
   }
 
-  const api = { makeEvent, mergeEvents, project, roomLogs };
+  const api = { makeEvent, cargaCode, mergeEvents, project, roomLogs, inoculationStatus };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.SetasBolsaTrace = api;
 }());
