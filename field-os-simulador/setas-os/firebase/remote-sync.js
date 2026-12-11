@@ -12,7 +12,7 @@
 // inventory-entries.js; aquí no se decide nada, solo se lee y se escribe.
 import { db } from "./firebase-init.js";
 import {
-  collection, doc, onSnapshot, runTransaction, serverTimestamp, setDoc,
+  collection, doc, getDoc, onSnapshot, runTransaction, serverTimestamp, setDoc,
 } from "../vendor/firebase/firebase-firestore.js";
 
 // Únicas colecciones que la app sincroniza en dos sentidos. Una ruta fuera de
@@ -117,6 +117,27 @@ export function suscribirColeccion(coleccion, onData, onError) {
   );
 }
 
+// Lee un evento ya aceptado (field_events/{id}). Devuelve null si no existe o
+// aún no tiene recibo. Las reglas permiten leerlo a los miembros.
+async function leerEventoAceptado(eventId) {
+  const snap = await getDoc(doc(db, "field_events", String(eventId)));
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  if (!d || !d.receipt) return null;
+  // id, payload y receipt van completos para que verifyAcceptedClose pueda
+  // comprobar el documento tal cual lo escribió el servidor.
+  return {
+    id: snap.id,
+    payload: d.payload,
+    receipt: d.receipt,
+    batchId: d.batchId,
+    to: d.payload && d.payload.to,
+    operatorId: d.operatorId,
+    operatorName: d.operatorName || null,
+    acceptedAt: d.receipt.acceptedAt,
+  };
+}
+
 // Mismo patrón que bitacora-sync.js: el bundle React no es un módulo ES.
 window.SetasRemoteSyncDB = {
   COLECCIONES,
@@ -125,5 +146,6 @@ window.SetasRemoteSyncDB = {
   eliminarDocumento,
   crearAsientoInventario,
   suscribirColeccion,
+  leerEventoAceptado,
 };
 window.dispatchEvent(new CustomEvent("setas-remote-sync-ready"));

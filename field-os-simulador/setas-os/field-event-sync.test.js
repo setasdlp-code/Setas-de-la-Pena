@@ -191,3 +191,66 @@ test('un fallo sin código se trata como de transporte y se reintenta', async ()
   const entry = await read(db, 'queue_entries', 'evt_7');
   assert.equal(entry.status, 'retry_wait', 'un error desconocido no debe descartar el evento');
 });
+
+test('content_mismatch en un id inoculate: se liquida como superseded', async () => {
+  const db = await freshDb();
+  await seed(db, { eventId: 'inoculate:P1', batchId: 'P1' });
+  const engine = createSyncEngine({ db, accountId: A, transport: async () => { throw coded('content_mismatch'); } });
+  const [r] = await engine.syncOnce();
+  assert.equal(r.status, 'superseded');
+  const entry = await read(db, 'queue_entries', 'inoculate:P1');
+  assert.equal(entry.status, 'superseded');
+  assert.equal(entry.errorCode, 'content_mismatch');
+});
+
+test('content_mismatch en un id normal sigue siendo rejected', async () => {
+  const db = await freshDb();
+  await seed(db, { eventId: 'evt_x', batchId: 'P2' });
+  const engine = createSyncEngine({ db, accountId: A, transport: async () => { throw coded('content_mismatch'); } });
+  const [r] = await engine.syncOnce();
+  assert.equal(r.status, 'rejected');
+});
+
+test('verifyAcceptedClose acepta el cierre correcto y rechaza lo demás', () => {
+  const { verifyAcceptedClose } = require('./field-event-sync.js');
+  const ok = { id: 'inoculate:P1', batchId: 'P1', payload: { to: 'inoculated' }, receipt: { eventId: 'inoculate:P1' } };
+  assert.equal(verifyAcceptedClose(ok, 'P1'), true);
+  assert.equal(verifyAcceptedClose({ ...ok, batchId: 'P2' }, 'P1'), false);
+  assert.equal(verifyAcceptedClose({ ...ok, payload: { to: 'incubation' } }, 'P1'), false);
+  assert.equal(verifyAcceptedClose({ ...ok, receipt: undefined }, 'P1'), false);
+  assert.equal(verifyAcceptedClose(null, 'P1'), false);
+});
+
+const { closeEntryAction, supersededClosesToVerify } = require('./field-event-sync.js');
+const { removeSettledEvent, recoverEventsByAccount } = require('./field-event-queue.js');
+
+test('closeEntryAction: conflict/rejected se reemplazan, vivos se reutilizan, cancelado no cuenta', () => {
+  const p = status => ({ event: { id: 'inoculate:L1' }, queueEntry: { status } });
+  assert.equal(closeEntryAction(p('conflict')), 'replace');
+  assert.equal(closeEntryAction(p('rejected')), 'replace');
+  for (const s of ['pending', 'retry_wait', 'confirmed', 'superseded']) assert.equal(closeEntryAction(p(s)), 'reuse');
+  assert.equal(closeEntryAction(p('cancelled')), null);
+  assert.equal(closeEntryAction(undefined), null);
+});
+
+test('supersededClosesToVerify lista solo cierres superados sin verificar', () => {
+  const pairs = [
+    { event: { id: 'inoculate:L1' }, queueEntry: { status: 'superseded' } },
+    { event: { id: 'inoculate:L2' }, queueEntry: { status: 'superseded' } },
+    { event: { id: 'inoculate:L3' }, queueEntry: { status: 'retry_wait' } },
+    { event: { id: 'otro' }, queueEntry: { status: 'superseded' } },
+  ];
+  assert.deepEqual(supersededClosesToVerify(pairs, ['inoculate:L2']), ['L1']);
+});
+
+test('removeSettledEvent borra conflict/rejected y deja el id libre; no toca pendientes', async () => {
+  const db = await freshDb();
+  await seed(db, { eventId: 'inoculate:L1', batchId: 'L1', status: 'conflict' });
+  await seed(db, { eventId: 'inoculate:L2', batchId: 'L2', status: 'pending' });
+  assert.equal(await removeSettledEvent(db, 'inoculate:L1'), true);
+  assert.equal(await removeSettledEvent(db, 'inoculate:L2'), false);
+  assert.equal(await getReservation(db, A, 'L1'), null);
+  await seed(db, { eventId: 'inoculate:L1', batchId: 'L1', status: 'pending' });
+  const ids = (await recoverEventsByAccount(db, A)).map(p => p.event.id).sort();
+  assert.deepEqual(ids, ['inoculate:L1', 'inoculate:L2']);
+});

@@ -232,6 +232,7 @@
     operatorRole = 'operario',
     expectedBatchRevision = null,
     confirmed = false,
+    eventId = null,
   }) => {
     if (confirmed !== true) {
       throw new Error('operator_confirmation_required');
@@ -273,7 +274,8 @@
       to,
       operatorId,
       occurredAt,
-      revision
+      revision,
+      eventId
     );
 
     const queueEntry = {

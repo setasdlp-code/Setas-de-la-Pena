@@ -238,7 +238,17 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
    if(to==='inoculated'){
     const panel=page.getByTestId('bolsa-trace-panel');
     await panel.getByLabel('Lote de semilla usado').fill('SPW-E2E-01');
-    await panel.locator('fieldset input[type=checkbox]').first().check();
+    // Una inoculación parcial no avanza el lote: se registra una bolsa,
+    // el lote sigue en enfriamiento, y al completar las activas se cierra.
+    const boxes=panel.locator('fieldset input[type=checkbox]');
+    await boxes.first().check();
+    await panel.getByRole('button',{name:'Guardar registro',exact:true}).click();
+    await expect(panel).toContainText('1 de 2 inoculadas');
+    await page.waitForTimeout(500);
+    assert.equal((await loteLocal(page,loteId)).lifecycleState,'cooling','la inoculación parcial no avanza el lote');
+    await panel.getByRole('button',{name:'Inoculación por fecha'}).click();
+    await panel.getByLabel('Lote de semilla usado').fill('SPW-E2E-01');
+    await boxes.nth(1).check();
     await panel.getByRole('button',{name:'Guardar registro',exact:true}).click();
    }
    await esperarEtapa(to,estado);

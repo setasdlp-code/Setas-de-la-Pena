@@ -207,7 +207,40 @@
     allQE.onerror = () => reject(allQE.error);
   });
 
+  /**
+   * Borra un evento ya asentado como 'conflict' o 'rejected' (el servidor no
+   * guardó nada) para poder crear otro con el mismo id determinista. Nunca
+   * toca uno pendiente, confirmado o superado. Libera la reserva si es suya.
+   * @returns {Promise<boolean>} true si se borró.
+   */
+  const removeSettledEvent = (db, eventId) => new Promise((resolve, reject) => {
+    const tx = db.transaction(['field_events', 'queue_entries', 'pending_batch_transitions'], 'readwrite');
+    let removed = false;
+    const qReq = tx.objectStore('queue_entries').get(eventId);
+    qReq.onsuccess = () => {
+      const qe = qReq.result;
+      if (!qe || !['conflict', 'rejected'].includes(qe.status)) return;
+      removed = true;
+      tx.objectStore('queue_entries').delete(eventId);
+      const eReq = tx.objectStore('field_events').get(eventId);
+      eReq.onsuccess = () => {
+        const ev = eReq.result;
+        tx.objectStore('field_events').delete(eventId);
+        if (!ev) return;
+        const resId = reservationKey(qe.accountId, ev.batchId);
+        const rReq = tx.objectStore('pending_batch_transitions').get(resId);
+        rReq.onsuccess = () => {
+          if (rReq.result && rReq.result.eventId === eventId) tx.objectStore('pending_batch_transitions').delete(resId);
+        };
+      };
+    };
+    tx.onabort = () => reject(tx.error || new Error('transaction_aborted: removeSettledEvent'));
+    tx.onerror = () => reject(tx.error);
+    tx.oncomplete = () => resolve(removed);
+  });
+
   const api = {
+    removeSettledEvent,
     RELEASE_RELEASED,
     RELEASE_NOT_OWNER,
     RELEASE_ABSENT,
