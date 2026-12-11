@@ -29,6 +29,7 @@
   <script src="commercial-navigation.js" defer></script>
   <script src="navigation.js" defer></script>
   <script src="home-navigation.js" defer></script>
+  <script src="home-mundos.js" defer></script>
 </head>
 <body class="home-page public-content-page species-home">
   <a class="skip-link sdp-btn" href="#contenido">Saltar al contenido</a>
@@ -76,6 +77,178 @@
         <img src="assets/juaica-setas.webp" alt="Grabado de la peña de Juaica rodeada de setas: sombreros a la izquierda, repisas a la derecha y dos melenas de león al frente" width="1147" height="701">
       </figure>
     </div>
+    <section class="mundos" id="mundos" aria-labelledby="mundos-title">
+      <div class="page-width">
+        <header class="mundos-head">
+          <p class="mundos-label">Cuaderno de expedición</p>
+          <h2 id="mundos-title">Entrar en su mundo</h2>
+          <p class="mundos-intro">Tres setas, tres maneras de vivir. Cada lámina se recorre por capítulos: de qué se alimenta, cómo es su forma, de dónde viene su nombre, qué historia la acompaña y cómo llega a la sartén.</p>
+          <p class="mundos-hint" hidden>Elegir una seta y avanzar por los capítulos. En la lámina, el círculo señala la parte de la que habla cada capítulo.</p>
+        </header>
+        <div class="mundos-tabs" role="tablist" aria-label="Elegir una seta" hidden>
+          <button type="button" role="tab" id="tab-shiitake" aria-controls="mundo-shiitake" data-mundo="shiitake"><span class="mundos-tab-num">I</span><span class="mundos-tab-name">Shiitake</span><i>Lentinula edodes</i></button>
+          <button type="button" role="tab" id="tab-melena" aria-controls="mundo-melena" data-mundo="melena"><span class="mundos-tab-num">II</span><span class="mundos-tab-name">Melena de león</span><i>Hericium erinaceus</i></button>
+          <button type="button" role="tab" id="tab-eryngii" aria-controls="mundo-eryngii" data-mundo="eryngii"><span class="mundos-tab-num">III</span><span class="mundos-tab-name">Eryngii</span><i>Pleurotus eryngii</i></button>
+        </div>
+
+        <article class="mundo" id="mundo-shiitake" data-mundo="shiitake" aria-labelledby="mundo-shiitake-title">
+          <div class="mundo-stage">
+            <figure class="mundo-plate">
+              <div class="mundo-plate-frame" style="--ratio: 1122 / 1402">
+                <img src="assets/species-plates/shiitake.webp" alt="Lámina de shiitake (Lentinula edodes): racimo de setas, setas jóvenes, vista inferior con las láminas, corte longitudinal, sombrero, pie suelto y bloque de cultivo" width="1122" height="1402" loading="lazy" decoding="async">
+                <span class="mundo-lens" aria-hidden="true"><span class="mundo-lens-label"></span></span>
+              </div>
+              <figcaption>Ilustración de especie. No es una guía de recolección.</figcaption>
+            </figure>
+            <figure class="mundo-story" data-capitulo="shiitake-historia">
+              <img src="assets/species-stories/shiitake-viento.webp" alt="Estampa al estilo del grabado japonés: shiitake sobre troncos caídos en un bosque con niebla, mientras el viento arrastra esporas de un tronco a otro." width="1536" height="1024" loading="lazy" decoding="async">
+              <figcaption>Ilustración contemporánea generada con IA, inspirada en el grabado japonés. El bosque, el viento y las esporas evocan el relato; no son un dibujo científico ni identifican la madera.</figcaption>
+            </figure>
+          </div>
+          <div class="mundo-reader">
+            <p class="mundo-folio">Lámina I · <i>Lentinula edodes</i> · Omphalotaceae</p>
+            <h3 id="mundo-shiitake-title">Shiitake</h3>
+            <p class="mundo-lede">La seta que se cultivaba esperando al viento.</p>
+            <dl class="mundo-facts"><div><dt>Sabor</dt><dd>Umami intenso; notas de madera.</dd></div><div><dt>Textura</dt><dd>Sombrero carnoso; pie más fibroso.</dd></div></dl>
+            <ol class="capitulos">
+              <li class="capitulo" id="shiitake-vida" data-tema="La vida" data-x="18" data-y="72" data-parte="Bloque de cultivo">
+                <p class="capitulo-tema">La vida</p>
+                <h4>Se alimenta de madera</h4>
+                <p>Descompone madera para obtener nutrientes. Cornell documenta su cultivo en troncos de árboles como el roble y el arce: el micelio coloniza la madera antes de producir las setas. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-1" aria-label="Fuente 1 de la ficha de shiitake">[1]</a><a href="/especies/shiitake#fuente-7" aria-label="Fuente 7 de la ficha de shiitake">[7]</a></sup></p>
+              </li>
+              <li class="capitulo" id="shiitake-historia" data-tema="La historia" data-vista="historia">
+                <p class="capitulo-tema">La historia</p>
+                <h4>Antes, el cultivo dependía del viento</h4>
+                <p>Primero estaban los troncos caídos con shiitake. Quienes querían más setas los acercaban a otros troncos que todavía no las tenían, y esperaban a que el viento llevara las esporas de una madera a otra. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-1" aria-label="Fuente 1 de la ficha de shiitake">[1]</a></sup></p>
+                <p>La investigación posterior en Japón y China cambió esa forma de trabajar: hoy se introduce micelio cultivado en la madera. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-1" aria-label="Fuente 1 de la ficha de shiitake">[1]</a></sup></p>
+              </li>
+              <li class="capitulo" id="shiitake-nombre" data-tema="El nombre" data-x="78" data-y="14" data-parte="Láminas del sombrero">
+                <p class="capitulo-tema">El nombre</p>
+                <h4>El hongo del árbol <i>shii</i></h4>
+                <p><i>Shii</i> es el árbol con el que se asocia tradicionalmente y <i>take</i> significa hongo. En su clasificación también se llamó <i>Agaricus edodes</i>; hoy se acepta <i>Lentinula edodes</i>. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-1" aria-label="Fuente 1 de la ficha de shiitake">[1]</a><a href="/especies/shiitake#fuente-8" aria-label="Fuente 8 de la ficha de shiitake">[8]</a></sup></p>
+              </li>
+              <li class="capitulo" id="shiitake-sabor" data-tema="El sabor" data-x="60" data-y="66" data-parte="Sombrero">
+                <p class="capitulo-tema">El sabor</p>
+                <h4>El secado puede intensificar el umami</h4>
+                <p>El guanilato, o 5′-GMP, contribuye al umami junto con el glutamato. El secado puede aumentar su concentración; el resultado depende del método y de las condiciones de procesado. En Japón, el shiitake seco forma parte de la historia del <i>dashi</i>. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-6" aria-label="Fuente 6 de la ficha de shiitake">[6]</a><a href="/especies/shiitake#fuente-12" aria-label="Fuente 12 de la ficha de shiitake">[12]</a></sup></p>
+              </li>
+              <li class="capitulo" id="shiitake-mesa" data-tema="En la mesa" data-x="34" data-y="42" data-parte="Racimo">
+                <p class="capitulo-tema">En la mesa</p>
+                <h4>En láminas, salteado</h4>
+                <p>El sombrero, cortado en láminas, se saltea en una sola capa para que se dore en lugar de cocerse en su vapor. El shiitake crudo o poco cocido puede causar dermatitis: requiere cocción completa. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-11" aria-label="Fuente 11 de la ficha de shiitake">[11]</a><a href="/especies/shiitake#fuente-3" aria-label="Fuente 3 de la ficha de shiitake">[3]</a></sup></p>
+                <p class="capitulo-link"><a href="/recetas#receta-arepa">Arepa con shiitake, maíz dorado y aguacate <span aria-hidden="true">→</span></a></p>
+              </li>
+            </ol>
+            <p class="mundo-more"><a href="/especies/shiitake">Abrir la ficha completa de shiitake <span aria-hidden="true">→</span></a></p>
+          </div>
+        </article>
+
+        <article class="mundo" id="mundo-melena" data-mundo="melena" aria-labelledby="mundo-melena-title">
+          <div class="mundo-stage">
+            <figure class="mundo-plate">
+              <div class="mundo-plate-frame" style="--ratio: 1122 / 1402">
+                <img src="assets/species-plates/melena-de-leon.webp" alt="Lámina de melena de león (Hericium erinaceus): primordio, cuerpo fructífero sobre madera, cuerpo joven, corte longitudinal, detalle de los dientes y bloque de cultivo" width="1122" height="1402" loading="lazy" decoding="async">
+                <span class="mundo-lens" aria-hidden="true"><span class="mundo-lens-label"></span></span>
+              </div>
+              <figcaption>Ilustración de especie. No es una guía de recolección.</figcaption>
+            </figure>
+            <figure class="mundo-story" data-capitulo="melena-historia">
+              <img src="assets/species-stories/melena-de-leon-benkei-yoshitoshi.webp" alt="Grabado japonés: el actor Ichikawa Danjūrō IX como Benkei, vestido de yamabushi, con grandes pompones blancos y esponjosos sobre el pecho." width="1180" height="780" loading="lazy" decoding="async">
+              <figcaption>Tsukioka Yoshitoshi, <i>Ichikawa Danjūrō IX como Musashibō Benkei en «Kanjinchō»</i> (1890), detalle del tríptico. <a href="https://www.artic.edu/artworks/102620" target="_blank" rel="noopener noreferrer">Art Institute of Chicago ↗</a>, dominio público (CC0).</figcaption>
+            </figure>
+          </div>
+          <div class="mundo-reader">
+            <p class="mundo-folio">Lámina II · <i>Hericium erinaceus</i> · Hericiaceae</p>
+            <h3 id="mundo-melena-title">Melena de león</h3>
+            <p class="mundo-lede">Una seta con nombre de monje de montaña.</p>
+            <dl class="mundo-facts"><div><dt>Sabor</dt><dd>Suave, con notas dulces.</dd></div><div><dt>Textura</dt><dd>Esponjosa; encoge al dorarse.</dd></div></dl>
+            <ol class="capitulos">
+              <li class="capitulo" id="melena-vida" data-tema="La vida" data-x="23" data-y="76" data-parte="Bloque de cultivo">
+                <p class="capitulo-tema">La vida</p>
+                <h4>Crece sobre madera herida</h4>
+                <p>Es un hongo saprótrofo: crece sobre madera de árboles de hoja ancha, sobre todo muerta, y también en árboles vivos con heridas. Vive en Norteamérica, Europa y Asia, y puede cultivarse sobre madera. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-1" aria-label="Fuente 1 de la ficha de melena de león">[1]</a><a href="/especies/melena-de-leon#fuente-3" aria-label="Fuente 3 de la ficha de melena de león">[3]</a></sup></p>
+              </li>
+              <li class="capitulo" id="melena-forma" data-tema="La forma" data-x="50" data-y="64" data-parte="Dientes">
+                <p class="capitulo-tema">La forma</p>
+                <h4>No tiene láminas: tiene dientes</h4>
+                <p>Donde otras setas tienen láminas, de su cuerpo blanco y globular cuelgan dientes o espinas. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-1" aria-label="Fuente 1 de la ficha de melena de león">[1]</a></sup></p>
+              </li>
+              <li class="capitulo" id="melena-historia" data-tema="La historia" data-vista="historia">
+                <p class="capitulo-tema">La historia</p>
+                <h4>En Japón la llaman como a los monjes de la montaña</h4>
+                <p>En los montes Kii caminan los <i>yamabushi</i>, practicantes de <i>Shugendō</i>, cuya vestimenta puede llevar una banda con pompones, la <i>yuigesa</i>. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-8" aria-label="Fuente 8 de la ficha de melena de león">[8]</a><a href="/especies/melena-de-leon#fuente-7" aria-label="Fuente 7 de la ficha de melena de león">[7]</a></sup></p>
+                <p>El Ministerio de Agricultura de Japón explica que <i>yamabushitake</i> viene de ese parecido: los dientes blancos y colgantes recuerdan los pompones. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-6" aria-label="Fuente 6 de la ficha de melena de león">[6]</a></sup></p>
+              </li>
+              <li class="capitulo" id="melena-nombre" data-tema="El nombre" data-x="69" data-y="11" data-parte="Cuerpo joven">
+                <p class="capitulo-tema">El nombre</p>
+                <h4>Su nombre científico dice «erizo» dos veces</h4>
+                <p>Tanto <i>Hericium</i> como <i>erinaceus</i> remiten al erizo en latín. En español se impuso el león; en latín, las espinas. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-1" aria-label="Fuente 1 de la ficha de melena de león">[1]</a></sup></p>
+              </li>
+              <li class="capitulo" id="melena-mesa" data-tema="En la mesa" data-x="20" data-y="26" data-parte="Cuerpo">
+                <p class="capitulo-tema">En la mesa</p>
+                <h4>Prensada y dorada</h4>
+                <p>Su estructura esponjosa absorbe salsas y condimentos. Al cocinarla libera humedad y reduce mucho su tamaño; ese primer cocinado concentra el sabor. Se corta en tajadas gruesas y se prensa mientras se dora. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-2" aria-label="Fuente 2 de la ficha de melena de león">[2]</a><a href="/especies/melena-de-leon#fuente-10" aria-label="Fuente 10 de la ficha de melena de león">[10]</a><a href="/especies/melena-de-leon#fuente-13" aria-label="Fuente 13 de la ficha de melena de león">[13]</a></sup></p>
+                <p class="capitulo-link"><a href="/recetas-melena#melena-mote">Mote de ñame y ahuyama con melena <span aria-hidden="true">→</span></a></p>
+              </li>
+            </ol>
+            <p class="mundo-more"><a href="/especies/melena-de-leon">Abrir la ficha completa de melena de león <span aria-hidden="true">→</span></a></p>
+          </div>
+        </article>
+
+        <article class="mundo" id="mundo-eryngii" data-mundo="eryngii" aria-labelledby="mundo-eryngii-title">
+          <div class="mundo-stage">
+            <figure class="mundo-plate">
+              <div class="mundo-plate-frame" style="--ratio: 1 / 1">
+                <img src="assets/species-plates/eryngii.webp" alt="Lámina de eryngii (Pleurotus eryngii): una seta con sombrero de borde enrollado, láminas que bajan por el pie y pie grueso" width="1254" height="1254" loading="lazy" decoding="async">
+                <span class="mundo-lens" aria-hidden="true"><span class="mundo-lens-label"></span></span>
+              </div>
+              <figcaption>Ilustración de especie. No es una guía de recolección.</figcaption>
+            </figure>
+            <figure class="mundo-story" data-capitulo="eryngii-historia">
+              <img src="assets/species-stories/eryngii-dumee-1912.webp" alt="Lámina en color de principios del siglo XX: varias setas pardas de láminas blancas entre la hierba y las hojas espinosas de un cardo." width="1590" height="1060" loading="lazy" decoding="async">
+              <figcaption>Paul Dumée (texto) y Aimé Bessin (láminas), <i>Nouvel atlas de poche des champignons comestibles et vénéneux</i> (París, 1912), lámina 30, detalle. <a href="https://archive.org/details/nouvelatlasdepoc01dume" target="_blank" rel="noopener noreferrer">Internet Archive ↗</a>, dominio público.</figcaption>
+            </figure>
+          </div>
+          <div class="mundo-reader">
+            <p class="mundo-folio">Lámina III · <i>Pleurotus eryngii</i> · Pleurotaceae</p>
+            <h3 id="mundo-eryngii-title">Eryngii</h3>
+            <p class="mundo-lede">La seta que crecía bajo los cardos.</p>
+            <dl class="mundo-facts"><div><dt>Sabor</dt><dd>Suave, con notas dulces.</dd></div><div><dt>Textura</dt><dd>Pie carnoso y firme.</dd></div></dl>
+            <ol class="capitulos">
+              <li class="capitulo" id="eryngii-vida" data-tema="La vida" data-x="22" data-y="85" data-parte="Base del pie">
+                <p class="capitulo-tema">La vida</p>
+                <h4>Crece junto a raíces de plantas</h4>
+                <p>En la naturaleza se asocia a raíces y restos subterráneos de plantas de la familia Apiaceae, como <i>Eryngium</i> y <i>Ferula</i>. Se encuentra en ambientes abiertos de Europa, Asia y África; el cultivo comercial puede realizarse sobre sustratos preparados, sin un cardo vivo. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-1" aria-label="Fuente 1 de la ficha de eryngii">[1]</a><a href="/especies/eryngii#fuente-2" aria-label="Fuente 2 de la ficha de eryngii">[2]</a><a href="/especies/eryngii#fuente-3" aria-label="Fuente 3 de la ficha de eryngii">[3]</a></sup></p>
+              </li>
+              <li class="capitulo" id="eryngii-historia" data-tema="La historia" data-vista="historia">
+                <p class="capitulo-tema">La historia</p>
+                <h4>Un cardo en una flora francesa</h4>
+                <p>En 1815, la <i>Flore française</i> recogió este hongo con el nombre <i>Agaricus eryngii</i>: Francia, sobre raíces muertas de <i>Eryngium</i>. El cardo aparecía en el nombre y en el lugar donde se observó la seta. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-9" aria-label="Fuente 9 de la ficha de eryngii">[9]</a></sup></p>
+                <p>En 1872, Quélet lo situó en el género <i>Pleurotus</i>. Cambió el género, pero permaneció <i>eryngii</i>. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-8" aria-label="Fuente 8 de la ficha de eryngii">[8]</a></sup></p>
+              </li>
+              <li class="capitulo" id="eryngii-nombre" data-tema="El nombre" data-x="90" data-y="50" data-parte="Borde del sombrero">
+                <p class="capitulo-tema">El nombre</p>
+                <h4>Su nombre dice «oreja» y «cardo»</h4>
+                <p><i>Pleurotus</i> viene del griego y significa «oreja lateral»; <i>eryngii</i> remite a <i>Eryngium</i>. En el repertorio micológico italiano también aparece como <i>cardoncello</i>. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-7" aria-label="Fuente 7 de la ficha de eryngii">[7]</a></sup></p>
+              </li>
+              <li class="capitulo" id="eryngii-variedad" data-tema="La variedad" data-x="52" data-y="42" data-parte="Láminas">
+                <p class="capitulo-tema">La variedad</p>
+                <h4>Una variedad en el entorno del Gobi</h4>
+                <p>En 2019, Dai y colaboradores compararon genomas de cepas de Europa y China e identificaron genes que podrían estar relacionados con la adaptación de la variedad <i>ferulae</i>. El hallazgo se limita a las cepas estudiadas. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-1" aria-label="Fuente 1 de la ficha de eryngii">[1]</a></sup></p>
+              </li>
+              <li class="capitulo" id="eryngii-mesa" data-tema="En la mesa" data-x="38" data-y="60" data-parte="Pie">
+                <p class="capitulo-tema">En la mesa</p>
+                <h4>En medallones, dorados</h4>
+                <p>El pie grueso se corta en rodajas y se dora en una sola capa; el contacto con la sartén dora las caras del corte. El perfil culinario de referencia describe una textura firme y masticable al cocinarlo. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-11" aria-label="Fuente 11 de la ficha de eryngii">[11]</a><a href="/especies/eryngii#fuente-2" aria-label="Fuente 2 de la ficha de eryngii">[2]</a></sup></p>
+                <p class="capitulo-link"><a href="/recetas-eryngii#eryngii-medallones">Medallones con limón y puré de arracacha <span aria-hidden="true">→</span></a></p>
+              </li>
+            </ol>
+            <p class="mundo-more"><a href="/especies/eryngii">Abrir la ficha completa de eryngii <span aria-hidden="true">→</span></a></p>
+          </div>
+        </article>
+        <p class="mundos-note">Perfiles de referencia con sus fuentes en cada ficha; no son una cata de nuestra cosecha.</p>
+      </div>
+    </section>
   </main>
   <footer class="page-width"><p class="t-small">© <span id="year">2026</span> Setas de la Peña</p><nav aria-label="Más de Setas de la Peña"><a href="/mundo-micelar">El mundo micelar <span aria-hidden="true">→</span></a></nav></footer>
 </body>

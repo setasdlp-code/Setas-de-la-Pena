@@ -236,6 +236,61 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
     assert.equal(await page.locator('.home-origin').textContent(), 'Tenjo · Cundinamarca · Colombia');
+    // «Entrar en su mundo»: one species at a time, chapter by chapter, with the plate as a map.
+    {
+      const explorer = await page.context().newPage();
+      await explorer.setViewportSize({ width: 1440, height: 900 });
+      await visit(explorer, 'home');
+      const tabs = explorer.locator('#mundos [role="tab"]');
+      assert.deepEqual(await tabs.evaluateAll(nodes => nodes.map(n => n.querySelector('.mundos-tab-name').textContent)), ['Shiitake', 'Melena de león', 'Eryngii']);
+      assert.equal(await tabs.first().getAttribute('aria-selected'), 'true');
+      assert.deepEqual(await explorer.locator('#mundos .mundo').evaluateAll(nodes => nodes.map(n => n.hidden)), [false, true, true]);
+      const shiitake = explorer.locator('#mundo-shiitake');
+      assert.equal(await shiitake.locator('.capitulo:not([hidden])').count(), 1);
+      assert.equal(await shiitake.locator('.cap-count').textContent(), 'Capítulo 1 de 5 · La vida');
+      assert.equal(await shiitake.locator('.mundo-lens').isVisible(), true);
+      assert.equal(await shiitake.locator('.cap-prev').isDisabled(), true);
+      await shiitake.locator('.cap-next').click();
+      assert.equal(await shiitake.locator('.capitulo:not([hidden]) h4').textContent(), 'Antes, el cultivo dependía del viento');
+      assert.equal(await shiitake.locator('.mundo-story').isVisible(), true, 'history chapter shows its story print');
+      assert.equal(await shiitake.locator('.mundo-plate').isVisible(), false, 'plate and story print are never side by side');
+      assert.match(await shiitake.locator('.mundo-story figcaption').textContent(), /^Ilustración contemporánea generada con IA/);
+      assert.equal(new URL(explorer.url()).hash, '#shiitake-historia');
+      await shiitake.locator('.capitulos-nav button').nth(4).click();
+      assert.equal(await shiitake.locator('.cap-next').isDisabled(), true);
+      assert.equal(await shiitake.locator('.capitulo:not([hidden]) a[href="/recetas#receta-arepa"]').count(), 1);
+      // Keyboard: arrow keys move between species tabs; pins open chapters.
+      await tabs.first().focus();
+      await explorer.keyboard.press('ArrowRight');
+      assert.equal(await tabs.nth(1).evaluate(el => el === document.activeElement && el.getAttribute('aria-selected') === 'true'), true);
+      await explorer.keyboard.press('End');
+      assert.equal(await explorer.locator('#mundo-eryngii').isVisible(), true);
+      const eryngii = explorer.locator('#mundo-eryngii');
+      await eryngii.locator('.mundo-pin[data-index="2"]').click();
+      assert.equal(await eryngii.locator('.capitulo:not([hidden])').getAttribute('id'), 'eryngii-nombre');
+      assert.equal(await eryngii.locator('.capitulo:not([hidden])').evaluate(el => el === document.activeElement), true, 'pin moves focus to the chapter');
+      // Every source and recipe link points at an existing anchor on its page.
+      const links = await explorer.locator('#mundos .mundo-ref a, #mundos .capitulo-link a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
+      assert.ok(links.length >= 20);
+      const pages = new Map();
+      for (const href of links) {
+        const [route, fragment] = href.split('#');
+        if (!pages.has(route)) pages.set(route, await (await explorer.request.get(base + route.slice(1))).text());
+        assert.ok(pages.get(route).includes(`id="${fragment}"`), `${href} exists`);
+      }
+      // Deep link to a chapter selects its species.
+      await visit(explorer, 'home#melena-historia');
+      assert.equal(await explorer.locator('#tab-melena').getAttribute('aria-selected'), 'true');
+      assert.equal(await explorer.locator('#melena-historia').isVisible(), true);
+      for (const width of [320, 390, 768]) {
+        await explorer.setViewportSize({ width, height: 844 });
+        await visit(explorer, 'home#mundos');
+        assert.equal(await explorer.evaluate(() => document.documentElement.scrollWidth), width, `explorer sin desbordamiento a ${width}px`);
+        assert.ok(await explorer.locator('#mundos .mundo:not([hidden]) .capitulos-nav button').evaluateAll(nodes => nodes.every(n => n.getBoundingClientRect().height >= 44)), `chapter buttons are touch targets at ${width}px`);
+      }
+      await explorer.close();
+      report.checks.push({ type: 'species-explorer', result: 'passed', covers: ['tabs and arrow keys', 'chapter steps', 'plate pins', 'story print replaces plate', 'source anchors exist', 'deep link', 'no overflow 320/390/768'] });
+    }
     await page.locator('.menu-toggle').click();
     await page.locator('#primary-nav a[href="/setas"]').click();
     await page.waitForURL('**/setas');
@@ -801,6 +856,9 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     const noJs = await contextWith(undefined, { javaScriptEnabled: false });
     const staticPage = await noJs.newPage();
     await staticPage.goto(base + 'home');
+    assert.equal(await staticPage.locator('#mundos .mundo:visible').count(), 3, 'sin JS se leen los tres mundos');
+    assert.equal(await staticPage.locator('#mundos .capitulo:visible').count(), 15, 'sin JS se leen todos los capítulos');
+    assert.equal(await staticPage.locator('#mundos [role="tablist"]').isVisible(), false);
     await staticPage.locator('#setas-portada a[href="/especies/shiitake"]').click();
     await staticPage.waitForURL('**/especies/shiitake');
     await staticPage.locator('.editorial-toc a[href="#recetas"]').press('Enter');
