@@ -74,6 +74,7 @@ actualizados.
 | Diagnóstico y Perito: pH estimado como aviso rotulado «(sin medir)»; se muestran `blockedBy` y `additiveExcess`; `ebAtFloor` se oculta si hay bloqueo | Solo texto; sin hash |
 | Workbench: sin autoclave rige `autoclave_threshold` sobre la suplementación efectiva; con autoclave, el tope | Solo afecta a especies con ambos valores distintos (eryngii) |
 | B4: `paramProvenance` en `SPP` (blanca, enoki, nameko: `sin_ficha_kb`; melena EB: `sin_fuente`; rosa pH: `en_conflicto_con_kb`) y aviso en el diagnóstico | Sin cambio de valores. Gris no se marcó: no se verificó qué parte de su EB carece de fuente |
+| A6: `historicalEB` (Formulador) usa el pool y la media de `weightedCalibration` (los mismos de los Escenarios) vía `calibrationPool`; conserva su forma de retorno y el peso `min(0,65, similitud · n/(n+5))` | Cambio de comportamiento **solo con historial y receta activa**: un lote lejano (similitud < 0,55) deja de promediarse con uno cercano (caso de prueba: media 65 → 90, peso 0,20 → 0,17). Sin lotes no cambia nada (0 lotes hoy). Sin receta activa se conserva la media simple |
 | A4: métrica de orden dentro de estudio y entrada Xu 2020 (`useInMetrics:false`) | Orden: 1 de 3 pares (el modelo invierte eucalipto 80/20 frente a roble 80/20 de El Sebaaly 2024) |
 
 `phMeasured` sigue sin uso en producción: ningún llamador lo pasa.
@@ -83,8 +84,6 @@ sobre la receta normalizada); no hay cambio de EB por ello.
 
 ## Diferido
 
-- **A6** (`historicalEB` → `weightedCalibration`): cambia el número que el Formulador muestra
-  cuando hay lotes históricos; con 0 lotes no se puede comparar ni validar. Se retoma con corpus.
 - **A5, resto:** `describePeritoEvidence` ya existe una sola vez (`simulador-app.jsx`; el bundle
   se genera), y `perito-evidence-display.test.js` lo ejecuta. Solo falta mostrar
   `historicalEvidence`/`supportingEvidence` dentro del Formulador (hoy salen en el panel del
