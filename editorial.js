@@ -122,7 +122,7 @@
   let printState;
   window.addEventListener('beforeprint', () => {
     if (printState) return;
-    printState = [...page.querySelectorAll('details')].map(details => [details, details.open]);
+    printState = [...page.querySelectorAll('details:not(.editorial-recipe-list, .editorial-inline-recipe)')].map(details => [details, details.open]);
     printState.forEach(([details]) => { details.open = true; });
   });
   window.addEventListener('afterprint', () => {

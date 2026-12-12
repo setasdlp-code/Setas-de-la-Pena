@@ -178,3 +178,16 @@
   .editorial-page .sheet-v2 .micelar-cards>article, .editorial-page .sheet-v2 .v2-errors, .editorial-page .sheet-v2 .v2-keep { break-inside:avoid;margin-top:12px }
   .editorial-page .sheet-v2 .micelar-cards>.is-main img { width:50% }
 }
+
+.editorial-recipe-list { margin-block: 24px 32px; }
+.editorial-inline-recipe { border-top: var(--rule-hairline); scroll-margin-block-start: calc(var(--editorial-index-offset, 56px) + 12px); }
+.editorial-inline-recipe:last-child { border-bottom: var(--rule-hairline); }
+.editorial-inline-recipe summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 600; }
+.editorial-inline-recipe:target summary { text-decoration: underline; text-underline-offset: 4px; }
+.editorial-recipe-body .recipe-method > div { min-width: 0; }
+.editorial-recipe-body .recipe-method h3 { margin-top: 0; }
+.editorial-recipe-body .recipe-method h4 { margin: 16px 0 8px; }
+.editorial-recipe-link { margin-block: 8px 16px; }
+@media print {
+  .editorial-recipe-list:not([open]), .editorial-inline-recipe:not([open]), .editorial-recipe-link { display: none; }
+}

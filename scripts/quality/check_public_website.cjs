@@ -196,7 +196,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     await visit(page, 'home');
     await page.screenshot({ path: path.join(out, 'catalogo-1280.png') });
     assert.equal(await page.locator('#hero-title').innerText().then(text => text.replace(/\s+/g, ' ')), 'Del micelio a la mesa.');
-    for (const route of ['/setas', '/cocina', '/tecnicas']) {
+    for (const route of ['/setas', '/cultivo', '/cuaderno']) {
       assert.equal(await page.locator(`#primary-nav a[href="${route}"]`).count(), 1);
     }
     const speciesLinks = page.locator('#setas-portada a');
@@ -224,7 +224,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.catalog-descriptor').count(), 0);
     assert.ok(await page.locator('#hero-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 44), 'headline reads as the page title, not a caption');
     assert.equal(await page.locator('.species-card, #species-dialog').count(), 0);
-    assert.deepEqual(await page.locator('footer nav a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['/mundo-micelar'], 'la despensa no se enlaza mientras no haya lote');
+    assert.deepEqual(await page.locator('footer nav a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['/cocina', '/tecnicas', '/mundo-micelar'], 'los índices generales se encuentran en el pie');
     assert.ok(await page.locator('#hero-title, #setas-portada a').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight)), 'headline and species links visible on a small laptop');
     await page.setViewportSize({ width: 390, height: 900 });
     await visit(page, 'home');
@@ -258,7 +258,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       assert.equal(new URL(explorer.url()).hash, '#shiitake-historia');
       await shiitake.locator('.capitulos-nav button').nth(4).click();
       assert.equal(await shiitake.locator('.cap-next').isDisabled(), true);
-      assert.equal(await shiitake.locator('.capitulo:not([hidden]) a[href="/recetas#receta-arepa"]').count(), 1);
+      assert.equal(await shiitake.locator('.capitulo:not([hidden]) a[href="/especies/shiitake#receta-arepa"]').count(), 1);
       // Keyboard: arrow keys move between species tabs; pins open chapters.
       await tabs.first().focus();
       await explorer.keyboard.press('ArrowRight');
@@ -463,7 +463,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     await page.locator('[data-prep="sopa"]').click();
     assert.match(await page.locator('#filter-status').textContent(), /2 especies visibles para sopa o caldo/);
     await page.locator('.species-card:not([hidden]) .card-reason a.text-link').first().click();
-    await page.waitForURL('**/recetas#receta-sopa');
+    await page.waitForURL('**/especies/shiitake#receta-sopa');
+    await page.locator('#receta-sopa .recipe-steps').waitFor();
     await visit(page, 'setas#coleccion');
     if (!await page.locator('#prep-guide').evaluate(el => el.open)) await page.locator('#prep-guide summary').click();
     await page.locator('[data-prep="saltear"]').click();

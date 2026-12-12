@@ -48,13 +48,19 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          // At 390 px, preserve the existing 7,100 px content budget and measure Shiitake's new guide separately.
+          // At 390px, measure the recipe index and rehydration guide against their own budgets.
           if (width === 390) {
             const height = await page.evaluate(() => document.body.scrollHeight);
             const guideHeight = await page.locator('#rehidratacion').count()
               ? await page.locator('#rehidratacion').evaluate(node => node.offsetHeight)
               : 0;
-            assert.ok(height - guideHeight <= 7100, `${slug} content outside rehydration is ${height - guideHeight}px tall at 390px`);
+            const recipeIndexHeight = await page.locator('.editorial-recipe-list').evaluate(node => {
+              const style = getComputedStyle(node);
+              return node.offsetHeight + parseFloat(style.marginBlockStart) + parseFloat(style.marginBlockEnd);
+            });
+            const remaining = height - guideHeight - recipeIndexHeight;
+            assert.ok(remaining <= 7100, `${slug} base content is ${remaining}px tall at 390px`);
+            assert.ok(recipeIndexHeight <= 135, `${slug} recipe index is ${recipeIndexHeight}px tall when closed`);
             if (guideHeight) assert.ok(guideHeight <= 900, `${slug} rehydration guide is ${guideHeight}px tall at 390px`);
           }
           const call = page.locator('.plate-call').nth(1);
@@ -114,7 +120,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         const previousDetails = await page.locator('details').evaluateAll(nodes => nodes.map(node => node.open));
         const previousPlate = await page.locator('[data-plate-note]').evaluateAll(nodes => nodes.map(node => node.hidden));
         await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
-        assert.equal(await page.locator('details:not([open])').count(), 0);
+        assert.equal(await page.locator('details:not([open], .editorial-recipe-list, .editorial-inline-recipe)').count(), 0);
         await page.emulateMedia({ media: 'print' });
         if (redesigned.has(slug)) assert.ok(await page.locator('#cortes .plate-use').first().isVisible(), 'paper contains the plate uses');
         if (redesigned.has(slug)) assert.equal(await page.locator('.plate-tag:visible').count(), await page.locator('.plate-key:visible').count() ? 3 : 0, 'printed legend numbers exist on the printed plate');
@@ -135,9 +141,20 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
       const recipeLink = page.locator('.editorial-recipe-entry');
       const recipe = await recipeLink.getAttribute('href');
       await recipeLink.click();
-      assert.equal(new URL(page.url()).pathname + new URL(page.url()).hash, recipe);
-      assert.ok(await page.locator(new URL(page.url()).hash).isVisible(), 'featured recipe opens its preparation');
-      report.checks.push({ slug, type: 'legacy-fragments-and-featured-recipe', result: 'passed' });
+      await page.waitForURL(`**/especies/${slug}${recipe}`);
+      await page.locator(`${recipe} .recipe-steps`).waitFor();
+      assert.ok(await page.locator(`${recipe} .recipe-ingredients li`).count() > 0);
+
+      const recipes = page.locator('.editorial-inline-recipe');
+      assert.equal(await recipes.count(), { shiitake: 9, 'melena-de-leon': 7, eryngii: 6 }[slug]);
+      for (const entry of await recipes.all()) {
+        if (!await entry.evaluate(node => node.open)) await entry.locator('summary').press('Enter');
+        await entry.locator('.recipe-steps').waitFor();
+        assert.ok(await entry.locator('[data-yield]').isVisible());
+        assert.ok(await entry.locator('.recipe-ingredients li').count() > 0);
+        await entry.locator('summary').press('Enter');
+      }
+      report.checks.push({ slug, type: 'legacy-fragments-and-inline-recipes', result: 'passed' });
     }
     await context.close();
 
@@ -151,7 +168,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         assert.equal(await staticPage.locator('[data-point]:visible').count(), 0);
       }
       assert.equal(await staticPage.locator('#print-editorial').isVisible(), false);
-      assert.equal(await staticPage.locator('details:not([open])').count(), 0, 'full reference text starts open without JS');
+      assert.equal(await staticPage.locator('details:not([open], .editorial-recipe-list, .editorial-inline-recipe)').count(), 0, 'full reference text starts open without JS');
       await staticPage.emulateMedia({ media: 'print' });
       assert.ok(await staticPage.locator('#fuentes ol').isVisible());
       assert.ok(await staticPage.locator(redesigned.has(slug) ? '#taxonomia dd' : '.taxonomy dd').first().isVisible());
@@ -161,6 +178,9 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
       await staticPage.pdf({ path: path.join(out, `${slug}-without-js.pdf`), format: 'A4', printBackground: true });
       await staticPage.emulateMedia({ media: 'screen' });
       assert.ok(await staticPage.locator('.editorial-recipe-entry').isVisible());
+      await staticPage.locator('.editorial-recipe-list > summary').press('Enter');
+      await staticPage.locator('.editorial-inline-recipe summary').first().press('Enter');
+      assert.ok(await staticPage.locator('.editorial-recipe-link').first().isVisible());
       report.checks.push({ slug, type: 'without-javascript', result: 'passed' });
     }
     await staticContext.close();

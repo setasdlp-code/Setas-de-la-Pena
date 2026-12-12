@@ -6,41 +6,24 @@
 .home-page .masthead .wordmark { text-decoration: none; }
 .home-page .masthead .wordmark img { width: 152px; }
 .home-page .menu-toggle { border: 0; padding-inline: 0; }
-.species-home .masthead { padding-block: 24px; }
 .home-feature {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-areas: "intro engraving" "species species";
-  gap: 24px 48px;
+  grid-template-areas: "intro engraving";
+  gap: 32px clamp(32px, 6vw, 80px);
   align-items: center;
-  padding-block: 24px 40px;
+  padding-block: 56px 96px;
 }
 .hero-pena { grid-area: intro; }
 .home-page .hero-pena h1 { margin: 0; font: 500 clamp(64px, 7vw, 104px)/1.02 var(--font-editorial); letter-spacing: -.035em; color: var(--brand-primary); }
 .home-page .hero-pena h1 em { display: block; font-style: italic; font-weight: 500; }
 .home-origin { margin: 0 0 16px; color: var(--text-secondary); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-.home-page .hero-pena-land { grid-area: engraving; width: min(100%, 440px); margin: 0 auto; }
+.home-page .hero-pena-land { grid-area: engraving; width: 100%; margin: 0 auto; }
 .home-page .hero-pena-land img { display: block; width: 100%; height: auto; }
-.home-species { grid-area: species; }
-.home-species h2 { margin: 0 0 16px; font: 500 clamp(30px, 3.2vw, 44px)/1.1 var(--font-editorial); color: var(--brand-primary); }
-.home-species-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.home-species-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  align-items: start;
-  gap: 12px;
-  padding: 16px 20px;
-  border: var(--rule-hairline);
-  background: var(--paper-50);
-  color: var(--brand-primary);
-  text-decoration: none;
-}
-.home-species-card img { display: block; grid-column: 1 / -1; justify-self: center; width: 112px; height: 112px; object-fit: contain; }
-.home-species-card h3 { margin: 0 0 4px; font: 500 clamp(24px, 2.3vw, 32px)/1.1 var(--font-editorial); }
-.home-species-card p { margin: 0; color: var(--text-secondary); font: 400 15px/1.4 var(--font-sans); }
-.home-species-card:is(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: 4px; }
-.home-species-arrow { font-size: 20px; }
+.home-tagline { max-width: 35ch; margin: 24px 0 12px; color: var(--text-secondary); font-size: 18px; }
+.home-catalog-link, .home-species a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.home-catalog-link { gap: 16px; }
+.home-species { display: flex; flex-wrap: wrap; column-gap: 24px; border-top: var(--rule-hairline); margin-top: 20px; padding-top: 8px; font-size: 14px; }
 .home-page footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding-block: 16px 32px; border: 0; color: var(--text-secondary); }
 .home-page footer p { margin: 0; }
 .home-page footer nav { flex-wrap: wrap; gap: 8px 32px; }
@@ -48,12 +31,9 @@
 .home-page a:focus-visible, .home-page button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 5px; }
 @media (max-width: 760px) {
   .home-page .page-width { width: calc(100% - 48px); }
-  .home-feature { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "species" "engraving"; gap: 24px; padding-block: 16px 28px; }
+  .home-feature { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "engraving"; gap: 40px; padding-block: 36px 56px; }
+  .home-page .hero-pena-land { max-width: 460px; }
   .home-page .hero-pena h1 { font-size: clamp(48px, 13vw, 72px); }
-  .home-species-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .home-species h2 { margin-bottom: 12px; }
-  .home-species-card { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; gap: 8px; padding: 10px; }
-  .home-species-card img { grid-column: auto; width: 100%; height: 56px; }
   .home-page footer { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
 @media (max-width: 650px) {
@@ -61,6 +41,4 @@
   .home-page .masthead .wordmark img { width: 128px; }
   .home-page .masthead nav { gap: 4px 24px; padding-top: 24px; border: 0; }
   .home-page .masthead nav a { padding-inline: 0; }
-  .species-home .masthead { padding-block: 12px; }
-  .species-home .masthead .wordmark img { width: 112px; }
 }

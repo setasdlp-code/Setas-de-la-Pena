@@ -2,15 +2,15 @@
 // Preparation filters suggest sourced uses; they never imply stock.
 const preparations = {
   sopa: { label: 'sopa o caldo', reasons: {
-    shiitake: { text: 'Para sopas y otras preparaciones cocinadas.', link: ['/recetas#receta-sopa', 'Ver la sopa de coco y jengibre'] },
-    melena: { text: 'Melena en un mote de ñame y ahuyama.', link: ['/recetas-melena#melena-mote', 'Cocinar el mote de melena'] } } },
+    shiitake: { text: 'Para sopas y otras preparaciones cocinadas.', link: ['/especies/shiitake#receta-sopa', 'Ver la sopa de coco y jengibre'] },
+    melena: { text: 'Melena en un mote de ñame y ahuyama.', link: ['/especies/melena-de-leon#melena-mote', 'Cocinar el mote de melena'] } } },
   saltear: { label: 'saltear', reasons: {
-    shiitake: { text: 'Nuestras recetas de arepa y patacones lo saltean.', link: ['/recetas#receta-arepa', 'Ver la arepa con shiitake'] },
-    eryngii: { text: 'Láminas de eryngii doradas a la plancha, con papas chorreadas.', link: ['/recetas-eryngii#eryngii-laminas', 'Cocinar las láminas de eryngii'] } } },
+    shiitake: { text: 'Nuestras recetas de arepa y patacones lo saltean.', link: ['/especies/shiitake#receta-arepa', 'Ver la arepa con shiitake'] },
+    eryngii: { text: 'Láminas de eryngii doradas a la plancha, con papas chorreadas.', link: ['/especies/eryngii#eryngii-laminas', 'Cocinar las láminas de eryngii'] } } },
   asar: { label: 'asar', reasons: {
-    eryngii: { text: 'Cintas de eryngii a la parrilla, con panela y limón mandarino.', link: ['/recetas-eryngii#eryngii-chuzos', 'Cocinar los chuzos de eryngii'] } } },
+    eryngii: { text: 'Cintas de eryngii a la parrilla, con panela y limón mandarino.', link: ['/especies/eryngii#eryngii-chuzos', 'Cocinar los chuzos de eryngii'] } } },
   desmenuzar: { label: 'desmenuzar o en piezas', reasons: {
-    melena: { text: 'Melena en tajadas, dentro de un envuelto de maíz y pipián.', link: ['/recetas-melena#melena-envuelto', 'Cocinar el envuelto de melena'] } } }
+    melena: { text: 'Melena en tajadas, dentro de un envuelto de maíz y pipián.', link: ['/especies/melena-de-leon#melena-envuelto', 'Cocinar el envuelto de melena'] } } }
 };
 const filterState = { prep: 'any' };
 function applyFilters() {

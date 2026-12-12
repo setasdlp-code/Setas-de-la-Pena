@@ -36,45 +36,23 @@
   <header class="masthead page-width">
     <a class="wordmark" href="/home" aria-label="Setas de la Peña, inicio" aria-current="page"><img src="/08_brand/ds-2026/brand-kit/assets/firma-setas-de-la-pena-original.png" alt="Setas de la Peña" width="1961" height="1015"></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" hidden>Menú <span aria-hidden="true">+</span></button>
-    <nav id="primary-nav" aria-label="Navegación principal"><a href="/setas">Las setas</a><a href="/cocina">Recetas</a><a href="/tecnicas">Técnicas</a><a href="/cultivo">Cultivo</a><a href="/cuaderno">Cuaderno</a></nav>
+    <nav id="primary-nav" aria-label="Navegación principal"><a href="/setas">Las setas</a><a href="/cultivo">Cultivo</a><a href="/cuaderno">Cuaderno</a></nav>
   </header>
   <main id="contenido">
     <div class="home-feature page-width">
       <div class="hero-pena" id="inicio">
         <p class="home-origin">Tenjo · Cundinamarca · Colombia</p>
         <h1 id="hero-title">Del micelio <em>a la mesa.</em></h1>
+        <p class="home-tagline">Setas a la sombra de Juaica.</p>
+        <a class="home-catalog-link" href="/setas">Explorar las setas <span aria-hidden="true">→</span></a>
+        <nav class="home-species" id="setas-portada" aria-label="Fichas de especies">
+          <a href="/especies/shiitake">Shiitake</a>
+          <a href="/especies/melena-de-leon">Melena de león</a>
+          <a href="/especies/eryngii">Eryngii</a>
+        </nav>
       </div>
-      <section class="home-species" id="setas-portada" aria-labelledby="setas-portada-title">
-        <h2 id="setas-portada-title">Las setas</h2>
-        <div class="home-species-grid">
-          <a class="home-species-card" href="/especies/shiitake" aria-labelledby="home-shiitake" aria-describedby="home-shiitake-profile">
-            <img src="08_brand/ds-2026/assets/img/species/shiitake.png" alt="" width="326" height="350" decoding="async">
-            <div>
-              <h3 id="home-shiitake">Shiitake</h3>
-              <p id="home-shiitake-profile">Umami intenso, para salteados y caldos.</p>
-            </div>
-            <span class="home-species-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="home-species-card" href="/especies/melena-de-leon" aria-labelledby="home-melena" aria-describedby="home-melena-profile">
-            <img src="08_brand/ds-2026/assets/img/species/lions-mane.png" alt="" width="350" height="350" decoding="async">
-            <div>
-              <h3 id="home-melena">Melena de león</h3>
-              <p id="home-melena-profile">Esponjosa, en tajadas doradas o hebras.</p>
-            </div>
-            <span class="home-species-arrow" aria-hidden="true">→</span>
-          </a>
-          <a class="home-species-card" href="/especies/eryngii" aria-labelledby="home-eryngii" aria-describedby="home-eryngii-profile">
-            <img src="08_brand/ds-2026/assets/img/species/cardo.png" alt="" width="350" height="350" decoding="async">
-            <div>
-              <h3 id="home-eryngii">Eryngii</h3>
-              <p id="home-eryngii-profile">Pie firme y carnoso, en medallones.</p>
-            </div>
-            <span class="home-species-arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </section>
       <figure class="hero-pena-land">
-        <img src="assets/juaica-setas.webp" alt="Grabado de la peña de Juaica rodeada de setas: sombreros a la izquierda, repisas a la derecha y dos melenas de león al frente" width="1147" height="701">
+        <img src="assets/juaica-setas.webp" alt="Grabado de la peña de Juaica rodeada de setas: sombreros a la izquierda, repisas a la derecha y dos melenas de león al frente" width="1147" height="701" fetchpriority="high">
       </figure>
     </div>
     <section class="mundos" id="mundos" aria-labelledby="mundos-title">
@@ -136,7 +114,7 @@
                 <p class="capitulo-tema">En la mesa</p>
                 <h4>En láminas, salteado</h4>
                 <p>El sombrero, cortado en láminas, se saltea en una sola capa para que se dore en lugar de cocerse en su vapor. El shiitake crudo o poco cocido puede causar dermatitis: requiere cocción completa. <sup class="mundo-ref"><a href="/especies/shiitake#fuente-11" aria-label="Fuente 11 de la ficha de shiitake">[11]</a><a href="/especies/shiitake#fuente-3" aria-label="Fuente 3 de la ficha de shiitake">[3]</a></sup></p>
-                <p class="capitulo-link"><a href="/recetas#receta-arepa">Arepa con shiitake, maíz dorado y aguacate <span aria-hidden="true">→</span></a></p>
+                <p class="capitulo-link"><a href="/especies/shiitake#receta-arepa">Arepa con shiitake, maíz dorado y aguacate <span aria-hidden="true">→</span></a></p>
               </li>
             </ol>
             <p class="mundo-more"><a href="/especies/shiitake">Abrir la ficha completa de shiitake <span aria-hidden="true">→</span></a></p>
@@ -188,7 +166,7 @@
                 <p class="capitulo-tema">En la mesa</p>
                 <h4>Prensada y dorada</h4>
                 <p>Su estructura esponjosa absorbe salsas y condimentos. Al cocinarla libera humedad y reduce mucho su tamaño; ese primer cocinado concentra el sabor. Se corta en tajadas gruesas y se prensa mientras se dora. <sup class="mundo-ref"><a href="/especies/melena-de-leon#fuente-2" aria-label="Fuente 2 de la ficha de melena de león">[2]</a><a href="/especies/melena-de-leon#fuente-10" aria-label="Fuente 10 de la ficha de melena de león">[10]</a><a href="/especies/melena-de-leon#fuente-13" aria-label="Fuente 13 de la ficha de melena de león">[13]</a></sup></p>
-                <p class="capitulo-link"><a href="/recetas-melena#melena-mote">Mote de ñame y ahuyama con melena <span aria-hidden="true">→</span></a></p>
+                <p class="capitulo-link"><a href="/especies/melena-de-leon#melena-mote">Mote de ñame y ahuyama con melena <span aria-hidden="true">→</span></a></p>
               </li>
             </ol>
             <p class="mundo-more"><a href="/especies/melena-de-leon">Abrir la ficha completa de melena de león <span aria-hidden="true">→</span></a></p>
@@ -240,7 +218,7 @@
                 <p class="capitulo-tema">En la mesa</p>
                 <h4>En medallones, dorados</h4>
                 <p>El pie grueso se corta en rodajas y se dora en una sola capa; el contacto con la sartén dora las caras del corte. El perfil culinario de referencia describe una textura firme y masticable al cocinarlo. <sup class="mundo-ref"><a href="/especies/eryngii#fuente-11" aria-label="Fuente 11 de la ficha de eryngii">[11]</a><a href="/especies/eryngii#fuente-2" aria-label="Fuente 2 de la ficha de eryngii">[2]</a></sup></p>
-                <p class="capitulo-link"><a href="/recetas-eryngii#eryngii-medallones">Medallones con limón y puré de arracacha <span aria-hidden="true">→</span></a></p>
+                <p class="capitulo-link"><a href="/especies/eryngii#eryngii-medallones">Medallones con limón y puré de arracacha <span aria-hidden="true">→</span></a></p>
               </li>
             </ol>
             <p class="mundo-more"><a href="/especies/eryngii">Abrir la ficha completa de eryngii <span aria-hidden="true">→</span></a></p>
@@ -250,6 +228,6 @@
       </div>
     </section>
   </main>
-  <footer class="page-width"><p class="t-small">© <span id="year">2026</span> Setas de la Peña</p><nav aria-label="Más de Setas de la Peña"><a href="/mundo-micelar">El mundo micelar <span aria-hidden="true">→</span></a></nav></footer>
+  <footer class="page-width"><p class="t-small">© <span id="year">2026</span> Setas de la Peña</p><nav aria-label="Más de Setas de la Peña"><a href="/cocina">Recetarios</a><a href="/tecnicas">Técnicas generales</a><a href="/mundo-micelar">El mundo micelar <span aria-hidden="true">→</span></a></nav></footer>
 </body>
 </html>
