@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-12
 confidence: high
 primary_sources:
   - Internal records
@@ -326,3 +326,15 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 ## Evidencia consultiva añadida — 2026-12-01 (DR-08–DR-16)
 
 [DOC-0159 — Validación de proceso y fisiología de bloques en Tenjo](investigacion_consultiva_dr08_dr16_2026-12-01.md) reúne evidencia externa, límites de transferencia y criterios de cierre para SH03–SH05, SH07, SH09, SH11, SH16–SH17, ALT03–ALT06, AER01–AER09, AB02, AB05–AB07, AB10–AB11, AB15–AB16, AB20 y HE05–HE08. Incluye diagnóstico de contaminación, penetración térmica, fisiología hídrica, fotobiología, energía, ventilación, materiales y cadena fría. No modifica criterios operativos, prioridades aprobadas ni estado de las preguntas. La matriz §10 del informe conserva la correspondencia y los entregables de validación; no hay nuevos resultados de campo.
+
+## Evidencia consultiva añadida — 2026-12-12 (informe integral sobre *Lentinula edodes*)
+
+`09_research/verificacion_informe_shiitake_lentinula_2026-12-12.md` (DOC-0166) contrasta el informe entregado el 2026-12-12. Ninguna pregunta queda cerrada.
+
+- **SH16 (luz azul):** Kim et al. 2024 (*Mycobiology*, doi 10.1080/12298093.2024.2430052) confirma en resumen 1.090 y 555 g por 3 kg de medio, y ergotioneína ~2,8 mg/g (L808) frente a ~1,2 mg/g (Sanbackhyang); el acortamiento del ciclo es cualitativo, sin días. Tier 1, aplicabilidad local baja: el ensayo en Tenjo debe usar la cepa del proyecto.
+- **SH08 (base de BE):** el informe da 74,1 % BE con 741,4 g por bolsa sin declarar tamaño de bolsa ni base seca. Mismo problema que DOC-0164.
+- **Ciclo y duración de incubación:** el informe da 2–4 meses (bloques), 120–150 días (§3.2) y 2–3 meses de ciclo activo (§3.3). La KB mantiene 90–150 días (tier B). Sin cerrar; dato de piloto.
+- **Inducción a 17–19 °C:** fuera del rango de fructificación de la KB (12–18 °C; setpoint 15 °C). Pendiente de cepa y piloto.
+- **Genética:** Li et al. 2017 (*Front. Microbiol.*, doi 10.3389/fmicb.2017.00237) confirma 89 cultivares, 873 alelos y 43 marcadores. El número de rasgos con asociación MLM no coincide (informe: 11; resumen: 4). Verificar en el texto completo. Sin aplicación operativa hoy.
+- **Fuentes no localizadas:** el estudio de *Penicillium raciborskii* (lisis hifal, zona de lacasas a 20 días) y el estudio colombiano de bacterias persistentes (Bogotá, Salto del Tequendama). Si el propietario tiene el original, reabrir.
+- **Mercado:** las cifras de producción y el CAGR por impulsor (suma 5,7 puntos) no tienen fuente identificable ni línea base. No entran a `07_business/` hasta contar con el informe primario.

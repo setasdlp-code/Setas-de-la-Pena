@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-12
 status: active
 ---
 
@@ -24,6 +24,12 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-12-12
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | DOC-0166, verificación del informe técnico integral sobre *Lentinula edodes* (genética, sustratos, fisiología, fitosanidad, nutrición y mercado). Confirmado: Li et al. 2017 (89 cultivares, 873 alelos, 43 marcadores; discrepancia en el número de rasgos MLM) y Kim et al. 2024 (luz azul: 1.090 y 555 g por 3 kg; ergotioneína 2,8 y 1,2 mg/g). Desactualizado: familia Tricholomataceae (la KB usa Omphalotaceae). No encontrado: el estudio de *Penicillium raciborskii* y la fuente del informe de mercado. Sin cambios en fichas canónicas, `metadata/`, `KB_SPP` ni app. Se mantienen SH16 y SH08 abiertas. |
 
 ### 2026-12-09
 

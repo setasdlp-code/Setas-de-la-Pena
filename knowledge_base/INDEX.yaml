@@ -2845,3 +2845,16 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: verificacion-informe-shiitake-lentinula-2026-12-12
+    title: "Verificación del informe técnico integral sobre Lentinula edodes: genética, sustratos, fisiología, fitosanidad, nutrición y mercado (2026-12-12)"
+    path: 09_research/verificacion_informe_shiitake_lentinula_2026-12-12.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [lentinula-edodes, contamination, supplementation, fruiting, verificacion-informe-gemini-sustrato-shiitake-2026-12-09, verificacion-parametros-shiitake-cn-eb-2026-12-06, tendencias-cultivo-shiitake-2026-11-08, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active
