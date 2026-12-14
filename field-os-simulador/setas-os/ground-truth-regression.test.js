@@ -115,3 +115,14 @@ test('reporta el estado del corpus de campo real — 0 fixtures aún es válido,
   if (skipped > 0) console.log(`  → ${skipped} fixture(s) descartadas por forma inválida`);
   console.log(`  → ${fixtures.length} fixture(s) reales cargadas (aún sin correr contra el catálogo de producción)`);
 });
+
+test('solo mediciones válidas entran al error, incluido el cero real',()=>{
+  const row=ebReal=>({sKey:'test',recipe:[{id:'base',p:100}],ebReal});
+  const bad=[null,false,true,[],[1],'','  ',-1];
+  const loaded=loadFixtures(JSON.stringify([...bad,0,'0'].map(row)));
+  assert.equal(loaded.skipped,bad.length);
+  assert.equal(loaded.fixtures.length,2);
+  for(const value of bad) assert.equal(evaluateFixture(row(value),{}).error,'fixture_sin_ebReal');
+  assert.equal(evaluateFixture(row(0),{analyzeFn:()=>({eb:null})}).error,'analyze_failed');
+  assert.equal(evaluateFixture(row('0'),{analyzeFn:()=>({eb:4}),scoreFn:()=>({})}).absErrorEB,4);
+});

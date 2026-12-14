@@ -63,3 +63,11 @@ test('composición distingue errores de filas de una desviación del total',()=>
   assert.match(detail([{id:'base',p:0}]),/mayor que cero para Base/);
   assert.equal(detail([{id:'base',p:99.49}]),require('./mass-balance.js').describeBalance(99.49));
 });
+
+test('humedad vacía o booleana no verifica cobertura',()=>{
+ for(const value of [' ',false,[],[0]]){
+  const input=snapshot();
+  input.ingredientMoistureById.base=value;
+  assert.equal(check(assessReadiness(input,model,null),'stock').status,'unknown');
+ }
+});
