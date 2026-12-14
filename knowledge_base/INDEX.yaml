@@ -2897,3 +2897,14 @@ documents:
     supersedes: null
     confidence: low
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: verificacion-cuaderno-shiitake-64-fuentes-2026-12-14
+    title: "Verificación del cuaderno «Cultivo y Procesamiento del Hongo Shiitake» (64 entradas)"
+    path: 09_research/verificacion_cuaderno_shiitake_64_fuentes_2026-12-14.md
+    authority: null
+    category: research
+    canonical: null
+    supersedes: null
+    status: active
