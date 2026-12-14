@@ -3,7 +3,10 @@ title: Plan de Automatización — Home Assistant y ESPHome
 document_id: DOC-0118
 category: equipment
 load_priority: selective
-last_reviewed: 2026-09-03
+last_reviewed: 2026-12-14
+source_of_truth:
+  - ../CURRENT_OPERATIONS.md
+  - environmental_control.md
 confidence: high
 status: active
 ---
@@ -11,7 +14,7 @@ status: active
 # Plan de Automatización — Home Assistant
 
 **Estado:** diseño validado con inventario físico (Agosto 2026), pendiente comisionamiento en banco  
-**Última revisión:** 2026-08-25  
+**Revisión del diseño:** 2026-08-25
 **Fuente de estado:** `knowledge_base/CURRENT_OPERATIONS.md`  
 **Fuente de parámetros:** `knowledge_base/05_equipment/environmental_control.md`
 

@@ -28,3 +28,23 @@ Conservar los parámetros científicos actuales. Los resultados disponibles no p
 Desde la raíz, ejecutar `python3 scripts/quality/check_kb_sync.py --fail-on-mismatch`. Desde `field-os-simulador/setas-os/`, ejecutar `npm run perito:literature`, `npm run perito:drift -- --baseline=64d9c321 --fail-on-drift`, `npm run perito:regression` y `npm test`. Las pruebas de integración específicas son `node e2e/perito-readiness.browser.cjs` y `node e2e/production-readiness.browser.cjs`.
 
 La siguiente revisión debe separar las observaciones usadas en calibración de las reservadas para evaluación, informar el número de casos por especie y documentar las exclusiones. Hasta contar con evidencia independiente, no atribuir a la banda una probabilidad de cobertura.
+
+## Ampliación de la auditoría documental
+
+DEC-035 amplía la revisión a las dependencias de cada afirmación. La comprobación automática de estructura se ejecuta con `python3 scripts/quality/audit_kb.py` y forma parte de `scripts/quality/run.sh`. Recorrió 202 documentos Markdown y examinó 748 referencias declaradas en las cabeceras. El control verifica destinos locales, sin evaluar el contenido de cada cita ni sus anclas. También revisó las relaciones declaradas entre 5 fichas de especies y 6 entradas de sustratos de los metadatos. Sus identificadores tienen un alcance distinto del catálogo de Setas OS.
+
+| Registro | Filas | Cantidad pendiente | Sin fecha de verificación física |
+|---|---:|---:|---:|
+| Consumibles | 28 | 6 | 14 |
+| Equipos | 50 | 0 | 4 |
+| Materiales | 13 | 8 | 7 |
+| Total | 91 | 14 | 25 |
+
+Hay 27 registros distintos afectados. Doce carecen de ambos datos. Conciliar primero esos doce con un registro de verificación existente o con un conteo físico documentado. Una fecha ausente no demuestra que el artículo nunca se revisó.
+
+### Correcciones y pendientes
+
+- En el índice, DOC-0164 y DOC-0165 pasaron de autoridad y condición canónica vacías a biblioteca de investigación y síntesis no canónica según CANON §14 y el esquema del índice.
+- La plantilla de flujo tenía una lista YAML como título. Ahora el título es texto y coincide con el índice. El plan de Home Assistant identifica en su cabecera las dos fuentes que ya citaba en el cuerpo.
+- Quedan siete documentos activos sin fuentes declaradas en los campos revisados. Son candidatos a revisión manual del texto. El listado se reproduce con el comando anterior. No se infirió que carezcan de respaldo.
+- Ningún dato físico fue completado por inferencia. La comparación de Setas OS sigue mostrando 17 entradas exclusivas de la aplicación, una exclusiva de la KB y ocho diferencias de representación.
