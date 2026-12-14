@@ -116,3 +116,25 @@ test('cada especie tiene al menos 3 base_carbono y 2 suplemento_n/suplemento_med
       ' — ver el hallazgo de cobertura del peritaje de catálogo (reishi/enoki/nameko) para contexto.'
   );
 });
+
+test('los intervalos científicos son coherentes y los valores centrales están dentro de sus límites',()=>{
+  const {SPP}=require('./substrate-catalog.js');
+  for(const [key,species] of Object.entries(SPP)){
+    for(const field of ['cn_optimal','n_optimal','ph_optimal','moisture']){
+      const range=species[field];
+      const label=key+' / '+field;
+      if(field!=='ph_optimal') assert.ok(Number.isFinite(range.ideal),label);
+      if(field==='moisture' && !('min' in range) && !('max' in range)) continue;
+      assert.ok(Number.isFinite(range.min)&&Number.isFinite(range.max)&&range.min<=range.max,label);
+      if('ideal' in range) assert.ok(range.min<=range.ideal&&range.ideal<=range.max,label);
+    }
+    assert.ok(Number.isFinite(species.eb_baseline)&&Number.isFinite(species.eb_optimal)
+      &&species.eb_baseline>=0&&species.eb_baseline<=species.eb_optimal,key);
+  }
+  for(const ingredient of INGS){
+    for(const field of ['cn','c','n','moisture','ph']){
+      assert.ok(Number.isFinite(ingredient[field]),ingredient.id+' / '+field);
+    }
+    for(const key of ingredient.cs||[]) assert.ok(Object.hasOwn(SPP,key),ingredient.id+' / '+key);
+  }
+});

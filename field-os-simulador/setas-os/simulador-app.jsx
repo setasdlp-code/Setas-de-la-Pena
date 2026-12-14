@@ -5911,7 +5911,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     try{const qualState=SetasAutoclaveQualification.foldEvents(autoclaveQual.events);
       autoclaveReleases=Object.fromEntries(Object.keys(qualState.configurations).map(id=>{const r=SetasAutoclaveQualification.assessRelease(qualState,{configurationId:id,plannedBags:preparation?.target?.bags,plannedWetKgPerBag:preparation?.target?.kgPerBag},cycleClock);return [id,{status:r.status,detail:r.detail,configurationId:id}];}));}catch{}
     return {speciesKey:sKey,speciesName:hasPickedSpecies?sp?.name:'Especie pendiente',speciesConfirmed:hasPickedSpecies,preparation,preparationError:preparationResult.error,autoclaveReleases,
-      model:an?{criticals:(opt?.items||[]).filter(i=>i.priority==='critical').length}:null,
+      model:an&&Array.isArray(opt?.items)?{criticals:opt.items.filter(i=>i.priority==='critical').length}:null,
       treatment:tr?{col:tr.col,temp:tr.temp,time:tr.time}:null,
       plan,stockCheck,reservations:invReservas,inventoryLoaded:peritoInventoryLoaded,inventoryLots:invLotes,containerId:prodBagType,containerStockId:bag?.stockId,
       roomId:selectedClimateRoom,roomState,telemetry:liveTelemetry.roomLive(selectedClimateRoom),lotCode:prodLoteNum,plannedDate:prodDate,lotCodeAlreadyUsed:!!conflictoCodigoLote(prodLoteNum)};

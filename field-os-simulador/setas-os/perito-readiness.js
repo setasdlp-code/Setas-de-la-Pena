@@ -2,7 +2,8 @@
 // Presentation assessment only. Does not change scoring, biological rules or
 // authorize production. Inputs belong to one explicit Formulador revision.
 (function () {
-  const number = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
+  const number = value => Number.isFinite(value) ? value :
+    typeof value === 'string' && value.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
   const assessReadiness = (input, model, history) => {
     const recipe = input.recipe || [];
     const ingredients = new Map((input.ingredients || []).map(g => [g.id, g]));
