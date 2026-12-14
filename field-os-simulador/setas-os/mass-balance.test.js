@@ -17,7 +17,10 @@ test('isMassBalancedTotal: dentro de ±0.5 inclusive', () => {
 test('el JSX usa la tolerancia del módulo', () => {
   const { extractConsts } = require('./test-support/jsx-extract.js');
   globalThis.SetasMassBalance = RV;
-  const { isMassBalanced } = extractConsts(['SetasMassBalanceApi', 'MASS_BALANCE_TOL', 'isMassBalanced']);
+  const { isMassBalanced, massBalanceMsg } = extractConsts(['SetasMassBalanceApi', 'isMassBalanced', 'massBalanceMsg']);
+  assert.equal(isMassBalanced({ tot: 100.5000000001 }), true);
+  assert.match(massBalanceMsg({tot:99.49}), /faltan 0.51 pp/);
+  assert.match(massBalanceMsg({tot:100.51}), /sobran 0.51 pp/);
   assert.equal(isMassBalanced({ tot: 100.5 }), true);
   assert.equal(isMassBalanced({ tot: 100.6 }), false);
 });

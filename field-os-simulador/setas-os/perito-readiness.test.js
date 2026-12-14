@@ -54,3 +54,12 @@ test('assessment is deterministic, preserves inputs and identifies evaluated rev
  assert.deepEqual(result,assessReadiness(input,model,null));
  assert.equal(JSON.stringify(input),before);
 });
+
+test('composición distingue errores de filas de una desviación del total',()=>{
+  const detail=recipe=>check(assessReadiness({...snapshot(),recipe},model,null),'composition').detail;
+  assert.match(detail([]),/Añade/);
+  assert.match(detail([{id:'base',p:50},{id:'base',p:50}]),/repetidas/);
+  assert.match(detail([{id:'otro',p:100}]),/fila 1/);
+  assert.match(detail([{id:'base',p:0}]),/mayor que cero para Base/);
+  assert.equal(detail([{id:'base',p:99.49}]),require('./mass-balance.js').describeBalance(99.49));
+});
