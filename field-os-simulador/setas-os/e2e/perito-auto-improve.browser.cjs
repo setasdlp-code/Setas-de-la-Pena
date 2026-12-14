@@ -38,6 +38,68 @@ const root=path.resolve(__dirname,'..');
   await page.evaluate(recipe=>window.SetasFormulatorAPI.applyRecipe(recipe),original);
   await expect(panel.locator('.perito-item').first()).toBeVisible();
   const before=await getRecipe();
+  // El asesor usa el mismo borrador, sin saltarse bloqueos o historial.
+  const advisor=panel.getByTestId('perito-advisor');
+  await advisor.evaluate(el=>{for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+  const propose=advisor.getByTestId('advisor-plan');
+  const apply=advisor.getByTestId('advisor-apply');
+  const lock=page.locator('.rec-row .mix-lock-btn').first();
+  await propose.click();
+  await expect(apply).toBeEnabled();
+  await lock.click();
+  await expect(apply).toHaveCount(0);
+  await propose.click();
+  await expect(apply).toBeDisabled();
+  await expect(advisor).toContainText('Porcentaje fijado');
+  assert.deepEqual(await getRecipe(),before);
+  await lock.click();
+  await propose.click();
+  await expect(advisor).toContainText('Antes → después');
+  await apply.click();
+  await expect.poll(getRecipe).not.toEqual(before);
+  await panel.getByRole('button',{name:'Deshacer (1)',exact:true}).click();
+  await expect.poll(getRecipe).toEqual(before);
+  // Aislar las rutas de compra y sustitución del algoritmo de búsqueda.
+  await page.evaluate(original=>{
+    const recipe=original.map((r,i)=>({...r,p:original[1-i].p}));
+    const option={id:'demo',name:'Simulación',recipe,resolves:[],pending:[],issues:[],adjustments:[],steps:[],
+      pair:{recipe,second:{name:'Prueba'},pending:[]}};
+    const api=window.SetasPeritoAdvisor;
+    api.suggestPurchases=()=>({status:'ok',stockOnly:{},options:[option]});
+    api.suggestSubstitutes=()=>({status:'ok',removed:original[0],options:[option]});
+  },before);
+  await advisor.getByTestId('advisor-only-stock').check();
+  for(const locked of [true,false]){
+    if(locked)await lock.click();
+    for(const id of ['advisor-use-buy','advisor-use-buy-pair','advisor-use-sub']){
+      if(id==='advisor-use-sub')await advisor.getByTestId('advisor-remove').selectOption(before[0].id);
+      else await propose.click();
+      const action=advisor.getByTestId(id);
+      if(locked){await expect(action).toBeDisabled();continue;}
+      await action.click();
+      await expect.poll(getRecipe).not.toEqual(before);
+      await panel.getByRole('button',{name:'Deshacer (1)',exact:true}).click();
+      await expect.poll(getRecipe).toEqual(before);
+    }
+    if(locked)await lock.click();
+  }
+  await page.evaluate(()=>{window.SetasAI={suggestFormulationAdjustments:async()=>({diagnostico_agronomico:'Prueba local'})};});
+  await panel.getByRole('button',{name:/Asistente IA/}).first().click();
+  const modal=page.getByTestId('ai-formulation-advisor-modal');
+  await modal.getByRole('button',{name:/Analizar Fórmula/}).click();
+  await expect(modal).toContainText('Confianza no informada');
+  await expect(modal).not.toContainText(/CONFIANZA: ALTA/i);
+  await modal.locator('button').first().click();
+  await expect(modal).toHaveCount(0);
+  assert.deepEqual(await getRecipe(),before);
+  await page.evaluate(()=>{window.SetasAI.suggestFormulationAdjustments=()=>new Promise(resolve=>{window.finishMock=resolve;});});
+  await panel.getByRole('button',{name:/Asistente IA/}).first().click();
+  await modal.getByRole('button',{name:/Analizar Fórmula/}).click();
+  await modal.locator('input').fill('Nuevo objetivo');
+  await page.evaluate(()=>window.finishMock({diagnostico_agronomico:'Resultado obsoleto',confianza:'alta'}));
+  await expect(modal.getByRole('button',{name:/Analizar Fórmula/})).toBeEnabled();
+  await expect(modal).not.toContainText('Resultado obsoleto');
+  await modal.locator('button').first().click();
   const scoreBefore=await scoreOf();
   await panel.getByRole('button',{name:/Auto-mejorar/}).first().click();
   const summary=panel.getByTestId('auto-improve-summary');

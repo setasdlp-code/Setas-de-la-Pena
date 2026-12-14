@@ -137,7 +137,8 @@
     const level = n >= 3 ? 'medium' : 'low';
     const confidence = provenance.describeConfidence('evidence', level, { sampleSize: n });
     if (!confidence) return null;
-    const avgTxt = Number.isFinite(Number(history.avg)) ? ` con BE promedio ${Number(history.avg).toFixed(1)}%` : '';
+    const avg = history.avg;
+    const avgTxt = (Number.isFinite(avg) || (typeof avg === "string" && avg.trim() && Number.isFinite(Number(avg)))) ? ` con BE promedio ${Number(history.avg).toFixed(1)}%` : '';
     return {
       code: 'historial_de_la_finca',
       text: `${n} ${plural(n, 'lote cerrado', 'lotes cerrados')} de la finca con esta misma receta${avgTxt} (${confidence.text}).`,

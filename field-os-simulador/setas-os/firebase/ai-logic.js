@@ -446,14 +446,14 @@ export function initSetasAI(firebaseApp, aiSdk) {
       if (defaultModel && typeof defaultModel.generateContent === 'function') {
         const result = await defaultModel.generateContent(prompt);
         const text = result?.response?.text ? result.response.text() : String(result?.response || '');
-        return extractValidDiagnosisJson(text);
+        return parseFormulation(text);
       }
 
       if (typeof window !== 'undefined' && window.claude && typeof window.claude.complete === 'function') {
         const resp = await window.claude.complete({
           messages: [{ role: 'user', content: prompt }],
         });
-        return extractValidDiagnosisJson(typeof resp === 'string' ? resp : JSON.stringify(resp));
+        return parseFormulation(typeof resp === 'string' ? resp : JSON.stringify(resp));
       }
 
       throw new Error('El servicio de IA no está disponible para sugerir ajustes de formulación.');
@@ -469,3 +469,18 @@ export function initSetasAI(firebaseApp, aiSdk) {
 }
 
 // Lo inicializa firebase-init.js con el SDK, después de confirmar la sesión.
+
+
+function parseFormulation(text) {
+  const data = extractValidDiagnosisJson(text);
+  if (typeof data?.diagnostico_agronomico !== 'string' || !data.diagnostico_agronomico.trim()) {
+    throw new Error('La respuesta de IA no contiene un diagnóstico válido.');
+  }
+  const level = typeof data.confianza === 'string' ? data.confianza.trim().toLowerCase() : '';
+  return {
+    ...data,
+    confianza: ['alta', 'media', 'baja'].includes(level) ? level : null,
+    ajuste_suplementacion: typeof data.ajuste_suplementacion === 'string' ? data.ajuste_suplementacion : null,
+    meta_cn_sugerida: ['string', 'number'].includes(typeof data.meta_cn_sugerida) ? data.meta_cn_sugerida : null,
+  };
+}

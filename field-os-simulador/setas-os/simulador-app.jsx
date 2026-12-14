@@ -458,7 +458,7 @@ const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPerito
 const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
 const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
 const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
-const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
+const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,lockedIds,batchKey,canEdit,onApply})=>{
   const [onlyStock,setOnlyStock]=useState(false);
   const [plan,setPlan]=useState(null);
   const [removeId,setRemoveId]=useState('');
@@ -466,7 +466,11 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const [buys,setBuys]=useState(null);
   const [robust,setRobust]=useState(null);
   const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
-  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  const consumed=React.useRef(false);
+  React.useLayoutEffect(()=>{
+    consumed.current=false;
+    setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');
+  },[recipeKey,sKey,onlyStock,lockedIds,stockMap,batchKey,ings,spp,canEdit]);
   if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
@@ -483,6 +487,26 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const robustColor={'robusta':'var(--moss-700)','sensible':'var(--ochre-600)','frágil':'var(--coral-700)'};
   const robustText={'robusta':'Robusta: los problemas y la EB casi no cambian dentro de la incertidumbre de los datos.','sensible':'Sensible: dentro de la incertidumbre de los datos aparecen problemas o la EB se mueve de forma apreciable.','frágil':'Frágil: solo funciona en el punto exacto; con variaciones normales de pesaje o composición aparecen problemas críticos o la EB cae o se dispara.'};
   const provLabel={medida:'medida',catalogo:'de catálogo',estimada:'estimada'};
+  const proposalButton=(next,testId,label,className='tog')=>{
+    const before=new Map(recipe.map(r=>[r.id,Number(r.p)]));
+    const after=new Map(next.map(r=>[r.id,Number(r.p)]));
+    const changes=[...new Set([...before.keys(),...after.keys()])].filter(id=>before.get(id)!==after.get(id));
+    const fixed=changes.filter(id=>lockedIds.includes(id));
+    const valid=after.size===next.length&&next.every(r=>ings.some(g=>g.id===r.id)&&Number(r.p)>0)
+      &&SetasMassBalanceApi.isMassBalancedTotal(SetasMassBalanceApi.totalPct(next));
+    const reason=!canEdit?'Composición estimada. Se conserva el borrador.':
+      fixed.length?'Porcentaje fijado: '+fixed.map(nameOf).join(', '):
+      !valid?'Revisa la composición de la propuesta.':!changes.length?'Sin cambios.':'';
+    return <div className="adv-adj">
+      {changes.length>0&&<div>Antes → después · {changes.map(id=>nameOf(id)+' '+(before.get(id)??'—')+' → '+(after.get(id)??'—')+' %').join(' · ')}</div>}
+      {reason&&<div role="status">{reason}</div>}
+      <button type="button" className={className} disabled={!!reason} data-testid={testId} onClick={()=>{
+        if(reason||consumed.current)return;
+        consumed.current=true;
+        onApply(next.map(r=>({...r})));
+      }}>{label}</button>
+    </div>;
+  };
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
   return(
@@ -505,7 +529,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
         {plan.steps.length>0&&(<>
           <ol className="adv-steps">{plan.steps.map((st,i)=><li key={i}><strong>{st.text}</strong><br/><AdvisorMetrics m={st.after}/></li>)}</ol>
           <p className="adv-sum">EB estimada: {bandOf(recipe)} → <strong>{bandOf(plan.recipe)}</strong> (centro {advSigned(plan.ebDelta)} pts) · costo de insumos {advCOP(plan.costDelta)}/kg seco.</p>
-          <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
+          {proposalButton(plan.recipe,'advisor-apply','Aplicar correcciones','inv-btn inv-btn-pri')}
         </>)}
         <p className="adv-note">{plan.note}</p>
       </div>)}
@@ -523,8 +547,8 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           {o.resolves.length>0&&<div className="adv-adj">Resuelve: {o.resolves.join('; ')}</div>}
           {o.pending.length>0&&<div className="adv-adj">Queda: {o.pending.join('; ')}</div>}
           <div className="adv-adj">Receta: {o.steps.map(s=>s.text).join(' ')}</div>
-          <button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-buy">Usar con la compra</button>
-          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}<button type="button" className="tog" onClick={()=>onApply(o.pair.recipe)} data-testid="advisor-use-buy-pair">Usar con las dos compras</button></div>}
+          {proposalButton(o.recipe,'advisor-use-buy','Usar con la compra','tog')}
+          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}{proposalButton(o.pair.recipe,'advisor-use-buy-pair','Usar con las dos compras','tog')}</div>}
         </li>)}</ul>}
         <p className="adv-note">{buys.note}</p>
       </div>)}
@@ -534,7 +558,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           <ul className="adv-steps">{subs.options.map(o=><li key={o.id}>
             <strong>{o.name}</strong> · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebDelta)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
             {o.adjustments.length>0&&<div className="adv-adj">Ajuste: {o.adjustments.map(a=>a.text).join(' ')}</div>}
-            <div><AdvisorMetrics m={o.metrics}/>{' '}<button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-sub">Usar</button></div>
+            <div><AdvisorMetrics m={o.metrics}/>{' '}{proposalButton(o.recipe,'advisor-use-sub','Usar','tog')}</div>
           </li>)}</ul>
         </>)}
         <p className="adv-note">{subs.note}</p>
@@ -5940,6 +5964,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   };
   // One committed React snapshot for the presentation bridge. Batch size,
   // locks, inventory and evidence changes invalidate it even without a recipe edit.
+  const aiRequest=React.useRef(0);
+  React.useLayoutEffect(()=>{
+    aiRequest.current++;
+    setAiFormLoading(false);setAiFormResult(null);setAiFormError('');
+  },[showAIFormModal,aiFormGoal,sKey,recipe,lockedIds,effectiveINGS,stockMap,numBags,kgBag,hObj,histStats,invLotes]);
   const peritoRevisionRef=React.useRef(0);
   useEffect(()=>{
     const input={
@@ -6027,6 +6056,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
 
   const addI=id=>{if(recipe.find(r=>r.id===id)) return;setRecipe([...recipe,{id,p:10}]);};
   const [recipeHistory,setRecipeHistory]=React.useState([]);
+  React.useLayoutEffect(()=>{setRecipeHistory([]);},[sKey,lockedIds]);
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     setRecipeHistory(h=>[...h,recipe]);
@@ -6298,7 +6328,8 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     <div className="sec" style={{marginTop:8}}>A considerar</div>
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
-                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} onApply={r=>setRecipe(r)}/>
+                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} lockedIds={lockedIds} batchKey={JSON.stringify([numBags,kgBag,hObj,peritoInventoryLoaded])} canEdit={!hasCompositionEstimate}
+                    onApply={r=>{setRecipeHistory(h=>[...h,recipe]);setRecipe(r);}}/>
         </>)}
       </section>
     );
@@ -18553,6 +18584,7 @@ interval:
 
         {showAIFormModal && (() => {
           const handleRunAISuggestions = async () => {
+            const request=++aiRequest.current;
             setAiFormLoading(true);
             setAiFormError('');
             setAiFormResult(null);
@@ -18566,14 +18598,14 @@ interval:
                   speciesName: sp?.name || sKey,
                   knownIngredients: effectiveINGS
                 });
-                setAiFormResult(res);
+                if(request===aiRequest.current)setAiFormResult(res);
               } else {
                 throw new Error('Servicio de IA no activo en este navegador.');
               }
             } catch (err) {
-              setAiFormError(err?.message || 'Error al comunicarse con la IA de Perito.');
+              if(request===aiRequest.current)setAiFormError(err?.message || 'Error al comunicarse con la IA de Perito.');
             } finally {
-              setAiFormLoading(false);
+              if(request===aiRequest.current)setAiFormLoading(false);
             }
           };
 
@@ -18651,7 +18683,7 @@ interval:
                   <div style={{marginTop:12}}>
                     <div style={{padding:'12px',background:'rgba(56,89,51,.06)',border:'1px solid rgba(56,89,51,.2)',borderRadius:'var(--sim-radius-sm)',marginBottom:12}}>
                       <div style={{fontFamily:'var(--font-mono)',fontSize:11,textTransform:'uppercase',color:'var(--moss-700)',fontWeight:700,marginBottom:4}}>
-                        Dictamen Agronómico Gemini (Confianza: {(aiFormResult.confianza||'alta').toUpperCase()})
+                        Opinión de IA · {['alta','media','baja'].includes(aiFormResult.confianza)?'Confianza declarada por la IA: '+aiFormResult.confianza:'Confianza no informada'}
                       </div>
                       <div style={{fontFamily:'var(--font-sans)',fontSize:13,color:'var(--ink-0)',lineHeight:1.4,marginBottom:8}}>
                         {aiFormResult.diagnostico_agronomico}
