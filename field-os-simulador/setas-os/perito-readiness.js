@@ -15,7 +15,16 @@
     const checks = [];
     const add = (id, label, status, detail, action, actionLabel) => checks.push({id,label,status,detail,action,actionLabel});
     add('species','Especie',input.species?.confirmed === true ? 'ready' : 'unknown',input.species?.confirmed === true ? 'Especie seleccionada para esta receta.' : 'Confirmar la especie antes de evaluar la preparación del lote.','species','Elegir especie');
-    add('composition','Composición',balanced ? 'ready' : 'blocked',balanced ? 'Ingredientes identificados y mezcla al 100% en base seca.' : `Revisar ingredientes, porcentajes y total de la mezcla (100% ±${balanceApi?.MASS_BALANCE_TOLERANCE_PP ?? '?'}%).`,'recipe','Revisar receta');
+    const compositionDetail = () => {
+      if (!recipe.length) return 'Añade al menos un ingrediente.';
+      if (ids.size !== recipe.length) return 'Combina las filas repetidas de cada ingrediente.';
+      const unknown = recipe.find(row => !ingredients.has(row.id));
+      if (unknown) return 'Revisa el ingrediente sin identificar en la fila ' + (recipe.indexOf(unknown) + 1) + '.';
+      const invalid = recipe.find(row => !(number(row.p) > 0));
+      if (invalid) return `Ingresa un porcentaje mayor que cero para ${ingredients.get(invalid.id).name || invalid.id}.`;
+      return balanceApi?.describeBalance(total) || 'No se pudo verificar el balance de masa.';
+    };
+    add('composition','Composición',balanced ? 'ready' : 'blocked',compositionDetail(),'recipe','Revisar receta');
     const safety = model?.dimensions?.safety?.status;
     add('model','Evaluación del modelo',safety === 'hold' ? 'blocked' : safety === 'approved' ? 'ready' : 'unknown',safety === 'hold' ? 'El modelo detecta restricciones que requieren corrección.' : safety === 'approved' ? 'Sin bloqueo en esta evaluación. No equivale a aprobación de producción.' : 'Revisar las advertencias y recomendaciones de esta receta.','recommendations','Ver recomendaciones');
     const preparation=input.preparation;
