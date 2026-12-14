@@ -75,7 +75,12 @@ review_status: PENDING REVIEW
 5. **Fe/K/Mn y KEGG.** El KEGG del informe no tiene respaldo en el preprint de Fe/K/Mn. No usar.
 6. **Oscuridad en colonización.** Anotar el protocolo de Xu 2025 como práctica, no como requisito.
 
-## Propuestas de cambio en fichas canónicas (pendientes de aprobación)
+## Cambios en fichas canónicas (aprobados 2026-12-14)
+
+- `01_species/lentinula_edodes.md` (DOC-0007): añadida la excepción de Xu et al. 2025 en la bullet de sustrato (sustitutos KP/LBP/HRP con rendimiento menor al control).
+- El 74,1 % EB no aparece en fichas canónicas (verificado con grep en `01_species`, `02_substrates`, `04_facility`, `07_business` y `metadata`). Su atribución errónea solo está en DOC-0166 y en `unresolved_questions.md`, que son de investigación.
+
+## Propuestas pendientes (no aplicadas)
 
 - Corregir la atribución del 74,1 % en la ficha de especie y en la guía: atribuir a El Sebaaly et al. 2024 (Líbano), con base de EB «no declarada».
 - Anotar en la ficha de especie la falta de evidencia de mejora de rendimiento con sustitutos de aserrín (Xu et al. 2025).
