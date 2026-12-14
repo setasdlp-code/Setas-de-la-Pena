@@ -29,7 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
-| [KB] | DOC-0167, investigación documental de 45 preguntas abiertas con cinco agentes. Ninguna se cierra; se registra el estado de cada una en `unresolved_questions.md`. Hallazgos: SH16 (Kim 2024 en texto completo: azul supera al blanco de igual duración en bolsa; sin días medidos ni datos a 10 °C); ALT04 (Jomura 2020 describe aserrín, no «placa»); HE02 (Tabi 2021 debe ser Atila 2021); AB11 sin respaldo público; CO₂ ≤1.200 ppm sin fuente. DOC-0166 corregido en la fila de Kim 2024. HE09 pendiente. Sin cambios canónicos. |
+| [KB] | DOC-0167, investigación documental de 45 preguntas abiertas con cinco agentes. Ninguna se cierra; se registra el estado de cada una en `unresolved_questions.md`. Hallazgos: SH16 (Kim 2024 en texto completo: azul supera al blanco de igual duración en bolsa; sin días medidos ni datos a 10 °C); ALT04 (Jomura 2020 describe aserrín, no «placa»); HE02 (Tabi 2021 debe ser Atila 2021); AB11 sin respaldo público; CO₂ ≤1.200 ppm sin fuente. DOC-0166 corregido en la fila de Kim 2024. HE09 (retamo en *Hericium*): no respondible con literatura; diseño de placa en DOC-0167. Sin cambios canónicos. |
 
 ### 2026-12-12
 

@@ -347,7 +347,7 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 - **No respondible con literatura; requiere medición en Tenjo:** SH07, SH09, PD03, PD05, ALT07, AER03, HE04, AB07 (disponibilidad), AB10, AB11, AB20, SH11.
 - **Requiere respuesta oficial o de proveedor:** SH15 (ICA), AB02 (CAR), AB16 (CAR y Secretaría de Salud), AB18 (INVIMA), AB01, SH12.
 - **Requiere decisión humana:** SH08 (definición de BE), CQ05, CQ06.
-- **Pendiente:** HE09 (no reportado por el agente).
+- **No respondible con literatura:** HE09 (retamo en *Hericium*). Ningún estudio mide tolerancia del hongo a retamo o a fenoles añadidos; el diseño de placa está en DOC-0167.
 
 Cambios en el estado de preguntas concretas:
 

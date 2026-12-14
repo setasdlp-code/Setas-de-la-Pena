@@ -101,7 +101,7 @@ related_documents:
 | HE02 | Parcial | Atila et al. 2021 (T1, resumen): algunos aislados de *H. erinaceus* formaron primordios a 25 °C; otros requirieron 15 o 20 °C. Fuentes secundarias: primordios 10–15,6 °C; fructificación 18–24 °C (T3). | Tabla de BE por temperatura del artículo completo; piloto a 15, 20 y 25 °C. |
 | HE04 | No respondible | Sin umbral de velocidad de aire para *H. erinaceus*. | Anemometría junto al carpóforo con pérdida de masa. |
 | HE05 | Parcial | Rango de cultivo 85–90 % HR (T3). Sin cifra combinada con velocidad de aire. | T/HR en la zona del carpóforo con registro de pérdida de masa. |
-| HE09 | Pendiente | No reportado por el agente. | Nueva búsqueda. |
+| HE09 | No respondible con literatura | Ningún estudio mide la tolerancia de *H. erinaceus* al retamo, a decocciones de retamo ni a fenoles añadidos. Carvajal et al. 2021 (*Agric. Nat. Resour.*, T1, *Ulex* chileno en vitro): la actividad antifúngica se debe a terpenoides, no al contenido fenólico; el extracto más fenólico no fue el más antifúngico. Las cifras de *Ulex* no se trasladan a dosis. | Placa con decocción de retamo a 0, 1, 5 y 10 % p/v, con testigo en medio de igual carga de azúcares y nitrógeno; pH, fenoles totales y taninos de cada decocción; crecimiento radial a 3, 7 y 10 d con ≥3 réplicas; segunda cepa para separar cepa de especie. |
 
 ## 6. Correcciones a la KB detectadas
 
