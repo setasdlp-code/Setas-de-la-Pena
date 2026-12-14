@@ -1,6 +1,6 @@
 ---
 workflow_id: WF-XXX
-title: [Workflow Title]
+title: "Workflow Template"
 version: 1.0
 status: Active  # Active | Draft | Deprecated | Archived
 owner: [Name]

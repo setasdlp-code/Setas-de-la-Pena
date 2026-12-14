@@ -1,9 +1,11 @@
 ---
 title: Asignación provisional de sensores — Incubadora, CLOUDLAB 844 y Martha Tent
 document_id: DOC-SENSORES-2026-11-11
+last_reviewed: 2026-12-14
+sources:
+  - "Declaración de inventario y fotografías del 2026-11-11, descritas en Evidencia e inventario reconciliado. No acreditan funcionamiento."
 category: equipment
 load_priority: selective
-last_reviewed: 2026-12-01
 confidence: medium
 status: active
 status_note: "aprobada como plan 2026-12-01; design_not_commissioned"

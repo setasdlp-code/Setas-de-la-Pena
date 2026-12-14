@@ -5,7 +5,7 @@ category: meta
 load_priority: always
 status: active
 confidence: high
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-14
 related_documents:
   - ../AGENTS.md
   - SETAS_DE_LA_PENA_CANON.md
@@ -56,12 +56,22 @@ Starting points by request:
 | --- | --- | --- |
 | Editorial | Typos, formatting, broken links, `last_reviewed`, `INDEX.yaml` regeneration | None beyond PR review |
 | Verifiable correction | Restores what an already-cited source says, or fixes a checkable error: bibliographic metadata, DOI, units, arithmetic, a value mistranscribed from the cited table; or removes wording the evidence rules forbid («óptimo», «siempre», unsupported ★ ratings) without changing the value | None beyond PR review; the PR states the source, old value and new value. Run `scripts/quality/check_kb_sync.py` if the value is one the app compares. Does not cover replacing the source behind a value, changing an operating range, or changing an app setpoint |
+| Evidence maintenance (DEC-035) | Cross-document reconciliation, additional sources, applicability notes, explicit uncertainty and metadata alignment within the limits below | None beyond PR review |
 | Pilot parameter | A value under trial in Tenjo, recorded as described in «Pilot parameters» below | None beyond PR review |
 | Operational state and records | `FARM_BRAIN.md`, `CURRENT_OPERATIONS.md`, `CHANGELOG.md`, `LESSONS_LEARNED.md`, batch records, when the task produced or received the fact | None beyond PR review; cite where the fact came from |
 | Research | New or revised entries in `09_research/`, `references/`, `unresolved_questions.md` | None beyond PR review; tier and applicability stated |
 | Canonical knowledge and procedure | Parameters in `01_species/`–`05_equipment/`, `metadata/*.yaml`, SOPs in `06_operations/`, business figures in `07_business/` | Explicit user authorization for that change |
 | Decision | New or amended `DECISIONS.md` entry | Explicit user authorization; follows CANON §16 |
 | Architectural | CANON and the governance standards in `00_project/` | Explicit user authorization and a `DECISIONS.md` entry |
+
+### Delegated audit scope (DEC-035)
+
+A request to audit or improve the KB authorizes following the affected claims across domains, metadata, source code, tests and public primary sources. Expand by relevance and stop when further searches would repeat the same evidence. Batch related changes under one review. No separate permission is needed per document.
+
+- Independently add or replace a bibliographic reference for a descriptive claim after inspecting the source. Record the passage or locator, its evidence tier, applicability, and the reason for the change. Keep contrary evidence visible. A citation alone does not establish local validation.
+- Correct stale cross-references, reconcile derivative summaries with their identified governing source, and qualify unsupported certainty directly, including inside canonical documents. When sources of equal authority disagree, record both and flag the unresolved claim. Do not select a governing value by recency alone.
+- Add or improve non-operational metadata, automated checks and tests. Run `python3 scripts/quality/audit_kb.py` from the repository root. Missing measurements stay unknown. Report affected paths and before/after evidence for each class of change.
+- For changes to an operating value, its underlying source, an SOP step, a production authorization, a business commitment or a recorded decision, prepare a separate proposal with rationale and impact. The specific approval requirements above still apply. Auditing cannot certify a physical inspection or authorize deployment.
 
 When editing:
 
@@ -92,6 +102,6 @@ The farm is in preproduction: several species have no characterised strain and n
 
 Research answers state: question, current project position, evidence summary with source tier, agreement/conflict/novelty, confidence, local relevance, and a validation or routing recommendation.
 
-Audits state: finding, affected document(s), evidence, impact, and the smallest corrective action. An audit applies editorial fixes and verifiable corrections directly and reports them; it applies other corrections only when asked.
+Audits state: finding, affected document(s), evidence, impact, and the smallest corrective action. An audit applies editorial fixes and verifiable corrections directly and reports them; it also applies evidence maintenance under DEC-035 and reports unresolved conflicts.
 
 Keep language technical-agronomic, traceable, and compact.

@@ -151,3 +151,37 @@ test('an unknown bioindicator value is not a valid record',()=>{
  const input=fixture();
  assert.throws(()=>evidence(input,'equipment',[],{details:{...details.equipment,bioindicatorResult:'tal vez'}}),/Completar responsable/);
 });
+
+test('campos vacíos no equivalen a cero y la métrica debe coincidir',()=>{
+ const input=fixture(),records=complete(input);
+ const state=id=>check(R.assessProductionReadiness(input,records,MS),id).status;
+ for(const value of ['   ',false,[],[0]]){
+   input.model.criticals=value;
+   input.telemetry.latest.rh_pct.value=value;
+   assert.equal(state('model'),'unknown');
+   assert.equal(state('sensors'),'unknown');
+   assert.equal(state('review'),'unknown');
+ }
+ input.model.criticals='0';
+ input.telemetry.latest.rh_pct.value=0;
+ assert.equal(state('model'),'verified');
+ assert.equal(state('sensors'),'verified');
+ input.telemetry.latest.rh_pct.metric='temperature_c';
+ assert.equal(state('sensors'),'unknown');
+});
+test('fechas de calendario y recuentos de bolsas válidos',()=>{
+ const input=fixture();
+ for(const [date,status] of [['2026-02-30','unknown'],['2026-02-29','unknown'],['2028-02-29','verified']]){
+  input.plannedDate=date;
+  assert.equal(check(R.assessProductionReadiness(input,[],MS),'preparation').status,status);
+ }
+ const records=complete(input);
+ input.roomState.bagsPresent=-1;
+ assert.equal(check(R.assessProductionReadiness(input,records,MS),'room').status,'unknown');
+ input.preparation.target.bags=1.5;
+ assert.equal(check(R.assessProductionReadiness(input,records,MS),'preparation').status,'blocked');
+});
+test('detalles dañados generan error controlado sin sobrescribir',()=>{
+ const raw=JSON.stringify([{...evidence(fixture(),'room'),details:null}]);
+ assert.throws(()=>R.readRecords({getItem:()=>raw}),/No se sobrescribió/);
+});

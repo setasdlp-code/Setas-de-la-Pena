@@ -1,9 +1,14 @@
 ---
 title: Adecuación de Espacios para Cultivos de Setas — Guía Completa
 document_id: DOC-0121
+last_reviewed: 2026-12-14
+sources:
+  - "Stamets (2000), Growing Gourmet and Medicinal Mushrooms"
+  - "Cotter (2014), Organic Mushroom Farming and Mycoremediation"
+  - "Zied y Pardo-Giménez (2017), Edible and Medicinal Mushrooms"
+  - "Bibliografía adicional en Referencias y Fuentes de esta guía"
 category: facility
 load_priority: selective
-last_reviewed: 2026-11-28
 confidence: high
 status: active
 ---

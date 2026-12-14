@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-14
 status: active
 ---
 
@@ -1180,6 +1180,24 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 **Criterio de revisión:** primera carga real, anomalía térmica/microbiológica, cambio de carga/configuración o fecha límite 2027-03-01. No escalar por un solo ciclo.
 
 **Documentos afectados:** DOC-0162, DOC-0122, DOC-0123, DOC-0127/0128, quality_control, operational_commissioning, registro de preguntas, estado operacional, firmware y pruebas.
+
+---
+
+## DEC-035 — Autonomía para auditoría transversal y mantenimiento de evidencia
+
+**Fecha:** 2026-12-14
+**Estado:** Activa al integrarse en main
+**Área:** Gobernanza documental
+
+**Problema.** El usuario pidió ampliar la auditoría y flexibilizar la edición de la KB. DEC-026 cubría la transcripción desde una fuente existente, pero dejaba ambigua la incorporación de referencias para afirmaciones descriptivas. La auditoría de Setas OS sobre `64d9c321` encontró 17 entradas exclusivas de la aplicación aun sin discrepancias numéricas reales detectadas por el comparador. La ausencia de contraparte exige investigar su alcance antes de cambiar valores.
+
+**Alternativas evaluadas.** Mantener la revisión por corrección individual conserva trazabilidad con mayor coste de coordinación. Delegar el mantenimiento documental por grupo de afirmaciones permite revisar todas sus dependencias en una sola entrega. Delegar también las decisiones operativas permitiría cambiar consignas sin evidencia local suficiente.
+
+**Decisión y justificación.** Se adopta la segunda opción. Se amplía DEC-026 mediante la clase de mantenimiento de evidencia definida en `AGENTS.md` de la KB. El agente puede resolver incoherencias documentales y ampliar el respaldo de afirmaciones descriptivas con fuentes comprobadas. La revisión del PR conserva el historial de cambios y el control humano sobre decisiones de producción. Se mantiene la precedencia del CANON §14.
+
+**Criterio de revisión.** En las próximas tres auditorías, registrar correcciones aplicadas, conflictos abiertos y cambios revertidos por falta de soporte. Revisar de inmediato si una corrección documental altera una consigna o atribuye una medición inexistente.
+
+**Documentos afectados.** `../AGENTS.md`, `AGENTS.md`, `DECISIONS.md` y `../scripts/quality/audit_kb.py`.
 
 ---
 

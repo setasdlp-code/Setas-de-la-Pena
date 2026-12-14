@@ -11,14 +11,16 @@
   const BIOINDICATOR_RESULTS=['sin_crecimiento','con_crecimiento','pendiente'];
   const requiresBioindicator=input=>input?.treatment?.col==='autoclave';
   const text=v=>typeof v==='string'?v.trim():'';
-  const finite=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+  const finite=v=>Number.isFinite(v)||!!text(v)&&Number.isFinite(Number(v));
+  const calendarDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)
+    &&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
   const scopeFor=input=>JSON.stringify([
     input.speciesKey||null,input.preparation?.revision||null,input.roomId||null,input.containerId||null,input.lotCode||null,input.plannedDate||null,
     input.treatment?.col||null,input.treatment?.temp||null,input.treatment?.time||null,
     (input.plan?.allocations||[]).filter(a=>a.ingredientId===input.preparation?.spawn?.ingredientId)
       .map(a=>[a.lotId,a.quantity]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),
   ]);
-  const validDetails=(id,d={})=>({
+  const validDetails=(id,d={})=>!!d&&typeof d==='object'&&!Array.isArray(d)&&({
     spawn:()=>!!(text(d.strainId)&&text(d.supplier)&&text(d.thermalClass)),
     equipment:()=>!!(text(d.equipmentId)&&text(d.protocol))&&(!text(d.bioindicatorResult)||BIOINDICATOR_RESULTS.includes(d.bioindicatorResult)),
     room:()=>finite(d.capacityBags)&&Number.isInteger(Number(d.capacityBags))&&Number(d.capacityBags)>0&&d.sanitized===true&&d.targetsReviewed===true,
@@ -56,9 +58,9 @@
     };
     add('species','Especie confirmada',input.speciesConfirmed===true?'verified':'unknown',input.speciesConfirmed?input.speciesName||input.speciesKey:'Seleccionar explícitamente la especie para este lote.','recipe');
     const prepValid=prep?.schemaVersion===1&&text(prep.revision)&&prep.speciesKey===input.speciesKey
-      &&Array.isArray(prep.items)&&prep.items.length>0&&prep.items.every(i=>finite(i.inventoryKg)&&Number(i.inventoryKg)>0)
-      &&finite(prep.target?.bags)&&Number(prep.target.bags)>0&&finite(prep.totals?.waterExcessKg);
-    const identified=text(input.lotCode)&&/^\d{4}-\d{2}-\d{2}$/.test(input.plannedDate||'')&&Number.isFinite(Date.parse(input.plannedDate));
+      &&Array.isArray(prep.items)&&prep.items.length>0&&prep.items.every(i=>finite(i?.inventoryKg)&&Number(i.inventoryKg)>0)
+      &&finite(prep.target?.bags)&&Number.isSafeInteger(Number(prep.target.bags))&&Number(prep.target.bags)>0&&finite(prep.totals?.waterExcessKg);
+    const identified=text(input.lotCode)&&calendarDate(input.plannedDate);
     add('preparation','Receta y cantidades',!prepValid||Number(prep?.totals?.waterExcessKg)>0||input.lotCodeAlreadyUsed?'blocked':!identified?'unknown':'verified',
       !prepValid?input.preparationError||'Completar una receta válida y las cantidades del lote.':Number(prep.totals.waterExcessKg)>0?'La mezcla aporta más agua que el objetivo. Revisar la preparación.':input.lotCodeAlreadyUsed?'El código ya pertenece a un lote registrado. Usar un identificador nuevo.':!identified?'Indicar el código y la fecha previstos de este lote.':`${prep.target.bags} bolsas · ${prep.target.wetKg} kg húmedos · ${prep.revision}. Cantidades planificadas.`,'batch');
     const modelKnown=prepValid&&finite(input.model?.criticals)&&Number.isInteger(Number(input.model.criticals))&&Number(input.model.criticals)>=0;
@@ -96,7 +98,7 @@
     }
     const room=manual('room','Sala, capacidad y condiciones','record');
     if(room.status==='verified'){
-      if(!input.roomState||!finite(input.roomState.bagsPresent)){room.status='unknown';room.detail='No se pudo comprobar la ocupación actual de la sala.';}
+      if(!input.roomState||!finite(input.roomState.bagsPresent)||!Number.isSafeInteger(Number(input.roomState.bagsPresent))||Number(input.roomState.bagsPresent)<0){room.status='unknown';room.detail='No se pudo comprobar la ocupación actual de la sala.';}
       else if(input.roomState.status==='needs_sanitation'||Number(input.roomState.bagsIsolated)>0||input.roomState.alerts?.some(a=>a.code==='bolsas_aisladas')){room.status='blocked';room.detail='La sala requiere limpieza o revisión de aislamiento.';}
       else if(Date.parse(input.roomState.lastEmptiedAt)>Date.parse(room.record.at)){room.status='unknown';room.detail='La sala se vació después de la inspección. Verificar sus condiciones de nuevo.';}
       else if(Number(input.roomState.bagsPresent)+Number(prep?.target?.bags)>Number(room.record.details.capacityBags)){room.status='blocked';room.detail='Las bolsas presentes y planificadas superan la capacidad documentada.';}
@@ -106,7 +108,7 @@
     const metrics=['temperature_c','rh_pct','co2_ppm'];
     const trustworthy=telemetry&&metrics.every(metric=>{
       const r=telemetry.latest?.[metric];
-      return r?.quality==='valid'&&finite(r.value)&&text(r.device_id)&&Date.parse(r.observed_at)<=nowMs
+      return r?.quality==='valid'&&r.metric===metric&&finite(r.value)&&text(r.device_id)&&Date.parse(r.observed_at)<=nowMs
         &&telemetry.freshMetrics?.[metric]===true&&['websocket','mqtt','firestore'].includes(r.ingest_source)
         &&['esp32_sensor','esp32_sensor_compensated','esp32_hardware','esphome','hardware_sensor'].includes(r.source)&&r.room_id===input.roomId
         &&text(sensors.record?.details?.deviceIds).split(/[\s,]+/).includes(r.device_id);
