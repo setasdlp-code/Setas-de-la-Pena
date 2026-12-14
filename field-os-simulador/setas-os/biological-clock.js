@@ -195,7 +195,7 @@
       provenance: {
         class: 'literature_target',
         source: 'knowledge_base/01_species/hericium_erinaceus.md',
-        note: 'Referencia experimental acotada de 18±2 °C; Tabi et al. 2021 evaluó 15/20/25 °C con respuesta dependiente del aislamiento/cepa — no es un óptimo universal.',
+        note: 'Referencia experimental acotada de 18±2 °C; Atila et al. 2021 evaluó 15/20/25 °C con respuesta dependiente del aislamiento/cepa — no es un óptimo universal.',
       },
     },
     reishi: {
