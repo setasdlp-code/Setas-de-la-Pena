@@ -2884,3 +2884,16 @@ documents:
     supersedes: null
     confidence: low
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: verificacion-guia-fructificacion-shiitake-2026-12-14
+    title: "Verificación por clúster de la guía técnica de fructificación de Lentinula edodes (2026-12-14)"
+    path: 09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, investigacion-preguntas-abiertas-2026-12-14, verificacion-material-notebooklm-incubacion-doramiento-2026-12-14, lentinula-edodes, contamination]
+    supersedes: null
+    confidence: low
+    status: active
