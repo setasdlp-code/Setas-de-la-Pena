@@ -57,7 +57,7 @@ Ninguna cifra nueva del material es verificable hoy. Tres afirmaciones contradic
 ## Consecuencias
 
 1. **Sin incorporación directa de cifras no verificadas.** El material no entra a ninguna ficha canónica como fuente. Lo que sí entra es lo que ya estaba verificado.
-2. **Precisión en la ficha de especie (`01_species/lentinula_edodes.md`, bloque de luz):** la frase «acortó la fase previa a inducción de 120 a 100 d con rendimiento igual o mayor» compara dos grupos de duración distinta (azul a 100 d frente a blanco a 120 d) y no mide el acortamiento. Kim 2024 lo presenta como conclusión de los autores, y el rendimiento frente al blanco de 120 d no es significativo en L808. La redacción debe decir eso. Propuesta en la auditoría de Opus (pendiente).
+2. **Precisión en la ficha de especie (`01_species/lentinula_edodes.md`, bloque de luz):** la frase «acortó la fase previa a inducción de 120 a 100 d con rendimiento igual o mayor» compara dos grupos de duración distinta (azul a 100 d frente a blanco a 120 d) y no mide el acortamiento. Kim 2024 lo presenta como conclusión de los autores, y el rendimiento frente al blanco de 120 d no es significativo en L808. La redacción debe decir eso. Aplicada 2026-12-14 (auditoría Opus).
 3. **Contradicción de incubación:** `04_facility/incubation.md` dice que no hace falta oscuridad total, y el material dice lo contrario. Se mantiene la ficha; el material no se usa como fuente.
 4. **Piloto:** el CO₂ de 5.000–10.000 ppm en colonización es una hipótesis del material. Si se quisiera probar, va como parámetro piloto con fuente, fecha de revisión y criterio de salida (`knowledge_base/AGENTS.md`).
 5. **Lenguaje a no trasladar:** «óptimo», «impenetrable», «ideal» y «altamente productiva».

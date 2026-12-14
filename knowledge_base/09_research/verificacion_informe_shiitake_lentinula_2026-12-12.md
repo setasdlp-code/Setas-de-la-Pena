@@ -7,8 +7,8 @@ last_reviewed: 2026-12-12
 confidence: medium
 status: active
 primary_sources:
-  - "Li et al. 2017, Front. Microbiol., doi 10.3389/fmicb.2017.00237 (texto parcial vía resumen de búsqueda; 89 cultivares, 297 marcadores, asociación MLM)"
-  - "Kim et al. 2024, Mycobiology, doi 10.1080/12298093.2024.2430052 (resumen; luz azul, rendimiento y ergotioneína)"
+  - "Li et al. 2017, Front. Microbiol., doi 10.3389/fmicb.2017.00237 (resumen completo, PMC5314409; 89 cultivares, 297 marcadores, asociación MLM)"
+  - "Kim et al. 2024, Mycobiology, doi 10.1080/12298093.2024.2430052 (texto completo, PMC11749003; luz azul, rendimiento y ergotioneína)"
   - "Chang & Miles 2004 (book_007, cap. 13), vía species file"
   - "Furlan et al. 2026, Agronomy 16(5):509, vía DOC-0165"
 related_documents:
@@ -46,10 +46,10 @@ related_documents:
 | Afirmación del informe | Veredicto | Evidencia |
 |---|---|---|
 | 89 cultivares chinos, 297 marcadores, 873 alelos totales, 2,939 alelos por locus | **Verificado** | Li et al. 2017: 89 cultivares, 297 marcadores InDel y SSR, 873 alelos, 2,939 alelos por locus. |
-| 43 marcadores asociados; 9–26 por rasgo; 12,07–31,32 % de variación explicada por marcador | **Verificado con discrepancia** | Los mismos valores aparecen en el resumen de búsqueda. Otro pasaje del resumen dice que los 43 marcadores se asociaron con **cuatro** rasgos bajo MLM, no con los 11 que indica el informe. Verificar en el texto completo antes de citar el número de rasgos. |
+| 43 marcadores asociados; 9–26 por rasgo; 12,07–31,32 % de variación explicada por marcador | **Verificado con corrección** | Li et al. 2017 (resumen completo): se examinaron 11 rasgos; con MLM, 43 marcadores se asociaron a cuatro rasgos. El informe atribuía el MLM a los 11 rasgos. Los 9–26 marcadores por rasgo y el 12,07–31,32 % coinciden con el resumen. |
 | 97 genes candidatos asociados a los marcadores | **Verificado (resumen)** | Coincide con el resumen de búsqueda. |
-| FST = 0,247; dos poblaciones; Shannon 0,734 | No verificado | No aparece en el fragmento accesible. |
-| 21 marcadores pleiotrópicos; 5 estables en dos años; 24 genes con marcadores estables; 13 genes con cambio > 2 veces entre micelio y primordio | No verificado | No aparece en el fragmento accesible. |
+| FST = 0,247; dos poblaciones; Shannon 0,734 | **Verificado (resumen)** | Li et al. 2017 (resumen completo). |
+| 21 marcadores ligados a 2–4 rasgos; 5 estables en dos años; 97 genes candidatos; 24 genes ligados a 10 marcadores; 13 genes con cambio >2 veces entre micelio y primordio | **Verificado (resumen)** | Li et al. 2017 (resumen completo). |
 | Ruta KEGG bajo Fe²⁺, K⁺, Mn²⁺ (reducción de almidón y sacarosa; aumento de biogénesis ribosomal) | No verificado | Sin fuente identificable. No se incorpora. |
 
 Aplicación: los marcadores son candidatos para selección asistida en cultivares. No tienen efecto sobre la operación de Tenjo, que usa una cepa comercial sin caracterizar (`lentinula_edodes.md`, preguntas abiertas). Tier 1 para la pregunta genética; aplicabilidad local nula hoy.
@@ -75,7 +75,7 @@ Aplicación: los marcadores son candidatos para selección asistida en cultivare
 |---|---|---|
 | Colonización en oscuridad 24–25 °C, ~30 días | **Parcialmente consistente** | KB: incubación 21–25 °C (corroborado 2026-10). Duración: 50–60 días hasta señales de madurez (book_007). Los 30 días no concuerdan con esa referencia. |
 | Viraje a marrón 30–90 días con luz | **Consistente** | KB: browning 22–25 °C, 50–60 días, señales en lugar de calendario. El intervalo del informe es más amplio. |
-| Inducción a 17–19 °C; fotoperiodo 12 h | **Parcialmente consistente** | KB: fructificación 12–18 °C, setpoint 15 °C; cepa fría 8–14 °C. El intervalo 17–19 °C queda fuera del rango de la KB para cepa media. |
+| Inducción a 17–19 °C; fotoperiodo 12 h | **Parcialmente consistente** | KB: fructificación 12–18 °C, setpoint 15 °C; cepa fría 8–14 °C. El intervalo 17–19 °C queda fuera del rango de la KB para cepa media solo entre 18 y 19 °C. |
 | HR 90 % en inducción, 80–85 % al formarse el sombrero | **Consistente** | KB: HR 80–92 %, setpoint 85 %; 88–90 % al inicio del pinning. |
 | Control de CO₂ para evitar elongación del estípite | **Consistente en lo cualitativo** | KB: CO₂ ≤ 1.200 ppm, techo operativo 1.500 ppm, confianza B (decisión de ingeniería). El informe no da cifras. |
 | Suspender riego 6–12 h antes de cosechar; reposo de 7–14 días; 3–5 oleadas; 100–150 g por bolsa por oleada | No verificado | Sin cita. No están en la KB. Aritméticamente compatibles con BE de 45–85 % solo si la bolsa es de ~1 kg; el informe no indica el tamaño. |
@@ -84,7 +84,7 @@ Aplicación: los marcadores son candidatos para selección asistida en cultivare
 
 | Afirmación del informe | Veredicto | Evidencia |
 |---|---|---|
-| Luz azul aumenta el rendimiento: 1.090 g (Sanbackhyang) y 555 g (L808) por 3 kg de medio | **Verificado (resumen)** | Kim et al. 2024 (texto completo): mismos valores. Desviaciones confirmadas (± 106 y ± 60 g). Controles: blanco a 100 d y 120 d; el azul supera al blanco de igual duración en ambas cepas (DOC-0167). |
+| Luz azul aumenta el rendimiento: 1.090 g (Sanbackhyang) y 555 g (L808) por 3 kg de medio | **Verificado (texto completo)** | Kim et al. 2024 (texto completo): mismos valores. Desviaciones confirmadas (± 106 y ± 60 g). Controles: blanco a 100 d y 120 d; el azul supera al blanco de igual duración en ambas cepas (DOC-0167). |
 | Ergotioneína ~2,8 mg/g (L808) frente a ~1,2 mg/g (Sanbackhyang) | **Verificado (resumen)** | Kim et al. 2024. |
 | Luz azul acorta el ciclo; ciclo habitual de 120–150 días | **Parcialmente verificado** | Kim et al. 2024 afirma el acortamiento y da 120–150 días como ciclo habitual. No se obtuvieron los días del acortamiento. |
 
@@ -135,7 +135,7 @@ El informe usa «optimizado», «líder», «máxima EB», «alto rendimiento» 
 
 1. **Sin cambios en canon.** No se modifica ninguna ficha de especie, sustrato o equipo, ni `metadata/*.yaml`, ni `KB_SPP`, ni Setas OS. El ciclo de 2–4 meses, que contradice la KB, se descarta por ser inconsistente dentro del propio informe; el intervalo de inducción de 17–19 °C queda pendiente de cepa y piloto.
 2. **Evidencia nueva de nivel Tier 1 para genética:** Li et al. 2017 (89 cultivares, 873 alelos, 43 marcadores). Sin aplicación operativa en Tenjo; queda como antecedente para una eventual selección de cepa.
-3. **Evidencia de luz azul:** Kim et al. 2024 confirma las cifras del informe en el resumen. Alimenta SH16 como hipótesis, sin cerrarla.
+3. **Evidencia de luz azul:** Kim et al. 2024 confirma las cifras del informe en el texto completo. Alimenta SH16 como hipótesis, sin cerrarla.
 4. **Preguntas abiertas que el informe no resuelve:** la base de cálculo de BE de las bolsas de 1 kg (SH08), el tamaño de bolsa y la forma de expresar la BE en el informe, el ciclo validado del autoclave (ya abierto), y la fuente del estudio colombiano de bacterias.
 5. **Nada de este informe se promueve a piloto.** Si se quisiera probar la suspensión de riego antes de la cosecha o los 17–19 °C de inducción, habría que registrarlo como parámetro piloto con fuente, nivel de evidencia, fecha de inicio, fecha de revisión (≤ 90 días) y criterio de salida (`knowledge_base/AGENTS.md`, «Pilot parameters»). Hoy no cumple esos requisitos.
 

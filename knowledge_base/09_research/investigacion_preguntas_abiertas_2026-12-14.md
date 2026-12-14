@@ -45,7 +45,7 @@ related_documents:
 | SH10 | Parcial | No existe comparación directa de Ca(OH)₂ y CaCO₃. Furlan 2026 confirma que 1 % CaCO₃ superó a 0 % y 2 % en BE (20,9 / 31,0 / 17,9 % y 34,1 / 39,9 / 23,5 %, según cepa). El pH se midió solo después de esterilizar. | pH antes y después de esterilizar, con método registrado, y ambos agentes en el mismo diseño. |
 | SH16 | Parcial | Ver detalle abajo. | Piloto en bolsa con la cepa del proyecto. |
 | SH17 | Parcial | Yu 2022: 50 % tusa con 28 % roble, 20 % salvado y 2 % yeso dio 80,23 % BE. Un estudio chino (T2) indica que C:N bajo redujo la BE con ≥70 % tusa. Sin comparación directa para bagazo. | C:N medido (SH18) y ensayo local. |
-| ALT04 | Parcial | Jomura 2020 (aserrín de *Quercus serrata* con 20 % salvado, 25 °C): 73,2 mg CO₂/kg·h a día 7; 520 a día 15; 549,8 máximo a día 29; 71,8 a día 49. Ver corrección 1. | Ensayo en Tenjo con masa conocida y base seca explícita. |
+| ALT04 | Parcial | Jomura 2020 (aserrín de *Quercus serrata* con 20 % salvado, 25 °C): 73,2 mg CO₂/kg·h a día 7; 520 a día 15; 549,8 máximo a día 29; 71,8 a día 49. El artículo expresa el sustrato en base seca; la base del kg en la tasa no es explícita. | Ensayo en Tenjo con masa conocida y base seca explícita. |
 | PD03 | No respondible | Sin datos de CO₂ en *P. djamor*. En *P. ostreatus* se reportan umbrales más altos que los ≤1.200 ppm de la KB (T2/T3). | Serie de CO₂ y morfología en Tenjo. |
 
 **SH16 en detalle (luz azul).** Kim et al. 2024 (texto completo, bolsa de ~3 kg de medio): en L808, azul a 100 d dio 555 ± 60 g; blanco a 100 d, 360 ± 69 g; blanco a 120 d, 482 ± 20 g (no significativo frente al azul). En Sanbackhyang, azul 1.090 ± 106 g; blanco 100 d, 611 ± 100 g; blanco 120 d, 727 ± 84 g. Azul supera al blanco con igual duración en ambas cepas; frente al blanco de 120 d, solo Sanbackhyang lo supera. El acortamiento del ciclo es inferido, no medido en días. El pardeamiento está descrito solo cualitativamente. J. Fungi 2026 (bolsa de ~1 kg, 600 lux, n = 9, sin desviación estándar en el texto extraído): azul 228,1 g frente a oscuridad 176,0 g. Korean J. Mycol. 2023: azul a 300 lux, rendimiento ~1,1× (dato de fragmento). PLOS One 2020 (Sanjo701ho, azul a 300 lux): efecto en el píleo; sin rendimiento. Ningún estudio prueba 10 °C. Tier 1 para rendimiento en bolsa; aplicabilidad local baja.
@@ -55,7 +55,7 @@ related_documents:
 | ID | Estado | Resultado | Qué falta |
 |---|---|---|---|
 | SH11 | No respondible (compatibilidad); parcial (fenoles) | Sin estudios de *Ulex* como sustrato para *L. edodes*. Fenoles de *Ulex* con actividad antifúngica en algunos trabajos (T2). | Placa con extracto (DOC-0129) y bolsas solo si la placa no inhibe. |
-| AB02 | Parcial | Decreto 1076/2015 (art. 2.2.1.1.13.1) exige salvoconducto para productos forestales primarios de flora silvestre. No queda resuelto si el aserrín es un derivado que lo requiere. Tenjo cae en jurisdicción de la CAR Sabana Centro (según DOC-0160; sin verificar). | Factura con especie y proveedor; respuesta escrita de la CAR. |
+| AB02 | Parcial | Decreto 1076/2015 (art. 2.2.1.1.13.1) exige salvoconducto para productos forestales primarios de flora silvestre. No queda resuelto si el aserrín es un derivado que lo requiere. Tenjo es atendido por la Dirección Regional Sabana Centro de la CAR Cundinamarca (nota de prensa de bogota.gov.co, 2026-09-05, Tier 2; no se leyó el acto administrativo). | Factura con especie y proveedor; respuesta escrita de la CAR. |
 | AB07 | No respondible (disponibilidad); riesgo documentado | No hay proveedores verificables. La madera tratada con CCA, creosota o pentaclorofenol no debe usarse en cultivo de alimentos; el sustrato húmedo favorece la lixiviación (Oregon State University, T2). | Declaración escrita del aserradero y análisis si hay duda. |
 | AB08 | Parcial | Bagazo húmedo con 80–85 % de humedad; estabilidad se logra secándolo a ≤10 %. No hay BE de shiitake con bagazo como base principal. | Humedad y aw por lote; ensayo de BE. |
 | AB09 | Parcial | Cascarilla sola rinde menos que paja; en mezclas sí rinde (*P. ostreatus*). El efecto como aireante no está medido. | Porosidad o espacio de aire de la mezcla; ensayo de bloque. |
@@ -70,10 +70,10 @@ related_documents:
 
 | ID | Estado | Resultado | Qué falta |
 |---|---|---|---|
-| SH15 | No respondible sin ICA | La Circular Conjunta 37/2011 pide un documento fitosanitario antes del embarque; el normograma la indica como sustituida por la Circular 50/2012 (vigencia por confirmar). La Res. ICA 21112/2018 es solo para muestras de laboratorio y no autoriza importar material de propagación. Probablemente aplica análisis de riesgo de plagas (Res. 8389/2023). | Respuesta escrita del ICA (Protección Fronteriza) sobre clasificación, trámite, costo y plazo. |
+| SH15 | No respondible sin ICA | La Circular Conjunta 37/2011 pide un documento fitosanitario antes del embarque; el normograma la indica como no vigente: sustituida por la Circular 50/2012, derogada por la 21/2015, sustituida por la 37/2016 y derogada desde el 25/09/2020 por la Circular 18/2020 (normograma INVIMA). La Res. ICA 21112/2018 es solo para muestras de laboratorio y no autoriza importar material de propagación. Probablemente aplica análisis de riesgo de plagas (Res. 8389/2023). | Respuesta escrita del ICA (Protección Fronteriza) sobre clasificación, trámite, costo y plazo. |
 | AB16 | Parcial | Si hay vertimiento a aguas superficiales o al suelo, el Decreto 1076/2015 (art. 2.2.3.3.5.1) exige permiso ante la autoridad ambiental. Para conexión a alcantarillado hay un concepto de MinAmbiente (2024) que no se leyó completo. | Respuesta de la CAR y de la Secretaría de Salud de Tenjo según el tipo de descarga. |
 | AB17 | Parcial | No hay aw de jerky de setas. 0,60 aw es un límite de crecimiento de mohos xerófilos, no una garantía. | aw medida por lote; ensayo de almacenamiento a la temperatura de Tenjo. |
-| AB18 | Parcial | Lectura del art. 37 de la Res. 2674/2013 (leído): la exención cubre alimentos sin transformación. Un snack marinado y deshidratado queda fuera. La categoría la fija INVIMA. Según un fragmento de la Res. 2492/2022, la Res. 333/2011 está derogada desde 14/06/2023 (por confirmar en texto completo). | Concepto escrito de INVIMA; cálculo de nutrientes para sellos. |
+| AB18 | Parcial | Lectura del art. 37 de la Res. 2674/2013 (leído): la exención cubre alimentos sin transformación. Un snack marinado y deshidratado queda fuera. La categoría la fija INVIMA. Según un fragmento de la Res. 2492/2022, la Res. 333/2011 está derogada desde 14/06/2023 (confirmado en normograma INVIMA, 2026-12-14). | Concepto escrito de INVIMA; cálculo de nutrientes para sellos. |
 | AB05 | Parcial | Las cifras de vida útil de shiitake se contradicen: 5–7 días a 0–2 °C (Frontiers 2024) frente a 20–24 días a 0 °C (estudio japonés antiguo). No sirven como especificación. | Ensayo local por cepa y empaque. |
 | AB01 | No respondible con fuentes públicas | Solo aparece Setas de Siecha, con un anuncio vencido. Nutrisetas y Los Fungis no tienen resultados públicos. | Contacto con proveedores (fuera de esta búsqueda). |
 | SH12 | No respondible con fuentes públicas | Sin respuesta a Q-01–Q-06 (DOC-0135). | Respuestas escritas de los proveedores. |
@@ -105,12 +105,14 @@ related_documents:
 
 ## 6. Correcciones a la KB detectadas
 
-1. **`01_species/hericium_erinaceus.md` (o su ficha de referencia):** la cita «Tabi et al. 2021» debe ser Atila et al. 2021 (*Sci. Hortic.* 280:109915), según los metadatos del artículo.
-2. **`J. Fungi` sobre luz azul:** la KB lo cita como 2025; los metadatos indican 2026 (12(6):439, doi 10.3390/jof12060439).
-3. **Síntesis de investigación profunda (`deep_research_synthesis_2026.md`, línea 111):** afirma que *Acacia decurrens* es utilizable con 20 % de salvado. Ninguna fuente pública encontrada lo respalda, y la auditoría interna ya lo marcaba como conflicto Tier 3. Debe marcarse como no respaldado.
-4. **Jomura 2020 en `lentinula_edodes.md`:** la KB describe el ensayo como «placa». El artículo describe aserrín de *Quercus serrata* con 20 % de salvado a 25 °C. La base de masa no está declarada en el artículo.
-5. **CO₂ ≤1.200 ppm (`lentinula_edodes.md`, confianza B):** no tiene fuente identificada, y las analogías en *Pleurotus* sugieren umbrales más altos. Debe revisarse como decisión de ingeniería, no como dato.
-6. **DOC-0166:** su afirmación de que no se confirmaron las desviaciones ni los controles de Kim 2024 queda superada: el texto completo sí las da. Se corrige en ese documento.
+Revisadas por auditoría (2026-12-14). Aplicadas: 1 (Tabi→Atila), 2 (Circular 37/2011), 3 (CAR Sabana Centro), 4 (DOC-0166). Pendientes de decisión: 5 (CO₂).
+
+1. **«Tabi et al. 2021» → «Atila et al. 2021»** en `01_species/hericium_erinaceus.md` y en la bibliografía de microclima. Verificado con Crossref (doi 10.1016/j.scienta.2021.109915). Aplicado.
+2. **Circular Conjunta 37/2011 no vigente.** Sustituciones sucesivas hasta la Circular 18/2020. Aplicado en esta ficha; el requisito fitosanitario se confirma con el ICA.
+3. **Jurisdicción de la CAR.** La fuente es una nota de prensa (Tier 2): Tenjo es atendido por la Dirección Regional Sabana Centro de la CAR Cundinamarca. Aplicado. No se leyó el acto administrativo.
+4. **Lenguaje y valores en la síntesis de investigación profunda** (`deep_research_synthesis_2026.md`): fila de *Acacia decurrens* sin respaldo público; lenguaje «excelente» sin medición; `confidence: very_high` fuera de vocabulario. Aplicado.
+5. **CO₂ de fructificación.** Hay tres cifras sin fuente primaria: 1.000 ppm (`metadata/species.yaml` y KB_SPP), ≤1.200 ppm y techo de 1.500 ppm (ficha de especie). La ficha ya declara 1.200 y 1.500 como decisión de ingeniería. **Requiere decisión del propietario** para fijar un único valor.
+6. **Dos correcciones que afectaban a valores no vigentes:** «J. Fungi 2025» no existe en la KB (todas las citas dicen 2026), y «Jomura 2020: placa» es correcto (aserrín en placa de 9 cm). Retiradas de esta lista.
 
 ## Consecuencias y ruteo
 

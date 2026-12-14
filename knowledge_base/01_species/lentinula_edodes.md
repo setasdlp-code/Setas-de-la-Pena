@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-14
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -216,7 +216,7 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 
 `../09_research/tendencias_cultivo_shiitake_2026-11-08.md` (DOC-0144) resume diez hallazgos verificados por votación adversarial. Ninguno modifica tablas sincronizadas, receta ni SOP:
 
-- **Luz:** LED azul (450–460 nm, ~4 μmol/m²/s) tras 60 d de oscuridad acortó la fase previa a inducción de 120 a 100 d con rendimiento igual o mayor (Kim et al. 2024, Tier 1, estudio único, cultivares coreanos). El pardeamiento respondió mejor a luz muy tenue (~1,5 μmol/m²/s; nota corta 2018, confianza baja). Registrar la luz en el batch log; ensayo solo con cepa caracterizada (SH16).
+- **Luz:** LED azul (450–460 nm, ~4 μmol/m²/s) tras 60 d de oscuridad con 100 d (60 d de oscuridad + 40 d de azul) igualó (L808, sin diferencia significativa) o superó (Sanbackhyang) el rendimiento de 120 d con luz blanca; los días de acortamiento vienen del diseño, no de una medición (Kim et al. 2024, Tier 1, estudio único, cultivares coreanos). El pardeamiento respondió mejor a luz muy tenue (~1,5 μmol/m²/s; nota corta 2018, confianza baja). Registrar la luz en el batch log; ensayo solo con cepa caracterizada (SH16).
 - **Sustrato:** madera dura + 20 % salvado sigue siendo la referencia (robinia 97 % y roble 92 % BE en base seca, con 5 oleadas y bolsas de 2,5 kg; Zhou 2025, corregido el 2026-12-06: decía «peso fresco»). Tusa de maíz y bagazo con gallinaza sustituyeron parte del aserrín con BE igual o mayor en sus ensayos (SH17). No hay C:N óptimo único; el carbón de eucalipto no mejoró el rendimiento.
 - **Proceso y sanidad:** la pasteurización por aire caliente (75–100 °C) permitió colonizar, pero sin datos de rendimiento; se mantiene 121 °C. Las cepas comerciales resisten poco a *Trichoderma* in vitro.
 - **Brechas:** sin evidencia verificada sobre choque frío, remojo, fase popcorn, IoT o mercado.

@@ -353,7 +353,7 @@ Cambios en el estado de preguntas concretas:
 
 - **SH16 (luz azul):** Kim et al. 2024 (texto completo) da, en bolsa, azul frente a blanco con igual duración: L808 555 ± 60 g frente a 360 ± 69 g (100 d); Sanbackhyang 1.090 ± 106 g frente a 611 ± 100 g (100 d). El acortamiento del ciclo es inferido, no medido en días. Ningún estudio prueba 10 °C. Sigue abierta: el piloto debe usar la cepa del proyecto.
 - **SH10 (Ca(OH)₂ frente a CaCO₃):** no existe comparación directa. Se confirma que 1 % CaCO₃ superó a 0 % y 2 %. Sigue abierta.
-- **ALT04 (CO₂ por kg):** Jomura 2020 da 73,2 a 549,8 mg CO₂/kg·h a 25 °C en aserrín con 20 % salvado; la base de masa no está declarada. La KB describe el ensayo como «placa»: corregir.
+- **ALT04 (CO₂ por kg):** Jomura 2020 da 73,2 a 549,8 mg CO₂/kg·h a 25 °C en aserrín con 20 % salvado; la base de masa no está declarada. «Placa» es correcto (aserrín en placa de 9 cm); la base del kg no es explícita.
 - **AB11 (*Acacia decurrens*):** la afirmación de que sirve con 20 % de salvado no tiene respaldo público. Debe marcarse como no respaldada.
-- **HE02 (temperatura de *Hericium*):** Atila et al. 2021 da primordios a 25 °C en algunos aislados y a 15–20 °C en otros. La KB cita «Tabi et al. 2021»: corregir a Atila.
-- **CO₂ ≤1.200 ppm (`lentinula_edodes.md`):** sin fuente identificada; las analogías en *Pleurotus* sugieren umbrales más altos. Requiere revisión como decisión de ingeniería.
+- **HE02 (temperatura de *Hericium*):** Atila et al. 2021 da primordios a 25 °C en algunos aislados y a 15–20 °C en otros. La KB citaba «Tabi et al. 2021»; corregido a Atila (Crossref, 2026-12-14).
+- **CO₂ ≤1.200 ppm (`lentinula_edodes.md`):** sin fuente identificada; las analogías en *Pleurotus* sugieren umbrales más altos. Tres cifras sin fuente (1.000, 1.200 y 1.500 ppm): requiere decisión del propietario.

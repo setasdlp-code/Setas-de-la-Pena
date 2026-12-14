@@ -10,7 +10,7 @@ primary_sources:
   - NASA Glenn standard atmosphere model
   - Sensirion SCD30 interface documentation
   - NIOSH confined-space ventilation studies
-  - Tabi et al. 2021 (Hericium fruiting temperature)
+  - Atila et al. 2021 (Hericium fruiting temperature)
   - El Sebaaly et al. 2024 (shiitake on oak/eucalyptus)
   - Lu et al. 2024 (Hericium substrate wood/straw substitution)
   - Silva et al. 2025 (Hericium postharvest temperature)

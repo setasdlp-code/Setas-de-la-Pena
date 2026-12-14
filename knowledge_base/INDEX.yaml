@@ -1792,7 +1792,7 @@ documents:
     depends_on: []
     implemented_by: []
     supersedes: null
-    confidence: high
+    confidence: low
     status: active
 
   - id: environmental-morphology-customization-2026-08-28
