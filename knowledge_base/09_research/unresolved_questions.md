@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-14
 confidence: high
 primary_sources:
   - Internal records
@@ -338,3 +338,22 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 - **Genética:** Li et al. 2017 (*Front. Microbiol.*, doi 10.3389/fmicb.2017.00237) confirma 89 cultivares, 873 alelos y 43 marcadores. El número de rasgos con asociación MLM no coincide (informe: 11; resumen: 4). Verificar en el texto completo. Sin aplicación operativa hoy.
 - **Fuentes no localizadas:** el estudio de *Penicillium raciborskii* (lisis hifal, zona de lacasas a 20 días) y el estudio colombiano de bacterias persistentes (Bogotá, Salto del Tequendama). Si el propietario tiene el original, reabrir.
 - **Mercado:** las cifras de producción y el CAGR por impulsor (suma 5,7 puntos) no tienen fuente identificable ni línea base. No entran a `07_business/` hasta contar con el informe primario.
+
+## Investigación documental de preguntas abiertas — 2026-12-14
+
+`09_research/investigacion_preguntas_abiertas_2026-12-14.md` (DOC-0167) revisó 45 preguntas con cinco agentes documentales. **Ninguna se cierra.** Las preguntas siguen abiertas; el estado documental es:
+
+- **Respuesta parcial con literatura:** SH02, SH04, SH08, SH10, SH16, SH17, ALT04, AB02, AB05, AB08, AB09, AB16, AB17, AB18, PD02, PD04, PD06, HE02, HE05, HE07, HE08, CQ01, CQ02, CQ03, CQ04 (apertura).
+- **No respondible con literatura; requiere medición en Tenjo:** SH07, SH09, PD03, PD05, ALT07, AER03, HE04, AB07 (disponibilidad), AB10, AB11, AB20, SH11.
+- **Requiere respuesta oficial o de proveedor:** SH15 (ICA), AB02 (CAR), AB16 (CAR y Secretaría de Salud), AB18 (INVIMA), AB01, SH12.
+- **Requiere decisión humana:** SH08 (definición de BE), CQ05, CQ06.
+- **Pendiente:** HE09 (no reportado por el agente).
+
+Cambios en el estado de preguntas concretas:
+
+- **SH16 (luz azul):** Kim et al. 2024 (texto completo) da, en bolsa, azul frente a blanco con igual duración: L808 555 ± 60 g frente a 360 ± 69 g (100 d); Sanbackhyang 1.090 ± 106 g frente a 611 ± 100 g (100 d). El acortamiento del ciclo es inferido, no medido en días. Ningún estudio prueba 10 °C. Sigue abierta: el piloto debe usar la cepa del proyecto.
+- **SH10 (Ca(OH)₂ frente a CaCO₃):** no existe comparación directa. Se confirma que 1 % CaCO₃ superó a 0 % y 2 %. Sigue abierta.
+- **ALT04 (CO₂ por kg):** Jomura 2020 da 73,2 a 549,8 mg CO₂/kg·h a 25 °C en aserrín con 20 % salvado; la base de masa no está declarada. La KB describe el ensayo como «placa»: corregir.
+- **AB11 (*Acacia decurrens*):** la afirmación de que sirve con 20 % de salvado no tiene respaldo público. Debe marcarse como no respaldada.
+- **HE02 (temperatura de *Hericium*):** Atila et al. 2021 da primordios a 25 °C en algunos aislados y a 15–20 °C en otros. La KB cita «Tabi et al. 2021»: corregir a Atila.
+- **CO₂ ≤1.200 ppm (`lentinula_edodes.md`):** sin fuente identificada; las analogías en *Pleurotus* sugieren umbrales más altos. Requiere revisión como decisión de ingeniería.

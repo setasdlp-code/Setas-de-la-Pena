@@ -84,7 +84,7 @@ Aplicación: los marcadores son candidatos para selección asistida en cultivare
 
 | Afirmación del informe | Veredicto | Evidencia |
 |---|---|---|
-| Luz azul aumenta el rendimiento: 1.090 g (Sanbackhyang) y 555 g (L808) por 3 kg de medio | **Verificado (resumen)** | Kim et al. 2024: mismos valores. No se confirmaron las desviaciones (± 106 y ± 60 g) ni los controles sin luz. |
+| Luz azul aumenta el rendimiento: 1.090 g (Sanbackhyang) y 555 g (L808) por 3 kg de medio | **Verificado (resumen)** | Kim et al. 2024 (texto completo): mismos valores. Desviaciones confirmadas (± 106 y ± 60 g). Controles: blanco a 100 d y 120 d; el azul supera al blanco de igual duración en ambas cepas (DOC-0167). |
 | Ergotioneína ~2,8 mg/g (L808) frente a ~1,2 mg/g (Sanbackhyang) | **Verificado (resumen)** | Kim et al. 2024. |
 | Luz azul acorta el ciclo; ciclo habitual de 120–150 días | **Parcialmente verificado** | Kim et al. 2024 afirma el acortamiento y da 120–150 días como ciclo habitual. No se obtuvieron los días del acortamiento. |
 

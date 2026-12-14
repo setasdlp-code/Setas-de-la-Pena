@@ -2858,3 +2858,16 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: investigacion-preguntas-abiertas-2026-12-14
+    title: "Investigación documental de preguntas abiertas: qué responde la literatura y qué no (2026-12-14)"
+    path: 09_research/investigacion_preguntas_abiertas_2026-12-14.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, unresolved-questions, lentinula-edodes, hericium-erinaceus, verificacion-informe-gemini-be-oleadas-2026-12-09]
+    supersedes: null
+    confidence: medium
+    status: active
