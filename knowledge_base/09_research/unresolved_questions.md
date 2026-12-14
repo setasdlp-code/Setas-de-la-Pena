@@ -357,3 +357,12 @@ Cambios en el estado de preguntas concretas:
 - **AB11 (*Acacia decurrens*):** la afirmación de que sirve con 20 % de salvado no tiene respaldo público. Debe marcarse como no respaldada.
 - **HE02 (temperatura de *Hericium*):** Atila et al. 2021 da primordios a 25 °C en algunos aislados y a 15–20 °C en otros. La KB citaba «Tabi et al. 2021»; corregido a Atila (Crossref, 2026-12-14).
 - **CO₂ ≤1.200 ppm (`lentinula_edodes.md`):** sin fuente identificada; las analogías en *Pleurotus* sugieren umbrales más altos. Tres cifras sin fuente (1.000, 1.200 y 1.500 ppm): requiere decisión del propietario.
+
+## Valores por defecto aprobados — 2026-12-14
+
+Aprobados por el propietario como opción de trabajo mientras no haya dato local. Se revisan con el lote 1.
+
+- **SH08 (definición de BE):** BE = masa fresca cosechada ÷ masa seca inicial del sustrato × 100, en base seca. Registrar la masa húmeda de cada bolsa para poder recalcular (DOC-0164).
+- **CQ05 (longitud de pie):** cortar solo la base para retirar el sustrato, sin acortar el pie, y anotar su longitud. No se fija un número sin comprador.
+- **CQ06 (equivalencia de calidad):** no declarar equivalencia. Usar las categorías provisionales Premium/Estándar de `06_operations/quality_control.md` y anotar, por comprador, a qué grado corresponde cada una.
+- **CO₂ de fructificación (1.000 ppm):** piloto con revisión ≤ 2027-03-14 (ver `01_species/lentinula_edodes.md`).
