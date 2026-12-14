@@ -412,15 +412,8 @@ if (typeof globalThis !== 'undefined') { globalThis.INGS = INGS; globalThis.SPP 
 //    aquí; el resto de los puentes UMD vive más abajo, junto a los módulos
 //    que importan).
 const SetasMassBalanceApi=(typeof SetasMassBalance!=='undefined'?SetasMassBalance:(typeof require!=='undefined'?require('./mass-balance.js'):null));
-const MASS_BALANCE_TOL=SetasMassBalanceApi.MASS_BALANCE_TOLERANCE_PP;
-const isMassBalanced=a=>!!a&&Math.abs(a.tot-100)<=MASS_BALANCE_TOL;
-const massBalanceMsg=a=>{
-  if(!a) return'';
-  const d=a.tot-100;
-  if(Math.abs(d)<=MASS_BALANCE_TOL) return`Balance de masa: ${a.tot.toFixed(1)}% = 100% (OK)`;
-  return d<0?`Balance de masa: ${a.tot.toFixed(1)}% − 100% = ${d.toFixed(1)} pp · faltan ${Math.abs(d).toFixed(1)}%`
-            :`Balance de masa: ${a.tot.toFixed(1)}% − 100% = +${d.toFixed(1)} pp · sobran ${d.toFixed(1)}%`;
-};
+const isMassBalanced=a=>!!a&&SetasMassBalanceApi.isMassBalancedTotal(a.tot);
+const massBalanceMsg=a=>a?SetasMassBalanceApi.describeBalance(a.tot):'';
 
 // ── Lectura clínica: diagnose() ──────────────────────────────────────
 // Vive en substrate-diagnosis.js. Traduce la salida de analyze() a la
@@ -5918,7 +5911,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     try{const qualState=SetasAutoclaveQualification.foldEvents(autoclaveQual.events);
       autoclaveReleases=Object.fromEntries(Object.keys(qualState.configurations).map(id=>{const r=SetasAutoclaveQualification.assessRelease(qualState,{configurationId:id,plannedBags:preparation?.target?.bags,plannedWetKgPerBag:preparation?.target?.kgPerBag},cycleClock);return [id,{status:r.status,detail:r.detail,configurationId:id}];}));}catch{}
     return {speciesKey:sKey,speciesName:hasPickedSpecies?sp?.name:'Especie pendiente',speciesConfirmed:hasPickedSpecies,preparation,preparationError:preparationResult.error,autoclaveReleases,
-      model:an?{criticals:(opt?.items||[]).filter(i=>i.priority==='critical').length}:null,
+      model:an&&Array.isArray(opt?.items)?{criticals:opt.items.filter(i=>i.priority==='critical').length}:null,
       treatment:tr?{col:tr.col,temp:tr.temp,time:tr.time}:null,
       plan,stockCheck,reservations:invReservas,inventoryLoaded:peritoInventoryLoaded,inventoryLots:invLotes,containerId:prodBagType,containerStockId:bag?.stockId,
       roomId:selectedClimateRoom,roomState,telemetry:liveTelemetry.roomLive(selectedClimateRoom),lotCode:prodLoteNum,plannedDate:prodDate,lotCodeAlreadyUsed:!!conflictoCodigoLote(prodLoteNum)};
@@ -13182,7 +13175,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               const ebOk=ebVal>=ebOpt;
               const ebMid=ebVal>=ebBase;
               const ebColor=ebOk?'var(--moss-700)':(ebMid?'var(--status-warn-text)':'var(--brand-accent-text)');
-              const totOk=an&&an.tot!=null?Math.abs(an.tot-100)<=MASS_BALANCE_TOL:false;
+              const totOk=isMassBalanced(an);
               const totColor=totOk?'var(--moss-700)':'var(--brand-accent-text)';
 
               return(
@@ -13393,7 +13386,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 </div>
               </div>
               <span className="form-flow-progress" aria-live="polite">
-                {hasPickedSpecies?(recipe.length>0?(Math.abs((an?.tot||0)-100)<=MASS_BALANCE_TOL?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
+                {hasPickedSpecies?(recipe.length>0?(isMassBalanced(an)?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
               </span>
             </div>
             <ol className="form-flow-grid form-flow-grid--5">
@@ -13438,21 +13431,21 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </li>
 
               {/* Paso 04: Balance */}
-              <li className={`form-step ${(an&&an.tot!=null&&Math.abs(an.tot-100)<=MASS_BALANCE_TOL)?'is-ready':''}`}>
+              <li className={`form-step ${(isMassBalanced(an))?'is-ready':''}`}>
                 <span className="form-step-num">04</span>
                 <span className="form-step-label">Balance</span>
                 <div className="form-step-species-state">
                   <strong>{an?.tot!=null?`${an.tot.toFixed(1)}%`:'0.0%'}</strong>
                   <button type="button" onClick={()=>{if(autoBalance)autoBalance();}}>Cerrar 100%</button>
                 </div>
-                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(an?.tot!=null&&Math.abs(an.tot-100)<=MASS_BALANCE_TOL)?'is-completado':'is-atencion'}`}>
-                  {recipe.length===0?'Pendiente':(an?.tot!=null&&Math.abs(an.tot-100)<=MASS_BALANCE_TOL)?'Completado':'Requiere atención'}
+                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(isMassBalanced(an))?'is-completado':'is-atencion'}`}>
+                  {recipe.length===0?'Pendiente':(isMassBalanced(an))?'Completado':'Requiere atención'}
                 </span>
                 <span className="form-step-help">Cerrar la materia seca exactamente al 100%.</span>
               </li>
 
               {/* Paso 05: Revisión */}
-              <li className={`form-step ${(an&&an.tot!=null&&Math.abs(an.tot-100)<=MASS_BALANCE_TOL&&(opt?.score||0)>=70)?'is-ready':''}`}>
+              <li className={`form-step ${(isMassBalanced(an)&&(opt?.score||0)>=70)?'is-ready':''}`}>
                 <span className="form-step-num">05</span>
                 <span className="form-step-label">Revisión</span>
                 <button

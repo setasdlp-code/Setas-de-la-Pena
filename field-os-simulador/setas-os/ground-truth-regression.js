@@ -7,6 +7,12 @@
 // haya suficientes lotes con ebReal registrado para que el promedio sea
 // evidencia y no ruido de 2-3 puntos.
 
+// Missing observations must never enter the error metric as measured zero.
+const measuredEB = value => {
+  const n = typeof value === 'string' && value.trim() ? Number(value) : value;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
 const loadFixtures = (raw) => {
   let parsed;
   try {
@@ -18,9 +24,9 @@ const loadFixtures = (raw) => {
   const fixtures = [];
   let skipped = 0;
   parsed.forEach((f) => {
-    const valid = f && typeof f.sKey === 'string' && f.sKey
+    const valid = f && typeof f.sKey === 'string' && f.sKey.trim()
       && Array.isArray(f.recipe) && f.recipe.length > 0
-      && Number.isFinite(Number(f.ebReal));
+      && measuredEB(f.ebReal) !== null;
     if (valid) fixtures.push(f);
     else skipped += 1;
   });
@@ -32,10 +38,10 @@ const loadFixtures = (raw) => {
 // recipeDistanceFn) para que este módulo no dependa de qué catálogo
 // (sintético en tests, de producción en el reporte real) se está usando.
 const evaluateFixture = (fixture, { analyzeFn, scoreFn }) => {
-  const actualEB = Number(fixture?.ebReal);
+  const actualEB = measuredEB(fixture?.ebReal);
   if (!Number.isFinite(actualEB)) return { fixture, error: 'fixture_sin_ebReal' };
   const an = analyzeFn(fixture);
-  if (!an) return { fixture, error: 'analyze_failed' };
+  if (!Number.isFinite(an?.eb)) return { fixture, error: 'analyze_failed' };
   const scored = scoreFn(an, fixture) || {};
   const predictedEB = an.eb;
   return {

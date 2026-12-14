@@ -22,6 +22,16 @@ const MASS_BALANCE_TOLERANCE_PP = 0.5;
 const totalPct = (rows = []) => (rows || []).reduce((s, r) => s + (parseFloat(r?.p ?? r?.pct) || 0), 0);
 const isMassBalancedTotal = tot => Number.isFinite(tot) && Math.abs(tot - 100) <= MASS_BALANCE_TOLERANCE_PP + 1e-9;
 
+const describeBalance = total => {
+  if (!Number.isFinite(total)) return 'Revisa los porcentajes para calcular el total.';
+  const format = value => Number(value.toFixed(6)).toString();
+  const delta = total - 100;
+  const status = isMassBalancedTotal(total)
+    ? 'dentro de la tolerancia'
+    : `${delta < 0 ? 'faltan' : 'sobran'} ${format(Math.abs(delta))} pp para llegar al 100%`;
+  return `Balance de masa: ${format(total)}% · ${status} (±${MASS_BALANCE_TOLERANCE_PP} pp).`;
+};
+
 // Balance only the free rows. Allocate hundredths by largest remainder so
 // many small ingredients still sum to exactly 100 without moving a lock.
 const balanceRecipe = (rows = [], { lockedIds = [], mode = 'proportional' } = {}) => {
@@ -65,7 +75,7 @@ const balanceRecipe = (rows = [], { lockedIds = [], mode = 'proportional' } = {}
   return { ok: true, recipe: rows.map(r => locks.has(r.id) ? r : { ...r, p: values.get(r.id) }), message: '' };
 };
 
-const api = { MASS_BALANCE_TOLERANCE_PP, totalPct, isMassBalancedTotal, balanceRecipe };
+const api = { MASS_BALANCE_TOLERANCE_PP, totalPct, isMassBalancedTotal, describeBalance, balanceRecipe };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;

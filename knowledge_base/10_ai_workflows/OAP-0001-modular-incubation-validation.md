@@ -1,9 +1,11 @@
 ---
 title: Plan Operativo de Calificación — Módulo de Incubación (30 días)
 document_id: DOC-0113
+last_reviewed: 2026-12-14
+sources:
+  - "DEC-015, Calificación de Módulos Secundarios de Incubación. Autorización limitada al alcance de esa decisión."
 category: operations
 load_priority: selective
-last_reviewed: 2026-08-05
 confidence: medium
 related_documents:
   - ../04_facility/incubation.md

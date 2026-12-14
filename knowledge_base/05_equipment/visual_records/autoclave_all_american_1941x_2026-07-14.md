@@ -1,6 +1,9 @@
 ---
 title: Registro visual — All American 1941X
 document_id: DOC-0100
+last_reviewed: 2026-12-14
+sources:
+  - "Registro visual de placa del 2026-07-14, sección Evidencia visual. Alcance limitado a identificación exterior."
 category: equipment
 status: active
 status_note: "observed"

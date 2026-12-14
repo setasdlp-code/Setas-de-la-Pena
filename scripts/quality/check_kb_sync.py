@@ -890,7 +890,7 @@ def print_report(findings: list[Finding]) -> None:
     )
 
 
-def main() -> int:
+def collect_findings() -> list[Finding]:
     app_data = load_app_data()
     findings: list[Finding] = []
 
@@ -902,6 +902,11 @@ def main() -> int:
     check_species_catalog(app_data, findings)
     check_spp_catalog(app_data, findings)
 
+    return findings
+
+
+def main() -> int:
+    findings = collect_findings()
     print_report(findings)
 
     fail_on_mismatch = "--fail-on-mismatch" in sys.argv

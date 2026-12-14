@@ -2825,9 +2825,9 @@ documents:
     topics: [shiitake, biological-efficiency, flushes, gemini-verification]
     keywords: ["DOC-0164", "El Sebaaly 2024", "Ramírez-Carrillo 2002", "Rocha 2025", "SH08", "SH19"]
     path: 09_research/verificacion_informe_gemini_be_oleadas_2026-12-09.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     related_documents: [lentinula-edodes, production-schedule, verificacion-parametros-shiitake-cn-eb-2026-12-06, unresolved-questions]
     supersedes: null
     confidence: medium
@@ -2838,9 +2838,9 @@ documents:
     topics: [shiitake, substrate, carbon-nitrogen, calcium, lime, gemini-verification]
     keywords: ["DOC-0165", "Furlan 2026", "Yu 2022", "Chen 2022", "Li 2023", "SH10", "SH18"]
     path: 09_research/verificacion_informe_gemini_sustrato_shiitake_2026-12-09.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     related_documents: [lentinula-edodes, supplementation, shiitake-pellets-microlote-receta-v1, verificacion-parametros-shiitake-cn-eb-2026-12-06, unresolved-questions]
     supersedes: null
     confidence: medium
