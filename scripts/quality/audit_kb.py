@@ -7,7 +7,7 @@ import yaml
 from check_repository import KB, frontmatter
 
 
-def audit(root: Path):
+def audit(root: Path, *, tasks=None):
     errors, pending = [], []
     counts = Counter()
     for path in sorted(root.rglob("*.md")):
@@ -34,6 +34,8 @@ def audit(root: Path):
                 {"species", "substrates", "spawn", "facility", "equipment", "sop", "operations"}
                 and not str(meta.get("document_id", "")).startswith("TMP-")
                 and not any(meta.get(k) for k in ("primary_sources", "source_of_truth", "sources"))):
+            if tasks is not None:
+                tasks.append((3, "Documentación", str(path.relative_to(root)), "Revisar origen o justificar que no aplica"))
             pending.append(f"{path.relative_to(root)}: revisar fuentes en el texto y la cabecera")
 
     registries = {}
@@ -60,10 +62,15 @@ def audit(root: Path):
                     if not isinstance(doc, str) or not (root / doc).is_file():
                         errors.append(f"{label}: ficha ausente")
                 if key == "inventory":
+                    missing = []
                     for field in ("quantity", "last_physical_verification"):
                         if row.get(field) is None or str(row[field]).strip() == "":
+                            missing.append("cantidad" if field == "quantity" else "fecha de verificación física")
                             counts["unknown_" + field] += 1
                             pending.append(f"{label}: {field} sin registrar")
+                    if missing and tasks is not None:
+                        tasks.append((1 if len(missing) == 2 else 2, "Inventario", label,
+                                      "Documentar " + " y ".join(missing) + " con evidencia física"))
     species = {row["id"] for row in registries.get("species", []) if isinstance(row.get("id"), str)}
     for row in registries.get("substrates", []):
         for ref in row.get("compatible_species", []):

@@ -48,3 +48,20 @@ Hay 27 registros distintos afectados. Doce carecen de ambos datos. Conciliar pri
 - La plantilla de flujo tenía una lista YAML como título. Ahora el título es texto y coincide con el índice. El plan de Home Assistant identifica en su cabecera las dos fuentes que ya citaba en el cuerpo.
 - Quedan siete documentos activos sin fuentes declaradas en los campos revisados. Son candidatos a revisión manual del texto. El listado se reproduce con el comando anterior. No se infirió que carezcan de respaldo.
 - Ningún dato físico fue completado por inferencia. La comparación de Setas OS sigue mostrando 17 entradas exclusivas de la aplicación, una exclusiva de la KB y ocho diferencias de representación.
+
+## Plan de implementación iniciado el 14 de diciembre de 2026
+
+Para regenerar la lista desde la raíz del repositorio, ejecutar `python3 scripts/quality/plan_auditoria.py > plan-auditoria.csv`. Cada fila identifica la prioridad, el área, el registro y una acción de cierre. El archivo es una vista de los datos vigentes. Registrar los avances en el documento o registro de origen antes de regenerarla. El comando devuelve 1 ante un error estructural o una contradicción real.
+
+| Prioridad | Pendientes iniciales | Responsable propuesto y criterio de cierre |
+|---|---:|---|
+| 0 | 0 | Integración. Corregir errores estructurales y contradicciones comprobadas antes de integrar. |
+| 1 | 12 | Operador de inventario. Aportar conteo o medición y fecha verificable por registro. |
+| 2 | 15 | Operador de inventario. Completar solo el dato faltante. Mantener los ceros observados. |
+| 2 | 18 | Mantenimiento de la KB. Revisar las 17 entradas exclusivas de la aplicación y la exclusiva de la KB. Documentar fuente y alcance o dejar constancia de la incertidumbre. |
+| 3 | 8 | Revisión técnica. Comprobar unidades y diferencias entre puntos e intervalos. Registrar divergencias justificadas sin forzar igualdad. |
+| 3 | 3 | Documentación. Comprobar la procedencia de la hoja de ruta de laboratorio, la ficha de la marranera y la introducción de flujos de IA. Distinguir una guía editorial de una afirmación empírica. |
+
+**Primera ejecución.** Se incorporaron a las cabeceras cuatro fuentes ya descritas en los cuerpos de DOC-0121, DOC-SENSORES-2026-11-11, DOC-0100 y DOC-0113. Esto mejora la localización de bibliografía, inventario declarado, registro visual y autorización previa. No se realizaron inspecciones nuevas ni se confirmó el contenido de las referencias externas. Las alertas de cabecera bajaron de siete a tres.
+
+**Trabajo paralelo.** Las tareas documentales pueden avanzar mientras se reúne evidencia física. La recalibración permanece pendiente de un corpus de campo independiente. La entrega de software se verifica con las pruebas del Perito y preparación, la comprobación de deriva y la suite de calidad del repositorio. La lista es informativa para las prioridades 1 a 3. Un aviso puede seguir apareciendo si se documenta una diferencia legítima entre fuentes.
