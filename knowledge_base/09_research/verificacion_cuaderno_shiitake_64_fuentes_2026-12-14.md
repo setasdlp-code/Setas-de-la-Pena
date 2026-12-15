@@ -43,7 +43,7 @@ review_status: PENDING REVIEW
 - Blue light (Kim et al. 2024; DOI 10.1080/12298093.2024.2430052; PMC11749003). Texto completo leído. Cifras confirmadas: L808 555 ± 60 g con luz azul frente a 360 ± 69 g (blanco, 100 d) y 482 ± 20 g (blanco, 120 d). Sanbackhyang 1.090 ± 106 g frente a 611 ± 100 g y 727 ± 84 g. Ergotioneína ≈2,8 y ≈1,2 mg/g, sin desviación en el texto. El acortamiento del ciclo es inferido del diseño, no medido.
 - **Riesgo de cita:** el buscador asoció la luz azul con PMC11494199, que es otro artículo (*Sarcomyxa edulis*, *Sci. Rep.* 2024). La cita correcta es PMC11749003.
 - Alberti 2022 (DOI 10.1590/1678-4324-2022210246). Solo resumen: el pardeamiento no afecta composición ni EB; sí importan tiempo y cepa.
-- Tesis UNAM (Rovalo Flores). Tres cepas, sin choque: L5 no difiere entre tiempos; L15 y L9 sí. Compatible con la KB: la respuesta depende de la cepa.
+- Tesis UNAM (Rovalo Flores, Facultad de Ciencias; leída el 2026-12-15 con texto completo). Aserrín comercial (Hongos Leben), 25 °C en oscuridad, incubación de 6, 8 y 10 semanas (42, 56 y 70 días), tres cepas (L5, L9, L15). EB = g de hongos frescos/100 g de sustrato seco. Resultados: L9 109 %, L15 83 %, L5 61 %; 10 semanas dan 98 % frente a 76–78 % con 6 u 8 semanas. Peso unitario: L5 sin diferencia entre tiempos; L15 y L9 producen hongos más pequeños al aumentar la incubación. Compatible con la KB: la respuesta depende de la cepa.
 - Cornell "Forcing Bolts": 12–24 h en frío inducen primordios. Coincide con la KB, donde el choque no es obligatorio.
 - Sin localizar: Xinhai, Reddit (anécdota, tier 3, no usar), Fungaia.
 - Kwon et al. 2018 (*J. Biosyst. Eng.* 43(4)): bomba de calor en aserrín; resumen. Sin cotejar con la KB.
@@ -54,7 +54,7 @@ review_status: PENDING REVIEW
 - Genoma (Lentinula edodes, *PLOS ONE* 2016, doi 10.1371/journal.pone.0160336; PMC4976891). Snippets. 41,8 Mb; 340 scaffolds; 101 enzimas lignocelulolíticas. Citar la versión, porque hay precursores con 40,2 y 46,1 Mb.
 - Yoo et al. 2024 (*J. Fungi* 10(9): 628; PMC11432811). Snippets. Bloque variante termotolerante de 0,56 Mpb en cromosoma 9; 8 marcadores CAPS. Sin replicación encontrada.
 - RAPD/ISSR/SRAP: no se encontró un estudio que use los tres juntos. Sin uso en la KB.
-- **Contradicción:** el preprint de Fe/K/Mn (Preprints.org 202604.1406; versión revisada en *Agriculture* 16(10): 1069, 2026) es tier 3 como preprint. El snippet indica que Fe²⁺ >20 µg/mL inhibe y que Mn²⁺ 50 µg/mL favorece. Las rutas citadas (plegamiento, detoxificación, reparación de ADN) no coinciden con el KEGG del informe (almidón, sacarosa, biogénesis ribosomal). El KEGG del informe no queda respaldado.
+- **Corregido el 2026-12-15:** el preprint de Fe/K/Mn (Zhou et al., Preprints.org, doi 10.20944/preprints202604.1406.v1, 21 abr 2026, no revisado por pares) sí respalda el KEGG del informe. El agente anterior se basó en un snippet y dijo que no coincidía; era un error. Texto completo leído: Fe²⁺ (>20 µg/mL) inhibe el crecimiento; Fe²⁺ regula a la baja almidón y sacarosa, tirosina, estireno, alcaloides de isoquinolina y procesamiento de proteínas en el retículo; GSEA sube la biogénesis de ribosomas. K⁺ 1200 µg/mL aumenta el crecimiento 21,22 %; Mn²⁺ 50 µg/mL, 10,77 %. Tier 3 por ser preprint: el KEGG del informe pasa de «no verificado» a «respaldado por un preprint», no a revisado por pares.
 
 ### E. Contaminación (2 entradas)
 
@@ -79,6 +79,15 @@ review_status: PENDING REVIEW
 
 - `01_species/lentinula_edodes.md` (DOC-0007): añadida la excepción de Xu et al. 2025 en la bullet de sustrato (sustitutos KP/LBP/HRP con rendimiento menor al control).
 - El 74,1 % EB no aparece en fichas canónicas (verificado con grep en `01_species`, `02_substrates`, `04_facility`, `07_business` y `metadata`). Su atribución errónea solo está en DOC-0166 y en `unresolved_questions.md`, que son de investigación.
+
+## Actualización 2026-12-15 (fuentes pegadas por el propietario)
+
+- **Tesis UNAM (Rovalo Flores):** texto completo leído; ver sección C. Es la misma fuente que la #7 del clúster 3. Da la base de EB explícita (g fresco/100 g sustrato seco), que no tenían las demás fuentes.
+- **Preprint Fe/K/Mn (Zhou et al. 2026):** texto completo leído; ver sección D. Confirma el KEGG del informe.
+- **Ethiopia (Desisa et al. 2023, AGRIS):** resumen pegado. Coincide con lo ya registrado: S4 pollo, 434,33 g/500 g, EB 86,83 %, cinco flushes; S2 (20 % estiércol vacuno) con rendimiento alto y fructificación rápida. Sin nuevos datos de condición.
+- **Fungaia (ciclo de frío):** la página pegada solo contiene menú y encabezado; sin texto del artículo. Sigue sin cifras.
+- **PMC (luz azul):** la página pegada solo contiene el encabezado de NCBI; sin cifras nuevas. La cita correcta sigue siendo PMC11749003.
+- **Russian (Rozgeldiyeva & Kadyrova 2025, *Образование и наука в XXI веке* nº 58-2):** la página pegada confirma autoría y revista. Sin cifras en el texto pegado.
 
 ## Propuestas pendientes (no aplicadas)
 
