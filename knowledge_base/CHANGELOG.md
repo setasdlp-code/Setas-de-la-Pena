@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | Fichas actualizadas con texto completo de fuentes del cuaderno: `04_facility/incubation.md` (incubación en oscuridad a 20–25 °C en Xu 2025 y Rovalo Flores; sin cambio de requisito); `02_substrates/substrate_library.md` (Xu 2025: sustitutos KP/LBP/HRP rinden menos que el control; Desisa 2023: gallinaza de pollo 86,83 % EB con base mixta). |
 | [KB] | `lentinula_edodes.md` (DOC-0007): añadidos datos de la tesis UNAM de Rovalo Flores (texto completo): EB con base explícita (g fresco/100 g sustrato seco; L9 109 %, L15 83 %, L5 61 %) y efecto de 6/8/10 semanas de incubación en aserrín comercial (EB 98 % a 10 semanas). Sin cambio de valores de referencia. |
 | [KB] | DOC-0170 actualizado (2026-12-15): el KEGG Fe/K/Mn del informe queda respaldado por el preprint de Zhou et al. 2026 (corrige el juicio anterior). Añadida la tesis UNAM de Rovalo Flores con EB explícita (g fresco/100 g sustrato seco; 6/8/10 semanas de incubación). |
 | [KB] | Aprobado por el propietario: `lentinula_edodes.md` (DOC-0007) suma la excepción de Xu et al. 2025 (sustitutos KP/LBP/HRP rinden menos que el control de encino) en la bullet de sustrato. El 74,1 % EB no está en fichas canónicas; la corrección de su atribución queda solo en DOC-0166, DOC-0167 y DOC-0170. |

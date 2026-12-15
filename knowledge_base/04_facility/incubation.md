@@ -51,7 +51,7 @@ Las cajas plásticas apilables de 60 × 40 × 40–41 cm permanecen como **proto
 | Duración | Pendiente de cepa, formulación y madurez | No usar un calendario universal |
 | HR ambiente | Monitoreo diagnóstico | No controlar con humidificador dentro de cajas cerradas |
 | CO₂ del recinto/módulo | Pendiente de perfil cargado | Medir antes de definir ventilación o ACH |
-| Luz | Baja; sin necesidad de oscuridad total | Evitar radiación solar y calentamiento directo |
+| Luz | Baja; sin necesidad de oscuridad total. Las fuentes con texto completo incubaron en oscuridad a 20–25 °C (Xu et al. 2025, Front. Nutr.; Rovalo Flores, UNAM, tesis 2026-12-15) | Evitar radiación solar y calentamiento directo |
 | Inspección | Cada 48 h inicialmente | Solo visual; no abrir bolsas sanas |
 
 ## Setup Básico de Incubación

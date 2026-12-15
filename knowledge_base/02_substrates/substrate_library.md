@@ -49,7 +49,7 @@ Supported by:
 - Cotter 2014
 - Zied 2017
 
-Las mezclas de serrín de madera dura suplementado son una familia relevante para shiitake y requieren un proceso térmico validado. La composición 50/50 es una referencia de literatura, no la receta aprobada del lote 1; no existe todavía una meta de BE del proyecto.
+Las mezclas de serrín de madera dura suplementado son una familia relevante para shiitake y requieren un proceso térmico validado. La composición 50/50 es una referencia de literatura, no la receta aprobada del lote 1; no existe todavía una meta de BE del proyecto. Xu et al. 2025 (*Front. Nutr.*, texto completo, 1 kg de bolsa): sustituir el aserrín de encino por 10–30 % de KP, LBP o HRP (con 20 % de salvado) redujo el rendimiento frente al control (311 g/kg frente a 244 g/kg con 20 % KP); no hay evidencia de mejora con esos residuos. Desisa et al. 2023 (*J. Fungi*): gallinaza de pollo al 20 % sobre bagazo dio EB 86,83 %; base de EB mixta, no comparable sin normalizar.
 **Strength of evidence:** ★★★★☆
 **Project status:** candidata pendiente de materias primas, formulación y validación de carga.
 
