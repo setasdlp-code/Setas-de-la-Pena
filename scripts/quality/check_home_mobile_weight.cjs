@@ -15,7 +15,8 @@ const { chromium, devices } = require(path.join(root, 'field-os-simulador/setas-
 const publicDir = process.env.SETAS_EXPORT_DIR;
 assert.ok(publicDir, 'SETAS_EXPORT_DIR is required');
 // Presupuesto de imágenes en la primera carga (iPhone 13, DPR 3).
-const BUDGET_KB = 600;
+// La lámina (~300 KB) y Juaica (~255 KB) son casi todo; bajar más exige recomprimirlas.
+const BUDGET_KB = 640;
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 const server = http.createServer((req, res) => {

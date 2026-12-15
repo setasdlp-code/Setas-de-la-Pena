@@ -130,7 +130,7 @@ class Exporter:
         image.load()
         variants = []
         maximum = min(image.width, 1280)
-        for width in sorted({min(w, maximum) for w in (160, 320, 480, 640, 960, maximum)}):
+        for width in sorted({min(w, maximum) for w in (200, 320, 480, 640, 960, maximum)}):
             size = (width, round(image.height * width / image.width))
             resized = image.resize(size, Image.Resampling.LANCZOS)
             buffer = io.BytesIO()
