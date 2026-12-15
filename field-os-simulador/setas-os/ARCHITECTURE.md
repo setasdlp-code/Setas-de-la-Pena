@@ -317,3 +317,13 @@ Los tests de texto (regex sobre el código fuente) sirven para contratos estruct
 El informe muestra el error absoluto medio por observación y el promedio de los errores medios de cada estudio, dando el mismo peso a cada estudio. El error firmado resta la referencia a la predicción. La fracción dentro de la banda se interpreta junto a su anchura. El build incorpora el resumen por especie y falla si la comparación está incompleta. Estas métricas no reajustan el modelo.
 
 Para reconstruir el historial disponible al pronosticar, pasar `asOf` en milisegundos UTC y `excludeLoteId` con el lote objetivo. Solo entran resultados con `outcomeAvailableAt` anterior al corte. Para evaluar después el pronóstico, usar un corte posterior y verificar que la captura precede o coincide con el registro, que el registro precede al primer resultado y que este precede o coincide con la disponibilidad final. Las marcas `forecastRecordedAt`, `firstOutcomeAt` y `outcomeAvailableAt` requieren una fuente de confianza. El cliente comprueba el orden temporal, sin autenticar su procedencia.
+
+### Registro y auditoría de pronósticos
+
+Ver [ADR 0013](../../docs/adr/0013-verificacion-pronosticos.md) y [protocolo prospectivo](PERITO-VALIDACION.md). En un proceso Node de confianza, crear un registrador mediante `ledger({directory, publicKey, privateKey})` de `perito-forecast-ledger.cjs`. El directorio debe existir fuera de la aplicación. Las claves son objetos KeyObject Ed25519. Mantener estable el tipo del identificador del lote.
+
+1. Al recibir el pronóstico original, llamar a `recordForecast(id, forecastSnapshot)`.
+2. Al primer resultado, incluso sin pronóstico, llamar a `recordFirst(id)`. Al cierre verificado, llamar a `recordFinal(id, actualEB)`. Investigar las escrituras duplicadas o incompletas sin sobrescribir los registros.
+3. Para lectura crear `reader = ledger({directory, publicKey})` con una clave pública de confianza. Evaluar con `evaluateForecast({...lote, ...reader.chronology(lote.id)}, cosechas, {asOf, verifyChronology: reader.verifyChronology})`. Registrar por separado los lotes con eventos ausentes o firmas inválidas. No eliminarlos del censo.
+
+El build ejecuta el cotejo local con las transcripciones. Para revisar sus carencias usar `node perito-source-audit.cjs`. Con `--online` también comprueba el DOI en cada página. La disponibilidad de red no condiciona el build.
