@@ -4,9 +4,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { RESEARCH_CANDIDATES, validateResearchCandidates } = require('./ingredient-research-candidates.js');
 
-const REQUIRED_SOURCE_PRIORITIES = new Set([1,2,3,4,5,6,7,8,9,10,11,12,15,19,25]);
+const REQUIRED_SOURCE_PRIORITIES = new Set([1,2,3,4,5,6,7,8,9,10,11,12,15,19,25,26,27,28]);
 
-test('registro de investigación contiene exactamente 25 candidatos válidos', () => {
+test('registro de investigación contiene exactamente 28 candidatos válidos', () => {
   assert.deepEqual(validateResearchCandidates(), []);
 });
 
