@@ -72,7 +72,7 @@ review_status: PENDING REVIEW
 2. **Rendimiento con sustitutos.** Xu et al. 2025 muestra que los sustitutos de aserrín con KP, LBP o HRP rinden menos que el control. No hay evidencia de mejora de rendimiento.
 3. **Número de rasgos MLM.** Li et al. 2017 confirma 4 rasgos significativos. La KB es correcta.
 4. **Cita de luz azul.** Usar PMC11749003, no PMC11494199.
-5. **Fe/K/Mn y KEGG.** El KEGG del informe no tiene respaldo en el preprint de Fe/K/Mn. No usar.
+5. **Fe/K/Mn y KEGG.** El KEGG del informe está respaldado por el preprint de Fe/K/Mn (tier 3, no revisado por pares). Usar solo con esa etiqueta.
 6. **Oscuridad en colonización.** Anotar el protocolo de Xu 2025 como práctica, no como requisito.
 
 ## Cambios en fichas canónicas (aprobados 2026-12-14)
@@ -87,7 +87,7 @@ review_status: PENDING REVIEW
 - **Ethiopia (Desisa et al. 2023, AGRIS):** resumen pegado. Coincide con lo ya registrado: S4 pollo, 434,33 g/500 g, EB 86,83 %, cinco flushes; S2 (20 % estiércol vacuno) con rendimiento alto y fructificación rápida. Sin nuevos datos de condición.
 - **Fungaia (ciclo de frío):** la página pegada solo contiene menú y encabezado; sin texto del artículo. Sigue sin cifras.
 - **PMC (luz azul):** la página pegada solo contiene el encabezado de NCBI; sin cifras nuevas. La cita correcta sigue siendo PMC11749003.
-- **Russian (Rozgeldiyeva & Kadyrova 2025, *Образование и наука в XXI веке* nº 58-2):** la página pegada confirma autoría y revista. Sin cifras en el texto pegado.
+- **Russian (Rozgeldiyeva, Kadyrova & Soltanova 2025, *Образование и наука в XXI веке* nº 58-2):** la página pegada confirma autoría y revista. Sin cifras en el texto pegado.
 
 ## Propuestas pendientes (no aplicadas)
 
