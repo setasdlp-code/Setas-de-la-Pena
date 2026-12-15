@@ -137,8 +137,11 @@
   .mundo-lens { width: 56px; height: 56px; }
   .mundo-lens-label { font-size: 11px; }
   .mundo-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .capitulos-nav ol { gap: 2px; }
-  .capitulos-nav button { padding: 6px 4px 8px; font-size: 13px; hyphens: auto; }
+  /* One row that scrolls sideways: words stay whole and keep 15px instead of hyphenating at 13px. */
+  .capitulos-nav ol { grid-auto-columns: max-content; gap: 2px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .capitulos-nav ol::-webkit-scrollbar { display: none; }
+  .capitulos-nav li { scroll-snap-align: start; }
+  .capitulos-nav button { min-width: 64px; padding: 6px 10px 8px; white-space: nowrap; }
   .mundos.is-ready .capitulo { min-height: 0; }
   .capitulo p { font-size: 16px; }
   .capitulos-pasos button { padding-inline: 12px; }

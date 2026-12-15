@@ -67,8 +67,18 @@
     const chapter = chapters[next];
     chapters.forEach((item, i) => { item.hidden = i !== next; });
     world.querySelectorAll('.capitulos-nav button').forEach((button, i) => {
-      if (i === next) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+      if (i === next) {
+        button.setAttribute('aria-current', 'step');
+        // On narrow screens the row scrolls sideways: keep the current chapter in view
+        // without moving the page vertically.
+        const row = button.closest('ol');
+        if (row.scrollWidth > row.clientWidth) {
+          const left = button.offsetLeft - row.offsetLeft;
+          if (left < row.scrollLeft || left + button.offsetWidth > row.scrollLeft + row.clientWidth) {
+            row.scrollTo({ left: left - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          }
+        }
+      } else button.removeAttribute('aria-current');
     });
     const story = chapter.dataset.vista === 'historia';
     const stage = world.querySelector('.mundo-stage');
