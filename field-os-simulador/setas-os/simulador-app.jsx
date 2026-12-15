@@ -469,6 +469,22 @@ const explainScore = result => {
   return { raw, rounded, limit: result.score < rounded ? result.score : null };
 };
 // Expone el resultado del evaluador activo, sin volver a puntuar en la vista.
+const LiteratureEvidence=({species})=>{
+  const data=typeof peritoLiteratureSummary!=='undefined'&&peritoLiteratureSummary[species];
+  if(!data)return <p className="os-provenance-line">Sin comparación bibliográfica evaluable para esta especie en esta versión.</p>;
+  const pp=value=>value.toLocaleString('es-CO',{maximumFractionDigits:2})+' pp';
+  return <details className="perito-deep-details" data-testid="literature-evidence">
+    <summary className="summary-tap">Evidencia publicada · {data.n} observaciones en {data.studies} estudios</summary>
+    <div style={{padding:12,overflowWrap:'anywhere'}}>
+      <p>Comparación exploratoria de la especie. La precisión en Tenjo sigue sin validarse.</p>
+      <p>Error absoluto medio por caso <strong>{pp(data.mae)}</strong> · con igual peso por estudio <strong>{pp(data.studyMae)}</strong>.</p>
+      <p>Predicción menos referencia en promedio {pp(data.signed)}. Un valor negativo indica subestimación en esta muestra.</p>
+      <p>Dentro de la banda {data.inBand} de {data.n} · ancho medio {pp(data.width)}. Estas cifras en puntos porcentuales (pp) describen la muestra publicada.</p>
+      {data.pairs>0&&<p>Orden coincidente en {data.agree} de {data.pairs} pares dentro de un mismo estudio. Los pares pueden compartir observaciones.</p>}
+    </div>
+  </details>;
+};
+
 const PeritoScoreDetails=({result,score,stockCheck,onReview,onInventory})=>{
   const trace=explainScore(result);
   if(!trace||result.score!==score)return null;
@@ -6303,6 +6319,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
           <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%
           <div className="os-provenance-line">Confianza de predicción {ebForecast.confidence==='medium'?'media':'baja'} · {ebForecast.history?`${ebForecast.history.n} lote${ebForecast.history.n===1?'':'s'} · peso histórico ${Math.round(ebForecast.history.weight*100)}%`:'modelo heurístico'}</div>
           <div>{ebForecast.note}</div>
+          <LiteratureEvidence species={sKey}/>
           {sKey==='shiitake'&&<div data-testid="shiitake-eb-unvalidated" className="os-provenance-line">Estimación no validada para bloques de madera: la fórmula de referencia de roble (79/20/1) queda fuera del rango C:N del catálogo y por debajo de las EB publicadas. Usar para comparar recetas, no como rendimiento esperado.</div>}
         </div>}
         {hasPer&&<PeritoScoreDetails result={peritoEvaluate(recipe)?.scoreObj} score={score}
@@ -9830,7 +9847,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <div className="econ-metric-box" data-testid="lote-eb-forecast" data-forecast-status={ev?ev.status:'sin-modulo'}>
               <span className="econ-metric-label">Pronóstico del Perito al crear</span>
               <span className="econ-metric-value">{f?`${f.shown.central}%`:'—'}</span>
-              <span className="econ-metric-sub">{!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango`:'real: pendiente de cierre')}</span>
+              <span className="econ-metric-sub">{!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango · ${ev.prospectiveEligible?'cronología completa':'comparación retrospectiva, sin cronología verificable'}`
+                :ev.reason==='future-forecast'?'pronóstico con fecha futura, revisar registro'
+                :ev.reason==='future-outcome'?'resultado posterior al corte, pendiente de evaluación':'real: pendiente de cierre')}</span>
             </div>);})()}
             <div className="econ-metric-box">
               <span className="econ-metric-label">EB Real vs Estimada</span>

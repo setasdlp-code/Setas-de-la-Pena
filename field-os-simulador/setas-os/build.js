@@ -25,7 +25,9 @@ const SOURCES = require('./jsx-sources.cjs');
  * como cambio de fuente.
  */
 function readSources(root = __dirname, sources = SOURCES) {
-  return sources.map((rel) => {
+  // Include the evidence summary in the source hash, even for a data-only edit.
+  const summary = require('./perito-literature-benchmark.js').publicSummary(path.join(root, 'literature-eb-benchmark.json'));
+  return `const peritoLiteratureSummary = ${JSON.stringify(summary)};\n` + sources.map((rel) => {
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
     return `// ── ${rel} ──\n${text.endsWith('\n') ? text : text + '\n'}`;
   }).join('\n');
