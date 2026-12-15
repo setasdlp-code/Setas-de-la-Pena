@@ -504,6 +504,69 @@ const PeritoScoreDetails=({result,score,stockCheck,onReview,onInventory})=>{
   </details>;
 };
 
+// Both endpoints use the current evaluator, independently of the blend slider.
+const DraftComparison=({left,right,evaluate,ings,sKey,inventoryLoaded})=>{
+  const [simulation,setSimulation]=useState(null);
+  const api=globalThis.SetasPeritoWorkbench;
+  const ea=evaluate(left),eb=evaluate(right);
+  if(!api?.compareDrafts||!ea||!eb)return <p>Comparación incompleta. Revisa las dos recetas.</p>;
+  const describe=(e,rows)=>{
+    const stockMode=e.scoreObj.stockDetail?.mode||'none';
+    const costSource=e.scoreObj.costDetail?.source||null;
+    const cost=rows.every(r=>Number.isFinite(ings.find(x=>x.id===r.id)?.cost))&&Number.isFinite(e.an.cost)?e.an.cost:null;
+    const pending=[];
+    if(!inventoryLoaded)pending.push('Inventario sin cargar');
+    if(stockMode==='unconstrained'||stockMode==='none')pending.push('Existencias sin comprobar');
+    if(stockMode==='presence')pending.push('Solo presencia, falta comprobar cantidades');
+    if(cost===null)pending.push('Precio incompleto');
+    if(CompositionScenarios.hasEstimatedComposition(rows,ings))pending.push('Composición estimada');
+    return {context:sKey,model:SetasSubstrateAnalysisApi.EB_MODEL_VERSION||'modelo-local',
+      score:e.score,criticals:SetasScoring.assessSeverity(e.an).criticals,cost,costSource,stockMode,rows,pending};
+  };
+  const a=describe(ea,left),b=describe(eb,right);
+  const diff=api.compareDrafts(a,b);
+  const fmt=(n,signed=false)=>Number.isFinite(n)?(signed&&n>0?'+':'')+n.toLocaleString('es-CO',{maximumFractionDigits:2}):'—';
+  const measures=[['Índice',a.score,b.score,diff.scoreDelta],['Críticos',a.criticals,b.criticals,diff.criticalDelta],
+    ['COP/kg seco',a.cost,b.cost,diff.costDelta]];
+  const run=()=>{
+    const results=[ea,eb].map(e=>SetasPeritoAdvisorApi.assessRobustness({recipe:e.recipe,sKey,ings,spp:e.spp,seed:1}));
+    setSimulation({ea,eb,results});
+  };
+  const sensitivity=simulation?.ea===ea&&simulation.eb===eb?simulation.results:null;
+  const download=()=>{
+    const report=api.buildRehearsal({a,b,sensitivity,build:typeof __SETAS_BUILD__==='undefined'?'local':__SETAS_BUILD__,at:new Date().toISOString()});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    link.download='ensayo-perito.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  return <section data-testid="draft-comparison" aria-label="Diferencias entre recetas" style={{overflowWrap:'anywhere'}}>
+    <h3>A · Borrador frente a B · Alternativa</h3>
+    <p>Ambas se evalúan con el contexto actual, antes de mezclar. La diferencia es B menos A.</p>
+    <div style={{overflowX:'auto'}}>
+      <table className="inv-table" style={{width:'100%',minWidth:0}}>
+        <thead><tr><th scope="col">Indicador</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Cambio</th></tr></thead>
+        <tbody>{measures.map(([name,x,y,d])=><tr key={name}><th scope="row">{name}</th><td>{fmt(x)}</td><td>{fmt(y)}</td><td>{fmt(d,true)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>Costo de referencia del catálogo efectivo. Las reservas se comprueban en Preparación.</p>
+    {measures.some(row=>row[3]===null)&&<strong>Comparación incompleta. El guion indica un dato ausente o sin base común.</strong>}
+    {[a,b].map((d,i)=>d.pending.length>0&&<p key={i}><b>{i?'B':'A'} · Pendiente</b> · {d.pending.join(' · ')}</p>)}
+    <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+      {SetasPeritoAdvisorApi?.assessRobustness&&<button type="button" className="btn" onClick={run}>Comparar sensibilidad</button>}
+      <button type="button" className="btn" onClick={download}>Descargar ensayo JSON</button>
+    </div>
+    <p className="os-provenance-line">Simulación local. El informe sustituye identificadores de insumos y conserva porcentajes y costos agregados. No registra lotes.</p>
+    {sensitivity&&<div role="status">
+      <strong>Dispersión simulada · semilla 1</strong>
+      <p>Variación supuesta de pesaje y composición. Los percentiles P10–P90 no son la banda de predicción de campo.</p>
+      {sensitivity.map((r,i)=><p key={i}>{i?'B':'A'} · {r.status==='ok'?
+        `${r.samples} simulaciones · EB ${fmt(r.eb.p10)}–${fmt(r.eb.p90)} % · ${r.verdict}`:'Sin estimación'}</p>)}
+    </div>}
+  </section>;
+};
+
 const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,lockedIds,batchKey,canEdit,onApply})=>{
   const [onlyStock,setOnlyStock]=useState(false);
   const [plan,setPlan]=useState(null);
@@ -6182,7 +6245,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const reqPsi=(engineTenjoPhysicalContext?.requiredGaugePressurePsi||(engineCalcRequiredGaugePressurePsi?engineCalcRequiredGaugePressurePsi(2600):19.03));
     const optHold=engineCalcOptimalHoldTime?engineCalcOptimalHoldTime({weightKg:kgBag||2.0,moisturePct:hObj||65,altitudeM:2600,gaugePressurePsi:reqPsi}):null;
     const wrapDeep=(summary,node)=><details className="perito-deep-details" data-testid="perito-deep-details"><summary className="summary-tap">{summary}</summary>{node}</details>;
-    const onMorph=tgt=>{setMorphTargetRecipe(tgt);openBuilderSubTab('generador',{mode:'morphing'});};
+    const onMorph=tgt=>{setMorphTargetRecipe({rows:tgt,species:sKey});openBuilderSubTab('generador',{mode:'morphing'});};
     const renderItems=list=>{const keys=peritoItemKeys(list);return list.map((item,i)=><PeritoItem key={keys[i]} item={item} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
     return(
       <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{'--perito-state':hasPer?sm.border:'var(--border-soft)',marginBottom:12}}>
@@ -14215,7 +14278,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <p className="formulator-view-intro">{workbenchMode==='morphing'?'Comparar una alternativa con la receta activa. Los cambios se aplican solo al cargar la mezcla.':'Explorar alternativas para la especie activa. Calcular no reemplaza la receta; elegir una opción para cargarla.'}</p>
             {/* ── SECCIÓN 2: COMPARADOR & MORPHING DE RECETAS ── */}
             {workbenchMode==='morphing'&&(()=>{
-              const activeCandidate = morphTargetRecipe || (optResults && optResults[optProfile] && optResults[optProfile][0]?.recipe) || [];
+              const sameSpecies = (morphTargetRecipe?.species || optTarget) === sKey;
+              const activeCandidate = !sameSpecies ? [] : morphTargetRecipe?.rows || (optResults && optResults[optProfile] && optResults[optProfile][0]?.recipe) || [];
               const hasCandidate = activeCandidate && activeCandidate.length > 0;
               const hasBase = recipe && recipe.length > 0;
               const morphedRec = (hasBase && hasCandidate && engineMorphRecipes)
@@ -14271,10 +14335,13 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     <div style={{padding:'16px 20px',background:'var(--paper-100)',borderRadius:'var(--sim-r-sm)',fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)',color:'var(--ink-600)'}}>
                       {!hasBase
                         ? 'Agregar ingredientes a la Mesa de Mezcla para comenzar la hibridación.'
+                        : !sameSpecies ? 'Comparación incompleta. Vuelve a elegir una alternativa para la especie activa.'
                         : 'Calcular Escenarios o usar «Comparar» en una sugerencia del Perito para mezclar recetas.'}
                     </div>
                   ):(
                     <div>
+                      <DraftComparison left={recipe} right={activeCandidate} evaluate={peritoEvaluate}
+                        ings={effectiveINGS} sKey={sKey} inventoryLoaded={peritoInventoryLoaded}/>
                       {!isMorphFeasible&&trajectoryAnalysis&&(
                         <div style={{margin:'0 0 14px',padding:'10px 14px',borderRadius:'var(--sim-r-sm)',background:'color-mix(in srgb, var(--status-error) 8%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 30%, transparent)',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--status-error)'}}>
                           <b><AppIcon name="alert" size={13} color="var(--status-error)" style={{marginRight:4}} /> Esta mezcla ({(morphAlpha*100).toFixed(0)} % de la candidata) no cumple los criterios agronómicos:</b> {trajectoryAnalysis.requestedViolations?.join(', ')}
@@ -14540,7 +14607,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                         <div style={{display:'flex',flexDirection:'column',gap:4}}>
                                           <button className="opt-load" onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
                                           <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));goTab('produccion');}} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
-                                          <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe(r.recipe);openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
+                                          <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe({rows:r.recipe,species:optTarget});openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
                                         </div>
                                       </div>
                                       <div className="generator-candidate-context" data-testid="generator-candidate-context">

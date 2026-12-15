@@ -64,3 +64,14 @@ test('generar el informe no accede al almacenamiento del navegador', t => {
   buildRehearsal(fixture());
   assert.deepEqual(accesses, []);
 });
+
+test('identidad, inversión y ceros conservan sus significados',()=>{
+  const {a,b}=fixture();
+  a.cost=0;
+  const same=compareDrafts(a,a),forward=compareDrafts(a,b),back=compareDrafts(b,a);
+  for(const key of ['scoreDelta','criticalDelta','costDelta']){
+    assert.equal(same[key],0);
+    assert.equal(forward[key],-back[key]);
+  }
+  assert.equal(forward.costDelta,12);
+});
