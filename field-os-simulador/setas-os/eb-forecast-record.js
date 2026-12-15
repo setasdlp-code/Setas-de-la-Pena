@@ -60,13 +60,14 @@
     return out;
   };
 
+  const validShown = shown => [shown?.central, shown?.low, shown?.high].every(Number.isFinite)
+    && shown.low <= shown.high;
+
   const captureForecast = ({ forecast, analysis, recipe, sKey, ings, sp, at, modelVersion, build = null } = {}) => {
     if (!at || !modelVersion) throw new Error('El pronóstico requiere fecha y versión del modelo');
     // `central` es lo que muestra la UI; `value` (sin redondear) solo como respaldo.
-    const central = num(forecast?.central ?? forecast?.value);
-    const low = num(forecast?.low);
-    const high = num(forecast?.high);
-    if (central == null || low == null || high == null) return null;
+    const {central = forecast?.value, low, high} = forecast || {};
+    if (!validShown({central, low, high})) return null;
     return JSON.parse(JSON.stringify({
       schema: SCHEMA,
       capturedAt: at,
@@ -93,6 +94,25 @@
     return rest;
   };
 
+  // El verificador síncrono se inyecta desde código de confianza. Debe contrastar
+  // la instantánea completa, lote, resultado y marcas con un registro externo.
+  // Ninguna bandera persistida por el cliente acredita esa comprobación.
+  const verifyExternalRecord = (verify, lote, forecast, actualEB) => {
+    if (typeof verify !== 'function' || !lote.id) return false;
+    try {
+      return verify({
+        loteId: lote.id,
+        forecast: JSON.parse(JSON.stringify(forecast)),
+        actualEB,
+        forecastRecordedAt: lote.forecastRecordedAt,
+        firstOutcomeAt: lote.firstOutcomeAt,
+        outcomeAvailableAt: lote.outcomeAvailableAt,
+      }) === true;
+    } catch {
+      return false;
+    }
+  };
+
   // Compara el pronóstico con el EB final del lote. Solo cuenta un resultado
   // final elegible (mismo criterio que historical-calibration.js): cosecha
   // parcial o lote abierto → sin error todavía.
@@ -109,9 +129,10 @@
     const available = parseInstant(lote.outcomeAvailableAt);
     const pending = reason => ({ status: 'pendiente', reason, prospectiveEligible: false,
       forecast: f, actualEB: null, errorAbs: null, inBand: null });
+    if (!validShown(f.shown)) return {...pending('invalid-forecast'), forecast:null};
     if ([captured ?? parseRowDate(f.capturedAt), recorded].some(t => t != null && t > cutoff)) return pending('future-forecast');
     if ([first, available].some(t => t != null && t > cutoff)) return pending('future-outcome');
-    const chronologyReason = [captured, recorded, first, available].some(t => t == null)
+    let chronologyReason = [captured, recorded, first, available].some(t => t == null)
       ? 'unknown-chronology'
       : captured > recorded || recorded >= first || first > available ? 'invalid-chronology' : null;
     if (strict && chronologyReason) return pending(chronologyReason);
@@ -120,6 +141,10 @@
     const cls = calibration().classifyOutcome(row, 'ebReal');
     if (!cls.eligible) return pending(cls.reason);
     const actual = cls.eb;
+    if (!chronologyReason && !verifyExternalRecord(options.verifyChronology, lote, f, actual)) {
+      chronologyReason = 'unverified-chronology';
+      if (strict) return pending(chronologyReason);
+    }
     return {
       status: 'evaluado',
       prospectiveEligible: !chronologyReason,
@@ -131,7 +156,7 @@
     };
   };
 
-  const api = { SCHEMA, FIELD, recipeFingerprint, assumptionsFor, captureForecast, protectForecast, evaluateForecast };
+  const api = { SCHEMA, validShown, FIELD, recipeFingerprint, assumptionsFor, captureForecast, protectForecast, evaluateForecast };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasEbForecast = api;
 })();

@@ -480,6 +480,15 @@ const LiteratureEvidence=({species})=>{
       <p>Error absoluto medio por caso <strong>{pp(data.mae)}</strong> · con igual peso por estudio <strong>{pp(data.studyMae)}</strong>.</p>
       <p>Predicción menos referencia en promedio {pp(data.signed)}. Un valor negativo indica subestimación en esta muestra.</p>
       <p>Dentro de la banda {data.inBand} de {data.n} · ancho medio {pp(data.width)}. Estas cifras en puntos porcentuales (pp) describen la muestra publicada.</p>
+      <p>Mayor error absoluto observado {pp(data.maxAbsError)}. El error futuro puede ser mayor.</p>
+      <strong>Resultados por horizonte</strong>
+      <ul style={{paddingLeft:20}}>
+        {Object.entries(data.byHorizon).map(([h,g])=><li key={h}>
+          {h==='unknown'?'Horizonte desconocido':h+' cosecha'+(h==='1'?'':'s')} · {g.n} {g.n===1?'caso':'casos'} en {g.studies} {g.studies===1?'estudio':'estudios'} · error absoluto medio {pp(g.mae)} · dentro de la banda {g.inBand} de {g.n}.
+        </li>)}
+      </ul>
+      {Object.values(data.byHorizon).some(g=>g.studies===1)&&<p>Los horizontes con un solo estudio carecen de réplica independiente. Las diferencias pueden deberse al estudio.</p>}
+      <p>Para otros horizontes no hay comparación publicada en este catálogo.</p>
       {data.pairs>0&&<p>Orden coincidente en {data.agree} de {data.pairs} pares dentro de un mismo estudio. Los pares pueden compartir observaciones.</p>}
     </div>
   </details>;
@@ -9847,7 +9856,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <div className="econ-metric-box" data-testid="lote-eb-forecast" data-forecast-status={ev?ev.status:'sin-modulo'}>
               <span className="econ-metric-label">Pronóstico del Perito al crear</span>
               <span className="econ-metric-value">{f?`${f.shown.central}%`:'—'}</span>
-              <span className="econ-metric-sub">{!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango · ${ev.prospectiveEligible?'cronología completa':'comparación retrospectiva, sin cronología verificable'}`
+              <span className="econ-metric-sub">{ev?.reason==='invalid-forecast'?'Pronóstico incompleto o inválido. Revisa el registro.':!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango · ${ev.prospectiveEligible?'cronología verificada externamente':'comparación retrospectiva, sin cronología verificable'}`
                 :ev.reason==='future-forecast'?'pronóstico con fecha futura, revisar registro'
                 :ev.reason==='future-outcome'?'resultado posterior al corte, pendiente de evaluación':'real: pendiente de cierre')}</span>
             </div>);})()}
