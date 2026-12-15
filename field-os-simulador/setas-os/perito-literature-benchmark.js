@@ -131,7 +131,7 @@ const evaluateRows = (entries, model, analyzeFn) => {
 // reportada distinta, qué fracción conserva el orden en la predicción (empates de la
 // predicción cuentan como fallo). Sin pares evaluables devuelve null; no sustituye al error.
 const orderAgreement = (rows) => {
-  const byStudy = {};
+  const byStudy = Object.create(null);
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r); });
   let pairs = 0, agree = 0;
   for (const rs of Object.values(byStudy)) {
@@ -146,15 +146,25 @@ const orderAgreement = (rows) => {
 };
 
 const summarizeRows = ({ rows, unevaluable }) => {
-  const byStudy = {};
+  const byStudy = Object.create(null);
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r.error); });
+  const studies = Object.entries(byStudy).map(([study, errors]) =>
+    [study, { n: errors.length, meanAbsErrorEB: mean(errors) }]);
+  const studyMean = (entries) => mean(entries.map(([, stats]) => stats.meanAbsErrorEB));
+  const meanAbsErrorByStudyEB = studyMean(studies);
+  const leaveOneStudyOut = studies.map(([study]) => {
+    const remaining = studyMean(studies.filter(([name]) => name !== study));
+    return { study, meanAbsErrorByStudyEB: remaining,
+      deltaEB: remaining == null ? null : remaining - meanAbsErrorByStudyEB };
+  });
   return {
     rows, unevaluable,
     meanAbsErrorEB: mean(rows.map((r) => r.error)),
     maxAbsErrorEB: rows.length ? Math.max(...rows.map((r) => r.error)) : null,
     inBand: rows.filter((r) => r.inBand).length,
     order: orderAgreement(rows),
-    byStudy: Object.fromEntries(Object.entries(byStudy).map(([k, xs]) => [k, { n: xs.length, meanAbsErrorEB: mean(xs) }])),
+    byStudy: Object.fromEntries(studies), observationCount: rows.length, studyCount: studies.length,
+    meanAbsErrorByStudyEB, leaveOneStudyOut,
   };
 };
 
@@ -255,17 +265,21 @@ const run = (opts) => {
   if ((dirty || baseDirty) && !opts.allowSkipped) exit = EXIT.DIRTY;
   else if (worsened) exit = EXIT.WORSENED;
   return {
-    exit, header: HEADER, limits: LIMITS, excluded, unevaluable, variants,
+    exit, header: HEADER, limits: LIMITS, excludedCount: excluded.length, excluded, unevaluable, variants,
     comparisons, invalidJustifications: invalid,
   };
 };
 
-const f1 = (x) => (x == null ? '—' : x.toFixed(1));
+const f1 = (x) => (x == null ? 'sin datos' : x.toFixed(1));
 const render = (out) => {
   const lines = [out.header, ''];
   for (const v of out.variants) {
     lines.push(`${v.label}`);
-    lines.push(`  error medio ${f1(v.meanAbsErrorEB)} · máximo ${f1(v.maxAbsErrorEB)} · dentro de la banda visible ${v.inBand}/${v.rows.length}`);
+    lines.push(`  ${v.observationCount} observaciones · ${v.studyCount} estudios · error medio por estudio ${f1(v.meanAbsErrorByStudyEB)} pp`);
+    for (const x of v.leaveOneStudyOut) {
+      lines.push(`    sin ${x.study} · media por estudio ${f1(x.meanAbsErrorByStudyEB)} · cambio ${f1(x.deltaEB)} pp`);
+    }
+    lines.push(`  error medio por caso ${f1(v.meanAbsErrorEB)} · máximo ${f1(v.maxAbsErrorEB)} · dentro de la banda visible ${v.inBand}/${v.rows.length}`);
     for (const r of v.rows) lines.push(`    ${r.id}: publicada ${r.reported} · predicha ${f1(r.predicted)} (${r.band.low}–${r.band.high}) · error ${f1(r.error)}`);
     if (v.order && v.order.pairs) lines.push(`  orden dentro de estudio: ${v.order.agree}/${v.order.pairs} pares (${f1(v.order.fraction * 100)} %)`);
     for (const [s, x] of Object.entries(v.byStudy)) lines.push(`    estudio ${s}: n=${x.n} · error medio ${f1(x.meanAbsErrorEB)}`);
@@ -285,7 +299,7 @@ const render = (out) => {
     lines.push('');
   }
   if ((out.invalidJustifications || []).length) lines.push(`Justificaciones inválidas (sin id, maxDelta, reason o source) ignoradas: ${out.invalidJustifications.length}`);
-  if (out.excluded.length) lines.push(`Excluidas de las métricas (declarado): ${out.excluded.map((x) => `${x.id} — ${x.reason}`).join('; ')}`);
+  lines.push(`Excluidas de las métricas (${out.excludedCount}) · ${out.excluded.map((x) => `${x.id} — ${x.reason}`).join('; ')}`);
   if (out.unevaluable.length) lines.push(`NO EVALUABLES: ${out.unevaluable.map((x) => `${x.id} (${x.reason})`).join(', ')}`);
   return lines.join('\n');
 };
@@ -322,7 +336,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  orderAgreement,
+  orderAgreement, summarizeRows,
   run, render, loadBenchmark, loadModel, evaluateRevision, compareRows, loadJustifications,
   VARIANTS, LIMITS, EXIT, HEADER,
 };

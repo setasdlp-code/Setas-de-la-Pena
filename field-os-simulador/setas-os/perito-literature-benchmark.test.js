@@ -198,3 +198,27 @@ test('la entrada de Xu 2020 queda fuera de las métricas y dice por qué', () =>
   assert.equal(xu.useInMetrics, false);
   assert.ok(xu.excludedReason);
 });
+
+test('la ponderación por estudio conserva la media al duplicar un estudio completo', () => {
+  const rows = [{ study: 'A', error: 2 }, { study: 'A', error: 6 }, { study: 'B', error: 10 }];
+  const summary = B.summarizeRows({ rows });
+  assert.equal(summary.meanAbsErrorEB, 6);
+  assert.equal(summary.meanAbsErrorByStudyEB, 7);
+  assert.deepEqual(summary.leaveOneStudyOut, [
+    { study: 'A', meanAbsErrorByStudyEB: 10, deltaEB: 3 },
+    { study: 'B', meanAbsErrorByStudyEB: 4, deltaEB: -3 },
+  ]);
+  const reverse = B.summarizeRows({ rows: [...rows].reverse() });
+  assert.equal(reverse.meanAbsErrorEB, 6);
+  assert.equal(reverse.meanAbsErrorByStudyEB, 7);
+  const duplicated = B.summarizeRows({ rows: rows.concat(rows.slice(0, 2)) });
+  assert.equal(duplicated.meanAbsErrorByStudyEB, 7);
+  assert.notEqual(duplicated.meanAbsErrorEB, 6);
+});
+
+test('sin estudios elegibles las medias son nulas y el informe indica sin datos', () => {
+  const out = B.run({ file: tmp({ entries: [entry({ useInMetrics: false })] }) });
+  assert.equal(out.variants[0].meanAbsErrorEB, null);
+  assert.equal(out.variants[0].meanAbsErrorByStudyEB, null);
+  assert.match(B.render(out), /error medio por estudio sin datos/);
+});
