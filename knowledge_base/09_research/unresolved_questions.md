@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-14
 confidence: high
 primary_sources:
   - Internal records
@@ -326,3 +326,43 @@ Para cerrar la verificación hay que permitir esos hosts en la red de la sesión
 ## Evidencia consultiva añadida — 2026-12-01 (DR-08–DR-16)
 
 [DOC-0159 — Validación de proceso y fisiología de bloques en Tenjo](investigacion_consultiva_dr08_dr16_2026-12-01.md) reúne evidencia externa, límites de transferencia y criterios de cierre para SH03–SH05, SH07, SH09, SH11, SH16–SH17, ALT03–ALT06, AER01–AER09, AB02, AB05–AB07, AB10–AB11, AB15–AB16, AB20 y HE05–HE08. Incluye diagnóstico de contaminación, penetración térmica, fisiología hídrica, fotobiología, energía, ventilación, materiales y cadena fría. No modifica criterios operativos, prioridades aprobadas ni estado de las preguntas. La matriz §10 del informe conserva la correspondencia y los entregables de validación; no hay nuevos resultados de campo.
+
+## Evidencia consultiva añadida — 2026-12-12 (informe integral sobre *Lentinula edodes*)
+
+`09_research/verificacion_informe_shiitake_lentinula_2026-12-12.md` (DOC-0166) contrasta el informe entregado el 2026-12-12. Ninguna pregunta queda cerrada.
+
+- **SH16 (luz azul):** Kim et al. 2024 (*Mycobiology*, doi 10.1080/12298093.2024.2430052) confirma en resumen 1.090 y 555 g por 3 kg de medio, y ergotioneína ~2,8 mg/g (L808) frente a ~1,2 mg/g (Sanbackhyang); el acortamiento del ciclo es cualitativo, sin días. Tier 1, aplicabilidad local baja: el ensayo en Tenjo debe usar la cepa del proyecto.
+- **SH08 (base de BE):** el informe da 74,1 % BE con 741,4 g por bolsa sin declarar tamaño de bolsa ni base seca. Mismo problema que DOC-0164.
+- **Ciclo y duración de incubación:** el informe da 2–4 meses (bloques), 120–150 días (§3.2) y 2–3 meses de ciclo activo (§3.3). La KB mantiene 90–150 días (tier B). Sin cerrar; dato de piloto.
+- **Inducción a 17–19 °C:** fuera del rango de fructificación de la KB (12–18 °C; setpoint 15 °C). Pendiente de cepa y piloto.
+- **Genética:** Li et al. 2017 (*Front. Microbiol.*, doi 10.3389/fmicb.2017.00237) confirma 89 cultivares, 873 alelos y 43 marcadores. El número de rasgos con asociación MLM no coincide (informe: 11; resumen: 4). Verificar en el texto completo. Sin aplicación operativa hoy.
+- **Fuentes no localizadas:** el estudio de *Penicillium raciborskii* (lisis hifal, zona de lacasas a 20 días) y el estudio colombiano de bacterias persistentes (Bogotá, Salto del Tequendama). Si el propietario tiene el original, reabrir.
+- **Mercado:** las cifras de producción y el CAGR por impulsor (suma 5,7 puntos) no tienen fuente identificable ni línea base. No entran a `07_business/` hasta contar con el informe primario.
+
+## Investigación documental de preguntas abiertas — 2026-12-14
+
+`09_research/investigacion_preguntas_abiertas_2026-12-14.md` (DOC-0167) revisó 45 preguntas con cinco agentes documentales. **Ninguna se cierra.** Las preguntas siguen abiertas; el estado documental es:
+
+- **Respuesta parcial con literatura:** SH02, SH04, SH08, SH10, SH16, SH17, ALT04, AB02, AB05, AB08, AB09, AB16, AB17, AB18, PD02, PD04, PD06, HE02, HE05, HE07, HE08, CQ01, CQ02, CQ03, CQ04 (apertura).
+- **No respondible con literatura; requiere medición en Tenjo:** SH07, SH09, PD03, PD05, ALT07, AER03, HE04, AB07 (disponibilidad), AB10, AB11, AB20, SH11.
+- **Requiere respuesta oficial o de proveedor:** SH15 (ICA), AB02 (CAR), AB16 (CAR y Secretaría de Salud), AB18 (INVIMA), AB01, SH12.
+- **Requiere decisión humana:** SH08 (definición de BE), CQ05, CQ06.
+- **No respondible con literatura:** HE09 (retamo en *Hericium*). Ningún estudio mide tolerancia del hongo a retamo o a fenoles añadidos; el diseño de placa está en DOC-0167.
+
+Cambios en el estado de preguntas concretas:
+
+- **SH16 (luz azul):** Kim et al. 2024 (texto completo) da, en bolsa, azul frente a blanco con igual duración: L808 555 ± 60 g frente a 360 ± 69 g (100 d); Sanbackhyang 1.090 ± 106 g frente a 611 ± 100 g (100 d). El acortamiento del ciclo es inferido, no medido en días. Ningún estudio prueba 10 °C. Sigue abierta: el piloto debe usar la cepa del proyecto.
+- **SH10 (Ca(OH)₂ frente a CaCO₃):** no existe comparación directa. Se confirma que 1 % CaCO₃ superó a 0 % y 2 %. Sigue abierta.
+- **ALT04 (CO₂ por kg):** Jomura 2020 da 73,2 a 549,8 mg CO₂/kg·h a 25 °C en aserrín con 20 % salvado; la base de masa no está declarada. «Placa» es correcto (aserrín en placa de 9 cm); la base del kg no es explícita.
+- **AB11 (*Acacia decurrens*):** la afirmación de que sirve con 20 % de salvado no tiene respaldo público. Debe marcarse como no respaldada.
+- **HE02 (temperatura de *Hericium*):** Atila et al. 2021 da primordios a 25 °C en algunos aislados y a 15–20 °C en otros. La KB citaba «Tabi et al. 2021»; corregido a Atila (Crossref, 2026-12-14).
+- **CO₂ ≤1.200 ppm (`lentinula_edodes.md`):** sin fuente identificada; las analogías en *Pleurotus* sugieren umbrales más altos. Tres cifras sin fuente (1.000, 1.200 y 1.500 ppm): requiere decisión del propietario.
+
+## Valores por defecto aprobados — 2026-12-14
+
+Aprobados por el propietario como opción de trabajo mientras no haya dato local. Se revisan con el lote 1.
+
+- **SH08 (definición de BE):** BE = masa fresca cosechada ÷ masa seca inicial del sustrato × 100, en base seca. Registrar la masa húmeda de cada bolsa para poder recalcular (DOC-0164).
+- **CQ05 (longitud de pie):** cortar solo la base para retirar el sustrato, sin acortar el pie, y anotar su longitud. No se fija un número sin comprador.
+- **CQ06 (equivalencia de calidad):** no declarar equivalencia. Usar las categorías provisionales Premium/Estándar de `06_operations/quality_control.md` y anotar, por comprador, a qué grado corresponde cada una.
+- **CO₂ de fructificación (1.000 ppm):** piloto con revisión ≤ 2027-03-14 (ver `01_species/lentinula_edodes.md`).

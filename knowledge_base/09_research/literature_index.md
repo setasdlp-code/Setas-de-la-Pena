@@ -61,7 +61,7 @@ La pasada P0 del 2026-08-13 releyó cinco fuentes completas (65 páginas procesa
 | paper_014 | Shen et al. | 2008 | Moisture, log weight and filter porosity | L. edodes; bolsa/masa/humedad | ★★★★★ |
 | paper_015 | Alberti et al. | 2022 | Incubation time and browning | L. edodes; madurez/inducción | ★★★★★ |
 | paper_016 | Ye et al. | 2012 | Active MAP during cold storage | L. edodes; poscosecha/empaque | ★★★★☆ |
-| paper_017 | Tabi et al. [PENDIENTE DE VERIFICAR CONTRA PDF: autores reales parecen Atila et al.] | 2021 | Fruiting temperature of Hericium isolates | H. erinaceus; variación por aislamiento | ★★★★★ |
+| paper_017 | Atila et al. [verificado por Crossref, 2026-12-14] | 2021 | Fruiting temperature of Hericium isolates | H. erinaceus; variación por aislamiento | ★★★★★ |
 | paper_018 | El Sebaaly et al. | 2024 | Oak/eucalyptus mixtures for shiitake | L. edodes; madera/salvado | ★★★★★ |
 | paper_019 | Lu et al. | 2024 | Replacing wood with straw in Hericium | H. erinaceus; sustitución parcial | ★★★★★ |
 | paper_020 | Silva et al. | 2025 | Storage temperature/shelf-life of Hericium | H. erinaceus; poscosecha | ★★★★★ |

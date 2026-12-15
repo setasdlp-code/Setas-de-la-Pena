@@ -34,7 +34,7 @@
 
     const steps = document.createElement('div');
     steps.className = 'capitulos-pasos';
-    steps.innerHTML = '<button type="button" class="cap-prev"><span aria-hidden="true">←</span> Anterior</button><p class="cap-count" aria-live="polite"></p><button type="button" class="cap-next">Siguiente capítulo <span aria-hidden="true">→</span></button>';
+    steps.innerHTML = '<button type="button" class="cap-prev"><span aria-hidden="true">←</span> Anterior</button><p class="cap-count" aria-live="polite"></p><button type="button" class="cap-next">Siguiente <span aria-hidden="true">→</span></button>';
     world.querySelector('.capitulos').after(steps);
     steps.querySelector('.cap-prev').addEventListener('click', () => show(world, world._index - 1, { updateHash: true }));
     steps.querySelector('.cap-next').addEventListener('click', () => show(world, world._index + 1, { updateHash: true }));
