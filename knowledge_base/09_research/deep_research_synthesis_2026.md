@@ -3,7 +3,7 @@ title: Síntesis de Investigación Profunda y Frontera Biotecnológica 2026
 category: research
 load_priority: normal
 last_reviewed: 2026-08-25
-confidence: very_high
+confidence: low
 primary_sources:
   - literature_database.md
   - CENICAFÉ / UNAL Bogotá / INECOL / Springer / MDPI
@@ -104,12 +104,12 @@ En la región andina colombiana, la disponibilidad de aserrín varía sustancial
   │ Especie Forestal      │ Comportamiento Micológico y Manejo Recomendado            │
   ├───────────────────────┼───────────────────────────────────────────────────────────┤
   │ Aliso Andino          │ • Madera blanda no resinosa, alta celulosa (45–48%).      │
-  │ (Alnus acuminata)     │ • Excelente relación C:N y colonización micelial rápida.  │
-  │                       │ • ⭐ Sustrato ideal para Hericium y Shiitake en Cundinamarca│
+  │ (Alnus acuminata)     │ • Relación C:N y colonización sin medición local.  │
+  │                       │ • Candidato a ensayo para Hericium y Shiitake en Cundinamarca (sin medición local)│
   ├───────────────────────┼───────────────────────────────────────────────────────────┤
   │ Acacia Negra/Verde    │ • Madera dura rica en lignina (26–30%).                   │
   │ (Acacia decurrens)    │ • Requiere molienda fina (<3 mm) y suplementación con     │
-  │                       │   salvado de trigo al 20%. Excelente persistencia en logs. │
+  │                       │   salvado de trigo al 20%. Persistencia en logs: sin fuente pública (DOC-0167, AB11). │
   ├───────────────────────┼───────────────────────────────────────────────────────────┤
   │ Eucalipto Común       │ • Contiene aceites esenciales (eucaliptol) y taninos.     │
   │ (Eucalyptus globulus) │ • ⚠️ Requiere maduración / lixiviación a la intemperie     │
