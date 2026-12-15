@@ -123,10 +123,13 @@
           <div><b>Riesgo</b><br>inferido, no observado<br>${escapeHtml(model.uncertainty?.risk?.note || '')}</div>
         </div>
         <p data-history-eligibility>${escapeHtml(globalThis.SetasHistoricalCalibration?.describeHistory(historyReport?.eligibility))}. Las observaciones excluidas se conservan como contexto.</p>
-        <p>Índice global ${escapeHtml(model.score)}/100: heurística comparativa. Cantidades de Bodega activa; humedad del catálogo efectivo. No son mediciones nuevas.</p>
+        <p>Consulta el desglose del índice en Receta. La disponibilidad del lote se revisa en Preparación.</p>
       </details>`;
     box.querySelectorAll('[data-perito-action]').forEach(button => button.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('setas-perito-navigate', {detail:{action:button.dataset.peritoAction}}));
+      window.dispatchEvent(new CustomEvent('setas-perito-navigate', {detail:{
+        action:button.dataset.peritoAction,inputRevision:detail.inputRevision,
+        ingredientId:assessment.checks.find(c=>c.id==='composition')?.ingredientId
+      }}));
     }));
     replaceLegacyMetric(root, 'EB esperada', `${eb.low ?? '—'}–${eb.high ?? '—'}%`, `Conf. ${CONFIDENCE_ES[eb.confidence] || 'BAJA'}`);
     replaceLegacyMetric(root, 'pH estimado', ph.trend || 'tendencia', 'Medir');

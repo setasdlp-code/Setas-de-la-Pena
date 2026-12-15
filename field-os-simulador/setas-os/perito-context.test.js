@@ -171,3 +171,10 @@ test('el resultado está congelado', () => {
   out.findings.forEach(f => assert.ok(Object.isFrozen(f)));
   assert.throws(() => { out.headline = 'otra cosa'; });
 });
+
+test('un promedio ausente no se presenta como cero medido',()=>{
+  const report=avg=>peritoContext.explainBatch({sheet:baseSheet(),snapshot:baseSnapshot(),history:{n:1,avg},nowMs:NOW})
+    .findings.find(x=>x.code==='historial_de_la_finca').text;
+  for(const value of [null,undefined,'','  ',false,[],[0],Infinity])assert.doesNotMatch(report(value),/promedio/);
+  for(const value of [0,'0'])assert.match(report(value),/promedio 0\.0%/);
+});

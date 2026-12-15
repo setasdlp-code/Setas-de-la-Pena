@@ -458,7 +458,132 @@ const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPerito
 const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
 const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
 const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
-const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
+// Reconcile the returned components. Never infer an inactive ceiling or
+// replicate the scoring engine's severity formula in the presentation.
+const explainScore = result => {
+  if (!result?.breakdown || !result.weights || !Number.isFinite(result.score)) return null;
+  const raw = Object.entries(result.breakdown).reduce((sum,[key,value]) =>
+    sum + value * (result.weights[key] || 0), 0);
+  if (!Number.isFinite(raw)) return null;
+  const rounded = Math.round(Math.max(0, Math.min(100, raw)));
+  return { raw, rounded, limit: result.score < rounded ? result.score : null };
+};
+// Expone el resultado del evaluador activo, sin volver a puntuar en la vista.
+const LiteratureEvidence=({species})=>{
+  const data=typeof peritoLiteratureSummary!=='undefined'&&peritoLiteratureSummary[species];
+  if(!data)return <p className="os-provenance-line">Sin comparación bibliográfica evaluable para esta especie en esta versión.</p>;
+  const pp=value=>value.toLocaleString('es-CO',{maximumFractionDigits:2})+' pp';
+  return <details className="perito-deep-details" data-testid="literature-evidence">
+    <summary className="summary-tap">Evidencia publicada · {data.n} observaciones en {data.studies} estudios</summary>
+    <div style={{padding:12,overflowWrap:'anywhere'}}>
+      <p>Comparación exploratoria de la especie. La precisión en Tenjo sigue sin validarse.</p>
+      <p>Error absoluto medio por caso <strong>{pp(data.mae)}</strong> · con igual peso por estudio <strong>{pp(data.studyMae)}</strong>.</p>
+      <p>Predicción menos referencia en promedio {pp(data.signed)}. Un valor negativo indica subestimación en esta muestra.</p>
+      <p>Dentro de la banda {data.inBand} de {data.n} · ancho medio {pp(data.width)}. Estas cifras en puntos porcentuales (pp) describen la muestra publicada.</p>
+      {data.pairs>0&&<p>Orden coincidente en {data.agree} de {data.pairs} pares dentro de un mismo estudio. Los pares pueden compartir observaciones.</p>}
+    </div>
+  </details>;
+};
+
+const PeritoScoreDetails=({result,score,stockCheck,onReview,onInventory})=>{
+  const trace=explainScore(result);
+  if(!trace||result.score!==score)return null;
+  const {breakdown,weights,stockDetail,costDetail}=result;
+  const labels={nutrition:'Nutrición',yield:'Rendimiento estimado',cost:'Costo',risk:'Riesgo',treatment:'Tratamiento',massBalance:'Balance de masa',stock:'Existencias'};
+  const fmt=n=>n.toLocaleString('es-CO',{maximumFractionDigits:2});
+  const mode={presence:'Solo se comprobó la presencia de insumos.',unconstrained:'El índice se calculó sin restricción de existencias.',quantity:'El índice considera las cantidades registradas.',coverage:'El índice considera la cobertura indicada.'};
+  return <details className="perito-deep-details" data-testid="perito-score-details" style={{marginBottom:12}}>
+    <summary className="summary-tap">Cómo se calculó el índice · {score}/100</summary>
+    <div style={{padding:12,overflowWrap:'anywhere'}}>
+      <p data-testid="score-calculation"><strong>Suma ponderada {fmt(trace.raw)} · Redondeo {trace.rounded}</strong>
+        {trace.limit!==null&&<> · Límite por alertas del modelo {trace.limit}</>}
+        {' · '}Índice final <strong data-testid="score-final">{score}</strong></p>
+      <p>El índice resume las reglas del modelo. No indica la probabilidad de éxito ni autoriza producción.</p>
+      <ul style={{listStyle:'none',margin:0,padding:0,fontVariantNumeric:'tabular-nums'}}>
+        {Object.entries(breakdown).map(([key,value])=>{
+          const weight=weights[key]??0;
+          return <li key={key} style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:6,borderBottom:'1px solid var(--border-soft)',padding:'8px 0'}}>
+            <span>{labels[key]||key}</span>
+            <span>{fmt(value)} × {fmt(weight*100)} % = <strong>{fmt(value*weight)} pts</strong></span>
+          </li>;
+        })}
+      </ul>
+      <p>Los aportes se muestran redondeados. La suma usa la precisión completa.</p>
+      <p><strong>Costo del índice</strong> · {costDetail.source==='inventory'?'Bodega':'Referencia de catálogo'}.</p>
+      <p><strong>Existencias del índice</strong> · {mode[stockDetail.mode]||'Sin evaluar.'}</p>
+      {stockCheck&&<p data-testid="score-stock-check"><strong>Lote tras reservas</strong> · {stockCheck.detail}</p>}
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+        <button type="button" className="inv-btn inv-btn-sec" onClick={onInventory}>Revisar Bodega</button>
+        <button type="button" className="inv-btn inv-btn-sec" onClick={onReview}>Ver requisitos de preparación</button>
+      </div>
+    </div>
+  </details>;
+};
+
+// Both endpoints use the current evaluator, independently of the blend slider.
+const DraftComparison=({left,right,evaluate,ings,sKey,inventoryLoaded})=>{
+  const [simulation,setSimulation]=useState(null);
+  const api=globalThis.SetasPeritoWorkbench;
+  const ea=evaluate(left),eb=evaluate(right);
+  if(!api?.compareDrafts||!ea||!eb)return <p>Comparación incompleta. Revisa las dos recetas.</p>;
+  const describe=(e,rows)=>{
+    const stockMode=e.scoreObj.stockDetail?.mode||'none';
+    const costSource=e.scoreObj.costDetail?.source||null;
+    const cost=rows.every(r=>Number.isFinite(ings.find(x=>x.id===r.id)?.cost))&&Number.isFinite(e.an.cost)?e.an.cost:null;
+    const pending=[];
+    if(!inventoryLoaded)pending.push('Inventario sin cargar');
+    if(stockMode==='unconstrained'||stockMode==='none')pending.push('Existencias sin comprobar');
+    if(stockMode==='presence')pending.push('Solo presencia, falta comprobar cantidades');
+    if(cost===null)pending.push('Precio incompleto');
+    if(CompositionScenarios.hasEstimatedComposition(rows,ings))pending.push('Composición estimada');
+    return {context:sKey,model:SetasSubstrateAnalysisApi.EB_MODEL_VERSION||'modelo-local',
+      score:e.score,criticals:SetasScoring.assessSeverity(e.an).criticals,cost,costSource,stockMode,rows,pending};
+  };
+  const a=describe(ea,left),b=describe(eb,right);
+  const diff=api.compareDrafts(a,b);
+  const fmt=(n,signed=false)=>Number.isFinite(n)?(signed&&n>0?'+':'')+n.toLocaleString('es-CO',{maximumFractionDigits:2}):'—';
+  const measures=[['Índice',a.score,b.score,diff.scoreDelta],['Críticos',a.criticals,b.criticals,diff.criticalDelta],
+    ['COP/kg seco',a.cost,b.cost,diff.costDelta]];
+  const run=()=>{
+    const results=[ea,eb].map(e=>SetasPeritoAdvisorApi.assessRobustness({recipe:e.recipe,sKey,ings,spp:e.spp,seed:1}));
+    setSimulation({ea,eb,results});
+  };
+  const sensitivity=simulation?.ea===ea&&simulation.eb===eb?simulation.results:null;
+  const download=()=>{
+    const report=api.buildRehearsal({a,b,sensitivity,build:typeof __SETAS_BUILD__==='undefined'?'local':__SETAS_BUILD__,at:new Date().toISOString()});
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    link.download='ensayo-perito.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  return <section data-testid="draft-comparison" aria-label="Diferencias entre recetas" style={{overflowWrap:'anywhere'}}>
+    <h3>A · Borrador frente a B · Alternativa</h3>
+    <p>Ambas se evalúan con el contexto actual, antes de mezclar. La diferencia es B menos A.</p>
+    <div style={{overflowX:'auto'}}>
+      <table className="inv-table" style={{width:'100%',minWidth:0}}>
+        <thead><tr><th scope="col">Indicador</th><th scope="col">A</th><th scope="col">B</th><th scope="col">Cambio</th></tr></thead>
+        <tbody>{measures.map(([name,x,y,d])=><tr key={name}><th scope="row">{name}</th><td>{fmt(x)}</td><td>{fmt(y)}</td><td>{fmt(d,true)}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>Costo de referencia del catálogo efectivo. Las reservas se comprueban en Preparación.</p>
+    {measures.some(row=>row[3]===null)&&<strong>Comparación incompleta. El guion indica un dato ausente o sin base común.</strong>}
+    {[a,b].map((d,i)=>d.pending.length>0&&<p key={i}><b>{i?'B':'A'} · Pendiente</b> · {d.pending.join(' · ')}</p>)}
+    <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+      {SetasPeritoAdvisorApi?.assessRobustness&&<button type="button" className="btn" onClick={run}>Comparar sensibilidad</button>}
+      <button type="button" className="btn" onClick={download}>Descargar ensayo JSON</button>
+    </div>
+    <p className="os-provenance-line">Simulación local. El informe sustituye identificadores de insumos y conserva porcentajes y costos agregados. No registra lotes.</p>
+    {sensitivity&&<div role="status">
+      <strong>Dispersión simulada · semilla 1</strong>
+      <p>Variación supuesta de pesaje y composición. Los percentiles P10–P90 no son la banda de predicción de campo.</p>
+      {sensitivity.map((r,i)=><p key={i}>{i?'B':'A'} · {r.status==='ok'?
+        `${r.samples} simulaciones · EB ${fmt(r.eb.p10)}–${fmt(r.eb.p90)} % · ${r.verdict}`:'Sin estimación'}</p>)}
+    </div>}
+  </section>;
+};
+
+const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,lockedIds,batchKey,canEdit,onApply})=>{
   const [onlyStock,setOnlyStock]=useState(false);
   const [plan,setPlan]=useState(null);
   const [removeId,setRemoveId]=useState('');
@@ -466,7 +591,11 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const [buys,setBuys]=useState(null);
   const [robust,setRobust]=useState(null);
   const recipeKey=(recipe||[]).map(r=>`${r.id}:${r.p}`).join('|');
-  useEffect(()=>{setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');},[recipeKey,sKey,onlyStock]);
+  const consumed=React.useRef(false);
+  React.useLayoutEffect(()=>{
+    consumed.current=false;
+    setPlan(null);setSubs(null);setBuys(null);setRobust(null);setRemoveId('');
+  },[recipeKey,sKey,onlyStock,lockedIds,stockMap,batchKey,ings,spp,canEdit]);
   if(!SetasPeritoAdvisorApi||!(recipe||[]).length) return null;
   const stockIds=Object.keys(stockMap||{}).filter(k=>Number(stockMap[k])>0);
   const allowedIds=onlyStock?stockIds:null;
@@ -483,6 +612,26 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
   const robustColor={'robusta':'var(--moss-700)','sensible':'var(--ochre-600)','frágil':'var(--coral-700)'};
   const robustText={'robusta':'Robusta: los problemas y la EB casi no cambian dentro de la incertidumbre de los datos.','sensible':'Sensible: dentro de la incertidumbre de los datos aparecen problemas o la EB se mueve de forma apreciable.','frágil':'Frágil: solo funciona en el punto exacto; con variaciones normales de pesaje o composición aparecen problemas críticos o la EB cae o se dispara.'};
   const provLabel={medida:'medida',catalogo:'de catálogo',estimada:'estimada'};
+  const proposalButton=(next,testId,label,className='tog')=>{
+    const before=new Map(recipe.map(r=>[r.id,Number(r.p)]));
+    const after=new Map(next.map(r=>[r.id,Number(r.p)]));
+    const changes=[...new Set([...before.keys(),...after.keys()])].filter(id=>before.get(id)!==after.get(id));
+    const fixed=changes.filter(id=>lockedIds.includes(id));
+    const valid=after.size===next.length&&next.every(r=>ings.some(g=>g.id===r.id)&&Number(r.p)>0)
+      &&SetasMassBalanceApi.isMassBalancedTotal(SetasMassBalanceApi.totalPct(next));
+    const reason=!canEdit?'Composición estimada. Se conserva el borrador.':
+      fixed.length?'Porcentaje fijado: '+fixed.map(nameOf).join(', '):
+      !valid?'Revisa la composición de la propuesta.':!changes.length?'Sin cambios.':'';
+    return <div className="adv-adj">
+      {changes.length>0&&<div>Antes → después · {changes.map(id=>nameOf(id)+' '+(before.get(id)??'—')+' → '+(after.get(id)??'—')+' %').join(' · ')}</div>}
+      {reason&&<div role="status">{reason}</div>}
+      <button type="button" className={className} disabled={!!reason} data-testid={testId} onClick={()=>{
+        if(reason||consumed.current)return;
+        consumed.current=true;
+        onApply(next.map(r=>({...r})));
+      }}>{label}</button>
+    </div>;
+  };
   const runSubs=id=>{setRemoveId(id);setSubs(id?SetasPeritoAdvisorApi.suggestSubstitutes({recipe,sKey,ings,spp,removeId:id,allowedIds}):null);};
   const statusText={ok:'El modelo no detecta problemas que corregir.',resolved:'Con estos cambios el modelo ya no marca problemas.',partial:'Mejora parcial: quedan problemas que no se resuelven moviendo un insumo a la vez.',no_fix:'Ningún cambio de un insumo mejora la receta con los insumos permitidos.'};
   return(
@@ -505,7 +654,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
         {plan.steps.length>0&&(<>
           <ol className="adv-steps">{plan.steps.map((st,i)=><li key={i}><strong>{st.text}</strong><br/><AdvisorMetrics m={st.after}/></li>)}</ol>
           <p className="adv-sum">EB estimada: {bandOf(recipe)} → <strong>{bandOf(plan.recipe)}</strong> (centro {advSigned(plan.ebDelta)} pts) · costo de insumos {advCOP(plan.costDelta)}/kg seco.</p>
-          <button type="button" className="inv-btn inv-btn-pri" onClick={()=>onApply(plan.recipe)} data-testid="advisor-apply">Aplicar correcciones</button>
+          {proposalButton(plan.recipe,'advisor-apply','Aplicar correcciones','inv-btn inv-btn-pri')}
         </>)}
         <p className="adv-note">{plan.note}</p>
       </div>)}
@@ -523,8 +672,8 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           {o.resolves.length>0&&<div className="adv-adj">Resuelve: {o.resolves.join('; ')}</div>}
           {o.pending.length>0&&<div className="adv-adj">Queda: {o.pending.join('; ')}</div>}
           <div className="adv-adj">Receta: {o.steps.map(s=>s.text).join(' ')}</div>
-          <button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-buy">Usar con la compra</button>
-          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}<button type="button" className="tog" onClick={()=>onApply(o.pair.recipe)} data-testid="advisor-use-buy-pair">Usar con las dos compras</button></div>}
+          {proposalButton(o.recipe,'advisor-use-buy','Usar con la compra','tog')}
+          {o.pair&&<div className="adv-adj" data-testid="advisor-buy-pair"><strong>Mejor aún, comprar también {o.pair.second.name}</strong> {o.pair.second.pct} %{o.pair.second.kg!=null?` (${o.pair.second.kg.toLocaleString('es-CO')} kg)`:''}: EB est. {bandOf(o.pair.recipe)} (centro {advSigned(o.pair.ebGain)} pts) · costo {advCOP(o.pair.costDelta)}/kg seco · {o.pair.pending.length?`queda: ${o.pair.pending.join('; ')}`:'sin problemas pendientes'}.{' '}{proposalButton(o.pair.recipe,'advisor-use-buy-pair','Usar con las dos compras','tog')}</div>}
         </li>)}</ul>}
         <p className="adv-note">{buys.note}</p>
       </div>)}
@@ -534,7 +683,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,onApply})=>{
           <ul className="adv-steps">{subs.options.map(o=><li key={o.id}>
             <strong>{o.name}</strong> · EB est. {bandOf(o.recipe)} (centro {advSigned(o.ebDelta)} pts) · costo de insumos {advCOP(o.costDelta)}/kg seco{o.issues.length?` · ${o.issues.length} aviso${o.issues.length===1?'':'s'}`:''}
             {o.adjustments.length>0&&<div className="adv-adj">Ajuste: {o.adjustments.map(a=>a.text).join(' ')}</div>}
-            <div><AdvisorMetrics m={o.metrics}/>{' '}<button type="button" className="tog" onClick={()=>onApply(o.recipe)} data-testid="advisor-use-sub">Usar</button></div>
+            <div><AdvisorMetrics m={o.metrics}/>{' '}{proposalButton(o.recipe,'advisor-use-sub','Usar','tog')}</div>
           </li>)}</ul>
         </>)}
         <p className="adv-note">{subs.note}</p>
@@ -5940,6 +6089,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   };
   // One committed React snapshot for the presentation bridge. Batch size,
   // locks, inventory and evidence changes invalidate it even without a recipe edit.
+  const aiRequest=React.useRef(0);
+  React.useLayoutEffect(()=>{
+    aiRequest.current++;
+    setAiFormLoading(false);setAiFormResult(null);setAiFormError('');
+  },[showAIFormModal,aiFormGoal,sKey,recipe,lockedIds,effectiveINGS,stockMap,numBags,kgBag,hObj,histStats,invLotes]);
   const peritoRevisionRef=React.useRef(0);
   useEffect(()=>{
     const input={
@@ -5964,7 +6118,23 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       const action=event.detail?.action;
       if(action==='inventory'){goTab('inventario');return;}
       if(action==='history'){goTab('catalogo');return;}
-      if(action==='recipe'){focusActiveRecipe();return;}
+      if(action==='recipe'){
+        const {ingredientId,inputRevision}=event.detail;
+        setShowLiveChips(true);
+        requestAnimationFrame(()=>{
+          const list=document.querySelector('#bl-receta:not([hidden])');
+          if(!list)return;
+          const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
+          const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
+          const current=inputRevision===peritoRevisionRef.current;
+          const field=current&&matches.length===1?matches[0]:null;
+          if(!field)list.setAttribute('tabindex','-1');
+          const target=field||list;
+          target.scrollIntoView({block:'center'});
+          target.focus({preventScroll:true});
+        });
+        return;
+      }
       if(action==='species'){focusFormTop();requestAnimationFrame(()=>document.getElementById('form-species-context-select')?.focus());return;}
       if(action==='batch') setShowBatch(true);
       const id={batch:'bl-batch',process:'bl-tratamiento',recommendations:'perito-recommendations'}[action];
@@ -6027,6 +6197,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
 
   const addI=id=>{if(recipe.find(r=>r.id===id)) return;setRecipe([...recipe,{id,p:10}]);};
   const [recipeHistory,setRecipeHistory]=React.useState([]);
+  React.useLayoutEffect(()=>{setRecipeHistory([]);},[sKey,lockedIds]);
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     setRecipeHistory(h=>[...h,recipe]);
@@ -6090,7 +6261,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const reqPsi=(engineTenjoPhysicalContext?.requiredGaugePressurePsi||(engineCalcRequiredGaugePressurePsi?engineCalcRequiredGaugePressurePsi(2600):19.03));
     const optHold=engineCalcOptimalHoldTime?engineCalcOptimalHoldTime({weightKg:kgBag||2.0,moisturePct:hObj||65,altitudeM:2600,gaugePressurePsi:reqPsi}):null;
     const wrapDeep=(summary,node)=><details className="perito-deep-details" data-testid="perito-deep-details"><summary className="summary-tap">{summary}</summary>{node}</details>;
-    const onMorph=tgt=>{setMorphTargetRecipe(tgt);openBuilderSubTab('generador',{mode:'morphing'});};
+    const onMorph=tgt=>{setMorphTargetRecipe({rows:tgt,species:sKey});openBuilderSubTab('generador',{mode:'morphing'});};
     const renderItems=list=>{const keys=peritoItemKeys(list);return list.map((item,i)=><PeritoItem key={keys[i]} item={item} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
     return(
       <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{'--perito-state':hasPer?sm.border:'var(--border-soft)',marginBottom:12}}>
@@ -6148,8 +6319,11 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
           <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%
           <div className="os-provenance-line">Confianza de predicción {ebForecast.confidence==='medium'?'media':'baja'} · {ebForecast.history?`${ebForecast.history.n} lote${ebForecast.history.n===1?'':'s'} · peso histórico ${Math.round(ebForecast.history.weight*100)}%`:'modelo heurístico'}</div>
           <div>{ebForecast.note}</div>
+          <LiteratureEvidence species={sKey}/>
           {sKey==='shiitake'&&<div data-testid="shiitake-eb-unvalidated" className="os-provenance-line">Estimación no validada para bloques de madera: la fórmula de referencia de roble (79/20/1) queda fuera del rango C:N del catálogo y por debajo de las EB publicadas. Usar para comparar recetas, no como rendimiento esperado.</div>}
         </div>}
+        {hasPer&&<PeritoScoreDetails result={peritoEvaluate(recipe)?.scoreObj} score={score}
+          stockCheck={productionReadiness.checks.find(c=>c.id==='stock')} onInventory={()=>goTab('inventario')} onReview={openProductionReadiness}/>}
         {hasPer&&<AutoImproveSummary result={autoImproveSummary} onUndo={undoLastRec} canUndo={recipeHistory.length>0}/>}
 
         {wrapDeep('Factor restrictivo y capacidad de proceso',<>
@@ -6298,7 +6472,8 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     <div className="sec" style={{marginTop:8}}>A considerar</div>
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
-                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} onApply={r=>setRecipe(r)}/>
+                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} lockedIds={lockedIds} batchKey={JSON.stringify([numBags,kgBag,hObj,peritoInventoryLoaded])} canEdit={!hasCompositionEstimate}
+                    onApply={r=>{setRecipeHistory(h=>[...h,recipe]);setRecipe(r);}}/>
         </>)}
       </section>
     );
@@ -9672,7 +9847,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <div className="econ-metric-box" data-testid="lote-eb-forecast" data-forecast-status={ev?ev.status:'sin-modulo'}>
               <span className="econ-metric-label">Pronóstico del Perito al crear</span>
               <span className="econ-metric-value">{f?`${f.shown.central}%`:'—'}</span>
-              <span className="econ-metric-sub">{!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango`:'real: pendiente de cierre')}</span>
+              <span className="econ-metric-sub">{!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango · ${ev.prospectiveEligible?'cronología completa':'comparación retrospectiva, sin cronología verificable'}`
+                :ev.reason==='future-forecast'?'pronóstico con fecha futura, revisar registro'
+                :ev.reason==='future-outcome'?'resultado posterior al corte, pendiente de evaluación':'real: pendiente de cierre')}</span>
             </div>);})()}
             <div className="econ-metric-box">
               <span className="econ-metric-label">EB Real vs Estimada</span>
@@ -13344,7 +13521,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                               {[-5,-1].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)<=0} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>{delta}%</button>)}
                               <label className="mix-number-wrap">
                                 <span className="sr-only">Porcentaje de {g.name}</span>
-                                <input type="number" min="0" max="100" step=".5" inputMode="decimal" required value={r.p} onChange={e=>!isLocked&&updP(r.id,parseFloat(e.target.value)||0)} readOnly={isLocked} aria-label={`Porcentaje de ${g?.name||'ingrediente'} (numérico)`} className="rec-pct-input mix-num-input"/>
+                                <input type="number" min="0" max="100" step=".5" inputMode="decimal" required value={r.p} onChange={e=>!isLocked&&updP(r.id,parseFloat(e.target.value)||0)} readOnly={isLocked} aria-label={`Porcentaje de ${g?.name||'ingrediente'} (numérico)`} data-ingredient-id={r.id} className="rec-pct-input mix-num-input"/>
                                 <span aria-hidden="true">%</span>
                               </label>
                               {[1,5].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)>=100} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>+{delta}%</button>)}
@@ -14120,7 +14297,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <p className="formulator-view-intro">{workbenchMode==='morphing'?'Comparar una alternativa con la receta activa. Los cambios se aplican solo al cargar la mezcla.':'Explorar alternativas para la especie activa. Calcular no reemplaza la receta; elegir una opción para cargarla.'}</p>
             {/* ── SECCIÓN 2: COMPARADOR & MORPHING DE RECETAS ── */}
             {workbenchMode==='morphing'&&(()=>{
-              const activeCandidate = morphTargetRecipe || (optResults && optResults[optProfile] && optResults[optProfile][0]?.recipe) || [];
+              const sameSpecies = (morphTargetRecipe?.species || optTarget) === sKey;
+              const activeCandidate = !sameSpecies ? [] : morphTargetRecipe?.rows || (optResults && optResults[optProfile] && optResults[optProfile][0]?.recipe) || [];
               const hasCandidate = activeCandidate && activeCandidate.length > 0;
               const hasBase = recipe && recipe.length > 0;
               const morphedRec = (hasBase && hasCandidate && engineMorphRecipes)
@@ -14176,10 +14354,13 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     <div style={{padding:'16px 20px',background:'var(--paper-100)',borderRadius:'var(--sim-r-sm)',fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)',color:'var(--ink-600)'}}>
                       {!hasBase
                         ? 'Agregar ingredientes a la Mesa de Mezcla para comenzar la hibridación.'
+                        : !sameSpecies ? 'Comparación incompleta. Vuelve a elegir una alternativa para la especie activa.'
                         : 'Calcular Escenarios o usar «Comparar» en una sugerencia del Perito para mezclar recetas.'}
                     </div>
                   ):(
                     <div>
+                      <DraftComparison left={recipe} right={activeCandidate} evaluate={peritoEvaluate}
+                        ings={effectiveINGS} sKey={sKey} inventoryLoaded={peritoInventoryLoaded}/>
                       {!isMorphFeasible&&trajectoryAnalysis&&(
                         <div style={{margin:'0 0 14px',padding:'10px 14px',borderRadius:'var(--sim-r-sm)',background:'color-mix(in srgb, var(--status-error) 8%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 30%, transparent)',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--status-error)'}}>
                           <b><AppIcon name="alert" size={13} color="var(--status-error)" style={{marginRight:4}} /> Esta mezcla ({(morphAlpha*100).toFixed(0)} % de la candidata) no cumple los criterios agronómicos:</b> {trajectoryAnalysis.requestedViolations?.join(', ')}
@@ -14445,7 +14626,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                         <div style={{display:'flex',flexDirection:'column',gap:4}}>
                                           <button className="opt-load" onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
                                           <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));goTab('produccion');}} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
-                                          <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe(r.recipe);openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
+                                          <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe({rows:r.recipe,species:optTarget});openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
                                         </div>
                                       </div>
                                       <div className="generator-candidate-context" data-testid="generator-candidate-context">
@@ -18553,6 +18734,7 @@ interval:
 
         {showAIFormModal && (() => {
           const handleRunAISuggestions = async () => {
+            const request=++aiRequest.current;
             setAiFormLoading(true);
             setAiFormError('');
             setAiFormResult(null);
@@ -18566,14 +18748,14 @@ interval:
                   speciesName: sp?.name || sKey,
                   knownIngredients: effectiveINGS
                 });
-                setAiFormResult(res);
+                if(request===aiRequest.current)setAiFormResult(res);
               } else {
                 throw new Error('Servicio de IA no activo en este navegador.');
               }
             } catch (err) {
-              setAiFormError(err?.message || 'Error al comunicarse con la IA de Perito.');
+              if(request===aiRequest.current)setAiFormError(err?.message || 'Error al comunicarse con la IA de Perito.');
             } finally {
-              setAiFormLoading(false);
+              if(request===aiRequest.current)setAiFormLoading(false);
             }
           };
 
@@ -18651,7 +18833,7 @@ interval:
                   <div style={{marginTop:12}}>
                     <div style={{padding:'12px',background:'rgba(56,89,51,.06)',border:'1px solid rgba(56,89,51,.2)',borderRadius:'var(--sim-radius-sm)',marginBottom:12}}>
                       <div style={{fontFamily:'var(--font-mono)',fontSize:11,textTransform:'uppercase',color:'var(--moss-700)',fontWeight:700,marginBottom:4}}>
-                        Dictamen Agronómico Gemini (Confianza: {(aiFormResult.confianza||'alta').toUpperCase()})
+                        Opinión de IA · {['alta','media','baja'].includes(aiFormResult.confianza)?'Confianza declarada por la IA: '+aiFormResult.confianza:'Confianza no informada'}
                       </div>
                       <div style={{fontFamily:'var(--font-sans)',fontSize:13,color:'var(--ink-0)',lineHeight:1.4,marginBottom:8}}>
                         {aiFormResult.diagnostico_agronomico}

@@ -40,10 +40,34 @@ const classifyOutcome = (row, field = 'ebReal') => {
     !Array.isArray(row?.recipe) ? 'missing-recipe-reference' : null);
   return {status, eb, eligible: !reason, reason};
 };
-const assessHistory = (rows = [], field = 'ebReal') => {
+// asOf (milisegundos UTC) exige disponibilidad estrictamente anterior.
+// La fecha de inicio nunca acredita la disponibilidad del resultado.
+const parseInstant = value => {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT[0-2]\d:[0-5]\d:[0-5]\d(?:\.\d{1,3})?Z$/.test(value)) return null;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(value.slice(0, 19)) ? ms : null;
+};
+const timeWindow = (options = {}) => {
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const strict = 'asOf' in options;
+  if (strict && !Number.isFinite(options.asOf)) throw new TypeError('asOf requiere milisegundos UTC');
+  return { strict, cutoff: strict ? Math.min(now, options.asOf) : now };
+};
+const assessHistory = (rows = [], field = 'ebReal', options = {}) => {
+  const {strict, cutoff} = timeWindow(options);
   const observations = (Array.isArray(rows) ? rows : []).map(row => ({row, ...classifyOutcome(row, field)}));
   const groups = new Map();
-  observations.filter(x => sourceIdentity(x.row)).forEach(x => {
+  observations.forEach(x => {
+    const date = x.row?.fecha ?? x.row?.date;
+    const start = parseRowDate(date) ?? parseInstant(date);
+    const available = parseInstant(x.row?.outcomeAvailableAt);
+    const reason = (start != null && start > cutoff) || (available != null && available > cutoff) ? 'future-record' :
+      strict && available == null ? 'unknown-availability' :
+      strict && available === cutoff ? 'at-cutoff' :
+      options.excludeLoteId && (x.row?.loteId || x.row?.batchId) === options.excludeLoteId ? 'target-batch' : null;
+    // Una copia posterior tampoco puede invalidar otra ya disponible.
+    if (reason) { x.eligible = false; x.reason = reason; return; }
+    if (!sourceIdentity(x.row)) return;
     const key = sourceIdentity(x.row);
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(x);
@@ -64,6 +88,8 @@ const assessHistory = (rows = [], field = 'ebReal') => {
     excludedN: observations.length - eligibleRows.length, exclusionReasons};
 };
 const EXCLUSION_LABELS = {
+  'future-record':'registro posterior al corte', 'unknown-availability':'disponibilidad sin acreditar',
+  'at-cutoff':'resultado simultáneo al corte', 'target-batch':'mismo lote evaluado',
   'missing-or-invalid-eb':'EB ausente o inválida', 'incomplete-outcome':'ciclo incompleto o sin cierre confirmado',
   'unverified-outcome':'resultado sin verificar', 'outcome-value-mismatch':'resultado y EB inconsistentes',
   'missing-source-identity':'sin identidad de origen', 'duplicate-source-record':'registro duplicado',
@@ -100,6 +126,7 @@ const bitacoraObservations = (bitLotes, bitCosechas) => {
     const ref = lote.recipeRef;
     return {loteId:lote.id, source:'bitacora', codigo:lote.codigo || '', sKey:ref?.sKey,
       recipe:Array.isArray(ref?.recipe) ? ref.recipe : [], fecha:lote.fechaInoculacion || null,
+      ...(lote.outcomeAvailableAt != null ? {outcomeAvailableAt:lote.outcomeAvailableAt} : {}),
       ...batchOutcome(lote, bitCosechas.filter(c => c && c.loteId === lote.id)),
       ...(!ref?.sKey ? {exclusionReason:'missing-recipe-reference'} : {})};
   });
@@ -175,8 +202,8 @@ const PRIOR_N = 5; // n/(n+5): la evidencia tiene que acumularse para pesar
 // que el historicalEBFor original para no tocar sus consumidores, pero con la
 // curva suave de scoring.js — min(0.65, similitud · n/(n+5)) — en vez de
 // min(0.7, 0.25n), que saturaba con solo 3 lotes.
-const historicalEB = (sKey, rows, recipe = null) => {
-  const eligibility = assessHistory((Array.isArray(rows) ? rows : []).filter(r => r?.sKey === sKey), 'be');
+const historicalEB = (sKey, rows, recipe = null, options = {}) => {
+  const eligibility = assessHistory((Array.isArray(rows) ? rows : []).filter(r => r?.sKey === sKey), 'be', options);
   const empty = { eligibility, n: 0, avg: null, meanEB: null, sd: null, subs: [], weight: 0, matched: false, similarity: 0 };
   if (!sKey || !Array.isArray(rows) || !rows.length) return empty;
 
@@ -194,7 +221,7 @@ const historicalEB = (sKey, rows, recipe = null) => {
     // tenía su propia selección (cualquier solape > 0, media simple) y el Formulador y el Perito
     // podían calibrar con lotes distintos. ADR-0012 A6.
     const asTrials = pool.map((r) => ({ ...r, ebReal: r.be }));
-    const cal = weightedCalibration(recipe, asTrials, distanceFromOverlap);
+    const cal = weightedCalibration(recipe, asTrials, distanceFromOverlap, options);
     if (cal) {
       const sel = calibrationPool(recipe, asTrials, distanceFromOverlap);
       pool = sel.pool;
@@ -267,10 +294,10 @@ const calibrationPool = (recipe, validRows, recipeDistanceFn) => {
 // como brecha abierta, fuera de alcance de este cambio).
 const weightedCalibration = (recipe, rows, recipeDistanceFn, options = {}) => {
   if (!Array.isArray(rows) || !rows.length || typeof recipeDistanceFn !== 'function') return null;
-  const eligibility = assessHistory(rows);
+  const eligibility = assessHistory(rows, 'ebReal', options);
   const validRows = eligibility.eligibleRows;
   if (!validRows.length) return null;
-  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const {cutoff: now} = timeWindow(options);
   const recencyWindowDays = Number.isFinite(options.recencyWindowDays) ? options.recencyWindowDays : RECENCY_WINDOW_DAYS;
   const { selected, pool } = calibrationPool(recipe, validRows, recipeDistanceFn);
   const weights = pool.map((r) => Math.max(CALIBRATION_WEIGHT_FLOOR, r.similarity));
@@ -295,7 +322,7 @@ const weightedCalibration = (recipe, rows, recipeDistanceFn, options = {}) => {
   };
 };
 
-const api = { EXCLUSION_LABELS, finiteEB, confirmedOutcome, classifyOutcome, assessHistory, describeHistory, batchOutcome, bitacoraObservations, bitacoraEBRows, historicalEB, recipeOverlap, bitacoraAsTrialRows, weightedCalibration, parseRowDate, RECENCY_WINDOW_DAYS };
+const api = { parseInstant, timeWindow, EXCLUSION_LABELS, finiteEB, confirmedOutcome, classifyOutcome, assessHistory, describeHistory, batchOutcome, bitacoraObservations, bitacoraEBRows, historicalEB, recipeOverlap, bitacoraAsTrialRows, weightedCalibration, parseRowDate, RECENCY_WINDOW_DAYS };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;

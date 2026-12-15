@@ -247,16 +247,18 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       assert.deepEqual(await explorer.locator('#mundos .mundo').evaluateAll(nodes => nodes.map(n => n.hidden)), [false, true, true]);
       const shiitake = explorer.locator('#mundo-shiitake');
       assert.equal(await shiitake.locator('.capitulo:not([hidden])').count(), 1);
-      assert.equal(await shiitake.locator('.cap-count').textContent(), 'Capítulo 1 de 5 · La vida');
+      assert.equal(await shiitake.locator('.cap-count').textContent(), 'Capítulo 1 de 6 · La vida');
       assert.equal(await shiitake.locator('.mundo-lens').isVisible(), true);
       assert.equal(await shiitake.locator('.cap-prev').isDisabled(), true);
+      await shiitake.locator('.cap-next').click();
+      assert.equal(await shiitake.locator('.capitulo:not([hidden]) h4').textContent(), 'Antes de dar setas, el bloque se vuelve marrón');
       await shiitake.locator('.cap-next').click();
       assert.equal(await shiitake.locator('.capitulo:not([hidden]) h4').textContent(), 'Antes, el cultivo dependía del viento');
       assert.equal(await shiitake.locator('.mundo-story').isVisible(), true, 'history chapter shows its story print');
       assert.equal(await shiitake.locator('.mundo-plate').isVisible(), false, 'plate and story print are never side by side');
       assert.match(await shiitake.locator('.mundo-story figcaption').textContent(), /^Ilustración contemporánea generada con IA/);
       assert.equal(new URL(explorer.url()).hash, '#shiitake-historia');
-      await shiitake.locator('.capitulos-nav button').nth(4).click();
+      await shiitake.locator('.capitulos-nav button').nth(5).click();
       assert.equal(await shiitake.locator('.cap-next').isDisabled(), true);
       assert.equal(await shiitake.locator('.capitulo:not([hidden]) a[href="/recetas#receta-arepa"]').count(), 1);
       // Keyboard: arrow keys move between species tabs; pins open chapters.
@@ -857,7 +859,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     const staticPage = await noJs.newPage();
     await staticPage.goto(base + 'home');
     assert.equal(await staticPage.locator('#mundos .mundo:visible').count(), 3, 'sin JS se leen los tres mundos');
-    assert.equal(await staticPage.locator('#mundos .capitulo:visible').count(), 15, 'sin JS se leen todos los capítulos');
+    assert.equal(await staticPage.locator('#mundos .capitulo:visible').count(), 16, 'sin JS se leen todos los capítulos');
     assert.equal(await staticPage.locator('#mundos [role="tablist"]').isVisible(), false);
     await staticPage.locator('#setas-portada a[href="/especies/shiitake"]').click();
     await staticPage.waitForURL('**/especies/shiitake');

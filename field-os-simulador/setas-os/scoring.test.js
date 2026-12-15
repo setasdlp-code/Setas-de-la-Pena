@@ -262,3 +262,14 @@ test('risk cae más cuanto más se excede el límite de suplementación de la es
     `exceso grande (${bigExcess.breakdown.risk}) debe penalizar más que exceso pequeño (${smallExcess.breakdown.risk})`
   );
 });
+
+test('el desglose reproduce el índice y conserva el límite efectivo de cada evaluación',()=>{
+  const {explainScore}=require('./test-support/jsx-extract.js').extractConsts(['explainScore']);
+  assert.equal(explainScore(null),null);
+  for(const [ctx,limit] of [[{},null],[{warnings:1,severity:0.4},82],[{criticals:1,warnings:1,severity:0.5},40]]){
+    const r=scoreRecipe(baseAn(),ctx);
+    const sum=Object.entries(r.breakdown).reduce((n,[k,v])=>n+v*r.weights[k],0);
+    assert.deepEqual(explainScore(r),{raw:sum,rounded:Math.round(sum),limit:r.score<Math.round(sum)?limit:null});
+    assert.equal(r.score,Math.min(Math.round(sum),limit??100));
+  }
+});

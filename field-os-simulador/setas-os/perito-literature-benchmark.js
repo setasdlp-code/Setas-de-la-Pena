@@ -91,6 +91,38 @@ const loadBenchmark = (file) => {
   try { raw = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { return { error: 'JSON inválido' }; }
   const entries = Array.isArray(raw?.entries) ? raw.entries : null;
   if (!entries || !entries.length) return { error: 'benchmark vacío' };
+  const trialStudies = new Map();
+  const ids = new Set(), observations = new Set(), groups = new Map(), studies = new Map();
+  const clean = x => typeof x === 'string' ? x.trim().toLowerCase() : '';
+  for (const [index, e] of entries.entries()) {
+    const id = clean(e?.id), study = clean(e?.study);
+    const bad = reason => ({ error: `Fila ${index+1} (${id || 'sin id'}): ${reason}`, invalid: true });
+    if (!id || ids.has(id)) return bad('identificador ausente o duplicado');
+    ids.add(id);
+    if (!study) return bad('estudio ausente');
+    if (typeof e.useInMetrics !== 'boolean') return bad('useInMetrics debe ser booleano');
+    if (e.reserved !== undefined && typeof e.reserved !== 'boolean') return bad('reserved debe ser booleano');
+    const trial = clean(e.trialId ?? study);
+    if (!trial) return bad('ensayo sin identificar');
+    if (trialStudies.has(trial) && trialStudies.get(trial) !== e.study.trim()) return bad('ensayo con nombres de estudio distintos');
+    trialStudies.set(trial, e.study.trim());
+    const reserved = e.reserved === true;
+    if (reserved && e.useInMetrics) return bad('una reserva no puede entrar en métricas');
+    if (groups.has(trial) && groups.get(trial) !== reserved) return bad('reserva parcial del ensayo');
+    if (studies.has(study) && studies.get(study) !== reserved) return bad('reserva parcial del estudio');
+    groups.set(trial, reserved);
+    studies.set(study, reserved);
+    if (!e.useInMetrics) continue;
+    if (!Array.isArray(e.recipe) || !e.recipe.length || e.recipe.some(r=>!clean(r?.id))) return bad('entrada incompleta');
+    if (raw.requireStudyKeys && (!clean(e.trialId) || !clean(e.armId))) return bad('faltan claves de ensayo o brazo');
+    if ((raw.requireStudyKeys || e.flushes != null) && (!Number.isInteger(e.flushes) || e.flushes < 1)) return bad('horizonte inválido');
+    if (e.armId !== undefined && !clean(e.armId)) return bad('brazo sin identificar');
+    // Older fixtures have no arm code. Sorting avoids counting permutations twice.
+    const arm = clean(e.armId) || e.recipe.map(r=>[clean(r.id),Number(r.p)]).sort();
+    const key = JSON.stringify([trial,arm,'EB',String(e.flushes ?? '').trim()]);
+    if (observations.has(key)) return bad('observación duplicada en el mismo ensayo y horizonte');
+    observations.add(key);
+  }
   return { entries };
 };
 
@@ -121,7 +153,7 @@ const evaluateRows = (entries, model, analyzeFn) => {
     const f = ff(e.sKey, e.flushes) ?? 1;
     const predicted = r.predictedEB * f;
     const low = Math.round(band.low * f), high = Math.round(band.high * f);
-    rows.push({ id: e.id, study: e.study, reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
+    rows.push({ id: e.id, sKey: e.sKey, study: e.study.trim(), reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
       flushFactor: f, band: { low, high }, inBand: e.ebReported >= low && e.ebReported <= high });
   }
   return { rows, unevaluable };
@@ -131,7 +163,7 @@ const evaluateRows = (entries, model, analyzeFn) => {
 // reportada distinta, qué fracción conserva el orden en la predicción (empates de la
 // predicción cuentan como fallo). Sin pares evaluables devuelve null; no sustituye al error.
 const orderAgreement = (rows) => {
-  const byStudy = {};
+  const byStudy = Object.create(null);
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r); });
   let pairs = 0, agree = 0;
   for (const rs of Object.values(byStudy)) {
@@ -146,15 +178,29 @@ const orderAgreement = (rows) => {
 };
 
 const summarizeRows = ({ rows, unevaluable }) => {
-  const byStudy = {};
+  const byStudy = Object.create(null);
   rows.forEach((r) => { (byStudy[r.study] = byStudy[r.study] || []).push(r.error); });
+  const studies = Object.entries(byStudy).map(([study, errors]) =>
+    [study, { n: errors.length, meanAbsErrorEB: mean(errors) }]);
+  const studyMean = (entries) => mean(entries.map(([, stats]) => stats.meanAbsErrorEB));
+  const meanAbsErrorByStudyEB = studyMean(studies);
+  const leaveOneStudyOut = studies.map(([study]) => {
+    const remaining = studyMean(studies.filter(([name]) => name !== study));
+    return { study, meanAbsErrorByStudyEB: remaining,
+      deltaEB: remaining == null ? null : remaining - meanAbsErrorByStudyEB };
+  });
   return {
     rows, unevaluable,
+    meanSignedErrorEB: rows.every(r=>Number.isFinite(r.predicted)&&Number.isFinite(r.reported))
+      ? mean(rows.map(r=>r.predicted-r.reported)) : null,
+    meanBandWidthEB: rows.every(r=>Number.isFinite(r.band?.high)&&Number.isFinite(r.band?.low))
+      ? mean(rows.map(r=>r.band.high-r.band.low)) : null,
     meanAbsErrorEB: mean(rows.map((r) => r.error)),
     maxAbsErrorEB: rows.length ? Math.max(...rows.map((r) => r.error)) : null,
     inBand: rows.filter((r) => r.inBand).length,
     order: orderAgreement(rows),
-    byStudy: Object.fromEntries(Object.entries(byStudy).map(([k, xs]) => [k, { n: xs.length, meanAbsErrorEB: mean(xs) }])),
+    byStudy: Object.fromEntries(studies), observationCount: rows.length, studyCount: studies.length,
+    meanAbsErrorByStudyEB, leaveOneStudyOut,
   };
 };
 
@@ -190,9 +236,14 @@ const loadJustifications = (file) => {
 
 // Pura: compara filas actuales con filas de la base y aplica el límite.
 const compareRows = (currentRows, baseRows, { label, rev, justifications = [] }) => {
+  const currentIds = new Set(currentRows.map(r=>r.id));
   const baseById = new Map(baseRows.map((r) => [r.id, r]));
   const deltas = [];
-  const notComparable = [];
+  const notComparable = baseRows.filter(r=>!currentIds.has(r.id))
+    .map(r=>({id:r.id,reason:'la revisión actual perdió esta fila'}));
+  if (currentIds.size !== currentRows.length || baseById.size !== baseRows.length) {
+    throw new Error('Identificadores duplicados al comparar revisiones');
+  }
   currentRows.forEach((r) => {
     const b = baseById.get(r.id);
     if (!b) { notComparable.push({ id: r.id, reason: 'la base no evaluó este tratamiento' }); return; }
@@ -222,11 +273,13 @@ const presetShifts = (key, ings) => Object.entries(catalog.PRESETS)
 
 const run = (opts) => {
   const loaded = loadBenchmark(opts.file);
-  if (loaded.error) return { exit: EXIT.NO_BENCHMARK, error: loaded.error };
+  if (loaded.error) return { exit: loaded.invalid ? EXIT.DIRTY : EXIT.NO_BENCHMARK, error: loaded.error };
   const ings = catalog.INGS;
   const variants = Object.keys(VARIANTS).map((k) => evaluateVariant(k, loaded.entries, ings));
   const base = variants[0];
   variants.forEach((v) => {
+    v.notComparable = compareRows(v.rows,base.rows,{}).notComparable;
+    v.complete = !!v.rows.length && !v.unevaluable.length && !v.notComparable.length;
     const worse = v.rows.map((r) => {
       const b = base.rows.find((x) => x.id === r.id);
       return b ? { id: r.id, delta: r.error - b.error } : null;
@@ -234,11 +287,13 @@ const run = (opts) => {
     const shifts = presetShifts(v.key, ings);
     const bigShifts = shifts.filter((s) => Math.abs(s.delta) > LIMITS.maxOtherSpeciesPresetShiftEB);
     v.limits = { treatmentsWorsened: worse, otherSpeciesPresetShifts: shifts, presetShiftsOverLimit: bigShifts,
-      withinLimits: !worse.length && !bigShifts.length };
+      withinLimits: v.complete && !worse.length && !bigShifts.length };
   });
-  const excluded = loaded.entries.filter((e) => !e.useInMetrics).map((e) => ({ id: e.id, reason: e.excludedReason || 'useInMetrics=false' }));
+  const excluded = loaded.entries.filter((e) => !e.useInMetrics).map((e) => ({ id: e.id, reason: e.reserved ? 'Estudio reservado' : e.excludedReason || 'useInMetrics=false' }));
   const unevaluable = base.unevaluable;
-  const dirty = unevaluable.length > 0 || !base.rows.length;
+  const dirty = variants.some(v=>!v.complete);
+  const counts = { total: loaded.entries.length, excluded: excluded.length, evaluated: base.rows.length,
+    failed: unevaluable.length, reserved: loaded.entries.filter(e=>e.reserved).length };
 
   // Comparación entre revisiones: cada base trae su modelo ya cargado.
   const { justifications, invalid } = loadJustifications(opts.justificationsFile || JUSTIFICATIONS_FILE);
@@ -255,17 +310,24 @@ const run = (opts) => {
   if ((dirty || baseDirty) && !opts.allowSkipped) exit = EXIT.DIRTY;
   else if (worsened) exit = EXIT.WORSENED;
   return {
-    exit, header: HEADER, limits: LIMITS, excluded, unevaluable, variants,
+    exit, header: HEADER, counts, limits: LIMITS, excludedCount: excluded.length, excluded, unevaluable, variants,
     comparisons, invalidJustifications: invalid,
   };
 };
 
-const f1 = (x) => (x == null ? '—' : x.toFixed(1));
+const f1 = (x) => (x == null ? 'sin datos' : x.toFixed(1));
 const render = (out) => {
-  const lines = [out.header, ''];
+  const c = out.counts;
+  const lines = [out.header, `Total ${c.total} · evaluadas ${c.evaluated} · fallidas ${c.failed} · excluidas ${c.excluded} (reservadas ${c.reserved})`, ''];
   for (const v of out.variants) {
-    lines.push(`${v.label}`);
-    lines.push(`  error medio ${f1(v.meanAbsErrorEB)} · máximo ${f1(v.maxAbsErrorEB)} · dentro de la banda visible ${v.inBand}/${v.rows.length}`);
+    lines.push(v.label);
+    if (!v.complete) lines.push('Comparación incompleta', ...[...v.notComparable,...v.unevaluable].map(r=>`  ${r.id} · ${r.reason}`));
+    lines.push(`  Error firmado (predicción menos referencia) ${f1(v.meanSignedErrorEB)} pp · ancho medio de banda ${f1(v.meanBandWidthEB)} pp`);
+    lines.push(`  ${v.observationCount} observaciones · ${v.studyCount} estudios · error medio por estudio ${f1(v.meanAbsErrorByStudyEB)} pp`);
+    for (const x of v.leaveOneStudyOut) {
+      lines.push(`    sin ${x.study} · media por estudio ${f1(x.meanAbsErrorByStudyEB)} · cambio ${f1(x.deltaEB)} pp`);
+    }
+    lines.push(`  error medio por caso ${f1(v.meanAbsErrorEB)} · máximo ${f1(v.maxAbsErrorEB)} · dentro de la banda visible ${v.inBand}/${v.rows.length}`);
     for (const r of v.rows) lines.push(`    ${r.id}: publicada ${r.reported} · predicha ${f1(r.predicted)} (${r.band.low}–${r.band.high}) · error ${f1(r.error)}`);
     if (v.order && v.order.pairs) lines.push(`  orden dentro de estudio: ${v.order.agree}/${v.order.pairs} pares (${f1(v.order.fraction * 100)} %)`);
     for (const [s, x] of Object.entries(v.byStudy)) lines.push(`    estudio ${s}: n=${x.n} · error medio ${f1(x.meanAbsErrorEB)}`);
@@ -285,7 +347,7 @@ const render = (out) => {
     lines.push('');
   }
   if ((out.invalidJustifications || []).length) lines.push(`Justificaciones inválidas (sin id, maxDelta, reason o source) ignoradas: ${out.invalidJustifications.length}`);
-  if (out.excluded.length) lines.push(`Excluidas de las métricas (declarado): ${out.excluded.map((x) => `${x.id} — ${x.reason}`).join('; ')}`);
+  lines.push(`Excluidas de las métricas (${out.excludedCount}) · ${out.excluded.map((x) => `${x.id} — ${x.reason}`).join('; ')}`);
   if (out.unevaluable.length) lines.push(`NO EVALUABLES: ${out.unevaluable.map((x) => `${x.id} (${x.reason})`).join(', ')}`);
   return lines.join('\n');
 };
@@ -306,6 +368,19 @@ const materializeBaselines = (opts) => {
   return { baselines, cleanup: () => handles.forEach((h) => h.cleanup()) };
 };
 
+// Only aggregate data for the active model go into the offline UI.
+const publicSummary = file => {
+  const out = run({file});
+  if (out.exit !== EXIT.OK) throw Error(out.error || 'Evaluación bibliográfica incompleta');
+  const rows = out.variants[0].rows;
+  return Object.fromEntries([...new Set(rows.map(r=>r.sKey))].map(key=>{
+    const s = summarizeRows({rows:rows.filter(r=>r.sKey===key)});
+    return [key, {n:s.observationCount, studies:s.studyCount, mae:s.meanAbsErrorEB,
+      studyMae:s.meanAbsErrorByStudyEB, signed:s.meanSignedErrorEB, width:s.meanBandWidthEB,
+      inBand:s.inBand, pairs:s.order.pairs, agree:s.order.agree}];
+  }));
+};
+
 if (require.main === module) {
   let out;
   let opts;
@@ -316,13 +391,13 @@ if (require.main === module) {
     out = run({ ...opts, baselines: mat.baselines });
   } catch (e) { mat.cleanup(); console.error(e.message); process.exit(EXIT.OPERATIONAL); }
   mat.cleanup();
-  if (out.error) { console.error(`${HEADER}\n${out.error} — nada que comparar.`); process.exit(out.exit); }
+  if (out.error) { if (opts.json) console.log(JSON.stringify(out)); else console.error(`${HEADER}\n${out.error} — nada que comparar.`); process.exit(out.exit); }
   console.log(opts.json ? JSON.stringify(out, null, 2) : render(out));
   process.exit(out.exit);
 }
 
 module.exports = {
-  orderAgreement,
+  orderAgreement, summarizeRows, publicSummary,
   run, render, loadBenchmark, loadModel, evaluateRevision, compareRows, loadJustifications,
   VARIANTS, LIMITS, EXIT, HEADER,
 };

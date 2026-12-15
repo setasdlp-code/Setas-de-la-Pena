@@ -34,6 +34,17 @@ const root=path.resolve(__dirname,'..');
   await expect(assessment).toHaveAttribute('data-readiness','blocked');
   await assessment.locator('[data-perito-detail="checks"] summary').click();
   await expect(assessment.locator('[data-readiness-check="approval"]')).toHaveAttribute('data-status','unknown');
+  const row=page.locator('#bl-receta .rec-pct-input').nth(1);
+  await row.fill('0');
+  const review=assessment.locator('[data-readiness-check="composition"] button');
+  await expect(review).toBeVisible();
+  await review.click();
+  await expect(row).toBeFocused();
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('setas-perito-navigate',
+    {detail:{action:'recipe',inputRevision:-1,ingredientId:'salvado_trigo'}})));
+  await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
+  await page.evaluate(recipe=>window.SetasFormulatorAPI.applyRecipe(recipe),original);
+  await expect(assessment.locator('[data-readiness-check="composition"]')).toHaveAttribute('data-status','ready');
   const revision=await assessment.getAttribute('data-recipe-revision');
   await page.locator('#bl-perito .pi-apply:not([disabled])').first().click();
   await expect(assessment).not.toHaveAttribute('data-recipe-revision',revision);

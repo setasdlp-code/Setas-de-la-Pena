@@ -60,3 +60,12 @@ test('el SDK vendorizado importa firebase-app local, no desde gstatic', () => {
   assert.ok(!src.includes('gstatic.com'), 'firebase-ai.js no debe cargar código desde la red');
   assert.match(src, /from"\.\/firebase-app\.js"/);
 });
+
+test('formulación no inventa confianza ni admite diagnósticos vacíos',async()=>{
+  const run=data=>initSetasAI({},fakeSdk(JSON.stringify(data))).suggestFormulationAdjustments({});
+  for(const confianza of [undefined,false,'segura',{}]){
+    assert.equal((await run({diagnostico_agronomico:'texto',confianza})).confianza,null);
+  }
+  assert.equal((await run({diagnostico_agronomico:'texto',confianza:' Baja '})).confianza,'baja');
+  await assert.rejects(run({diagnostico_agronomico:'  '}),/diagnóstico válido/);
+});
