@@ -96,16 +96,34 @@
   // Compara el pronóstico con el EB final del lote. Solo cuenta un resultado
   // final elegible (mismo criterio que historical-calibration.js): cosecha
   // parcial o lote abierto → sin error todavía.
-  const evaluateForecast = (lote, cosechas = []) => {
+  const evaluateForecast = (lote, cosechas = [], options = {}) => {
     const f = lote?.[FIELD];
-    if (!f || f.schema !== SCHEMA) return { status: 'sin-pronostico', forecast: null };
+    if (!f || f.schema !== SCHEMA) return { status: 'sin-pronostico', forecast: null, prospectiveEligible: false };
+    const { parseInstant, parseRowDate, timeWindow } = calibration();
+    const { strict, cutoff } = timeWindow(options);
+    // El llamador debe aportar marcas de registro de una fuente de confianza.
+    // capturedAt por sí sola es una declaración del cliente.
+    const captured = parseInstant(f.capturedAt);
+    const recorded = parseInstant(lote.forecastRecordedAt);
+    const first = parseInstant(lote.firstOutcomeAt);
+    const available = parseInstant(lote.outcomeAvailableAt);
+    const pending = reason => ({ status: 'pendiente', reason, prospectiveEligible: false,
+      forecast: f, actualEB: null, errorAbs: null, inBand: null });
+    if ([captured ?? parseRowDate(f.capturedAt), recorded].some(t => t != null && t > cutoff)) return pending('future-forecast');
+    if ([first, available].some(t => t != null && t > cutoff)) return pending('future-outcome');
+    const chronologyReason = [captured, recorded, first, available].some(t => t == null)
+      ? 'unknown-chronology'
+      : captured > recorded || recorded >= first || first > available ? 'invalid-chronology' : null;
+    if (strict && chronologyReason) return pending(chronologyReason);
     const out = calibration().batchOutcome(lote, cosechas || []);
     const row = { ...out, ebReal: out.be, loteId: lote.id, recipe: f.recipe, ...(out.exclusionReason ? { exclusionReason: out.exclusionReason } : {}) };
     const cls = calibration().classifyOutcome(row, 'ebReal');
-    if (!cls.eligible) return { status: 'pendiente', reason: cls.reason, forecast: f, actualEB: null, errorAbs: null, inBand: null };
+    if (!cls.eligible) return pending(cls.reason);
     const actual = cls.eb;
     return {
       status: 'evaluado',
+      prospectiveEligible: !chronologyReason,
+      chronologyReason,
       forecast: f,
       actualEB: actual,
       errorAbs: Math.abs(actual - f.shown.central),

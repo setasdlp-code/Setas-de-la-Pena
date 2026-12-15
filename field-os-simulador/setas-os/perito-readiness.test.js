@@ -71,3 +71,12 @@ test('humedad vacía o booleana no verifica cobertura',()=>{
   assert.equal(check(assessReadiness(input,model,null),'stock').status,'unknown');
  }
 });
+
+test('solo un porcentaje inválido identificable apunta a una fila',()=>{
+ const input=snapshot();
+ input.recipe[0].p=0;
+ const composition=()=>check(assessReadiness(input,model,null),'composition');
+ assert.equal(composition().ingredientId,'base');
+ input.recipe.push({...input.recipe[0]});
+ assert.equal(composition().ingredientId,undefined);
+});

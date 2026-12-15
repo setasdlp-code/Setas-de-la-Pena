@@ -1,10 +1,13 @@
 {
   "_comment": "Benchmark EXPLORATORIO de literatura para el Perito. No son lotes de Setas de la Peña ni sustituyen ground-truth-fixtures.json. Sirve para comparar variantes del modelo; no valida ni aprueba cambios. Fuentes: docs/research/ingredientes_cn_verificacion_2026-10-09.md (tabla 3) y knowledge_base/09_research/tendencias_cultivo_shiitake_2026-11-08.md (H1).",
   "schema": "setas.literature-eb-benchmark.v1",
+  "requireStudyKeys": true,
   "entries": [
     {
       "id": "sebaaly2024-roble-80-20",
       "study": "El Sebaaly 2024",
+      "trialId": "10.1371/journal.pone.0309787",
+      "armId": "T1",
       "sKey": "shiitake",
       "recipe": [
         {
@@ -30,6 +33,8 @@
     {
       "id": "sebaaly2024-eucalipto-80-20",
       "study": "El Sebaaly 2024",
+      "trialId": "10.1371/journal.pone.0309787",
+      "armId": "T2",
       "sKey": "shiitake",
       "recipe": [
         {
@@ -55,6 +60,8 @@
     {
       "id": "sebaaly2024-eucalipto-roble-40-40-20",
       "study": "El Sebaaly 2024",
+      "trialId": "10.1371/journal.pone.0309787",
+      "armId": "T4",
       "sKey": "shiitake",
       "recipe": [
         {
@@ -84,6 +91,8 @@
     {
       "id": "zhou2025-roble-78-20-yeso-cal",
       "study": "Zhou 2025",
+      "trialId": "10.3390/fermentation11050245",
+      "armId": "OS",
       "sKey": "shiitake",
       "recipe": [
         {

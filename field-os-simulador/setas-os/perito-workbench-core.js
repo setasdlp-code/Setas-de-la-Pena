@@ -594,7 +594,37 @@
     });
   };
 
+  const compareDrafts = (a,b) => {
+    const comparable = Boolean(a?.context && a.context===b?.context && a.model && a.model===b.model);
+    const delta = key => comparable && Number.isFinite(a[key]) && Number.isFinite(b[key])
+      ? b[key]-a[key] : null;
+    return {comparable,scoreDelta:delta('score'),criticalDelta:delta('criticals'),
+      costDelta:a?.costSource && a.costSource===b?.costSource ? delta('cost') : null};
+  };
+
+  // Local-only projection. Preserve equality of ingredient IDs across the two
+  // drafts without copying the catalog, prices by lot or identity metadata.
+  const buildRehearsal = ({a,b,build,at,sensitivity}) => {
+    const ids=new Map();
+    const alias=id=>{
+      if(!ids.has(id)) ids.set(id,'I'+(ids.size+1));
+      return ids.get(id);
+    };
+    const project=d=>({
+      context:d.context,model:d.model,score:d.score,criticals:d.criticals,
+      cost:d.cost,costSource:d.costSource,stockMode:d.stockMode,
+      rows:d.rows.map(r=>({id:alias(r.id),p:r.p})),pending:[...d.pending],
+    });
+    const left=project(a),right=project(b);
+    return {schema:'setas.rehearsal.v1',synthetic:true,build,at,a:left,b:right,
+      sensitivity:sensitivity?.map(r=>r.status==='ok'?{
+        seed:r.seed,samples:r.samples,p10:r.eb.p10,p50:r.eb.p50,p90:r.eb.p90
+      }:null)??null,
+      comparison:compareDrafts(left,right)};
+  };
+
   const api = {
+    compareDrafts, buildRehearsal,
     TENJO_PHYSICAL_CONTEXT,
     calcRestrictiveFactor,
     calcLiebigBottleneck,

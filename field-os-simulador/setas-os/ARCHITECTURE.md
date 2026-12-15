@@ -309,3 +309,11 @@ Pruebas: `thermal-mapping.test.js`, `e2e/incubation-thermal.browser.cjs`.
 3. ¿El bundle generado (`simulador-app.js`) y las pruebas corresponden al `simulador-app.jsx` que se está revisando?
 
 Los tests de texto (regex sobre el código fuente) sirven para contratos estructurales simples, pero no detectan bugs de flujo real entre shell y React — los tres bugs de navegación reales encontrados en agosto de 2026 pasaron pruebas de este tipo. Los flujos que cruzan shell → React → shell requieren verificación manual en navegador o (pendiente de implementar) pruebas E2E reales.
+
+### Evidencia del Perito antes de producción
+
+`npm run perito:literature` compara el modelo con literatura exploratoria. En el catálogo publicado, `requireStudyKeys` exige ensayo, brazo y horizonte para cada fila evaluable. Una observación de EB se identifica por `trialId`, `armId` y `flushes`. Para reservar un estudio, marcar todas sus filas con `reserved: true` y `useInMetrics: false`. Una reserva posterior al análisis no recupera la independencia de un estudio ya consultado.
+
+El informe muestra el error absoluto medio por observación y el promedio de los errores medios de cada estudio, dando el mismo peso a cada estudio. El error firmado resta la referencia a la predicción. La fracción dentro de la banda se interpreta junto a su anchura. El build incorpora el resumen por especie y falla si la comparación está incompleta. Estas métricas no reajustan el modelo.
+
+Para reconstruir el historial disponible al pronosticar, pasar `asOf` en milisegundos UTC y `excludeLoteId` con el lote objetivo. Solo entran resultados con `outcomeAvailableAt` anterior al corte. Para evaluar después el pronóstico, usar un corte posterior y verificar que la captura precede o coincide con el registro, que el registro precede al primer resultado y que este precede o coincide con la disponibilidad final. Las marcas `forecastRecordedAt`, `firstOutcomeAt` y `outcomeAvailableAt` requieren una fuente de confianza. El cliente comprueba el orden temporal, sin autenticar su procedencia.

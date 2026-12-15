@@ -198,3 +198,81 @@ test('la entrada de Xu 2020 queda fuera de las métricas y dice por qué', () =>
   assert.equal(xu.useInMetrics, false);
   assert.ok(xu.excludedReason);
 });
+
+test('la ponderación por estudio conserva la media al duplicar un estudio completo', () => {
+  const rows = [{ study: 'A', error: 2 }, { study: 'A', error: 6 }, { study: 'B', error: 10 }];
+  const summary = B.summarizeRows({ rows });
+  assert.equal(summary.meanAbsErrorEB, 6);
+  assert.equal(summary.meanAbsErrorByStudyEB, 7);
+  assert.deepEqual(summary.leaveOneStudyOut, [
+    { study: 'A', meanAbsErrorByStudyEB: 10, deltaEB: 3 },
+    { study: 'B', meanAbsErrorByStudyEB: 4, deltaEB: -3 },
+  ]);
+  const reverse = B.summarizeRows({ rows: [...rows].reverse() });
+  assert.equal(reverse.meanAbsErrorEB, 6);
+  assert.equal(reverse.meanAbsErrorByStudyEB, 7);
+  const duplicated = B.summarizeRows({ rows: rows.concat(rows.slice(0, 2)) });
+  assert.equal(duplicated.meanAbsErrorByStudyEB, 7);
+  assert.notEqual(duplicated.meanAbsErrorEB, 6);
+});
+
+test('sin estudios elegibles las medias son nulas y el informe indica sin datos', () => {
+  const out = B.run({ file: tmp({ entries: [entry({ useInMetrics: false })] }) });
+  assert.equal(out.variants[0].meanAbsErrorEB, null);
+  assert.equal(out.variants[0].meanAbsErrorByStudyEB, null);
+  assert.match(B.render(out), /error medio por estudio sin datos/);
+});
+
+test('la integridad no se puede omitir con allowSkipped',()=>{
+  for(const change of [{id:' e1 '},{study:' '},{useInMetrics:'false'},{id:'other'},{id:'alias',recipe:entry().recipe.reverse()}]){
+    const file=tmp({entries:[entry(),entry({id:'e2',...change})]});
+    const res=B.run({file,allowSkipped:true});
+    assert.equal(res.exit,B.EXIT.DIRTY);
+    assert.ok(res.error);
+  }
+  assert.throws(()=>B.compareRows([{id:'a'},{id:'a'}],[],{}),/duplicados/);
+});
+
+test('la reserva separa estudios completos y mantiene el denominador visible',()=>{
+  const reserved=entry({id:'r',study:'R',reserved:true,useInMetrics:false});
+  const out=B.run({file:tmp({entries:[entry(),reserved]})});
+  assert.deepEqual(out.counts,{total:2,evaluated:1,failed:0,excluded:1,reserved:1});
+  assert.deepEqual(Object.keys(out.variants[0].byStudy),['S']);
+  for(const extra of [{study:'S'},{useInMetrics:true}]){
+    assert.equal(B.run({file:tmp({entries:[entry(),{...reserved,...extra}]})}).exit,B.EXIT.DIRTY);
+  }
+});
+
+test('perder una observación invalida la comparación aunque mejore la media',()=>{
+  assert.equal(B.compareRows([],[{id:'missing'}],{}).notComparable[0].id,'missing');
+  const old=B.VARIANTS['H-B'].analyze;
+  try{
+    B.VARIANTS['H-B'].analyze=()=>null;
+    const out=B.run({file:REAL});
+    const variant=out.variants.find(v=>v.key==='H-B');
+    assert.equal(out.exit,B.EXIT.DIRTY);
+    assert.equal(variant.complete,false);
+    assert.equal(variant.limits.withinLimits,false);
+    assert.equal(variant.notComparable.length,4);
+    assert.match(B.render(out),/Comparación incompleta/);
+  }finally{ B.VARIANTS['H-B'].analyze=old; }
+});
+
+test('dirección, ancho y resumen público se calculan solo sobre datos evaluables',()=>{
+  const report=B.publicSummary(REAL).shiitake;
+  assert.equal(report.signed.toFixed(2),'-5.87');
+  assert.equal(report.width,28.25);
+  assert.equal(report.inBand,2);
+  assert.equal(report.n,4);
+  assert.equal(report.studies,2);
+  assert.equal(B.summarizeRows({rows:[]}).meanBandWidthEB,null);
+  assert.equal(B.summarizeRows({rows:[]}).meanSignedErrorEB,null);
+});
+
+test('el catálogo publicado exige claves, horizonte y una sola etiqueta por ensayo',()=>{
+  const raw=JSON.parse(fs.readFileSync(REAL,'utf8'));
+  for(const change of [{armId:undefined},{trialId:undefined},{flushes:0},{flushes:undefined},{study:'alias'}]){
+    const entries=raw.entries.map((e,i)=>i===0?{...e,...change}:e);
+    assert.equal(B.run({file:tmp({...raw,entries})}).exit,B.EXIT.DIRTY);
+  }
+});

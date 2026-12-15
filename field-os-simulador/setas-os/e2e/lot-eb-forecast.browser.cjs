@@ -54,6 +54,11 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
   const [central,low,high]=m.slice(1).map(Number);
   await expect(page.getByTestId('shiitake-eb-unvalidated')).toBeVisible();
 
+  const evidence=vista.getByTestId('literature-evidence');
+  await evidence.locator('summary').click();
+  await expect(evidence).toContainText('4 observaciones en 2 estudios');
+  await expect(evidence).toContainText('Dentro de la banda 2 de 4');
+  await expect(evidence).toContainText('La precisión en Tenjo sigue sin validarse');
   const navegar=async v=>{await page.evaluate(v=>{window.SetasOSNavigation.navigate(window,v);window.dispatchEvent(new PopStateEvent('popstate'));},v);};
   await navegar('produccion');
   await page.locator('#prod-bags').fill('10');
