@@ -98,6 +98,20 @@
     if (updateHash) history.replaceState(null, '', `${location.pathname}${location.search}#${chapter.id}`);
   }
 
+  // Story prints sit in hidden figures. Fetch the active world's print only once the reader
+  // interacts with the section, so the history chapter opens without a blank frame but the
+  // initial page load does not download an image nobody sees.
+  let interacted = false;
+  function warm(world) {
+    world.querySelectorAll('.mundo-story img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
+  }
+  ['pointerdown', 'focusin', 'touchstart'].forEach(type => section.addEventListener(type, () => {
+    if (interacted) return;
+    interacted = true;
+    const active = worlds.find(world => !world.hidden);
+    if (active) warm(active);
+  }, { passive: true }));
+
   function select(key, { focusTab = false, chapterId = null, updateHash = false } = {}) {
     tabs.forEach(tab => {
       const active = tab.dataset.mundo === key;
@@ -109,8 +123,7 @@
       const active = world.dataset.mundo === key;
       world.hidden = !active;
       if (!active) return;
-      // Fetch the active world's story print early so the history chapter opens without a blank frame.
-      world.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager'; });
+      if (interacted) warm(world);
       const index = chapterId ? world._chapters.findIndex(chapter => chapter.id === chapterId) : world._index;
       show(world, index < 0 ? 0 : index, { updateHash });
     });
