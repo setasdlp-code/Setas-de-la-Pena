@@ -458,6 +458,52 @@ const SetasPeritoAdvisorApi=(typeof SetasPeritoAdvisor!=='undefined'?SetasPerito
 const advCOP=n=>`${n>0?'+':n<0?'−':''}$${Math.abs(Math.round(Number(n)||0)).toLocaleString('es-CO')}`;
 const advSigned=n=>`${n>0?'+':n<0?'−':''}${Math.abs(Math.round((Number(n)||0)*10)/10).toLocaleString('es-CO')}`;
 const AdvisorMetrics=({m})=>m?<span className="adv-metrics">C:N {m.cn} · N {m.avgN} % · pH {m.avgPh}</span>:null;
+// Reconcile the returned components. Never infer an inactive ceiling or
+// replicate the scoring engine's severity formula in the presentation.
+const explainScore = result => {
+  if (!result?.breakdown || !result.weights || !Number.isFinite(result.score)) return null;
+  const raw = Object.entries(result.breakdown).reduce((sum,[key,value]) =>
+    sum + value * (result.weights[key] || 0), 0);
+  if (!Number.isFinite(raw)) return null;
+  const rounded = Math.round(Math.max(0, Math.min(100, raw)));
+  return { raw, rounded, limit: result.score < rounded ? result.score : null };
+};
+// Expone el resultado del evaluador activo, sin volver a puntuar en la vista.
+const PeritoScoreDetails=({result,score,stockCheck,onReview,onInventory})=>{
+  const trace=explainScore(result);
+  if(!trace||result.score!==score)return null;
+  const {breakdown,weights,stockDetail,costDetail}=result;
+  const labels={nutrition:'Nutrición',yield:'Rendimiento estimado',cost:'Costo',risk:'Riesgo',treatment:'Tratamiento',massBalance:'Balance de masa',stock:'Existencias'};
+  const fmt=n=>n.toLocaleString('es-CO',{maximumFractionDigits:2});
+  const mode={presence:'Solo se comprobó la presencia de insumos.',unconstrained:'El índice se calculó sin restricción de existencias.',quantity:'El índice considera las cantidades registradas.',coverage:'El índice considera la cobertura indicada.'};
+  return <details className="perito-deep-details" data-testid="perito-score-details" style={{marginBottom:12}}>
+    <summary className="summary-tap">Cómo se calculó el índice · {score}/100</summary>
+    <div style={{padding:12,overflowWrap:'anywhere'}}>
+      <p data-testid="score-calculation"><strong>Suma ponderada {fmt(trace.raw)} · Redondeo {trace.rounded}</strong>
+        {trace.limit!==null&&<> · Límite por alertas del modelo {trace.limit}</>}
+        {' · '}Índice final <strong data-testid="score-final">{score}</strong></p>
+      <p>El índice resume las reglas del modelo. No indica la probabilidad de éxito ni autoriza producción.</p>
+      <ul style={{listStyle:'none',margin:0,padding:0,fontVariantNumeric:'tabular-nums'}}>
+        {Object.entries(breakdown).map(([key,value])=>{
+          const weight=weights[key]??0;
+          return <li key={key} style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:6,borderBottom:'1px solid var(--border-soft)',padding:'8px 0'}}>
+            <span>{labels[key]||key}</span>
+            <span>{fmt(value)} × {fmt(weight*100)} % = <strong>{fmt(value*weight)} pts</strong></span>
+          </li>;
+        })}
+      </ul>
+      <p>Los aportes se muestran redondeados. La suma usa la precisión completa.</p>
+      <p><strong>Costo del índice</strong> · {costDetail.source==='inventory'?'Bodega':'Referencia de catálogo'}.</p>
+      <p><strong>Existencias del índice</strong> · {mode[stockDetail.mode]||'Sin evaluar.'}</p>
+      {stockCheck&&<p data-testid="score-stock-check"><strong>Lote tras reservas</strong> · {stockCheck.detail}</p>}
+      <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+        <button type="button" className="inv-btn inv-btn-sec" onClick={onInventory}>Revisar Bodega</button>
+        <button type="button" className="inv-btn inv-btn-sec" onClick={onReview}>Ver requisitos de preparación</button>
+      </div>
+    </div>
+  </details>;
+};
+
 const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,lockedIds,batchKey,canEdit,onApply})=>{
   const [onlyStock,setOnlyStock]=useState(false);
   const [plan,setPlan]=useState(null);
@@ -5993,7 +6039,23 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       const action=event.detail?.action;
       if(action==='inventory'){goTab('inventario');return;}
       if(action==='history'){goTab('catalogo');return;}
-      if(action==='recipe'){focusActiveRecipe();return;}
+      if(action==='recipe'){
+        const {ingredientId,inputRevision}=event.detail;
+        setShowLiveChips(true);
+        requestAnimationFrame(()=>{
+          const list=document.querySelector('#bl-receta:not([hidden])');
+          if(!list)return;
+          const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
+          const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
+          const current=inputRevision===peritoRevisionRef.current;
+          const field=current&&matches.length===1?matches[0]:null;
+          if(!field)list.setAttribute('tabindex','-1');
+          const target=field||list;
+          target.scrollIntoView({block:'center'});
+          target.focus({preventScroll:true});
+        });
+        return;
+      }
       if(action==='species'){focusFormTop();requestAnimationFrame(()=>document.getElementById('form-species-context-select')?.focus());return;}
       if(action==='batch') setShowBatch(true);
       const id={batch:'bl-batch',process:'bl-tratamiento',recommendations:'perito-recommendations'}[action];
@@ -6180,6 +6242,8 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
           <div>{ebForecast.note}</div>
           {sKey==='shiitake'&&<div data-testid="shiitake-eb-unvalidated" className="os-provenance-line">Estimación no validada para bloques de madera: la fórmula de referencia de roble (79/20/1) queda fuera del rango C:N del catálogo y por debajo de las EB publicadas. Usar para comparar recetas, no como rendimiento esperado.</div>}
         </div>}
+        {hasPer&&<PeritoScoreDetails result={peritoEvaluate(recipe)?.scoreObj} score={score}
+          stockCheck={productionReadiness.checks.find(c=>c.id==='stock')} onInventory={()=>goTab('inventario')} onReview={openProductionReadiness}/>}
         {hasPer&&<AutoImproveSummary result={autoImproveSummary} onUndo={undoLastRec} canUndo={recipeHistory.length>0}/>}
 
         {wrapDeep('Factor restrictivo y capacidad de proceso',<>
@@ -13375,7 +13439,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                               {[-5,-1].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)<=0} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>{delta}%</button>)}
                               <label className="mix-number-wrap">
                                 <span className="sr-only">Porcentaje de {g.name}</span>
-                                <input type="number" min="0" max="100" step=".5" inputMode="decimal" required value={r.p} onChange={e=>!isLocked&&updP(r.id,parseFloat(e.target.value)||0)} readOnly={isLocked} aria-label={`Porcentaje de ${g?.name||'ingrediente'} (numérico)`} className="rec-pct-input mix-num-input"/>
+                                <input type="number" min="0" max="100" step=".5" inputMode="decimal" required value={r.p} onChange={e=>!isLocked&&updP(r.id,parseFloat(e.target.value)||0)} readOnly={isLocked} aria-label={`Porcentaje de ${g?.name||'ingrediente'} (numérico)`} data-ingredient-id={r.id} className="rec-pct-input mix-num-input"/>
                                 <span aria-hidden="true">%</span>
                               </label>
                               {[1,5].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)>=100} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>+{delta}%</button>)}
