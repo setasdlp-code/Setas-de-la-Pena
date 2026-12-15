@@ -48,9 +48,9 @@ function walk(node) {
   return [node, ...node.children.flatMap(walk)];
 }
 
-test('guarda solo las dos formulaciones de investigación con porcentajes completos', () => {
-  assert.equal(library.recipes.length, 2);
-  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 2);
+test('guarda las formulaciones de investigación con porcentajes completos', () => {
+  assert.equal(library.recipes.length, 7);
+  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 7);
   for (const recipe of library.recipes) {
     assert.equal(recipe.ingredients.reduce((sum, ingredient) => sum + ingredient.pct, 0), 100);
     assert.match(recipe.evidenceLevel, /Estudio primario revisado por pares/);
@@ -58,7 +58,7 @@ test('guarda solo las dos formulaciones de investigación con porcentajes comple
 });
 
 test('shiitake conserva la fórmula publicada y su límite de incubación', () => {
-  const recipe = library.recipes.find(item => item.speciesKey === 'shiitake');
+  const recipe = library.recipes.find(item => item.id === 'lit-shiitake-acacia-tusa-arroz-2026');
   assert.ok(recipe);
   assert.deepEqual(recipe.ingredients.map(item => item.pct), [69, 15, 15, 1]);
   assert.equal(recipe.publicationDate, '2026-03-24');
@@ -88,7 +88,7 @@ test('muestra la biblioteca en Recetario una sola vez con fuente y aviso de no p
   assert.equal(nodes.filter(node => node.id === 'setas-research-recipe-library').length, 1);
   assert.ok(nodes.some(node => /NO APROBADA PARA PRODUCCIÓN/.test(node.textContent)));
   const links = nodes.filter(node => node.tagName === 'a');
-  assert.equal(links.length, 2);
+  assert.equal(links.length, 7);
   assert.ok(links.every(link => /^https:\/\//.test(link.href) && link.rel === 'noopener noreferrer'));
 });
 
