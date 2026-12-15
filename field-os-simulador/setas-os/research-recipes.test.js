@@ -49,11 +49,13 @@ function walk(node) {
 }
 
 test('guarda las formulaciones de investigación con porcentajes completos', () => {
-  assert.equal(library.recipes.length, 7);
-  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 7);
+  assert.equal(library.recipes.length, 9);
+  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 9);
   for (const recipe of library.recipes) {
     assert.equal(recipe.ingredients.reduce((sum, ingredient) => sum + ingredient.pct, 0), 100);
-    assert.match(recipe.evidenceLevel, /Estudio primario revisado por pares/);
+    // Clase de evidencia explícita: estudio primario revisado por pares o avance
+    // técnico institucional (p. ej. Cenicafé). Ambas se etiquetan como tales.
+    assert.match(recipe.evidenceLevel, /Estudio primario revisado por pares|Avance técnico institucional/);
   }
 });
 
@@ -88,7 +90,7 @@ test('muestra la biblioteca en Recetario una sola vez con fuente y aviso de no p
   assert.equal(nodes.filter(node => node.id === 'setas-research-recipe-library').length, 1);
   assert.ok(nodes.some(node => /NO APROBADA PARA PRODUCCIÓN/.test(node.textContent)));
   const links = nodes.filter(node => node.tagName === 'a');
-  assert.equal(links.length, 7);
+  assert.equal(links.length, 9);
   assert.ok(links.every(link => /^https:\/\//.test(link.href) && link.rel === 'noopener noreferrer'));
 });
 
