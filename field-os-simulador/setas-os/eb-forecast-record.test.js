@@ -81,3 +81,21 @@ test('cero solo cuenta con cierre confirmado', () => {
   assert.equal(ok.status, 'evaluado');
   assert.equal(ok.actualEB, 0);
 });
+
+test('la evaluación prospectiva exige emisión registrada antes del primer resultado', () => {
+  const { snap } = capture();
+  const lot = { id:'z', estado:'closed', dryWeightKg:1, forecastSnapshot:snap,
+    outcome:{status:'completed-zero-yield', verified:true} };
+  const now = Date.UTC(2026, 10, 20);
+  const strict = {now, asOf:now};
+  const retro = F.evaluateForecast(lot, [], {now});
+  assert.equal(retro.status, 'evaluado');
+  assert.equal(retro.prospectiveEligible, false);
+  assert.equal(F.evaluateForecast(lot, [], strict).reason, 'unknown-chronology');
+  assert.equal(F.evaluateForecast(lot, [], {now:0}).reason, 'future-forecast');
+  const complete = {...lot, forecastRecordedAt:snap.capturedAt,
+    firstOutcomeAt:'2026-11-15T00:00:00Z', outcomeAvailableAt:'2026-11-16T00:00:00Z'};
+  assert.equal(F.evaluateForecast(complete, [], strict).prospectiveEligible, true);
+  assert.equal(F.evaluateForecast({...complete, firstOutcomeAt:snap.capturedAt}, [], strict).reason, 'invalid-chronology');
+  assert.equal(F.evaluateForecast(complete, [], {...strict, asOf:Date.parse(snap.capturedAt)}).reason, 'future-outcome');
+});

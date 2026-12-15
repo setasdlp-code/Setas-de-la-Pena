@@ -319,3 +319,29 @@ test('A6: el peso sigue siendo min(0,65, similitud · n/(n+5)) sobre el pool cal
   const h = historicalEB('p_ostreatus_gris', rows, REC);
   assert.ok(Math.abs(h.weight - Math.min(0.65, h.similarity * (h.n / (h.n + 5)))) < 1e-12);
 });
+
+test('corte anterior a duplicación, selección y media; excluye también el lote objetivo', () => {
+  const asOf = Date.UTC(2024, 0, 2);
+  const row = { ...trial([], 1), loteId:'a', outcomeAvailableAt:'2024-01-01T12:00:00Z' };
+  const rows = [row, {...row, ebReal:2, outcomeAvailableAt:'2024-01-03T00:00:00Z'},
+    {...row, loteId:'b', outcomeAvailableAt:null, fecha:'2023-01-01'},
+    {...row, loteId:'c', outcomeAvailableAt:new Date(asOf).toISOString()},
+    {...row, loteId:'d'}];
+  const options = {asOf, excludeLoteId:'d'};
+  const cal = weightedCalibration([], rows, () => 0, options);
+  assert.equal(cal.meanEB, 1);
+  assert.equal(cal.n, 1);
+  assert.deepEqual(cal.eligibility.exclusionReasons,
+    {'future-record':1, 'unknown-availability':1, 'at-cutoff':1, 'target-batch':1});
+  const history = historicalEB('x', rows.map(r => ({...r, sKey:'x', be:r.ebReal})), null, options);
+  assert.equal(history.eligibility.excludedN, 4);
+  assert.equal(history.avg, 1);
+  assert.throws(() => weightedCalibration([], rows, () => 0, {asOf:NaN}), TypeError);
+});
+
+test('la retrospectiva conserva fecha ausente pero descarta fechas futuras', () => {
+  const cal = weightedCalibration([], [trial([], 1), {...trial([], 2), date:'2/1/2024'}],
+    () => 0, {now:Date.UTC(2024,0,1)});
+  assert.equal(cal.meanEB, 1);
+  assert.equal(cal.eligibility.exclusionReasons['future-record'], 1);
+});
