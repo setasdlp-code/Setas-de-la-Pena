@@ -132,18 +132,43 @@ test('C6: la melena (madera dura es su base) no recibe castigo de digestibilidad
   assert.equal(an(dig, 'lions_mane').ebMods.digF, 1);
 });
 
-test('C2: el crédito de C:N cae monótonamente a cada lado del ideal y llega a 0 en el borde del rango', () => {
+test('C2/C8: el crédito de C:N cae monótonamente, en el borde vale el piso de cola y sigue bajando fuera del rango', () => {
+  const { FACTOR_TAIL_FLOOR, FACTOR_TAIL_DECAY } = require('./substrate-analysis.js');
   const sp = { name: 'x', cn_optimal: { min: 10, max: 40, ideal: 20 }, n_optimal: { min: 1, max: 2, ideal: 1.5 }, eb_baseline: 50, eb_optimal: 100, supplementation_max: 20 };
   const mk = (cnVal) => ({ id: 'x', name: 'x', cat: 'base', cn: cnVal, n: 1.5, c: cnVal * 1.5, moisture: 0, cra: 3, ph: 6.5, dig: 7, role: 'base_carbono', cs: ['sx'], cost: 1 });
   const ebAt = (cnVal) => analyze([{ id: 'x', p: 100 }], 'sx', [mk(cnVal)], { sx: sp }).eb;
-  const low = [10, 12, 15, 18, 20].map(ebAt);
-  const high = [20, 25, 30, 35, 40].map(ebAt);
+  const low = [5, 8, 10, 12, 15, 18, 20].map(ebAt);
+  const high = [20, 25, 30, 35, 40, 60, 120].map(ebAt);
   for (let i = 1; i < low.length; i++) assert.ok(low[i] >= low[i - 1] - 1e-9, `lado bajo ${low}`);
   for (let i = 1; i < high.length; i++) assert.ok(high[i] <= high[i - 1] + 1e-9, `lado alto ${high}`);
-  // Borde del rango: cF = 0, queda solo el aporte de N (0,4 de 50 → 20).
-  assert.ok(Math.abs(ebAt(10) - (50 + 50 * 0.4)) < 1e-9, `mín ${ebAt(10)}`);
-  assert.ok(Math.abs(ebAt(40) - (50 + 50 * 0.4)) < 1e-9, `máx ${ebAt(40)}`);
+  // En el ideal los dos factores valen 1.
   assert.ok(Math.abs(ebAt(20) - 100) < 1e-9);
+  // Borde del rango: cF = piso de cola, no 0. N está en su ideal (nF = 1).
+  const edge = 50 + 50 * (FACTOR_TAIL_FLOOR * 0.6 + 0.4);
+  assert.ok(Math.abs(ebAt(10) - edge) < 1e-9, `mín ${ebAt(10)}`);
+  assert.ok(Math.abs(ebAt(40) - edge) < 1e-9, `máx ${ebAt(40)}`);
+  // Fuera del rango decae desde ese piso: a un semirrango de distancia, exp(-decay).
+  const outside = 50 + 50 * (FACTOR_TAIL_FLOOR * Math.exp(-FACTOR_TAIL_DECAY) * 0.6 + 0.4);
+  assert.ok(Math.abs(ebAt(60) - outside) < 1e-9, `fuera ${ebAt(60)}`);
+  // Y sigue siendo estrictamente menor que en el borde: C:N 71 y C:N 300 ya no empatan.
+  assert.ok(ebAt(60) < ebAt(40) && ebAt(300) < ebAt(60));
+  assert.equal(analyze([{ id: 'x', p: 100 }], 'sx', [mk(60)], { sx: sp }).ebExtrapolated, true);
+  assert.equal(analyze([{ id: 'x', p: 100 }], 'sx', [mk(20)], { sx: sp }).ebExtrapolated, false);
+});
+
+test('C9: en degradadores de lignina el C:N pesa 0,40; en el resto 0,60', () => {
+  const { LIGNIN_DEGRADERS } = require('./substrate-analysis.js');
+  assert.deepEqual(LIGNIN_DEGRADERS, ['shiitake', 'reishi', 'lions_mane']);
+  // Misma receta y mismos rangos: solo cambia el peso del C:N, que está fuera de rango.
+  const base = { cn_optimal: { min: 35, max: 70, ideal: 50 }, n_optimal: { min: 0.6, max: 1.2, ideal: 0.9 }, eb_baseline: 45, eb_optimal: 85, supplementation_max: 20 };
+  const spp = { shiitake: { name: 'lig', ...base }, enoki: { name: 'nolig', ...base } };
+  const ings = [{ id: 'w', name: 'w', cat: 'base', cn: 214.9, n: 0.27, c: 58, moisture: 12, cra: 3, ph: 5, dig: 3, role: 'base_carbono', cs: ['shiitake', 'enoki'], cost: 1 },
+    { id: 'salvado_trigo', name: 'salvado', cat: 'sup', cn: 16, n: 2.8, c: 45, moisture: 12, cra: 3, ph: 6.2, dig: 8, role: 'suplemento_n', cs: ['shiitake', 'enoki'], cost: 1 }];
+  const rec = [{ id: 'w', p: 80 }, { id: 'salvado_trigo', p: 20 }];
+  const lig = analyze(rec, 'shiitake', ings, spp);
+  const noLig = analyze(rec, 'enoki', ings, spp);
+  // Con C:N castigado y N casi en rango, pesar menos el C:N sube la EB del degradador.
+  assert.ok(lig.eb > noLig.eb, `lig ${lig.eb} vs ${noLig.eb}`);
 });
 
 // ── C4: factor de dosis aislado ───────────────────────────────────────────────

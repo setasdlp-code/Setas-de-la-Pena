@@ -57,7 +57,7 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
   const evidence=vista.getByTestId('literature-evidence');
   await evidence.locator('summary').click();
   await expect(evidence).toContainText('4 observaciones en 2 estudios');
-  await expect(evidence).toContainText('Dentro de la banda 2 de 4');
+  await expect(evidence).toContainText('Dentro de la banda 4 de 4');
   await expect(evidence).toContainText('La precisión en Tenjo sigue sin validarse');
   await expect(evidence).toContainText('2 cosechas · 3 casos en 1 estudio');
   await expect(evidence).toContainText('5 cosechas · 1 caso en 1 estudio');
