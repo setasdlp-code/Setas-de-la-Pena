@@ -203,6 +203,36 @@ const RESEARCH_CANDIDATES = [
     composition:{protein_pct_dm:4.1,ndf_pct_dm:73.7,adf_pct_dm:45.6,lignin_pct_dm:6.5,cn:null,n_pct:null,c_pct:null}, species:['p_ostreatus_gris','p_ostreatus_blanco','p_djamor_rosa'],
     risks:['cereal_con_gluten'], suggestedTrial:'20–70% como base y control comparativo entre pajas.', costPlanningCopKg:{min:1000,max:2500,basis:'pilot_budget_not_market_quote'},
     sources:['https://www.feedipedia.org/node/60','https://normograma.invima.gov.co/compilacion/docs/resolucion_minproteccion_5109_2005.htm']
+  },
+  {
+    id:'rastrojo_sorgo', name:'Rastrojo de sorgo', scientific:'Sorghum bicolor',
+    priority:26, cat:'local', role:'base_carbono', researchStatus:'candidate',
+    availability:'Residuo de cosecha de sorgo (Tolima, Valle, Costa Caribe); transporte desde zonas sorgueras, no local a la Sabana.', locality:'Colombia (fuera de la Sabana)', moistureBasis:'dry_matter',
+    composition:{cn:null,n_pct:null,c_pct:null},
+    species:['shiitake','p_ostreatus_gris','p_ostreatus_blanco'], risks:['taninos','micotoxinas','variabilidad_tallo_hoja'],
+    suggestedTrial:'Caracterizar C, N y lignocelulosa del lote antes de formular. La literatura reporta alta EB en shiitake (IE-256, 145,11%) pero no da composición: no transferir ese número a Tenjo.',
+    costPlanningCopKg:{min:800,max:2500,basis:'pilot_budget_not_market_quote'},
+    sources:['https://www.ejfa.me/index.php/journal/article/view/2076','https://www.feedipedia.org/node/14442']
+  },
+  {
+    id:'cascarilla_girasol', name:'Cascarilla de semilla de girasol', scientific:'Helianthus annuus',
+    priority:27, cat:'base', role:'base_carbono', researchStatus:'candidate',
+    availability:'Subproducto de extracción de aceite de girasol; oferta limitada e importada en Colombia. No confundir con tallo de girasol (ya en INGS).', locality:'Importado / disponibilidad limitada', moistureBasis:'dry_matter',
+    composition:{cn:null,n_pct:null,c_pct:null},
+    species:['shiitake','p_ostreatus_gris','p_ostreatus_blanco'], risks:['baja_disponibilidad_local','residuos_de_extraccion','variabilidad_de_fibra'],
+    suggestedTrial:'Confirmar fuente local estable antes de ensayar. Curvetto 2002 reporta 108% EB en shiitake (Somycel 4055) con tratamiento en tambor y fungicida; caracterizar C/N del lote y no replicar el fungicida sin revisión regulatoria.',
+    costPlanningCopKg:{min:2000,max:5000,basis:'pilot_budget_not_market_quote'},
+    sources:['https://journals.ashs.org/downloadpdf/view/journals/horttech/12/4/article-p652.pdf','https://www.feedipedia.org/node/733']
+  },
+  {
+    id:'chips_sauce', name:'Astillas de sauce', scientific:'Salix spp.',
+    priority:28, cat:'base', role:'base_carbono', researchStatus:'candidate',
+    availability:'Poda urbana y ribereña en la Sabana (sauce llorón, mimbre); requiere segregación por especie y astillado.', locality:'Bogotá/Sabana', moistureBasis:'dry_matter',
+    composition:{cn:null,n_pct:null,c_pct:null},
+    species:['shiitake','lions_mane','p_ostreatus_gris'], risks:['madera_tratada','contaminacion_de_poda_vial','identificacion_de_especie'],
+    suggestedTrial:'Madera dura blanda local; medir C, N y lignocelulosa. Roggero Luque et al. 2022 reporta 118,86% EB en shiitake (M3790) ajustando la mezcla a 0,8% N total, no una proporción fija; caracterizar el lote y comparar contra roble.',
+    costPlanningCopKg:{min:300,max:1500,basis:'pilot_budget_not_market_quote'},
+    sources:['https://www.scielo.org.ar/pdf/bonpi/v31n2/1853-8460-bonpi-31-02-115.pdf']
   }
 ];
 
@@ -216,7 +246,7 @@ function validateResearchCandidates(candidates = RESEARCH_CANDIDATES) {
     if (ids.has(item.id)) errors.push(`duplicate id: ${item.id}`);
     ids.add(item.id);
     if (item.researchStatus !== 'candidate') errors.push(`invalid researchStatus for ${item.id}`);
-    if (!Number.isInteger(item.priority) || item.priority < 1 || item.priority > 25) errors.push(`invalid priority for ${item.id}`);
+    if (!Number.isInteger(item.priority) || item.priority < 1 || item.priority > 28) errors.push(`invalid priority for ${item.id}`);
     const comp = item.composition || {};
     for (const key of ['cn','n_pct','c_pct']) {
       if (comp[key] !== null && typeof comp[key] !== 'number') errors.push(`${item.id}.${key} must be number|null`);
@@ -225,9 +255,9 @@ function validateResearchCandidates(candidates = RESEARCH_CANDIDATES) {
       errors.push(`non-planning cost basis in candidate ${item.id}`);
     }
   }
-  if (candidates.length !== 25) errors.push(`expected 25 candidates, got ${candidates.length}`);
+  if (candidates.length !== 28) errors.push(`expected 28 candidates, got ${candidates.length}`);
   const priorities = candidates.map(x => x.priority).sort((a,b) => a-b);
-  for (let i=1;i<=25;i++) if (priorities[i-1] !== i) errors.push(`priority set must be exactly 1..25`);
+  for (let i=1;i<=28;i++) if (priorities[i-1] !== i) errors.push(`priority set must be exactly 1..28`);
   return errors;
 }
 
