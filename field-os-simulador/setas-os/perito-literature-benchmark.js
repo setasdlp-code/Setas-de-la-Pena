@@ -153,7 +153,7 @@ const evaluateRows = (entries, model, analyzeFn) => {
     const f = ff(e.sKey, e.flushes) ?? 1;
     const predicted = r.predictedEB * f;
     const low = Math.round(band.low * f), high = Math.round(band.high * f);
-    rows.push({ id: e.id, sKey: e.sKey, study: e.study.trim(), reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
+    rows.push({ id: e.id, sKey: e.sKey, flushes: e.flushes ?? null, study: e.study.trim(), reported: e.ebReported, predicted, error: Math.abs(predicted - e.ebReported),
       flushFactor: f, band: { low, high }, inBand: e.ebReported >= low && e.ebReported <= high });
   }
   return { rows, unevaluable };
@@ -368,16 +368,48 @@ const materializeBaselines = (opts) => {
   return { baselines, cleanup: () => handles.forEach((h) => h.cleanup()) };
 };
 
+// Aggregate each domain independently. A study spanning two horizons counts
+// once in the species total. No observations are borrowed across horizons.
+const groupRows = (rows, key) => {
+  const groups = new Map();
+  for (const row of rows) {
+    const value = key(row);
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push(row);
+  }
+  return groups;
+};
+
+const publicMetrics = rows => {
+  const s = summarizeRows({ rows });
+  const groups = [...groupRows(rows, r => r.study).values()];
+  const studyAverage = metric => mean(groups.map(group => mean(group.map(metric))));
+  return {
+    n: s.observationCount, studies: s.studyCount, mae: s.meanAbsErrorEB,
+    studyMae: s.meanAbsErrorByStudyEB, signed: s.meanSignedErrorEB, width: s.meanBandWidthEB,
+    inBand: s.inBand, pairs: s.order.pairs, agree: s.order.agree,
+    maxAbsError: s.maxAbsErrorEB,
+    studySigned: studyAverage(r => r.predicted - r.reported),
+    studyWidth: studyAverage(r => r.band.high - r.band.low),
+    // Descriptive inclusion fraction, with equal weight for each study.
+    studyCoverage: studyAverage(r => Number(r.inBand)),
+  };
+};
+
 // Only aggregate data for the active model go into the offline UI.
 const publicSummary = file => {
   const out = run({file});
   if (out.exit !== EXIT.OK) throw Error(out.error || 'Evaluación bibliográfica incompleta');
   const rows = out.variants[0].rows;
-  return Object.fromEntries([...new Set(rows.map(r=>r.sKey))].map(key=>{
-    const s = summarizeRows({rows:rows.filter(r=>r.sKey===key)});
-    return [key, {n:s.observationCount, studies:s.studyCount, mae:s.meanAbsErrorEB,
-      studyMae:s.meanAbsErrorByStudyEB, signed:s.meanSignedErrorEB, width:s.meanBandWidthEB,
-      inBand:s.inBand, pairs:s.order.pairs, agree:s.order.agree}];
+  if (rows.some(r => ![r.predicted, r.reported, r.error, r.band.low, r.band.high,
+    r.band.high - r.band.low].every(Number.isFinite) || r.band.low > r.band.high)) {
+    throw Error('Resultados o bandas inválidos en el resumen público');
+  }
+  const species = groupRows(rows, r => r.sKey);
+  return Object.fromEntries([...species].map(([key, subset]) => {
+    const horizons = groupRows(subset, r => String(r.flushes ?? 'unknown'));
+    const byHorizon = Object.fromEntries([...horizons].map(([h, group]) => [h, publicMetrics(group)]));
+    return [key, { ...publicMetrics(subset), byHorizon }];
   }));
 };
 

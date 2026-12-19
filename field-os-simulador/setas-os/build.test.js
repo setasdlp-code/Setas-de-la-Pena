@@ -37,3 +37,12 @@ test('ningún nombre de nivel superior se declara en dos fuentes JSX', () => {
     });
   });
 });
+
+test('el build impide publicar una cifra que difiere de la transcripción', t => {
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'perito-build-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  const data = structuredClone(require('./literature-eb-benchmark.json'));
+  data.entries[0].ebReported += 1;
+  fs.writeFileSync(path.join(root,'literature-eb-benchmark.json'), JSON.stringify(data));
+  assert.throws(() => readSources(root, []), /Cotejo bibliográfico fallido.*ebReported/);
+});

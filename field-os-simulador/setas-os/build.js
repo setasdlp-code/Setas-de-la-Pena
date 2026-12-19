@@ -26,7 +26,10 @@ const SOURCES = require('./jsx-sources.cjs');
  */
 function readSources(root = __dirname, sources = SOURCES) {
   // Include the evidence summary in the source hash, even for a data-only edit.
-  const summary = require('./perito-literature-benchmark.js').publicSummary(path.join(root, 'literature-eb-benchmark.json'));
+  const file = path.join(root, 'literature-eb-benchmark.json');
+  const audit = require('./perito-source-audit.cjs').auditSources(JSON.parse(fs.readFileSync(file, 'utf8')));
+  if (audit.errors.length) throw Error('Cotejo bibliográfico fallido — ' + audit.errors.join(', '));
+  const summary = require('./perito-literature-benchmark.js').publicSummary(file);
   return `const peritoLiteratureSummary = ${JSON.stringify(summary)};\n` + sources.map((rel) => {
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
     return `// ── ${rel} ──\n${text.endsWith('\n') ? text : text + '\n'}`;

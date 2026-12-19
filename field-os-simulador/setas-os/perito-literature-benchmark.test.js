@@ -276,3 +276,40 @@ test('el catálogo publicado exige claves, horizonte y una sola etiqueta por ens
     assert.equal(B.run({file:tmp({...raw,entries})}).exit,B.EXIT.DIRTY);
   }
 });
+
+test('el resumen separa horizontes y cuenta cada estudio una vez por dominio', () => {
+  const entries = [
+    entry({ flushes: 1 }),
+    entry({ id: 'b', flushes: 2 }),
+    entry({ id: 'c', study: 'T', flushes: 2 }),
+    entry({ id: 'd', study: 'U' }),
+    entry({ id: 'e', study: 'V', flushes: 3, useInMetrics: false, reserved: true }),
+  ];
+  const report = B.publicSummary(tmp({ entries })).shiitake;
+  assert.equal(report.n, 4);
+  assert.equal(report.studies, 3);
+  const h = report.byHorizon;
+  assert.deepEqual(Object.keys(h), ['1', '2', 'unknown']);
+  assert.deepEqual([h[1].studies, h[2].studies, h.unknown.studies], [1, 2, 1]);
+  assert.deepEqual([h[1].n, h[2].n, h.unknown.n], [1, 2, 1]);
+  assert.equal(h[1].studyCoverage, h[1].inBand);
+  assert.equal(h[2].studyCoverage, h[2].inBand / 2);
+  assert.equal(h[1].maxAbsError, h[1].mae);
+  assert.equal('rows' in h[2], false);
+});
+
+test('el peso por estudio evita que repetir filas domine la inclusión, dirección y ancho', () => {
+  const entries = [
+    entry({ study: 'A', armId: 'a', flushes: 1 }),
+    entry({ id: 'second', study: 'B', armId: 'b', flushes: 2, ebReported: 150 }),
+  ];
+  const first = B.publicSummary(tmp({ entries })).shiitake;
+  const repeated = B.publicSummary(tmp({ entries: [...entries,
+    { ...entries[0], id: 'third', armId: 'c' }] })).shiitake;
+  for (const key of ['studyMae', 'studySigned', 'studyWidth', 'studyCoverage', 'maxAbsError']) {
+    assert.equal(first[key], repeated[key]);
+  }
+  assert.notEqual(first.signed, repeated.signed);
+  assert.equal(repeated.byHorizon[1].studies, 1);
+  assert.equal(repeated.byHorizon[1].n, 2);
+});

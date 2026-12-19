@@ -95,7 +95,44 @@ test('la evaluación prospectiva exige emisión registrada antes del primer resu
   assert.equal(F.evaluateForecast(lot, [], {now:0}).reason, 'future-forecast');
   const complete = {...lot, forecastRecordedAt:snap.capturedAt,
     firstOutcomeAt:'2026-11-15T00:00:00Z', outcomeAvailableAt:'2026-11-16T00:00:00Z'};
-  assert.equal(F.evaluateForecast(complete, [], strict).prospectiveEligible, true);
+  const forged = {...complete, verified:true, chronologyVerified:true, prospectiveEligible:true};
+  const declared = F.evaluateForecast(forged, [], {now});
+  assert.equal(declared.status, 'evaluado');
+  assert.equal(declared.prospectiveEligible, false);
+  assert.equal(declared.chronologyReason, 'unverified-chronology');
+  for (const verifyChronology of [undefined, true, () => false, () => 'true', async () => true,
+    () => { throw new Error('registro inaccesible'); }]) {
+    const result = F.evaluateForecast(forged, [], {...strict, verifyChronology});
+    assert.equal(result.reason, 'unverified-chronology');
+    assert.equal(result.errorAbs, null);
+    assert.equal(result.prospectiveEligible, false);
+  }
+  const record = {loteId:lot.id, forecast:snap, actualEB:0, forecastRecordedAt:snap.capturedAt,
+    firstOutcomeAt:complete.firstOutcomeAt, outcomeAvailableAt:complete.outcomeAvailableAt};
+  const trusted = {...strict, verifyChronology: claim => JSON.stringify(claim) === JSON.stringify(record)};
+  assert.equal(F.evaluateForecast(complete, [], trusted).prospectiveEligible, true);
+  for (const change of [{id:'other'}, {forecastSnapshot:{...snap, modelVersion:'changed'}},
+    {firstOutcomeAt:'2026-11-15T00:00:01Z'}]) {
+    assert.equal(F.evaluateForecast({...complete, ...change}, [], trusted).reason, 'unverified-chronology');
+  }
   assert.equal(F.evaluateForecast({...complete, firstOutcomeAt:snap.capturedAt}, [], strict).reason, 'invalid-chronology');
   assert.equal(F.evaluateForecast(complete, [], {...strict, asOf:Date.parse(snap.capturedAt)}).reason, 'future-outcome');
+});
+
+test('un pronóstico ausente o corrupto nunca se convierte en un acierto de cero',()=>{
+  const {snap}=capture();
+  const zero={central:0,low:0,high:0};
+  const evaluate=shown=>F.evaluateForecast({id:'z',estado:'closed',dryWeightKg:1,
+    forecastSnapshot:{...snap,shown},outcome:{status:'completed-zero-yield',verified:true}},[],{now:Date.UTC(2027,0,1)});
+  for(const shown of [undefined,{central:null,low:null,high:null},{...zero,central:null,value:0},
+    {...zero,low:''},{...zero,high:Infinity},{...zero,low:1}]){
+    assert.equal(capture(BASE,{forecast:shown}).snap,null);
+    const result=evaluate(shown);
+    assert.equal(result.reason,'invalid-forecast');
+    assert.equal(result.errorAbs,null);
+    assert.equal(result.inBand,null);
+  }
+  assert.deepEqual(capture(BASE,{forecast:zero}).snap.shown,zero);
+  assert.equal(evaluate(zero).errorAbs,0);
+  assert.equal(evaluate(zero).inBand,true);
 });

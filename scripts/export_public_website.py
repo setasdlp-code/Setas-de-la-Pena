@@ -130,7 +130,7 @@ class Exporter:
         image.load()
         variants = []
         maximum = min(image.width, 1280)
-        for width in sorted({min(w, maximum) for w in (320, 640, 960, maximum)}):
+        for width in sorted({min(w, maximum) for w in (200, 320, 480, 640, 960, maximum)}):
             size = (width, round(image.height * width / image.width))
             resized = image.resize(size, Image.Resampling.LANCZOS)
             buffer = io.BytesIO()
@@ -154,6 +154,9 @@ class Exporter:
                 url, srcset = self.responsive(target)
                 tag = tag.replace(src.group(0), f'src="{url}"', 1)
                 # Each source already provides intrinsic dimensions. Sizes reflect responsive columns.
+                # A sizes attribute written in the source wins: it knows the real rendered width.
+                if re.search(r'\bsizes=', tag):
+                    return tag[:-1] + f' srcset="{srcset}">'
                 sizes = '96px' if 'journal-mushroom' in tag else '(max-width: 650px) 90vw, (max-width: 1000px) 46vw, 600px'
                 return tag[:-1] + f' srcset="{srcset}" sizes="{sizes}">'
             content = re.sub(r'<img\b[^>]*>', image, content)
