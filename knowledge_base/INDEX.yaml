@@ -2908,3 +2908,42 @@ documents:
     canonical: null
     supersedes: null
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-formulas-alta-eb-cuaderno-2026-12-15
+    title: "Auditoría — Fórmulas de sustrato de alta EB (síntesis de cuaderno de 64 fuentes, 2026-12-15)"
+    path: 09_research/auditoria_formulas_alta_eb_cuaderno_2026-12-15.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [lentinula-edodes, substrate-library, supplementation, auditoria-eficiencia-biologica-shiitake-informe-2026-11-10, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-fuentes-cafe-residuos-tropicales-2026-12-15
+    title: "Auditoría — Fuentes de café, residuos tropicales y valor agregado (síntesis de cuaderno, 2026-12-15)"
+    path: 09_research/auditoria_fuentes_cafe_residuos_tropicales_2026-12-15.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [auditoria-formulas-alta-eb-cuaderno-2026-12-15, lentinula-edodes, substrate-library, supplementation, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: ensayo-salvado-arroz-15-vs-25-protocolo-2026-12-19
+    title: "Protocolo de ensayo — Salvado de arroz 15% vs 25% sobre la receta v1 de shiitake"
+    path: 09_research/ensayo_salvado_arroz_15_vs_25_protocolo_2026-12-19.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [auditoria-formulas-alta-eb-cuaderno-2026-12-15, shiitake-pellets-microlote-receta-v1, shiitake-microlote-pellets-sop-v1, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
