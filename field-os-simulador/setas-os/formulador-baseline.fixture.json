@@ -14,8 +14,8 @@
     ],
     "analyze": {
       "eb": 71.2,
-      "ebLow": 52,
-      "ebHigh": 90,
+      "ebLow": 48,
+      "ebHigh": 95,
       "cn": 71.4,
       "avgN": 0.8,
       "cost": 2954.5,
@@ -24,8 +24,8 @@
     "score": {
       "score": 29,
       "eb": {
-        "low": 56,
-        "high": 86,
+        "low": 48,
+        "high": 95,
         "central": 71,
         "confidence": "low"
       }
@@ -43,8 +43,8 @@
         },
         "deltaEb": 17.9,
         "deltaEbRange": [
-          -15.1,
-          50.9
+          -38.6,
+          74.4
         ]
       },
       {
@@ -58,8 +58,8 @@
         },
         "deltaEb": 6,
         "deltaEbRange": [
-          -24.5,
-          36.5
+          -43,
+          55
         ]
       },
       {
@@ -73,8 +73,8 @@
         },
         "deltaEb": -0.1,
         "deltaEbRange": [
-          -30.1,
-          29.9
+          -47.1,
+          46.9
         ]
       },
       {
@@ -96,8 +96,8 @@
         },
         "deltaEb": -0.2,
         "deltaEbRange": [
-          -30.2,
-          29.8
+          -44.7,
+          44.3
         ]
       },
       {
@@ -140,8 +140,8 @@
     "score": {
       "score": 82,
       "eb": {
-        "low": 66,
-        "high": 99,
+        "low": 68,
+        "high": 98,
         "central": 83,
         "confidence": "low"
       }
@@ -159,8 +159,8 @@
         },
         "deltaEb": 0,
         "deltaEbRange": [
-          -33,
-          33
+          -30,
+          30
         ]
       },
       {
@@ -190,8 +190,8 @@
         },
         "deltaEb": -14,
         "deltaEbRange": [
-          -45.5,
-          17.5
+          -45,
+          17
         ]
       },
       {
@@ -227,8 +227,8 @@
     ],
     "analyze": {
       "eb": 92.2,
-      "ebLow": 76,
-      "ebHigh": 109,
+      "ebLow": 70,
+      "ebHigh": 114,
       "cn": 57.4,
       "avgN": 0.8,
       "cost": 3171.4,
@@ -237,8 +237,8 @@
     "score": {
       "score": 46,
       "eb": {
-        "low": 74,
-        "high": 111,
+        "low": 70,
+        "high": 114,
         "central": 92,
         "confidence": "low"
       }
@@ -256,8 +256,8 @@
         },
         "deltaEb": 18.6,
         "deltaEbRange": [
-          -21.9,
-          59.1
+          -23.4,
+          60.6
         ]
       },
       {
@@ -271,8 +271,8 @@
         },
         "deltaEb": 14.2,
         "deltaEbRange": [
-          -25.8,
-          54.2
+          -27.3,
+          55.7
         ]
       },
       {
@@ -316,8 +316,8 @@
     ],
     "analyze": {
       "eb": 68.7,
-      "ebLow": 50,
-      "ebHigh": 87,
+      "ebLow": 46,
+      "ebHigh": 91,
       "cn": 83.9,
       "avgN": 0.7,
       "cost": 1846.6,
@@ -326,8 +326,8 @@
     "score": {
       "score": 25,
       "eb": {
-        "low": 54,
-        "high": 84,
+        "low": 46,
+        "high": 91,
         "central": 69,
         "confidence": "low"
       }
@@ -425,8 +425,8 @@
     "score": {
       "score": 52,
       "eb": {
-        "low": 44,
-        "high": 74,
+        "low": 35,
+        "high": 82,
         "central": 59,
         "confidence": "low"
       }
@@ -444,8 +444,8 @@
         },
         "deltaEb": -2.1,
         "deltaEbRange": [
-          -32.1,
-          27.9
+          -48.1,
+          43.9
         ]
       },
       {
@@ -459,8 +459,8 @@
         },
         "deltaEb": 1.9,
         "deltaEbRange": [
-          -28.1,
-          31.9
+          -46.1,
+          49.9
         ]
       },
       {
@@ -474,8 +474,8 @@
         },
         "deltaEb": 0.3,
         "deltaEbRange": [
-          -29.7,
-          30.3
+          -46.7,
+          47.3
         ]
       },
       {
@@ -489,8 +489,8 @@
         },
         "deltaEb": 1.9,
         "deltaEbRange": [
-          -28.1,
-          31.9
+          -46.1,
+          49.9
         ]
       },
       {

@@ -41,6 +41,16 @@ const FACTOR_TAIL_FLOOR=0.35;
 const FACTOR_TAIL_DECAY=1.0;
 // Degradadores de lignina: el C:N total pesa menos en su EB (ver C9).
 const LIGNIN_DEGRADERS=['shiitake','reishi','lions_mane'];
+// C11: castigo continuo por N excesivo. Suelo 0,45 (el valor del escalón anterior) y rampa
+// del 15 % del umbral, el mismo margen con que el umbral se separa de nMax.
+const EXCESS_N_FACTOR_FLOOR=0.45;
+const EXCESS_N_RAMP=0.15;
+// Continuo en el umbral (vale 1 en él), monótono decreciente y acotado en el suelo.
+const excessNFactor=(n,threshold)=>{
+  if(!(threshold>0)||!(n>threshold)) return 1;
+  const over=Math.min(1,(n-threshold)/(threshold*EXCESS_N_RAMP));
+  return 1-(1-EXCESS_N_FACTOR_FLOOR)*over;
+};
 const EB_PENALTY_BALANCE_BAND={min:95,max:105}; // castigo de EB por balance muy fuera de 100 — no es la tolerancia de guardado
 // C4: factor de EB por suplementación sobre el umbral de autoclave. Pendiente 0,15 por cada
 // 50 % del umbral de exceso y suelo 0,45 son Tier 3 (sin fuente numérica); la dirección
@@ -57,6 +67,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP,opts={})=>{
   const blockedBy=[];
   var ebAtFloor=false;
   var ebExtrapolated=false;
+  var ebCv=null;
   const DENSOS=['aserrin_roble','aserrin_eucalipto','aserrin_pino','aserrin_pino_compostado','borra_cafe','afrecho_cerveceria','chips_poda_urbana','guadua','carton_corrugado','pulpa_papel'];
   recipe.forEach(r=>{
     const g=ings.find(i=>i.id===r.id);if(!g) return;
@@ -153,7 +164,14 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP,opts={})=>{
     // trichoderma se conserva solo sin sobre-suplementación: con ella la receta ya
     // queda en la ruta de autoclave obligatoria (supp_over).
     const nThresh=nMax*1.15;
-    if(avgN>nThresh){eb*=.45;if(!needsAutoclave) trichoderma=true;}
+    // C11: el castigo por N excesivo era un escalón. Con nMax 1,5 (umbral 1,725), una receta
+    // con N 1,7172 predecía 71,2 y otra con 1,7256 predecía 31,7: el modelo afirmaba conocer
+    // el punto de colapso con tres decimales, cuando el propio umbral es 1,15·nMax, un valor
+    // redondo sin medición detrás. Ahora el factor baja de 1 a EXCESS_N_FACTOR_FLOOR de forma
+    // continua a lo largo de EXCESS_N_RAMP (en fracción del umbral) y se queda en el suelo
+    // pasada la rampa. La bandera `trichoderma` no cambia: sigue encendiéndose en el umbral,
+    // así que el aviso y el riesgo son los mismos; lo continuo es la cantidad, no la alerta.
+    if(avgN>nThresh){eb*=excessNFactor(avgN,nThresh);if(!needsAutoclave) trichoderma=true;}
     // C4: la curva de dosis SUSTITUYE el castigo fijo ×0,85 (no se acumula con él): es continua
     // en el umbral (vale 1 en él) y baja con el exceso. Con N > 1,15·nMax sigue mandando ×0,45.
     else if(needsAutoclave) eb*=supplementDoseFactor(suppEffectiveP,autoclaveAt);
@@ -186,7 +204,7 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP,opts={})=>{
     // Digestibilidad: sustratos muy lignificados colonizan lento y rinden algo menos
     // F-19: shiitake/reishi son degradadores de lignina — digF no aplica en madera dura
     // C6: la melena también (su base de referencia es aserrín de madera dura suplementado: hericium_erinaceus.md:68,148).
-    const isLigninSpp=['shiitake','reishi','lions_mane'].includes(sKey);
+    const isLigninSpp=LIGNIN_DEGRADERS.includes(sKey);
     var digF=isLigninSpp?1:(avgDig>=6?1:Math.max(.85,1-(6-avgDig)*0.03));
     var additiveExcess=[];
     recipe.forEach(r=>{const mx=ADDITIVE_DOSE_MAX_PCT[r.id];if(mx===undefined) return;
@@ -203,21 +221,25 @@ const analyze=(recipe,sKey,ings=INGS,spp=SPP,opts={})=>{
     if(ebMods.digF<0.95) ebCvVal+=0.04;
     if(incompat.length) ebCvVal+=0.08;
     if(needsAutoclave) ebCvVal+=0.10;
+    // C10: fuera del rango publicado la EB sale de la cola del factor (C8), un tramo sin
+    // respaldo medido; la banda se ensancha allí en vez de callarlo.
+    if(ebExtrapolated) ebCvVal+=0.06;
     if(trichoderma) ebCvVal=0.50;
     ebCvVal=Math.min(trichoderma?0.50:0.40,ebCvVal);
+    ebCv=ebCvVal;
     var ebLow=Math.round(eb*(1-ebCvVal));
     var ebHigh=Math.round(eb*(1+ebCvVal));
     var ebIndex=Math.round(Math.max(0,Math.min(100,(eb-sp.eb_baseline)/Math.max(1,sp.eb_optimal-sp.eb_baseline)*100)));
     dynSpawn=Math.min(15,(sp.spawn_rate||8)+Math.floor(suppEffectiveP/5));
   }
-    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,woodOnlyDense,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy,ebAtFloor,ebExtrapolated,phSource,phEstimateOutOfRange:typeof phEstimateOutOfRange!=='undefined'?phEstimateOutOfRange:false,additiveExcess:typeof additiveExcess!=='undefined'?additiveExcess:[]};
+    const normK=Math.abs(tot-100)>1e-9?100/tot:1;const eucPct=normK*recipe.reduce((s,r)=>r.id==='aserrin_eucalipto'?s+(parseFloat(r.p)||0):s,0);const pescPct=normK*recipe.reduce((s,r)=>r.id==='harina_pescado'?s+(parseFloat(r.p)||0):s,0);return{...(estimatedCompositionIds.length?{estimatedCompositionIds}:{}),tot,avgN,cn,cost,eb,moistureTarget:sp?.moisture?.ideal??null,targets:sp?.targets??null,suppP,suppMedP,suppTotalP,suppEffectiveP,baseP,addP,cafeP,manP,airP,densaP,woodOnlyDense,incompat,sp,requiresSterilization:Boolean(sp?.requires_sterilization),trichoderma,dynSpawn,avgPh,avgDig,avgCra,eucPct,pescPct,ebLow:typeof ebLow!=='undefined'?ebLow:Math.round(eb),ebHigh:typeof ebHigh!=='undefined'?ebHigh:Math.round(eb),ebIndex:typeof ebIndex!=='undefined'?ebIndex:0,ebMods:typeof ebMods!=='undefined'?ebMods:null,blockedBy,ebAtFloor,ebExtrapolated,ebCv,phSource,phEstimateOutOfRange:typeof phEstimateOutOfRange!=='undefined'?phEstimateOutOfRange:false,additiveExcess:typeof additiveExcess!=='undefined'?additiveExcess:[]};
 };
 
 // Versión del modelo heurístico de EB. Incrementar con cada cambio a analyze()
 // o a valores de catálogo que muevan la EB: los pronósticos congelados en los
 // lotes (eb-forecast-record.js) la citan para saber con qué modelo se hicieron.
-const EB_MODEL_VERSION = 'eb-heuristic-18'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09). 16: C4, curva de dosis de suplemento sobre el umbral de autoclave en lugar del ×0,85 fijo (pendiente y suelo Tier 3) — no validado con corpus de campo (2026-12-09). 17: C5, phSource: el pH estimado ya no castiga la EB (phF=1; solo con pH medido) y avisa con phEstimateOutOfRange — no validado con corpus de campo (2026-12-09). 18: C8, los factores de C:N y N decaen de forma continua fuera del rango en vez de clavarse en 0, y C9, en degradadores de lignina el C:N pesa 0,40 en vez de 0,60 (El Sebaaly 2024: roble y eucalipto sin diferencia significativa) — validado solo contra literatura, no con corpus de campo (2026-12-18)
-const api = { analyze, supplementDoseFactor, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION, FACTOR_TAIL_FLOOR, FACTOR_TAIL_DECAY, LIGNIN_DEGRADERS };
+const EB_MODEL_VERSION = 'eb-heuristic-19'; // 2: H-A, sin castigo de aireación para shiitake en madera. 3: rangos eb_baseline/eb_optimal de la KB (2026-12-05). 4: castigo por N excesivo sin inversión (2026-12-05). 8: catálogo de eryngii según la KB (C:N 25–40, N 1,2–1,8, tope 55 %, autoclave_threshold 25 %) — no validado con corpus de campo (2026-12-09). 9: N máximo de orellana gris 2,0 → 1,5 % (pleurotus_ostreatus.md:49, Bellettini 2019) — no validado con corpus de campo (2026-12-09). 10: C1, ingrediente inhibitorio (aserrín de pino fresco) → EB 0 y bloqueo (substrate_library.md:178) — no validado con corpus de campo (2026-12-09). 11: C0a, composición normalizada a base 100 (suplemento, denso, aireador, aditivos) — no validado con corpus de campo (2026-12-09). 12: C5b, exceso de yeso/carbonato sobre la dosis KB resta 1 % de EB por punto (pendiente Tier 3) — no validado con corpus de campo (2026-12-09). 13: C6, melena sin castigo de digestibilidad (madera dura es su base de referencia) — no validado con corpus de campo (2026-12-09). 14: C7, bandera ebAtFloor (EB igual: solo marca) — no validado con corpus de campo (2026-12-09). 15: C2, semirrango asimétrico en C:N y N (lógica interna, sin fuente) — no validado con corpus de campo (2026-12-09). 16: C4, curva de dosis de suplemento sobre el umbral de autoclave en lugar del ×0,85 fijo (pendiente y suelo Tier 3) — no validado con corpus de campo (2026-12-09). 17: C5, phSource: el pH estimado ya no castiga la EB (phF=1; solo con pH medido) y avisa con phEstimateOutOfRange — no validado con corpus de campo (2026-12-09). 18: C8, los factores de C:N y N decaen de forma continua fuera del rango en vez de clavarse en 0, y C9, en degradadores de lignina el C:N pesa 0,40 en vez de 0,60 (El Sebaaly 2024: roble y eucalipto sin diferencia significativa) — validado solo contra literatura, no con corpus de campo (2026-12-18). 19: C10, la banda visible sale del CV del modelo (ebCv, que ahora sube 0,06 en la región de extrapolación) en vez de un ancho fijo, y C11, el castigo por N excesivo pasa de escalón a rampa continua — no validado con corpus de campo (2026-12-19)
+const api = { analyze, supplementDoseFactor, excessNFactor, EXCESS_N_FACTOR_FLOOR, EXCESS_N_RAMP, EB_PENALTY_BALANCE_BAND, EB_MODEL_VERSION, FACTOR_TAIL_FLOOR, FACTOR_TAIL_DECAY, LIGNIN_DEGRADERS };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof globalThis !== 'undefined') globalThis.SetasSubstrateAnalysis = api;
 

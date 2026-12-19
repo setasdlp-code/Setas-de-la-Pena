@@ -269,7 +269,7 @@ test('perder una observación invalida la comparación aunque mejore la media',(
 test('dirección, ancho y resumen público se calculan solo sobre datos evaluables',()=>{
   const report=B.publicSummary(REAL).shiitake;
   assert.equal(report.signed.toFixed(2),'-0.91');
-  assert.equal(report.width,29);
+  assert.equal(report.width,27.75);
   assert.equal(report.inBand,4);
   assert.equal(report.n,4);
   assert.equal(report.studies,2);
