@@ -2920,3 +2920,15 @@ documents:
     confidence: high
     status: active
     keywords: ["paramProvenance", "Pleurotus florida", "eficiencia biológica", "composición estimada", "F05", "F08"]
+
+  - id: composicion-ingredientes-placeholder-2026-12-22
+    title: "Composición de los trece ingredientes con valores de plantilla — propuesta con fuente por material (2026-12-22)"
+    path: 09_research/composicion_ingredientes_placeholder_2026-12-22.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [auditoria-vacios-parametros-perito-2026-12-22, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active
+    keywords: ["sustrato agotado", "SMS", "C:N", "nitrógeno", "Feedipedia", "hoja de aprobación"]

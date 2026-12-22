@@ -1,0 +1,115 @@
+---
+title: "Composición de los trece ingredientes con valores de plantilla — propuesta con fuente por material (2026-12-22)"
+document_id: DOC-0172
+category: research
+load_priority: on_request
+last_reviewed: 2026-12-22
+confidence: medium
+primary_sources:
+  - Vieira Junior et al. 2025, AgriEngineering 7, 342 (doi:10.3390/agriengineering7100342), Tabla 2
+  - Feedipedia/FAO, fichas 12233, 19916, 266, 11813 y 15454
+  - Clemson Extension, equine manure and stall management
+related_documents:
+  - auditoria_vacios_parametros_perito_2026-12-22.md
+  - unresolved_questions.md
+  - ../../docs/research/auditoria_kb_app_bases_2_2026-12-05.md
+  - ../../field-os-simulador/setas-os/substrate-catalog.js
+status: active
+---
+
+# Propósito
+
+DOC-0171 (H5) dejó asentado que trece ingredientes del catálogo comparten composición en cinco
+tripletas idénticas de C:N/%N/%C entre materiales sin relación botánica. Este documento busca
+una fuente por material y propone qué hacer con cada uno. **No cambia ningún valor:** cada
+sustitución es un cambio de parámetro de operación y necesita autorización explícita, por lo
+que la última sección es una hoja de aprobación.
+
+La auditoría del 2026-12-05 (`docs/research/auditoria_kb_app_bases_2_2026-12-05.md`) cubrió
+cuatro de estos trece y declaró, con honestidad, que no abrió el texto completo de ninguna
+fuente. Aquí sí se abrieron las fichas y el artículo que se citan como medidos.
+
+# Método y límites
+
+- **Conversión:** %N = proteína bruta ÷ 6,25, base seca, el factor convencional de las fichas
+  de alimentación animal. Cuando la fuente da C y N elementales, se usan tal cual.
+- **Jerarquía:** se prefirió una medición elemental publicada (Tier 1) a una ficha de
+  composición agregada (Tier 2) y esta a una guía de extensión (Tier 3).
+- **Lo que no se pudo abrir:** el estudio de pirólisis de cascarilla de quinua (UVaDOC
+  10324/65434) devolvió 503 en dos intentos, y el de cáscara de aguacate (UVaDOC 10324/65436)
+  está tras un bloqueo anti-bot. No se sustituyeron por otro material: quedan sin fuente.
+- **Lo que no existe:** no se halló análisis elemental publicado de tallo de rosa crudo, de
+  residuo de clavel crudo ni de pulpa/mucílago de cacao. Para clavel solo hay C/N de **compost**
+  (11,4 en una tesis de la Universidad Nacional), que no es el material crudo.
+- Ninguna de estas cifras es una medición de Tenjo. Todas son de otros países, cultivares y
+  estados fenológicos.
+
+# Resultado por material
+
+Leyenda: **CONFIRMA** = la cifra de la aplicación cae dentro de lo publicado · **CORRIGE** =
+lo publicado la contradice · **SIN FUENTE** = no se halló dato del material.
+
+| Ingrediente | App (C:N / %N / %C) | Publicado | Fuente y localizador | Tier | Veredicto |
+|---|---|---|---|---|---|
+| kikuyo | 25 / 1,8 / 45 | PB 11,3 % MS (3,8–18,8; n=11) → **N 1,81 %** (0,61–3,01) | Feedipedia «Kikuyu (*Pennisetum clandestinum*), hay», ficha 12233, tabla Main analysis | 2 | **CONFIRMA** el %N para heno maduro; el %C 45 sigue sin fuente |
+| paja_soya | 25 / 1,8 / 45 | PB 6,9 % MS (3,5–12,6; n=13) → **N 1,10 %** (0,56–2,02) | Feedipedia «Soybean straw», ficha 19916 | 2 | **CORRIGE**: N 1,8 está en el decil alto; con C 45 el C:N sale ≈ 41, no 25 |
+| rastrojo_frijol | 25 / 1,8 / 45 | PB 7,1 % MS (4,8–10,7; n=13) → **N 1,14 %** (0,77–1,71). Tallos ≈ 8 % PB, hojas ≈ 20 % | Feedipedia «Common bean straw (haulms)», ficha 266 | 2 | **CORRIGE**: igual que la paja de soya; C:N ≈ 39. La fracción tallo/hoja manda |
+| estiercol_equino | 25 / 1,8 / 45 | N 2,3–3,2 % base seca (excreta sin cama). C:N publicado 15 (Maryland), 20 (UF/IFAS), 30 (MSU); con cama de paja pelletizada < 15 | Clemson Extension, *Equine manure and stall management*; fichas de extensión citadas | 3 | **CORRIGE y no admite valor único**: el C:N depende de la proporción de cama. El %C 45 es alto para estiércol |
+| cascara_platano | 30 / 1,5 / 45 | C ≈ 40 %, N 1,38 % → C:N ≈ 29. Otras fuentes dan C:N 21–76 según corriente de residuo | Revisión en PMC10681972 (análisis próximo, base seca) | 2 | **CONFIRMA** el C:N; el %C 45 es ≈ 5 puntos alto frente al 40 medido |
+| cascarilla_quinua | 30 / 1,5 / 45 | — | Fuente no accesible (503) | — | **SIN FUENTE**: cifra copiada de la cáscara de plátano |
+| hoja_platano | 35 / 1,3 / 46 | PB 14,6 % MS (9,9–17,9; n=3) → **N 2,34 %**; MS 94,3 % | Feedipedia «Banana leaves, dehydrated», ficha 11813, tabla Main analysis | 2 | **CORRIGE**: el %N de la aplicación es ≈ 45 % bajo; con C 46 el C:N real sale ≈ 20, no 35 |
+| cascara_cacao | 35 / 1,3 / 46 | PB 7,7 % MS (5,9–11,1) → **N 1,23 %** | Feedipedia «Cocoa pod husks», ficha 15454 | 2 | **CONFIRMA**: el único de la tripleta que la literatura respalda (46/1,3 = 35,4, coherente) |
+| cascara_aguacate | 45 / 1,0 / 45 | — | Fuente no accesible (bloqueo anti-bot) | — | **SIN FUENTE** |
+| tallo_rosa | 45 / 1,0 / 45 | — | No se halló análisis elemental de tallo crudo | — | **SIN FUENTE** |
+| residuo_clavel | 45 / 1,0 / 45 | Solo C/N de compost: 11,4 (clavel), 11,7 (mezcla) | Tesis UNAL sobre compostaje de residuos de floricultura | 3 | **SIN FUENTE** para el material crudo; el compost no sirve de sustituto |
+| pulpa_cacao | 18 / 2,5 / 45 | No se halló C ni N de pulpa/mucílago. Lo publicado describe azúcares y pectina | Búsqueda sin resultado utilizable | — | **SIN FUENTE** |
+| sms | 18 / 2,5 / 45 | **N 0,50–0,69 %, C 45,7 %, C/N 66,6–90,7** (sustrato agotado de *P. ostreatus*, base de aserrín de eucalipto + salvado) | Vieira Junior et al. 2025, *AgriEngineering* 7, 342, **Tabla 2, p. 6**; doi:10.3390/agriengineering7100342 | **1 (medido)** | **CORRIGE, y es el error mayor**: el %N es 3,6–5 veces alto y el C:N 3,7–5 veces bajo |
+
+# El caso del sustrato agotado
+
+Es el único con medición elemental directa y el que más lejos está. La aplicación le asigna
+N 2,5 % y C:N 18, lo clasifica como `suplemento_medio` y le pone costo $0. Con esos tres datos
+juntos, el sustrato agotado es, para el motor, un aporte de nitrógeno gratuito. La medición
+publicada dice lo contrario: es un residuo pobre en nitrógeno y rico en carbono, con C:N entre
+67 y 91 — es decir, una base de carbono, no un suplemento.
+
+El valor 2,5 % de N tampoco es verosímil por construcción: sale de la misma tripleta que la
+pulpa de cacao, y un sustrato del que ya se cosecharon setas tiene **menos** nitrógeno que el
+sustrato fresco del que salió, no más.
+
+# Impacto si se adoptaran los valores propuestos
+
+Simulado en memoria sobre el catálogo actual, sin escribir nada:
+
+- **Recetas de referencia.** Solo `hojarasca` (orellana gris) se mueve: EB 102,4 → 115,5, C:N
+  30,0 → 31,5, por el 10 % de rastrojo de fríjol que lleva. `kk1c` no cambia (el kikuyo queda
+  confirmado) y `platano` apenas se mueve. Ninguna otra receta de referencia usa estos trece.
+- **Recomendador heredado.** `recipe-recommender.js` propone hoy, para las tres orellanas,
+  `paja_trigo 70 % + pulpa_cacao 15–20 % + cascarilla_arroz`: el suplemento de nitrógeno que
+  elige es precisamente el ingrediente cuyo 2,5 % de N **no tiene fuente**. La recomendación
+  descansa sobre una cifra de plantilla.
+- **Costo.** Cambiar el %N no cambia el costo por kg, pero sí la ruta que el motor considera
+  barata: el sustrato agotado a $0 con N 2,5 % es atractivo por partida doble.
+
+# Hoja de aprobación
+
+Cada fila necesita tu autorización por separado. Ninguna está aplicada.
+
+| # | Cambio propuesto | Justificación | Riesgo si se aplica | Riesgo si no |
+|---|---|---|---|---|
+| 1 | `sms`: N 2,5 → **0,60 %**, C 45 → **45,7 %**, C:N 18 → **76**; y `role` de `suplemento_medio` a `base_carbono` | Única medición elemental del grupo (Tier 1, Tabla 2) | Las recetas que lo usen como suplemento dejarán de cuadrar en N; ninguna receta de referencia lo usa | El motor sigue viéndolo como nitrógeno gratuito |
+| 2 | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **20** | Ficha 11813, n=3 | Pasa de base de carbono a material rico en N; revisar su `role` | Subestima el N de cualquier mezcla con hoja de plátano |
+| 3 | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **41** | Ficha 19916, n=13 | Sube el C:N de las mezclas que la usan | Sobreestima el N aportado |
+| 4 | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39** | Ficha 266, n=13 | `hojarasca` sube ≈ 13 puntos de EB | Igual que arriba |
+| 5 | `cascara_platano`: C 45 → **40 %** (N y C:N quedan) | PMC10681972 | Cambio menor | Menor |
+| 6 | `estiercol_equino`: declarar que el valor depende de la cama y marcarlo `unverified`, sin cifra nueva | Las fuentes publicadas van de 15 a 30 de C:N | Ninguno; es una marca | Un valor único finge una precisión que no existe |
+| 7 | `kikuyo` y `cascara_cacao`: conservar el valor y **registrar su fuente** en `provenance` | Fichas 12233 y 15454 los respaldan | Ninguno | Siguen pareciendo plantilla sin serlo |
+| 8 | `cascarilla_quinua`, `cascara_aguacate`, `tallo_rosa`, `residuo_clavel`, `pulpa_cacao`: marcar `compositionStatus` como no verificado y excluirlos de la optimización automática de C:N hasta medirlos | No se halló fuente | Menos opciones automáticas | El recomendador seguirá eligiendo pulpa de cacao por una cifra inventada |
+
+# Lo que de verdad resolvería esto
+
+Un análisis elemental CHN (o Dumas) en base seca de los cinco a diez insumos que la finca use
+de verdad, ya propuesto en `../../docs/research/ingredientes_cn_verificacion_2026-10-09.md` §5.
+Cuesta menos que una tanda de bolsas perdidas y cierra de una vez las cinco tripletas. Las
+cifras de arriba son de otros países y cultivares: sirven para dejar de usar una plantilla, no
+para afirmar qué tiene el material de Tenjo.
