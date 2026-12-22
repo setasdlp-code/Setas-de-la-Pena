@@ -441,7 +441,15 @@
   // Mejora mínima de EB simulada para proponer un suplemento en la tarjeta ↑EB
   // (misma regla de empate que la vista Mejor con Bodega).
   const UEB_MIN_GAIN_PTS = 1;
-  const generateOptimizer = (an, sKey, stockIds = new Set(), recipe = [], ings, lockedIds = [], blendedEB = null, useStock = true, appliedIcons = {}, spp, usageCounts = {}, evaluate = null) => {
+  // Fila 8 de DOC-0172 (autorizada 2026-12-22): un ingrediente marcado
+// excludeFromAutoFormulation no se propone como candidato. Son los materiales cuya
+// composición no tiene fuente publicada —el recomendador elegía pulpa de cacao por un
+// 2,5 % de N que nadie midió— y el estiércol equino, cuyo C:N depende de la cama. Si ya
+// está en la receta porque la persona lo puso, no se retira: manda la política de
+// composición estimada, que desactiva el botón de aplicar.
+const isExcludedCandidate = g => g?.excludeFromAutoFormulation === true;
+
+const generateOptimizer = (an, sKey, stockIds = new Set(), recipe = [], ings, lockedIds = [], blendedEB = null, useStock = true, appliedIcons = {}, spp, usageCounts = {}, evaluate = null) => {
     const effectiveINGS = getEffectiveINGS(ings);
     const effectiveSPP = getEffectiveSPP(spp);
     if (!an || !an.sp) return { score: 0, status: 'sin_receta', items: [] };
@@ -467,7 +475,7 @@
     // idéntico al original.
     const bestStock = (filter, sortFn = (a, b) => 0) => {
       const candidates = effectiveINGS
-        .filter(g => g.cs && g.cs.includes(sKey) && filter(g))
+        .filter(g => g.cs && g.cs.includes(sKey) && !isExcludedCandidate(g) && filter(g))
         .sort((a, b) => sortFn(a, b) || a.id.localeCompare(b.id));
       const inStock = useStock ? candidates.filter(g => stockIds.size === 0 || stockIds.has(g.id)) : [];
       const pool = inStock.length > 0 ? inStock : candidates;
@@ -861,6 +869,7 @@
         const potency = g => (metric === 'cn' ? g.cn : g.n);
         const useful = g => {
           if (!g || excludeIds.includes(g.id) || lockedIds.includes(g.id)) return false;
+          if (isExcludedCandidate(g)) return false;
           if (!g.cs || !g.cs.includes(sKey) || String(g.role || '').startsWith('aditivo')) return false;
           const v = potency(g);
           if (!(v > 0)) return false;

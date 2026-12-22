@@ -95,7 +95,8 @@ Simulado en memoria sobre el catálogo actual, sin escribir nada:
 
 Cada fila necesita autorización por separado.
 
-**Estado: las filas 1, 2, 3 y 4 fueron autorizadas y aplicadas el 2026-12-22.** En el catálogo, `sms` pasa a
+**Estado: las ocho filas fueron autorizadas y aplicadas el 2026-12-22.** Queda abierta una
+novena, que salió de aplicar la quinta (ver abajo). En el catálogo, `sms` pasa a
 N 0,60 %, C 45,7 %, C:N 76, `role: base_carbono` y `compositionStatus: 'measured_literature'`,
 con la referencia de Vieira Junior et al. 2025 en `provenance` y la etiqueta «Valor sin
 diferenciar» retirada. Se adoptó el punto medio del rango publicado (N 0,50–0,69).
@@ -141,7 +142,42 @@ en su tope con el C:N todavía alto; con N 1,10 la mezcla sube a C:N 67 y el opt
 llega a ese caso, así que pasaron a `pulpa_cafe` al mismo 28 %, el mismo ingrediente que había
 elegido la prueba de navegador equivalente en otra rama.
 
-**Las filas 5 a 8 siguen pendientes.**
+Las filas 5 a 8 se aplicaron juntas el 2026-12-22.
+
+**Fila 5.** `cascara_platano` pasa a C 40 % (PMC10681972). El C:N 30 y el N 1,5 % se conservan,
+porque la fila autorizada no los incluía, y eso deja una incoherencia conocida: con C 40 y
+N 1,5 el cociente da 26,7, no 30, y la misma fuente publica N 1,38, que con C 40 daría C:N 29.
+Queda como **fila 9, pendiente de autorización**; no se aplicó. La deriva que esta fila produce
+es `platano` (orellana rosada, 20 % de cáscara): EB 38,71 → 37,62, C:N 31,3 → 30,6, score 66 → 65.
+
+**Fila 6.** `estiercol_equino` conserva sus cifras y queda declarado sin valor único: el C:N
+depende de cuánta cama lleve, y las guías de extensión publicadas no concuerdan (15:1 Maryland,
+20:1 UF/IFAS, 30:1 Michigan State). Clemson da N total 2,3–3,2 % en base seca para excreta sin
+cama, por encima del 1,8 % del catálogo. No se adoptó cifra nueva porque ninguna describe el
+montón de Tenjo con su cama. Se excluye de la formulación automática.
+
+**Fila 7.** `kikuyo` y `cascara_cacao` conservan sus valores y ganan su fuente: fichas 12233
+(heno de kikuyo, PB 11,3 % MS, n=11 → N 1,81) y 15454 (cáscara de cacao, PB 7,7 % MS → N 1,23,
+que con C 46 da el C:N 35,4 declarado). Compartir tripleta no los hacía erróneos, solo no
+verificados. La nota del kikuyo deja dicho lo que el rango ancho esconde: el kikuyo joven casi
+triplica en nitrógeno al maduro, así que el 1,8 % vale para corte tardío, no para corte
+temprano.
+
+**Fila 8.** Los cinco sin fuente publicada —`cascarilla_quinua`, `cascara_aguacate`,
+`tallo_rosa`, `residuo_clavel` y `pulpa_cacao`— llevan ahora `excludeFromAutoFormulation`, y
+con ellos el estiércol equino de la fila 6. El motor no los propone: ni `generateOptimizer`
+(sus dos filtros de candidatos) ni `recipe-recommender.js`. Siguen disponibles para ponerlos a
+mano; lo que ya no puede pasar es que el motor los elija por una cifra que nadie midió. Efecto
+comprobado: el recomendador, que para las tres orellanas proponía paja de trigo 70 % + **pulpa
+de cacao** 15–20 %, ahora propone borra de café en su lugar.
+
+Al aplicar estas filas salió a la luz un defecto de orden en `compositionProvenance`
+(`perito-advisor.js`): miraba solo el primer `claim` que tocara C, N o C:N, de modo que un
+insumo con el %N derivado de una ficha y el C:N todavía estimado podía leerse como «medida»
+según cómo estuvieran escritos los claims. Ahora basta un claim estimado para que toda la
+composición cuente como estimada. Con eso, el único insumo del catálogo que lee «medida» es el
+sustrato agotado, cuyo carbono viene de la misma tabla que su nitrógeno; en los demás el C:N
+sigue dependiendo de un %C sin fuente.
 
 | # | Cambio propuesto | Justificación | Riesgo si se aplica | Riesgo si no |
 |---|---|---|---|---|
@@ -149,10 +185,11 @@ elegido la prueba de navegador equivalente en otra rama.
 | 2 ✅ | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **19,7**, humedad 12 → **5,7 %** y `role` a `suplemento_medio` | Ficha 11813, n=3 | **Aplicada el 2026-12-22.** Sin deriva en recetas de referencia; en recetas nuevas activa la compuerta de autoclave | — |
 | 3 ✅ | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **40,9** | Ficha 19916, n=13 | **Aplicada el 2026-12-22.** Sin deriva en recetas de referencia | — |
 | 4 ✅ | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39,5** | Ficha 266, n=13 | **Aplicada el 2026-12-22.** `hojarasca` sube de EB 102,4 a 109,3 | — |
-| 5 | `cascara_platano`: C 45 → **40 %** (N y C:N quedan) | PMC10681972 | Cambio menor | Menor |
-| 6 | `estiercol_equino`: declarar que el valor depende de la cama y marcarlo `unverified`, sin cifra nueva | Las fuentes publicadas van de 15 a 30 de C:N | Ninguno; es una marca | Un valor único finge una precisión que no existe |
-| 7 | `kikuyo` y `cascara_cacao`: conservar el valor y **registrar su fuente** en `provenance` | Fichas 12233 y 15454 los respaldan | Ninguno | Siguen pareciendo plantilla sin serlo |
-| 8 | `cascarilla_quinua`, `cascara_aguacate`, `tallo_rosa`, `residuo_clavel`, `pulpa_cacao`: marcar `compositionStatus` como no verificado y excluirlos de la optimización automática de C:N hasta medirlos | No se halló fuente | Menos opciones automáticas | El recomendador seguirá eligiendo pulpa de cacao por una cifra inventada |
+| 5 ✅ | `cascara_platano`: C 45 → **40 %** (N y C:N quedan) | PMC10681972 | **Aplicada el 2026-12-22.** `platano` baja de EB 38,7 a 37,6; deja el C:N declarado sin corresponder al cociente → fila 9 | — |
+| 6 ✅ | `estiercol_equino`: declarar que el valor depende de la cama y marcarlo no verificado, sin cifra nueva | Las fuentes publicadas van de 15 a 30 de C:N | **Aplicada el 2026-12-22.** Excluido también de la formulación automática | — |
+| 7 ✅ | `kikuyo` y `cascara_cacao`: conservar el valor y **registrar su fuente** en `provenance` | Fichas 12233 y 15454 los respaldan | **Aplicada el 2026-12-22.** Sin cambio de cifras | — |
+| 8 ✅ | `cascarilla_quinua`, `cascara_aguacate`, `tallo_rosa`, `residuo_clavel`, `pulpa_cacao`: marcar la composición como no verificada y excluirlos de la optimización automática hasta medirlos | No se halló fuente | **Aplicada el 2026-12-22.** El recomendador pasa de pulpa de cacao a borra de café | — |
+| 9 | `cascara_platano`: N 1,5 → **1,38 %** y C:N 30 → **29**, para que el C:N declarado corresponda al C 40 ya adoptado | PMC10681972, la misma fuente de la fila 5 | Deriva adicional en `platano` | El C:N declarado (30) no corresponde al cociente de sus propios C y N (26,7) |
 
 # Lo que de verdad resolvería esto
 
