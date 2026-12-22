@@ -19,9 +19,11 @@ Estado operacional granular. Actualizar en cada visita al cultivo o cada vez que
 
 ## FASE ACTUAL
 
-**Fase del proyecto:** Pre-producción — Equipamiento en sitio en Tenjo / Banco de pruebas y comisionamiento
-**Fecha de inicio producción estimada:** Condicionada a validación del ciclo del All American 1941X, liberación del protocolo/receta y recepción de spawn de shiitake trazable. **DEC-019 permite cepa no identificada en lote 1**, pero no elimina proveedor, lote, fecha y condición de recepción.
-**Lotes activos:** 0, confirmado por el propietario el 2026-12-01 (sin spawn de shiitake recibido ni inoculación). No hay evidencia recibida de inoculación del nuevo microlote. La presencia, masa y estado actual de spawn de otras especies se deben reconfirmar en Tenjo; inventarios históricos no equivalen a una inspección del 2026-10-28.
+**¿Se puede inocular el lote 1?** La última evidencia registrada mantiene el piloto de shiitake en preproducción, pendiente de liberación. DEC-033 aprobó el plan de 30 bloques de 2,0 kg. La autorización para inocular depende del cierre documentado de G1–G4 y de la revisión del responsable. [Ficha del lote 1](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) · [Matriz de comisionamiento](06_operations/operational_commissioning.md).
+
+**¿Qué respalda ese estado?** El 1 de diciembre de 2026 el propietario confirmó cero lotes activos, sin recepción de spawn de shiitake ni inoculación. Ese día declaró completo el comisionamiento del All American 1941X. Los registros que respaldan las compuertas siguen pendientes de incorporación. La presencia, masa y condición del spawn de otras especies requieren confirmación en Tenjo.
+
+**¿Qué cambiaría la decisión?** Vincular las evidencias existentes de G1–G4 a la matriz, registrar la recepción y trazabilidad del spawn y presentar los resultados al responsable para que registre su decisión. DEC-019 admite «cepa no identificada» en el lote 1 y exige proveedor, lote, fecha de elaboración, fecha y condición de recepción, y almacenamiento. Si el responsable libera el lote, registrar la inoculación efectiva en Setas OS cuando ocurra. [Control de calidad](06_operations/quality_control.md) · [Seguimiento de lotes](06_operations/batch_tracking.md).
 
 ---
 
