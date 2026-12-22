@@ -75,8 +75,12 @@ test('pH ácido con carbonato disponible: lo propone dentro de la dosis y avisa 
 });
 
 test('mineral sin dosis documentada (ceniza en bodega): sugerencia sin cantidad automática', () => {
-  const stock = new Set(['aserrin_alamo', 'salvado_trigo', 'ceniza_vegetal']);
-  const it = perito('p_ostreatus_gris', [{ id: 'aserrin_alamo', p: 80 }, { id: 'salvado_trigo', p: 20 }], stock).items.find(i => i.icon === '↑pH');
+  // Base no estimada a propósito: aserrin_alamo pasó a compositionStatus:'estimated'
+  // (2026-12-15), y con un insumo estimado el generador cambia a una tarjeta de
+  // sensibilidad sin apply en vez de proponer dosis. Aquí se prueba la rama de
+  // mineral en stock sin dosis documentada, que necesita una base de composición firme.
+  const stock = new Set(['aserrin_eucalipto', 'salvado_trigo', 'ceniza_vegetal']);
+  const it = perito('p_ostreatus_gris', [{ id: 'aserrin_eucalipto', p: 80 }, { id: 'salvado_trigo', p: 20 }], stock).items.find(i => i.icon === '↑pH');
   assert.equal(it.apply, null);
   assert.match(it.action, /sin dosis de referencia/);
 });

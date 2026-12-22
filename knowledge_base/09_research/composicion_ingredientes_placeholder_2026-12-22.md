@@ -138,7 +138,8 @@ Efecto medido: `hojarasca` (orellana gris, 10 % de rastrojo) sube de EB 102,40 a
 a 31,5 y score 84 a 86, sin cambiar de estado. Es la única de las 27 recetas de referencia con
 deriva. Cuatro pruebas de alternativas usaban `paja_soya` al 28 % para reproducir un suplemento
 en su tope con el C:N todavía alto; con N 1,10 la mezcla sube a C:N 67 y el optimizador ya no
-llega a ese caso, así que pasaron a `cascarilla_girasol` al mismo 28 %, que lo reproduce.
+llega a ese caso, así que pasaron a `pulpa_cafe` al mismo 28 %, el mismo ingrediente que había
+elegido la prueba de navegador equivalente en otra rama.
 
 **Las filas 5 a 8 siguen pendientes.**
 

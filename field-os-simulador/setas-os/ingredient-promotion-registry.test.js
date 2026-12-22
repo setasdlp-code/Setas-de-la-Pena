@@ -17,9 +17,9 @@ const RELIABLE_HOSTS = [
   'clium.org.uk',
 ];
 
-test('promotion registry classifies all 25 researched ingredients', () => {
+test('promotion registry classifies all 28 researched ingredients', () => {
   assert.deepEqual(validatePromotionRegistry(), []);
-  assert.equal(PROMOTION_READY.length + PROMOTION_BLOCKED.length, 25);
+  assert.equal(PROMOTION_READY.length + PROMOTION_BLOCKED.length, 28);
 });
 
 test('promotion-ready ingredients cite an accepted technical source', () => {

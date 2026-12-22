@@ -150,7 +150,10 @@ const PROMOTION_BLOCKED = [
   {id:'orujo_tomate',reason:'Sin fuente técnica enlazada para composición y variabilidad piel/semilla.'},
   {id:'aserrin_acacia_negra',reason:'Sin caracterización composicional específica y riesgo de madera tratada/contaminación vial.'},
   {id:'aserrin_urapan',reason:'Sin caracterización composicional específica y riesgo de madera tratada/contaminación vial.'},
-  {id:'aserrin_aliso',reason:'Sin caracterización composicional específica del flujo local.'}
+  {id:'aserrin_aliso',reason:'Sin caracterización composicional específica del flujo local.'},
+  {id:'rastrojo_sorgo',reason:'La fuente de literatura (Gaitán-Hernández 2020) reporta EB alta pero no composición C/N; Feedipedia da rangos genéricos, no del flujo local. Requiere caracterización del lote.'},
+  {id:'cascarilla_girasol',reason:'Oferta local no confirmada (subproducto importado); Curvetto 2002 reporta EB pero usa fungicida no transferible y no da composición del lote.'},
+  {id:'chips_sauce',reason:'Sin caracterización composicional del flujo local; riesgo de madera tratada/poda vial e identificación de especie (Salix spp.).'}
 ];
 
 const PROMOTION_READY_IDS = new Set(PROMOTION_READY.map(x => x.id));
@@ -161,7 +164,7 @@ function validatePromotionRegistry() {
   if (PROMOTION_READY.length !== 14) errors.push(`expected 14 promotion-ready ingredients, got ${PROMOTION_READY.length}`);
   const all = [...PROMOTION_READY.map(x => x.id), ...PROMOTION_BLOCKED.map(x => x.id)];
   if (new Set(all).size !== all.length) errors.push('duplicate id across promotion registry');
-  if (all.length !== 25) errors.push(`promotion registry must classify all 25 candidates, got ${all.length}`);
+  if (all.length !== 28) errors.push(`promotion registry must classify all 28 candidates, got ${all.length}`);
   for (const item of PROMOTION_READY) {
     if (!item.reliableSources || item.reliableSources.length === 0) errors.push(`missing reliable source: ${item.id}`);
     if (!item.nextGate || item.nextGate.length === 0) errors.push(`missing next gate: ${item.id}`);

@@ -14,8 +14,9 @@ const cat = require('./substrate-catalog.js');
 // (esa tiene su propia prueba, composition-status-suggestions.test.js). El suplemento de la
 // receta de prueba era `paja_soya` hasta el 2026-12-22: con su N medido (1,10 %, Feedipedia
 // 19916) la mezcla sube a C:N 67 y el optimizador deja de llegar al caso que interesa aquí
-// —un suplemento en su tope con el C:N todavía alto—, así que se usa `cascarilla_girasol` al
-// mismo 28 %, que lo reproduce y no tiene la composición estimada.
+// —un suplemento en su tope con el C:N todavía alto—, así que se usa `pulpa_cafe` al mismo
+// 28 %, que lo reproduce. Es el mismo ingrediente que eligió la prueba de navegador
+// equivalente (e2e/perito-alternatives.browser.cjs).
 
 Object.assign(globalThis, cat);
 globalThis.SetasScoring = require('./scoring.js');
@@ -93,21 +94,21 @@ test('una alternativa nunca agrega críticos ni baja el score respecto de la rec
 });
 
 test('regresión: rastrojo de soya sobre su tope ya no propone bajarlo; propone otro ingrediente que baja el C:N', () => {
-  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }];
+  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'pulpa_cafe', p: 28 }];
   const { evaluate, an, opt } = setup('p_ostreatus_gris', recipe);
   const it = opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(it && it.apply, opt.items.map(i => `${i.label}: ${i.action}`).join(' | '));
-  assert.equal(it.alternativeFor, 'cascarilla_girasol');
-  assert.doesNotMatch(it.action, /Bajar <b>Cascarilla de girasol/);
+  assert.equal(it.alternativeFor, 'pulpa_cafe');
+  assert.doesNotMatch(it.action, /Bajar <b>Pulpa de café/);
   assert.ok(evaluate(RO.applyOptToRecipe(recipe, it.apply, [], cat.INGS)).an.cn < an.cn);
 });
 
 test('alternativa respeta bloqueos y, con bodega, prefiere ingredientes en stock', () => {
-  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }];
+  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'pulpa_cafe', p: 28 }];
   const free = setup('p_ostreatus_gris', recipe).opt.items.find(i => i.label === 'C:N demasiado alto');
   const lockedAlt = setup('p_ostreatus_gris', recipe, { lockedIds: [free.apply.id] }).opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(!lockedAlt.apply || lockedAlt.apply.id !== free.apply.id);
-  const stock = new Set(['paja_trigo', 'cascarilla_girasol', 'salvado_trigo']);
+  const stock = new Set(['paja_trigo', 'pulpa_cafe', 'salvado_trigo']);
   const inStock = setup('p_ostreatus_gris', recipe, { stockIds: stock, useStock: true }).opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(inStock.apply, inStock.action);
   assert.ok(stock.has(inStock.apply.id), `con bodega propone ${inStock.apply.id}`);
@@ -148,7 +149,7 @@ test('sin alternativa posible lo dice en la tarjeta', () => {
 });
 
 test('la marca "tope alcanzado" no queda en una alternativa que deja la métrica en rango', () => {
-  const { opt, spp } = setup('p_ostreatus_gris', [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }]);
+  const { opt, spp } = setup('p_ostreatus_gris', [{ id: 'paja_trigo', p: 72 }, { id: 'pulpa_cafe', p: 28 }]);
   const it = opt.items.find(i => i.label === 'C:N demasiado alto');
   const range = spp.p_ostreatus_gris.cn_optimal;
   const val = parseFloat(it.delta.replace(/[^\d.]+/, ''));

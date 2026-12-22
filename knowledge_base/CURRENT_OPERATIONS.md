@@ -4,7 +4,7 @@ document_id: DOC-0051
 category: meta
 load_priority: always
 last_updated: 2026-12-01
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-22
 status: active
 ---
 
@@ -19,9 +19,11 @@ Estado operacional granular. Actualizar en cada visita al cultivo o cada vez que
 
 ## FASE ACTUAL
 
-**Fase del proyecto:** Pre-producción — Equipamiento en sitio en Tenjo / Banco de pruebas y comisionamiento
-**Fecha de inicio producción estimada:** Condicionada a validación del ciclo del All American 1941X, liberación del protocolo/receta y recepción de spawn de shiitake trazable. **DEC-019 permite cepa no identificada en lote 1**, pero no elimina proveedor, lote, fecha y condición de recepción.
-**Lotes activos:** 0, confirmado por el propietario el 2026-12-01 (sin spawn de shiitake recibido ni inoculación). No hay evidencia recibida de inoculación del nuevo microlote. La presencia, masa y estado actual de spawn de otras especies se deben reconfirmar en Tenjo; inventarios históricos no equivalen a una inspección del 2026-10-28.
+**¿Se puede inocular el lote 1?** La última evidencia registrada mantiene el piloto de shiitake en preproducción, pendiente de liberación. DEC-033 aprobó el plan de 30 bloques de 2,0 kg. La autorización para inocular depende del cierre documentado de G1–G4 y de la revisión del responsable. [Ficha del lote 1](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) · [Matriz de comisionamiento](06_operations/operational_commissioning.md).
+
+**¿Qué respalda ese estado?** El 1 de diciembre de 2026 el propietario confirmó cero lotes activos, sin recepción de spawn de shiitake ni inoculación. Ese día declaró completo el comisionamiento del All American 1941X. Los registros que respaldan las compuertas siguen pendientes de incorporación. La presencia, masa y condición del spawn de otras especies requieren confirmación en Tenjo.
+
+**¿Qué cambiaría la decisión?** Vincular las evidencias existentes de G1–G4 a la matriz, registrar la recepción y trazabilidad del spawn y presentar los resultados al responsable para que registre su decisión. DEC-019 admite «cepa no identificada» en el lote 1 y exige proveedor, lote, fecha de elaboración, fecha y condición de recepción, y almacenamiento. Si el responsable libera el lote, registrar la inoculación efectiva en Setas OS cuando ocurra. [Control de calidad](06_operations/quality_control.md) · [Seguimiento de lotes](06_operations/batch_tracking.md).
 
 ---
 
@@ -42,7 +44,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Tenjo — Humidificador auxiliar Martha Tent (sensor HR descartado) |
 | AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Tenjo — Extracción y FAE principal |
 | Klanata SHT45 (sonda metálica; identidad exacta por verificar) | 2 reportadas | Sin prueba eléctrica | Reserva provisional: una por cada carpa, como referencia secundaria; asignación pendiente de validación |
-| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Sensores secundarios T/HR |
+| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Referencia primaria de T/HR para fructificación según DEC-002; asignación sujeta a comparación/calificación |
 | Sensirion SHT45 Breakouts | 2 confirmados en fotos | No conectados / sin prueba | Incubadora: 1 para aire; 1 reserva de banco |
 | EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF y factor 1.369 para 2600 m |
 | Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado |
