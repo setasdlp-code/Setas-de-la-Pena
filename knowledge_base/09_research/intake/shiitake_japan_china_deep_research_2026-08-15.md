@@ -4,6 +4,7 @@ category: research
 status: active
 status_note: "PENDIENTE DE VALIDACIÓN"
 confidence: medium
+last_reviewed: 2026-12-22
 species: Lentinula edodes
 scope: [cepas, inducción, madurez, bloque, poscosecha]
 ---
@@ -16,7 +17,7 @@ scope: [cepas, inducción, madurez, bloque, poscosecha]
 Miyazaki et al. (Japón, 2024) distinguen tipos alto, medio, bajo, alto-medio y bajo-medio para inducción; en su clasificación, cepas capaces de fructificar incluso a 22 °C se consideran de tipo alto. Identificaron cuatro QTLs y un marcador PCR asociado a inducción a temperatura alta.  
 Fuente: *Mushroom Science and Biotechnology* 32(1), 31–40. https://doi.org/10.24465/msb.32.1_31
 
-**Uso:** exigir al proveedor identidad, clase térmica, rango de fructificación y evidencia de bloque antes de escoger spawn.  
+**Uso:** solicitar al proveedor identidad, clase térmica, rango de fructificación y evidencia de desempeño en bloque para comparar futuras compras. Para el lote 1, [DEC-019](../../DECISIONS.md#dec-019--lote-1-de-shiitake-con-cepa-no-identificada-riesgo-aceptado) acepta cepa no identificada y clase térmica desconocida con spawn trazable.  
 **Límite:** no implica que una cepa japonesa sea apta para Tenjo ni permite fijar un choque térmico.
 
 ### 2. El estrés térmico separa cepas incluso antes de fructificar
@@ -56,6 +57,6 @@ Fuente: *Applied Microbiology and Biotechnology* 97, 4977–4989. https://doi.or
 
 ## Decisión de investigación
 
-Para el piloto en bolsas de aserrín de madera dura esterilizado y suplementado, la prioridad no es importar una receta japonesa o china. Es seleccionar una cepa identificada, definir una formulación control y medir madurez, temperatura interna, inducción, rendimiento, contaminación y vida útil en Tenjo.
+Para el piloto en bolsas de aserrín de madera dura esterilizado y suplementado, la prioridad no es importar una receta japonesa o china. DEC-033 ya fija la formulación del lote 1. Conservar la identidad del lote de spawn y medir madurez, temperatura interna, respuesta a la inducción, rendimiento, pérdidas y calidad poscosecha. Una comparación posterior entre cepas identificadas podrá separar el efecto de la cepa del efecto del manejo.
 
 No se modifican SOPs, CANON ni setpoints.
