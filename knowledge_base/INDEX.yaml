@@ -2908,3 +2908,15 @@ documents:
     canonical: null
     supersedes: null
     status: active
+
+  - id: auditoria-vacios-parametros-perito-2026-12-22
+    title: "Auditoría de vacíos de parámetros del Perito — 2026-12-22"
+    path: 09_research/auditoria_vacios_parametros_perito_2026-12-22.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [unresolved-questions]
+    supersedes: null
+    confidence: high
+    status: active
+    keywords: ["paramProvenance", "Pleurotus florida", "eficiencia biológica", "composición estimada", "F05", "F08"]

@@ -25,6 +25,14 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-22
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | Auditoría DOC-0171 (`09_research/auditoria_vacios_parametros_perito_2026-12-22.md`) de las marcas `paramProvenance` del catálogo de Setas OS contra las fichas que citan. Dos de nueve estaban mal puestas: el pH 7,0 de `pleurotus_djamor.md`:78 es el del medio de cultivo madre (PDA/MEA, guide_002) y no contradice el 5,5–6,5 de sustrato de la aplicación (no hay conflicto, falta el dato), y `hericium_erinaceus.md`:156 no omite la EB sino que niega los rangos universales de BE, de modo que el 50–160 heredado la contradice. Corrección verificable en la ficha de djamor: la fila pasa a «pH del medio de cultivo» y advierte que no es la del sustrato. Ningún valor de operación cambia (ADR-0016). |
+| [KB] | Preguntas abiertas F05–F08 en `09_research/unresolved_questions.md`: identidad de la «Orellana Blanca» (*Pleurotus florida* Eger consta como sinónimo de *P. pulmonarius* en el backbone de GBIF, clave 7664784, consultada 2026-12-22, y la KB no tiene ficha para esa entrada); pH de sustrato de *P. djamor*; EB esperable de *H. erinaceus*; y si enoki y nameko siguen siendo líneas exploratorias (`multispecies_source_map_2026-08-03.md`:38,52 las clasifica como biblioteca exploratoria sin plan de producción, y la aplicación les asigna los cuatro rangos completos). |
+| [KB] | Documentadas en conjunto las trece composiciones de ingrediente que parecen plantilla: cinco tripletas idénticas de C:N/%N/%C entre materiales sin relación botánica (kikuyo, paja de soya, estiércol equino y rastrojo de fríjol comparten 25/1,8/45). Las notas del catálogo ya lo decían una por una. Resolverlas exige análisis por material y autorización de cambio canónico. |
+
 ### 2026-12-14
 
 | Tipo | Descripción |

@@ -40,10 +40,18 @@ test('exceso de yeso se muestra con su dosis', () => {
 test('B4: una especie con paramProvenance muestra el aviso; una sin él, no', () => {
   const rec = [{ id: 'paja_trigo', p: 80 }, { id: 'salvado_trigo', p: 20 }];
   const melena = run(rec, 'lions_mane');
-  assert.match(texts(melena), /Parámetros de Melena de León sin respaldo verificado: EB \(sin fuente en la KB\)/);
+  assert.match(texts(melena), /Parámetros de Melena de León sin respaldo verificado: EB \(en conflicto con la KB\)/);
   const gris = run(rec, 'p_ostreatus_gris');
   assert.doesNotMatch(texts(gris), /sin respaldo verificado/);
   for (const k of ['p_ostreatus_blanco', 'enoki', 'nameko']) {
     assert.deepEqual(Object.keys(cat.SPP[k].paramProvenance).sort(), ['cn', 'eb', 'n', 'ph']);
   }
+  // Revisión 2026-12-22 (ADR-0016): cada marca dice lo que la ficha dice de verdad.
+  // Melena: hericium_erinaceus.md:156 NIEGA los rangos universales de EB, no los calla.
+  assert.equal(cat.SPP.lions_mane.paramProvenance.eb, 'en_conflicto_con_kb');
+  // Rosa: el pH 7,0 de la ficha es el del medio de cultivo madre, no el del sustrato, así
+  // que no contradice el rango de aquí; es ausencia de dato, no conflicto.
+  assert.equal(cat.SPP.p_djamor_rosa.paramProvenance.ph, 'sin_fuente');
+  // Blanca: «Pleurotus florida» es sinónimo en GBIF, no especie aceptada; queda dicho.
+  assert.match(cat.SPP.p_ostreatus_blanco.notes, /SIN[ÓO]NIMO de Pleurotus pulmonarius/);
 });

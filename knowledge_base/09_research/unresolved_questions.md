@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-22
 confidence: high
 primary_sources:
   - Internal records
@@ -246,6 +246,10 @@ La evaluación `09_research/factibilidad_shiitake_tenjo_evaluacion_2026-11-03.md
 | F02 | ¿Viabilidad regulatoria de productos funcionales o medicinales? | Media antes de cualquier claim |
 | F03 | ¿Capacidad real de Home Assistant/ESP32 bajo la arquitectura final? | Baja; validar en campo |
 | F04 | ¿Cuándo existe suficiente información para control predictivo MPC/PINN? | Después de varios ciclos estables |
+| F05 | ¿Qué especie es la «Orellana Blanca» del catálogo de la aplicación? «*Pleurotus florida*» Eger figura como sinónimo de *P. pulmonarius* en el backbone de GBIF (clave 7664784, 2026-12-22), no como especie aceptada, y la KB no tiene ficha para esa entrada. Sus rangos (C:N 25–45, N 1,0–2,0, pH 6,0–7,0, EB 80–120) son heredados y distintos de los de gris sin fuente que los separe | Media antes de formular para blanca; exige identificar la cepa, no releer catálogos |
+| F06 | ¿Cuál es el pH de sustrato de *P. djamor*? La ficha solo trae el 7,0 del medio de cultivo madre (PDA/MEA, guide_002); el 5,5–6,5 de la aplicación no tiene fuente en la KB | Baja mientras djamor siga siendo especie futura |
+| F07 | ¿Qué eficiencia biológica cabe esperar de *H. erinaceus* en Tenjo? La ficha niega los rangos universales de BE (`../01_species/hericium_erinaceus.md`:156); el 50–160 de la aplicación es heredado y la contradice | Media antes de prometer rendimiento de melena |
+| F08 | ¿Enoki (*Flammulina velutipes*) y nameko (*Pholiota nameko*) siguen siendo líneas exploratorias? `multispecies_source_map_2026-08-03.md`:38,52 las clasifica como biblioteca exploratoria sin plan de producción, y no tienen ficha, cepa ni mercado; la aplicación sí les asigna rangos completos | Baja; decidir si se retiran del catálogo o se marcan como exploratorias |
 
 # Método de resolución
 
