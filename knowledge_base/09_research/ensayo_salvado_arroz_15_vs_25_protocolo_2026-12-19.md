@@ -3,7 +3,7 @@ title: "Protocolo de ensayo — Salvado de arroz 15% vs 25% sobre la receta v1 d
 document_id: DOC-0173
 category: research
 load_priority: selective
-last_reviewed: 2026-12-19
+last_reviewed: 2026-12-22
 confidence: low
 status: draft
 primary_sources:
@@ -18,7 +18,7 @@ related_documents:
 
 # Protocolo de ensayo — Salvado de arroz 15% vs 25%
 
-Diseño de un ensayo pareado de un solo factor para **generar** evidencia local de EB, no para validar una cifra de literatura. La hoja de cálculo con cantidades recalculables está en [`ensayo_salvado_arroz_15_vs_25.xlsx`](./ensayo_salvado_arroz_15_vs_25.xlsx) (editar las celdas de «Parámetros»).
+Propuesta de investigación posterior al lote 1. DEC-033 mantiene una sola formulación para ese lote. Diseño de un ensayo de dos brazos de un solo factor para **generar** evidencia local de EB, no para validar una cifra de literatura. La hoja de cálculo con cantidades recalculables está en [`ensayo_salvado_arroz_15_vs_25.xlsx`](./ensayo_salvado_arroz_15_vs_25.xlsx) (editar las celdas de «Parámetros»).
 
 ## Hipótesis y respaldo
 
@@ -59,7 +59,8 @@ Misma cepa y mismos lotes de pellets y salvado; mismo peso por bloque, bolsa con
 ## Réplicas y medición
 
 - 5–10 bloques por tratamiento, diseño completamente aleatorizado (la hoja trae 10 por brazo).
-- Medir por bloque: % de contaminación, días a colonización total y a pardeamiento, peso **fresco** por oleada, y distribución por calibre (>7 cm, 5–7 cm, <3 cm/deforme).
+- Medir por bloque: % de contaminación, días a colonización total y a pardeamiento, peso **fresco** por oleada, y diámetro del píleo en cm por ejemplar medido. Registrar deformación por separado: un ejemplar puede tener cualquier diámetro y ser deforme. Conservar el dato continuo para aplicar después los cortes acordados con el comprador (la lista anterior dejaba sin clase los diámetros de 3 a menos de 5 cm).
+- Registrar carga de esterilización y posición de cada bloque. Si A y B quedan en cargas o estantes distintos, el efecto del manejo se confunde con el del salvado. Identificar todos los bloques asignados y sus pérdidas para calcular kg comercializables por bloque iniciado, además de EB. Los bloques de una misma preparación comparten fuentes de variación. Un solo ciclo orienta una repetición independiente.
 - `EB (%) = fresco acumulado ÷ sustrato seco del bloque × 100`. No estimar: solo vale con peso fresco medido y sustrato seco real.
 
 ## Límites
