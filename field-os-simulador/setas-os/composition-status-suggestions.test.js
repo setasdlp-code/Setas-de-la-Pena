@@ -10,7 +10,10 @@ const { analyze } = require('./substrate-analysis.js');
 
 test('todo ingrediente con la etiqueta "Valor sin diferenciar" está marcado como estimado', () => {
   const sin = cat.INGS.filter((g) => (g.tags || []).some((t) => /Valor sin diferenciar/.test(t)));
-  assert.ok(sin.length >= 13);
+  // Eran 13 hasta el 2026-12-22, cuando `sms` dejó la tripleta de plantilla por una medición
+  // publicada (Vieira Junior et al. 2025) y perdió la etiqueta. Los otros 12 siguen sin medir.
+  assert.ok(sin.length >= 12, `solo ${sin.length} con la etiqueta`);
+  assert.ok(!(cat.INGS.find((g) => g.id === 'sms').tags || []).some((t) => /Valor sin diferenciar/.test(t)));
   for (const g of sin) assert.equal(g.compositionStatus, 'estimated', `${g.id} sin marca`);
 });
 

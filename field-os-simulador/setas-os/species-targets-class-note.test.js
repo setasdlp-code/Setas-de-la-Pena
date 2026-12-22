@@ -83,7 +83,9 @@ test('describeSubstrateClass no altera la clasificación ni los rangos', () => {
 
 test('describeClassChange: detecta el cambio paja → bolsa con los rangos nuevos; null si no cambia', () => {
   const targetsOf = r => T.applyToSpp(SPP, 'p_ostreatus_gris', r, INGS).p_ostreatus_gris.targets;
-  const change = T.describeClassChange(targetsOf(pajaSalvado(0)), targetsOf([{ id: 'paja_trigo', p: 90 }, { id: 'sms', p: 10 }]));
+  // bagazo_lulo es suplemento_medio; antes esta receta usaba `sms`, que dejó de serlo el
+  // 2026-12-22 (su N medido lo deja como base de carbono) y ya no cambia la clase.
+  const change = T.describeClassChange(targetsOf(pajaSalvado(0)), targetsOf([{ id: 'paja_trigo', p: 90 }, { id: 'bagazo_lulo', p: 10 }]));
   assert.equal(change.from.label, 'paja sin suplementar');
   assert.equal(change.to.label, 'bolsa suplementada');
   assert.deepEqual([change.to.cn.min, change.to.cn.max], [25, 50]);

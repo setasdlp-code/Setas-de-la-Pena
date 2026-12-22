@@ -93,11 +93,22 @@ Simulado en memoria sobre el catálogo actual, sin escribir nada:
 
 # Hoja de aprobación
 
-Cada fila necesita tu autorización por separado. Ninguna está aplicada.
+Cada fila necesita autorización por separado.
+
+**Estado: la fila 1 fue autorizada y aplicada el 2026-12-22.** En el catálogo, `sms` pasa a
+N 0,60 %, C 45,7 %, C:N 76, `role: base_carbono` y `compositionStatus: 'measured_literature'`,
+con la referencia de Vieira Junior et al. 2025 en `provenance` y la etiqueta «Valor sin
+diferenciar» retirada. Se adoptó el punto medio del rango publicado (N 0,50–0,69).
+
+Efectos observados al aplicarla: ninguna receta de referencia usa el sustrato agotado, así que
+`perito:drift` no registra deriva y el benchmark de literatura no se mueve. Cuatro pruebas
+usaban `sms` como ejemplo de `suplemento_medio` y pasaron a `bagazo_lulo`, que sí lo es. Los
+otros doce ingredientes conservan la etiqueta de plantilla. **Las filas 2 a 8 siguen
+pendientes.**
 
 | # | Cambio propuesto | Justificación | Riesgo si se aplica | Riesgo si no |
 |---|---|---|---|---|
-| 1 | `sms`: N 2,5 → **0,60 %**, C 45 → **45,7 %**, C:N 18 → **76**; y `role` de `suplemento_medio` a `base_carbono` | Única medición elemental del grupo (Tier 1, Tabla 2) | Las recetas que lo usen como suplemento dejarán de cuadrar en N; ninguna receta de referencia lo usa | El motor sigue viéndolo como nitrógeno gratuito |
+| 1 ✅ | `sms`: N 2,5 → **0,60 %**, C 45 → **45,7 %**, C:N 18 → **76**; y `role` de `suplemento_medio` a `base_carbono` | Única medición elemental del grupo (Tier 1, Tabla 2) | **Aplicada el 2026-12-22.** Ninguna receta de referencia lo usa; sin deriva | — |
 | 2 | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **20** | Ficha 11813, n=3 | Pasa de base de carbono a material rico en N; revisar su `role` | Subestima el N de cualquier mezcla con hoja de plátano |
 | 3 | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **41** | Ficha 19916, n=13 | Sube el C:N de las mezclas que la usan | Sobreestima el N aportado |
 | 4 | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39** | Ficha 266, n=13 | `hojarasca` sube ≈ 13 puntos de EB | Igual que arriba |
