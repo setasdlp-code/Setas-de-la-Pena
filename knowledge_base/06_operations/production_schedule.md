@@ -3,7 +3,7 @@ title: Cronograma de Producción
 document_id: DOC-0032
 category: operations
 load_priority: selective
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-22
 confidence: medium
 primary_sources:
   - Internal planning
@@ -59,7 +59,7 @@ Production progresses through phases determined by successful completion of prec
 |---|---|---|---|
 | **Phase 1: Infrastructure** | CLOUDLAB installation, sensor testing, HA configuration | Duration determined by equipment arrival and testing completion | Equipment received and functional |
 | **Phase 2: Laboratory Setup** | SAB configuration, agar work, tissue cloning technique development | Duration determined by operator skill development | SAB operational and contamination protocols established |
-| **Phase 3: Spawn Acquisition** | Obtain shiitake spawn with identified strain and supplier; validate quality | Duration determined by supplier lead time and spawn viability validation | Spawn received and tested for viability and contamination |
+| **Phase 3: Spawn Acquisition** | Obtain traceable shiitake spawn and validate quality. For lot 1, record an unidentified strain and unknown thermal class under [DEC-019](../DECISIONS.md#dec-019--lote-1-de-shiitake-con-cepa-no-identificada-riesgo-aceptado). Retain supplier, lot, production date, receipt date and condition, and storage history. | Duration determined by supplier lead time and spawn viability validation | Spawn received and tested for viability and contamination |
 | **Phase 4: First Batch Inoculation** | Substrate preparation, inoculation of first batch | Single batch, no scaling | Spawn validated and substrate protocols established |
 | **Phase 5: First Cycle Completion** | Incubation, fruiting, first harvest | Complete documentation of all observations | First batch reaches harvest milestone |
 | **Phase 6: Second Batch Initiation** | Inoculation of second staggered batch | Begins only after first batch incubation is stable | First batch colonization within target parameters |
@@ -72,7 +72,7 @@ Capacity is determined by validated operational constraints, not aspirational ta
 **Current Phase 1 Constraints:**
 - Laboratory capacity: inoculation capacity not yet validated
 - Fruiting capacity: two modules available, environmental suitability for shiitake pending validation
-- Substrate capacity: autoclave in site but not commissioned; sterilization throughput unknown until validation
+- Substrate capacity: owner reported commissioning complete on 2026-12-01. The [operational record](../CURRENT_OPERATIONS.md) still lacks the supporting gate records. Check the [commissioning matrix](operational_commissioning.md) for release and measured throughput before scheduling production.
 - Operator attention bandwidth: Estimated 15–20 hours per week per operator
 
 **Scaling Triggers (Phase-Dependent):**
