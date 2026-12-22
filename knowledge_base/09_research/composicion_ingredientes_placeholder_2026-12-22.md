@@ -95,21 +95,39 @@ Simulado en memoria sobre el catálogo actual, sin escribir nada:
 
 Cada fila necesita autorización por separado.
 
-**Estado: la fila 1 fue autorizada y aplicada el 2026-12-22.** En el catálogo, `sms` pasa a
+**Estado: las filas 1 y 2 fueron autorizadas y aplicadas el 2026-12-22.** En el catálogo, `sms` pasa a
 N 0,60 %, C 45,7 %, C:N 76, `role: base_carbono` y `compositionStatus: 'measured_literature'`,
 con la referencia de Vieira Junior et al. 2025 en `provenance` y la etiqueta «Valor sin
 diferenciar» retirada. Se adoptó el punto medio del rango publicado (N 0,50–0,69).
 
-Efectos observados al aplicarla: ninguna receta de referencia usa el sustrato agotado, así que
-`perito:drift` no registra deriva y el benchmark de literatura no se mueve. Cuatro pruebas
-usaban `sms` como ejemplo de `suplemento_medio` y pasaron a `bagazo_lulo`, que sí lo es. Los
-otros doce ingredientes conservan la etiqueta de plantilla. **Las filas 2 a 8 siguen
-pendientes.**
+Efectos observados al aplicar la fila 1: ninguna receta de referencia usa el sustrato agotado,
+así que `perito:drift` no registra deriva y el benchmark de literatura no se mueve. Cuatro
+pruebas usaban `sms` como ejemplo de `suplemento_medio` y pasaron a `bagazo_lulo`, que sí lo es.
+
+En la fila 2, `hoja_platano` pasa a N 2,34 %, C:N 19,7, humedad 5,7 % (materia seca 94,3 % de
+la ficha) y `role: suplemento_medio`. Sobre la decisión de role: su %N supera al de cualquier
+otro suplemento medio del catálogo (el máximo era 2,0 en el bagazo de lulo) y entraría en el
+tramo bajo de `suplemento_n`, pero la misma ficha da fibra bruta 27,9 % MS y FND 55,7 %, de
+modo que es un residuo fibroso y no un concentrado. Clasificarlo como `suplemento_n` supondría
+que ese nitrógeno está tan disponible como el del salvado, lo que ninguna fuente respalda; como
+`suplemento_medio` cuenta al 60 %, que ya es más estricto que el 0 % de una base de carbono.
+El %C 46 no está en la ficha y sigue sin fuente: el C:N depende de él, y así queda declarado
+en `provenance` con confianza baja.
+
+Efecto medido de la fila 2: tampoco hay receta de referencia que use hoja de plátano, así que
+`perito:drift` sigue sin deriva. El cambio se nota en recetas nuevas. Con paja de trigo y hoja
+de plátano al 40 %, antes: C:N 54,9, N 0,83 %, suplementación efectiva 0 %, EB 95,4. Ahora:
+C:N 36,3, N 1,25 %, suplementación efectiva 24 % y EB 120,2 — y como el 24 % supera el tope
+del 20 % de la orellana gris, el diagnóstico pasa a exigir autoclave, cosa que antes no hacía.
+Esa es la consecuencia práctica: una hoja con 2,34 % de N aporta riesgo de contaminación que el
+modelo antes no contaba.
+
+**Las filas 3 a 8 siguen pendientes.**
 
 | # | Cambio propuesto | Justificación | Riesgo si se aplica | Riesgo si no |
 |---|---|---|---|---|
 | 1 ✅ | `sms`: N 2,5 → **0,60 %**, C 45 → **45,7 %**, C:N 18 → **76**; y `role` de `suplemento_medio` a `base_carbono` | Única medición elemental del grupo (Tier 1, Tabla 2) | **Aplicada el 2026-12-22.** Ninguna receta de referencia lo usa; sin deriva | — |
-| 2 | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **20** | Ficha 11813, n=3 | Pasa de base de carbono a material rico en N; revisar su `role` | Subestima el N de cualquier mezcla con hoja de plátano |
+| 2 ✅ | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **19,7**, humedad 12 → **5,7 %** y `role` a `suplemento_medio` | Ficha 11813, n=3 | **Aplicada el 2026-12-22.** Sin deriva en recetas de referencia; en recetas nuevas activa la compuerta de autoclave | — |
 | 3 | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **41** | Ficha 19916, n=13 | Sube el C:N de las mezclas que la usan | Sobreestima el N aportado |
 | 4 | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39** | Ficha 266, n=13 | `hojarasca` sube ≈ 13 puntos de EB | Igual que arriba |
 | 5 | `cascara_platano`: C 45 → **40 %** (N y C:N quedan) | PMC10681972 | Cambio menor | Menor |
