@@ -10,7 +10,7 @@
 
   function setupWorld(world) {
     const chapters = [...world.querySelectorAll('.capitulo')];
-    const name = world.querySelector('h3').textContent;
+    const name = world.querySelector('.mundo-reader > h2').textContent;
     const nav = document.createElement('nav');
     nav.className = 'capitulos-nav';
     nav.setAttribute('aria-label', `Capítulos de ${name.toLowerCase()}`);
