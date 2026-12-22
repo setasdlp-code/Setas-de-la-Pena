@@ -3,7 +3,7 @@ title: Cronograma de Producción
 document_id: DOC-0032
 category: operations
 load_priority: selective
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-22
 confidence: medium
 primary_sources:
   - Internal planning
@@ -23,6 +23,15 @@ This document implements the Production Philosophy and Automation Philosophy def
 # Executive Summary
 
 Production scheduling framework for *Lentinula edodes* as the primary species. The current stage is pre-production. Staggered production begins only after autoclave commissioning, substrate validation, spawn verification and a complete pilot cycle. Cadence is determined by measured biological efficiency, long incubation time, fruiting capacity and operator workload.
+
+## Primera consulta del operador de Tenjo
+
+| Pregunta de arranque | Abrir | Qué buscar |
+|---|---|---|
+| ¿Qué lote está definido y cuál es su estado documentado? | [Estado de campo](../CURRENT_OPERATIONS.md) y [ficha del lote 1](ficha_piloto_shiitake_30_bolsas_v1.md) | Fecha de la última confirmación, escala y formulación aprobadas. |
+| ¿Qué evidencia falta para inocular? | [Matriz de comisionamiento](operational_commissioning.md) y [control de calidad](quality_control.md) | Cierre documentado de G1–G4 y autorización del responsable. |
+| ¿Qué ocurrió en cada bloque y oleada? | [Trazabilidad de lotes](batch_tracking.md) | Vincular lote de spawn, carga, bloque, cosecha, peso y grado en Setas OS. |
+| ¿Conviene repetir o escalar? | [Calidad poscosecha y economía, §§8 y 10](../09_research/calidad_poscosecha_economia_shiitake_2026-11-04.md) y [matriz G5](operational_commissioning.md) | Confrontar kg vendidos, merma, horas y días de ocupación con la demanda real. |
 
 # Core Principles
 
@@ -59,7 +68,7 @@ Production progresses through phases determined by successful completion of prec
 |---|---|---|---|
 | **Phase 1: Infrastructure** | CLOUDLAB installation, sensor testing, HA configuration | Duration determined by equipment arrival and testing completion | Equipment received and functional |
 | **Phase 2: Laboratory Setup** | SAB configuration, agar work, tissue cloning technique development | Duration determined by operator skill development | SAB operational and contamination protocols established |
-| **Phase 3: Spawn Acquisition** | Obtain shiitake spawn with identified strain and supplier; validate quality | Duration determined by supplier lead time and spawn viability validation | Spawn received and tested for viability and contamination |
+| **Phase 3: Spawn Acquisition** | Obtain traceable shiitake spawn and validate quality. For lot 1, record an unidentified strain and unknown thermal class under [DEC-019](../DECISIONS.md#dec-019--lote-1-de-shiitake-con-cepa-no-identificada-riesgo-aceptado). Retain supplier, lot, production date, receipt date and condition, and storage history. | Duration determined by supplier lead time and spawn viability validation | Spawn received and tested for viability and contamination |
 | **Phase 4: First Batch Inoculation** | Substrate preparation, inoculation of first batch | Single batch, no scaling | Spawn validated and substrate protocols established |
 | **Phase 5: First Cycle Completion** | Incubation, fruiting, first harvest | Complete documentation of all observations | First batch reaches harvest milestone |
 | **Phase 6: Second Batch Initiation** | Inoculation of second staggered batch | Begins only after first batch incubation is stable | First batch colonization within target parameters |
@@ -72,7 +81,7 @@ Capacity is determined by validated operational constraints, not aspirational ta
 **Current Phase 1 Constraints:**
 - Laboratory capacity: inoculation capacity not yet validated
 - Fruiting capacity: two modules available, environmental suitability for shiitake pending validation
-- Substrate capacity: autoclave in site but not commissioned; sterilization throughput unknown until validation
+- Substrate capacity: owner reported commissioning complete on 2026-12-01. The [operational record](../CURRENT_OPERATIONS.md) still lacks the supporting gate records. Check the [commissioning matrix](operational_commissioning.md) for release and measured throughput before scheduling production.
 - Operator attention bandwidth: Estimated 15–20 hours per week per operator
 
 **Scaling Triggers (Phase-Dependent):**

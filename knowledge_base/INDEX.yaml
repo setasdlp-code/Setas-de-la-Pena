@@ -244,13 +244,13 @@ documents:
     authority: canonical_knowledge
     category: species
     canonical: true
-    topics: [L. edodes, shiitake, strain classes, block maturation, induction]
-    keywords: [shiitake, Lentinula edodes, strain class, cold shock, supplemented sawdust]
-    related_documents: [substrate-library, quality-control]
+    topics: [L. edodes, taxonomy, domestication, log cultivation, block maturation, induction, biological efficiency, postharvest, food safety]
+    keywords: [shiitake, Lentinula edodes, troncos, pardeamiento, cold shock, supplemented sawdust, umami, dermatitis flagelada, Tenjo]
+    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control]
     depends_on: [substrate-library, sterilization]
     implemented_by: [quality-control, production-schedule]
     supersedes: null
-    source_documents: [book_007, paper_006]
+    source_documents: [book_007, paper_006, paper_022, paper_023, paper_025, paper_026, revision-ficha-shiitake-fuentes-2026-12-22]
     confidence: medium
     status: active
 
@@ -2907,6 +2907,58 @@ documents:
     category: research
     canonical: null
     supersedes: null
+    status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-formulas-alta-eb-cuaderno-2026-12-15
+    title: "Auditoría — Fórmulas de sustrato de alta EB (síntesis de cuaderno de 64 fuentes, 2026-12-15)"
+    path: 09_research/auditoria_formulas_alta_eb_cuaderno_2026-12-15.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [lentinula-edodes, substrate-library, supplementation, auditoria-eficiencia-biologica-shiitake-informe-2026-11-10, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: auditoria-fuentes-cafe-residuos-tropicales-2026-12-15
+    title: "Auditoría — Fuentes de café, residuos tropicales y valor agregado (síntesis de cuaderno, 2026-12-15)"
+    path: 09_research/auditoria_fuentes_cafe_residuos_tropicales_2026-12-15.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [auditoria-formulas-alta-eb-cuaderno-2026-12-15, lentinula-edodes, substrate-library, supplementation, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: ensayo-salvado-arroz-15-vs-25-protocolo-2026-12-19
+    title: "Protocolo de ensayo — Salvado de arroz 15% vs 25% sobre la receta v1 de shiitake"
+    path: 09_research/ensayo_salvado_arroz_15_vs_25_protocolo_2026-12-19.md
+    authority: null
+    category: research
+    canonical: null
+    related_documents: [auditoria-formulas-alta-eb-cuaderno-2026-12-15, shiitake-pellets-microlote-receta-v1, shiitake-microlote-pellets-sop-v1, unresolved-questions]
+    supersedes: null
+    confidence: low
+    status: draft
+
+  - id: revision-ficha-shiitake-fuentes-2026-12-22
+    title: "Shiitake — revisión de fuentes para la ficha de especie"
+    path: 09_research/revision_ficha_shiitake_fuentes_2026-12-22.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, source verification, cultivation, history, postharvest, food safety]
+    keywords: [Lentinula edodes, Cenicafé, eficiencia biológica, troncos, dermatitis flagelada]
+    related_documents: [lentinula-edodes, literature-database, active-research-knowledge, unresolved-questions, genetica-sustratos-shiitake-2026-11-04, calidad-poscosecha-economia-shiitake-2026-11-04, lote1-shiitake-especificacion-ambiental]
+    supersedes: null
+    confidence: medium
     status: active
 
   - id: auditoria-vacios-parametros-perito-2026-12-22

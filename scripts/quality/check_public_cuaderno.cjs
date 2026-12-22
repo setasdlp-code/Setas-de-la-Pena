@@ -15,7 +15,7 @@ const browserErrors = [];
 const pass = (area, name) => checks.push({ area, case: name });
 
 const CHAPTERS = ['punto-de-partida', 'cepa', 'sustrato', 'esterilizar', 'incubar', 'fructificar', 'cosechar', 'medir', 'laboratorio', 'fallos', 'shiitake', 'melena-de-leon', 'eryngii', 'altitud'];
-const PAGES_WITH_NAV = ['home', 'setas', 'cocina', 'tecnicas', 'cultivo', 'restaurantes', 'mundo-micelar', 'cuaderno', 'shiitake', 'recetas', 'recetas-eryngii', 'recetas-melena', 'recetas-encurtidos', 'despensa', 'especies/shiitake', 'especies/melena-de-leon', 'especies/eryngii'];
+const PAGES_WITH_NAV = ['home', 'setas', 'cocina', 'tecnicas', 'cultivo', 'restaurantes', 'mundo-micelar', 'mundos', 'cuaderno', 'shiitake', 'recetas', 'recetas-eryngii', 'recetas-melena', 'recetas-encurtidos', 'despensa', 'especies/shiitake', 'especies/melena-de-leon', 'especies/eryngii'];
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--no-sandbox'] });

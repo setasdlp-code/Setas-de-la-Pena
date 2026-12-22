@@ -1,16 +1,16 @@
-/* Home · «Entrar en su mundo»: an explorer that reads each species chapter by chapter.
+/* /mundos · «Entrar en su mundo»: an explorer that reads each species chapter by chapter.
    Paper surfaces, hairline rules, no shadows; the plate always sits on paper (brand §9).
    Each species keeps one accent with a fixed role: the lens, the active tab and chapter. */
-.mundos { --acento: var(--coral-700); padding-block: 72px 56px; border-top: var(--rule-heavy); }
+.mundos { --acento: var(--coral-700); padding-block: 40px 56px; }
 .mundos[data-activo="melena"] { --acento: var(--slate-500); }
 .mundos[data-activo="eryngii"] { --acento: var(--moss-700); }
 .mundo[data-mundo="shiitake"] { --acento: var(--coral-700); }
 .mundo[data-mundo="melena"] { --acento: var(--slate-500); }
 .mundo[data-mundo="eryngii"] { --acento: var(--moss-700); }
 
-.mundos-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "label label" "title intro" "title hint"; gap: 8px 64px; align-items: end; margin-bottom: 40px; }
+.mundos-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "label label" "title intro" "title hint"; gap: 8px 64px; align-items: start; margin-bottom: 40px; }
 .mundos-label { grid-area: label; margin: 0; color: var(--text-secondary); font: 400 12px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-.mundos-head h2 { grid-area: title; margin: 0; font: 500 clamp(48px, 6.4vw, 96px)/1 var(--font-editorial); letter-spacing: -.03em; color: var(--text-primary); text-wrap: balance; }
+.mundos-head h1 { grid-area: title; margin: 0; font: 500 clamp(48px, 6.4vw, 96px)/1 var(--font-editorial); letter-spacing: -.03em; color: var(--text-primary); text-wrap: balance; }
 .mundos-intro { grid-area: intro; margin: 0; max-width: 46ch; font: 400 17px/1.7 var(--font-sans); color: var(--text-primary); }
 .mundos-hint { grid-area: hint; margin: 0; max-width: 46ch; font: 400 14px/1.6 var(--font-sans); color: var(--text-secondary); }
 
@@ -60,7 +60,7 @@
 .mundo-reader { min-width: 0; }
 .mundo-folio { margin: 0 0 12px; color: var(--text-secondary); font: 400 12px/1.5 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .mundo-folio i { text-transform: none; letter-spacing: 0; font-family: var(--font-editorial); font-size: 15px; }
-.mundo-reader h3 { margin: 0; font: 500 clamp(44px, 5vw, 76px)/1 var(--font-editorial); letter-spacing: -.03em; color: var(--text-primary); }
+.mundo-reader > h2 { margin: 0; font: 500 clamp(44px, 5vw, 76px)/1 var(--font-editorial); letter-spacing: -.03em; color: var(--text-primary); }
 .mundo-lede { margin: 12px 0 0; font: italic 400 clamp(21px, 2vw, 26px)/1.35 var(--font-editorial); color: var(--text-primary); max-width: 30ch; }
 .mundo-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 28px 0 0; padding-block: 16px; border-block: var(--rule-hairline); }
 .mundo-facts dt { color: var(--text-secondary); font: 400 12px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
@@ -81,7 +81,7 @@
 .capitulo[hidden] { display: none; }
 .capitulo-tema { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; color: var(--text-secondary); font: 400 12px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
 .capitulo-tema::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--acento); border-radius: 50%; }
-.capitulo h4 { margin: 0 0 16px; font: 500 clamp(28px, 2.7vw, 38px)/1.12 var(--font-editorial); letter-spacing: -.015em; color: var(--text-primary); text-wrap: balance; }
+.capitulo h3 { margin: 0 0 16px; font: 500 clamp(28px, 2.7vw, 38px)/1.12 var(--font-editorial); letter-spacing: -.015em; color: var(--text-primary); text-wrap: balance; }
 .capitulo p { max-width: 54ch; margin: 0 0 12px; font: 400 17px/1.7 var(--font-sans); color: var(--text-primary); }
 .capitulo p:last-child { margin-bottom: 0; }
 .capitulo .capitulo-link { margin-top: 20px; }
@@ -125,9 +125,9 @@
   .mundos-head { gap: 8px 40px; }
 }
 @media (max-width: 760px) {
-  .mundos { padding-block: 48px 40px; }
+  .mundos { padding-block: 24px 40px; }
   .mundos-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "label" "title" "intro" "hint"; gap: 12px; margin-bottom: 28px; }
-  .mundos-head h2 { font-size: clamp(42px, 12vw, 60px); }
+  .mundos-head h1 { font-size: clamp(42px, 12vw, 60px); }
   .mundos-intro { font-size: 16px; }
   .mundos-tabs { margin-bottom: 24px; }
   .mundos-tabs [role="tab"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "num" "name"; gap: 6px; min-height: 76px; padding: 12px 8px 10px; }
