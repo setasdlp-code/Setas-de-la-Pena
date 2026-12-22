@@ -11,7 +11,7 @@ primary_sources:
   - "Cenicafé, Avance Técnico 287 (Jaramillo-López y Rodríguez-Valencia, 2001), «Cultivo de shiitake en subproductos del café» — https://doi.org/10.38141/10779/0287"
   - "Timm et al. (2024), bioconversión de cáscaras de chontaduro (Bactris gasipaes) por Lentinula edodes — https://proceedings.science/icbc/icbc-2024/papers/peach-palm-shells-bioconversion-by-lentinula-edodes-potential-as-a-new-nutraceut"
   - "Sánchez y Royse (2001), Bioresource Technology 77:65–69 — adaptación de fórmulas de shiitake para Agaricus bisporus"
-  - "Tuesta Blas, P. M. (2025), tesis UNAS, «Efecto de los sustratos lignocelulósicos en la producción artesanal del hongo comestible Lentinula edodes (Shiitake) en Tingo María» — https://repositorio.unas.edu.pe/items/1550cd67-328e-4575-bd1b-78b628291813 (localizada 2026-12-22; cifras del abstract)"
+  - "Tuesta Blas, P. M. (2025), tesis UNAS, «Efecto de los sustratos lignocelulósicos en la producción artesanal del hongo comestible Lentinula edodes (Shiitake) en Tingo María» — https://repositorio.unas.edu.pe/items/1550cd67-328e-4575-bd1b-78b628291813 (localizada 2026-12-22; texto completo verificado contra las tablas del PDF)"
 related_documents:
   - auditoria_formulas_alta_eb_cuaderno_2026-12-15.md
   - ../01_species/lentinula_edodes.md
@@ -32,9 +32,34 @@ related_documents:
 |---|---|---|---|---|---|---|
 | A | Cenicafé AT287: 40 % aserrín de tronco de cafeto + 44 % borra de café + 14 % salvado de trigo + 1 % CaCO₃ + 1 % azúcar | **Shiitake** | EB hasta 75 % | **Confirmados** autoría, especie y fórmula (abstract Cenicafé, DOI 10.38141/10779/0287). La cifra de 75 % de EB no se leyó en texto completo. | Tier 2 | Setas OS (referencia) |
 | B | UPB Bucaramanga (Arenas Díaz 2018): 80 % borra de café + 20 % tusa de maíz (TE) | Pleurotus (probable) | Biodegradación 44,43 %; 5 cuerpos/unidad | **No localizable (2026-12-22).** No existe esa tesis con la atribución dada: el repositorio UPB no la devuelve en ninguna búsqueda. Lo más cercano en Santander con café + maíz es otra cosa (Universidad Libre, El Socorro, W. F. *Rodríguez Arenas* y Tapias, 2019 — cisco de café/cascarilla de arroz/pulpa de cartón/heno; UNAD Málaga — borra 27,09 % + rastrojo de maíz 23,23 %). La atribución «Arenas Díaz 2018 UPB» del cuaderno es muy probablemente errónea. Cifras sin verificar. | Sin verificar | Solo este registro |
-| C | Tingo María (Tuesta Blas 2025): bagazo de caña (T3) | **Shiitake** (*Lentinula edodes*) | EB 49,50 %; cajonería biodegradación 65,60 % | **Localizada (2026-12-22).** Pamela M. Tuesta Blas, tesis pregrado UNAS, «Efecto de los sustratos lignocelulósicos en la producción artesanal del hongo comestible *Lentinula edodes* (Shiitake) en Tingo María». Registro: https://repositorio.unas.edu.pe/items/1550cd67-328e-4575-bd1b-78b628291813 — confirma especie (**shiitake**, no Pleurotus), sustratos (T1 bolaina blanca, T2 cajonería, T3 bagazo, 10 rep.) y EB 49,50 % en bagazo (abstract). Cifras del abstract; falta leer PDF completo. | Tier 3 | Solo este registro |
+| C | Tingo María (Tuesta Blas 2025): bagazo de caña (T3) | **Shiitake** (*Lentinula edodes*) | EB 49,50 %; cajonería biodegradación 65,60 % | **Localizada (2026-12-22).** Pamela M. Tuesta Blas, tesis pregrado UNAS, «Efecto de los sustratos lignocelulósicos en la producción artesanal del hongo comestible *Lentinula edodes* (Shiitake) en Tingo María». Registro: https://repositorio.unas.edu.pe/items/1550cd67-328e-4575-bd1b-78b628291813 — confirma especie (**shiitake**, no Pleurotus), sustratos (T1 bolaina blanca, T2 cajonería, T3 bagazo, 10 rep.) y EB 49,50 % en bagazo. **Texto completo verificado (2026-12-22)** contra las tablas (PDF `TS_PMTB_2025_.pdf`, 116 pp.); cifras y correcciones en la nota de abajo. | Tier 3 | Solo este registro |
 | D | Timm et al. (2024): 80 % cáscara de chontaduro + 20 % harina de sorgo | **Shiitake** | β-glucanos 29,53 g/100 g; FES nutracéutica | **Confirmada** la dirección: shiitake sobre cáscaras (*shells*) de chontaduro con 20 % de harina de sorgo; β-glucano alto. El valor 29,53 % aparece en el estudio de 2023 relacionado. Es fermentación en estado sólido para bioactivos, no fructificación de cuerpos. | Tier 2 | Setas OS (referencia, con aviso) |
 | E | Sánchez y Royse (2001): 28 % roble + 29 % mijo + 8 % centeno + 8 % turba + 4 % alfalfa + 4 % soya + 9 % salvado + 10 % CaCO₃ | **Agaricus bisporus** (portobello) | EB basal 77,1 % | **Confirmada:** Bioresource Technology 77:65–69; sustrato no compostado pasteurizado; rango 30,1–77,1 %. Especie distinta (Agaricus), fuera del catálogo de Setas OS. | Tier 2 | Solo este registro |
+
+## Fórmula C — Tuesta Blas 2025: lectura del PDF completo (2026-12-22)
+
+Datos leídos del texto completo (PDF `TS_PMTB_2025_.pdf`, 116 pp.; bitstream UNAS `29e6cdda-fea9-454d-b175-1c5c5720c121`), no del abstract. Medias de 10 repeticiones (DCA, 3 tratamientos × 10 bolsas de 2 kg); ANOVA p < 0,05 en todas las variables.
+
+| Variable | T1 bolaina | T2 cajonería | T3 bagazo | Tabla |
+|---|---|---|---|---|
+| Biodegradación (%) | 31,50 | **65,60** | 58,00 | 4 (Tukey 6) |
+| Eficiencia biológica (%) | 18,92 | 30,20 | **49,50** | 7 (Tukey 9) |
+| Tasa de producción (%/día) | 0,11 | 0,17 | **0,31** | 10 (Tukey 12) |
+| Rendimiento (%) | 5,63 | **9,30** | 8,08 | 13 (Tukey 15) |
+| Nº de cosechas | 1,50 | 2,00 | **2,30** | 19 (Tukey 21) |
+| Ciclo de cultivo (días) | 172,0 | 175,6 | **160,3** | 28 (Tukey 30) |
+| Diámetro de píleo (cm) | 3,69 | 3,93 | **4,91** | 16 |
+| Proteína del hongo (%) | 21,09 | 22,01 | **28,35** | 36 |
+
+**Metodología:** cepa sin identificador («micelio de *Lentinula edodes*» del cepario del Lab. de Micología UNAS; la variedad «Donko» solo aparece en una comparación con Zamata 2021). Inóculo de cebada (autoclave 45 min/121 °C, humedad 50 %), inoculación al 4 % p/p en bolsas de 2 kg. Las bolsas se **pasteurizaron 8 h** (no esterilización). Bolaina y cajonería fermentadas 32 y 19 días; bagazo cortado a 2–5 cm sin fermentar. Incubación 2–3 meses en oscuridad; fructificación HR 80–90 %.
+
+**Correcciones a la lectura del abstract** (el abstract acierta en los valores principales pero induce error de dirección/atribución en tres puntos):
+1. La tasa de producción 0,31 es **%/día**, no «%».
+2. El **mayor rendimiento NO es el bagazo**: es la cajonería (9,30 %); bagazo (8,08 %) y cajonería son estadísticamente iguales (Tukey «a»).
+3. El ciclo de 160,3 días del bagazo es el **más corto**, no el mayor (el abstract dice «mayores valores en… CC»).
+4. La proteína 28,35 % es del **bagazo**, no de la cajonería (22,01 %). La conclusión 3 de la tesis sí la atribuye bien al bagazo.
+
+**Advertencias (no usar sin verificar):** párrafos del Tukey de EB traen ejemplos numéricos («de cada 250 g… 75,50 g») que no cuadran con las medias de tabla; la humedad del hongo 6,04 % (Tabla 31) es implausible para hongo fresco (típico ~85–95 %), probablemente otra base o error; la composición (humedad, grasa, proteína, carbohidratos) usa n=3, no n=10. Sigue siendo una sola tesis de pregrado, cepa sin identificar: Tier 3, referencia, no predicción para Tenjo.
 
 ## Fórmulas propuestas (sección 2 del cuaderno)
 
@@ -56,5 +81,5 @@ Las tres fórmulas «Cafetera-Bogotá», «Borra-Tusa» y «Bagazo-Paja» son **
 ## Pendientes
 
 - Leer AT287 completo para confirmar EB (75 %), humedad objetivo y manejo térmico.
-- ~~Localizar Arenas Díaz 2018 y Tuesta Blas 2025.~~ **Hecho (2026-12-22):** Tuesta Blas localizada (UNAS, ver fila C); Arenas Díaz no localizable con la atribución dada (ver fila B). Pendiente derivado: leer el PDF completo de Tuesta Blas para confirmar las cifras más allá del abstract.
+- ~~Localizar Arenas Díaz 2018 y Tuesta Blas 2025.~~ **Hecho (2026-12-22):** Tuesta Blas localizada (UNAS, ver fila C) y **PDF completo verificado (2026-12-22)** — cifras reales y correcciones en la subsección «Fórmula C». Arenas Díaz no localizable con la atribución dada (ver fila B).
 - Verificar los ítems «nuevo, por verificar» antes de cualquier cambio operativo.
