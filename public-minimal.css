@@ -230,3 +230,41 @@
 .aviso-page .aviso-intro { max-width: 760px; padding-block: 32px 24px; }
 .aviso-page .aviso-intro h1 { margin-block: 12px 4px; font: 500 clamp(56px, 7vw, 88px)/1 var(--font-editorial); letter-spacing: -.03em; color: var(--text-primary); }
 .aviso-page .aviso-intro > p { margin-block: 12px 0; }
+
+/* Species selector on /setas: numbered cards with labelled facts, after the Setas OS catalogue. */
+.minimal-public .species-grid .species-card { position: relative; padding: 0; transition: background-color 180ms ease, border-color 180ms ease; }
+.minimal-public .species-grid .species-card:is(:hover, :focus-within) { border-color: var(--text-primary); }
+.card-head { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 20px; border-bottom: var(--rule-hairline); color: var(--text-secondary); font: 400 12px/1.5 var(--font-mono); letter-spacing: .04em; }
+.card-code { color: var(--text-primary); }
+.minimal-public .species-grid .specimen-link { position: relative; z-index: 1; padding: 24px 20px 8px; }
+.minimal-public .species-grid .t-species { margin: 8px 20px 4px; }
+.minimal-public .species-grid .t-latin { margin: 0 20px; }
+.card-facts { display: grid; margin: 20px 0 0; border-top: var(--rule-hairline); }
+.card-facts > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 20px; border-bottom: var(--rule-hairline); }
+.card-facts dt { color: var(--text-secondary); font: 400 13px/1.6 var(--font-sans); }
+.card-facts dd { margin: 0; font: 400 15px/1.45 var(--font-sans); }
+.minimal-public .species-grid .card-reason { position: relative; z-index: 1; margin: 12px 20px 0; }
+.minimal-public .species-grid .card-actions { padding: 8px 20px 12px; }
+/* The whole card opens the sheet; recipe links stay above it. */
+.species-grid .card-discover::after { content: ""; position: absolute; inset: 0; }
+.species-grid .card-recipes { position: relative; z-index: 1; }
+.species-routes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-block: 0 56px; }
+.minimal-public .species-routes .technique-entry { display: flex; flex-direction: column; align-items: flex-start; padding-block: 0; }
+.minimal-public .species-routes h2 { font-size: 26px; margin: 0 0 12px; }
+.species-routes .text-link { margin-top: auto; gap: 8px; }
+@media (max-width: 1000px) {
+  .card-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 650px) {
+  .minimal-public .species-grid .species-card:not([hidden]) { gap: 0; grid-template-columns: 104px minmax(0, 1fr); }
+  .card-head { grid-column: 1 / -1; padding: 10px 16px; }
+  .minimal-public .species-grid .specimen-link { grid-row: 2 / 4; padding: 12px 0 12px 16px; }
+  .minimal-public .species-grid .t-species { grid-row: 2; margin: 12px 16px 0; }
+  .minimal-public .species-grid .t-latin { grid-row: 3; margin: 0 16px 12px; }
+  .card-facts { grid-column: 1 / -1; margin: 0; }
+  .card-facts > div { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 8px 16px; }
+  .minimal-public .species-grid .card-reason { margin-inline: 16px; }
+  .minimal-public .species-grid .card-actions { padding: 4px 16px 8px; }
+  .species-routes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .minimal-public .species-grid .species-card { transition: none; } }

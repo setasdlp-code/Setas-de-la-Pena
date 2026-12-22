@@ -169,9 +169,14 @@ Las tres fichas mantienen el orden HTML de portada, índice, lámina con resumen
 
 El menú compacto se activa por debajo de 650 px, como en el resto de páginas `minimal-public` (`navigation.js`). Sin JavaScript se conserva la navegación desplegada. Comprobación enfocada: `SETAS_WEBSITE_BASE_URL=http://127.0.0.1:4187 node scripts/quality/check_species_ui.cjs`; cubre las tres especies en cuatro anchos, secuencia de teclado, destinos del índice, posición fija, resumen práctico, menú, impresión y navegación sin JavaScript.
 
-## Home simplificado · 22 de diciembre de 2026
+## Home: solo el banner · 22 de diciembre de 2026
 
-La portada (`index.html`, `home-hero.css`) se reduce a titular, grabado de la peña, tres setas sin recuadro ni flecha y un enlace a `/mundos`. El explorador «Entrar en su mundo» pasa íntegro a su propia página, `mundos.html`; `home-navigation.js` redirige los fragmentos antiguos (`/home#melena-historia` → `/mundos#melena-historia`). `check_home_mobile_weight.cjs` mide ahora ambas páginas por separado.
+La portada (`index.html`, `home-hero.css`) es una sola pantalla: titular, grabado de la peña y pie. Las especies se eligen en `/setas`.
+
+- **Selector de especies (`setas.html`, final de `public-minimal.css`):** sigue el catálogo de Setas OS: número y código (`01 SHI`), familia, ilustración, nombre, nombre científico y datos (sabor, textura, en la mesa). Toda la tarjeta abre la ficha; «Ver recetas» conserva su enlace. Los datos son los ya publicados en `/mundos` y en el catálogo.
+- **«Entrar en su mundo»** vive en `mundos.html` y se enlaza desde `/setas`.
+- `home-navigation.js` redirige los fragmentos antiguos: `/home#melena-historia` → `/mundos#melena-historia`, `/home#setas-portada` → `/setas#coleccion`.
+- `check_home_mobile_weight.cjs` mide `/home` y `/mundos` por separado. `check_public_cuaderno.cjs` ya no exige enlaces a `/restaurantes` ni a `/cuaderno` en la portada.
 
 ## `/mundos` · «Entrar en su mundo» · 11 de diciembre de 2026
 
