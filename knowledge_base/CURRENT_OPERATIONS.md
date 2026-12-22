@@ -4,7 +4,7 @@ document_id: DOC-0051
 category: meta
 load_priority: always
 last_updated: 2026-12-01
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-22
 status: active
 ---
 
@@ -42,7 +42,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Tenjo — Humidificador auxiliar Martha Tent (sensor HR descartado) |
 | AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Tenjo — Extracción y FAE principal |
 | Klanata SHT45 (sonda metálica; identidad exacta por verificar) | 2 reportadas | Sin prueba eléctrica | Reserva provisional: una por cada carpa, como referencia secundaria; asignación pendiente de validación |
-| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Sensores secundarios T/HR |
+| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Referencia primaria de T/HR para fructificación según DEC-002; asignación sujeta a comparación/calificación |
 | Sensirion SHT45 Breakouts | 2 confirmados en fotos | No conectados / sin prueba | Incubadora: 1 para aire; 1 reserva de banco |
 | EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF y factor 1.369 para 2600 m |
 | Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado |
