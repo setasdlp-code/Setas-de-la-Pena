@@ -199,10 +199,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     for (const route of ['/setas', '/cocina', '/tecnicas']) {
       assert.equal(await page.locator(`#primary-nav a[href="${route}"]`).count(), 1);
     }
-    const speciesLinks = page.locator('#setas-portada a');
-    assert.deepEqual(await speciesLinks.evaluateAll(links => links.map(link => link.getAttribute('href'))),
-      speciesRoutes.map(([, slug]) => `/especies/${slug}`));
-    assert.equal(await page.locator('main a[href="/shiitake#producto"], main a[href="/cuaderno"], main a[href="/restaurantes"]').count(), 0);
+    // La portada es solo el banner (decisión de Sebastián, 22 dic 2026): las especies se eligen en /setas.
+    assert.equal(await page.locator('main a, main section').count(), 0, 'la portada es solo el banner');
     const homeText = await page.locator('main').innerText();
     assert.doesNotMatch(homeText, /cultivadas/i, 'la portada no dice «cultivadas»');
     assert.doesNotMatch(homeText, /sagrada/i, 'la portada no dice «sagrada»');
@@ -212,8 +210,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await visit(page, 'home');
-      const lastSpecies = await speciesLinks.last().boundingBox();
-      if (width <= 390) assert.ok(lastSpecies.y + lastSpecies.height <= 640, `tres setas visibles en la primera pantalla a ${width}px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `la portada cabe en una pantalla a ${width}px`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, `sin desbordamiento a ${width}px`);
     }
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -225,7 +222,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.ok(await page.locator('#hero-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 44), 'headline reads as the page title, not a caption');
     assert.equal(await page.locator('.species-card, #species-dialog').count(), 0);
     assert.deepEqual(await page.locator('footer nav a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), ['/mundo-micelar'], 'la despensa no se enlaza mientras no haya lote');
-    assert.ok(await page.locator('#hero-title, #setas-portada a').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight)), 'headline and species links visible on a small laptop');
+    assert.ok(await page.locator('#hero-title, .hero-pena-land').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight)), 'headline and engraving visible on a small laptop');
     await page.setViewportSize({ width: 390, height: 900 });
     await visit(page, 'home');
     await page.locator('.menu-toggle').click();
@@ -236,9 +233,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.hero-pena-land figcaption, .hero-pena-species').count(), 0);
     assert.ok(await page.locator('.hero-pena-land img').evaluate(el => el.getBoundingClientRect().width <= el.parentElement.getBoundingClientRect().width), 'engraving fits its column');
     assert.equal(await page.locator('.home-origin').textContent(), 'Tenjo · Cundinamarca · Colombia');
-    // La portada es breve: titular, grabado, tres setas y un enlace al explorador, que vive en /mundos.
+    // El explorador vive en /mundos y se enlaza desde /setas.
     assert.equal(await page.locator('#mundos, .capitulo').count(), 0, 'el explorador no está en la portada');
-    assert.deepEqual(await page.locator('main a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), [...speciesRoutes.map(([, slug]) => `/especies/${slug}`), '/mundos']);
     for (const [hash, expected] of [['#melena-historia', '#melena-historia'], ['#mundo-eryngii', '#mundo-eryngii'], ['#mundos', '#mundos']]) {
       await page.goto(`${base}home${hash}`);
       await page.waitForURL(`**/mundos${expected}`);
@@ -311,6 +307,20 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('h1').count(), 1);
     assert.equal(await page.locator('#collection-title').evaluate(el => el.tagName), 'H1');
     assert.deepEqual(await page.locator('.species-card .t-species').allTextContents(), ['Shiitake', 'Melena de león', 'Eryngii']);
+    // Selector de especies: ficha numerada, familia y datos, como el catálogo de Setas OS.
+    assert.deepEqual(await page.locator('.species-card .card-code').allTextContents(), ['01 SHI', '02 MEL', '03 ERY']);
+    assert.deepEqual(await page.locator('.species-card .card-family').allTextContents(), ['Omphalotaceae', 'Hericiaceae', 'Pleurotaceae']);
+    assert.deepEqual(await page.locator('.species-card').evaluateAll(nodes => nodes.map(n => [...n.querySelectorAll('.card-facts dt')].map(d => d.textContent).join())), Array(3).fill('Sabor,Textura,En la mesa'));
+    assert.equal(await page.locator('main a[href="/mundos"]').count(), 1, 'el explorador se alcanza desde el selector');
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    for (const [, slug, name] of speciesRoutes) {
+      await visit(page, 'setas');
+      const facts = await page.locator('.species-card', { hasText: name }).locator('.card-facts').boundingBox();
+      await page.mouse.click(facts.x + facts.width / 2, facts.y + facts.height / 2);
+      await page.waitForURL(`**/especies/${slug}`);
+    }
+    await page.setViewportSize({ width: 390, height: 900 });
+    await visit(page, 'setas');
     // The catalogue keeps the guide collapsed and links directly to species pages.
     assert.equal(await page.locator('#prep-guide').isVisible(), true);
     await page.locator('#prep-guide summary').click();
@@ -322,7 +332,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(new URL(page.url()).pathname, '/setas');
     await visit(page, 'home#coleccion');
     await page.waitForURL('**/setas#coleccion');
-    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['three species links at 1280×800', 'three species visible on a small phone', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
+    report.checks.push({ type: 'catalogue-first-viewport-and-mobile-menu', result: 'passed', covers: ['banner-only home fits one screen', 'whole species card opens its sheet', 'mobile menu closes with Escape and restores focus', 'menu link reaches catalogue'] });
     await visit(page, 'mundo-micelar');
     assert.equal(await page.locator('h1').innerText().then(t => t.replace(/\s+/g, ' ')), 'El mundo micelar.');
     assert.equal(await page.locator('.micelar-stages > li').count(), 3);
@@ -416,8 +426,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     }
     report.checks.push({ type: 'direct-species-navigation', result: 'passed', covers: ['three species illustrations navigate by keyboard', 'no intermediate modal'] });
     for (const [key, slug, name] of speciesRoutes) {
-      await visit(page, 'home');
-      await page.locator('#setas-portada').getByRole('link', { name, exact: true }).click();
+      await visit(page, 'setas');
+      await page.locator('.species-card', { hasText: name }).locator('.card-discover').click();
       await page.waitForURL(`**/especies/${slug}`);
       assert.equal(await page.locator('h1').innerText(), name);
       await visit(page, 'setas?pairing=bricolage');
@@ -870,8 +880,8 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await staticPage.locator('#mundos .mundo:visible').count(), 3, 'sin JS se leen los tres mundos');
     assert.equal(await staticPage.locator('#mundos .capitulo:visible').count(), 16, 'sin JS se leen todos los capítulos');
     assert.equal(await staticPage.locator('#mundos [role="tablist"]').isVisible(), false);
-    await staticPage.goto(base + 'home');
-    await staticPage.locator('#setas-portada a[href="/especies/shiitake"]').click();
+    await staticPage.goto(base + 'setas');
+    await staticPage.locator('.card-discover[href="/especies/shiitake"]').click();
     await staticPage.waitForURL('**/especies/shiitake');
     await staticPage.locator('.editorial-toc a[href="#recetas"]').press('Enter');
     await staticPage.waitForURL('**#recetas');
