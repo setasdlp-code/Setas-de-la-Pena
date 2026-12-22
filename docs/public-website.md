@@ -169,9 +169,13 @@ Las tres fichas mantienen el orden HTML de portada, índice, lámina con resumen
 
 El menú compacto se activa por debajo de 650 px, como en el resto de páginas `minimal-public` (`navigation.js`). Sin JavaScript se conserva la navegación desplegada. Comprobación enfocada: `SETAS_WEBSITE_BASE_URL=http://127.0.0.1:4187 node scripts/quality/check_species_ui.cjs`; cubre las tres especies en cuatro anchos, secuencia de teclado, destinos del índice, posición fija, resumen práctico, menú, impresión y navegación sin JavaScript.
 
-## Home · «Entrar en su mundo» · 11 de diciembre de 2026
+## Home simplificado · 22 de diciembre de 2026
 
-Debajo de la primera pantalla (titular, tres accesos a las fichas y grabado de la peña, que no cambian), el Home añade un explorador por especie (`#mundos`). Archivos: sección en `index.html`, estilos en `home-mundos.css` (importado en `commercial.css` tras `home-hero.css`) y comportamiento en `home-mundos.js`.
+La portada (`index.html`, `home-hero.css`) se reduce a titular, grabado de la peña, tres setas sin recuadro ni flecha y un enlace a `/mundos`. El explorador «Entrar en su mundo» pasa íntegro a su propia página, `mundos.html`; `home-navigation.js` redirige los fragmentos antiguos (`/home#melena-historia` → `/mundos#melena-historia`). `check_home_mobile_weight.cjs` mide ahora ambas páginas por separado.
+
+## `/mundos` · «Entrar en su mundo» · 11 de diciembre de 2026
+
+Explorador por especie (`#mundos`), publicado primero en la portada. Archivos: `mundos.html`, estilos en `home-mundos.css` (importado en `commercial.css` tras `home-hero.css`) y comportamiento en `home-mundos.js`.
 
 - **Selector de especie:** tres pestañas (WAI-ARIA `tablist`; flechas, Inicio y Fin). Cada especie tiene un acento fijo que solo marca la pestaña, el capítulo y la lupa: shiitake `coral-700`, melena `slate-500`, eryngii `moss-700`.
 - **Capítulos:** cinco o seis por especie (shiitake suma «El ciclo», con el viraje a marrón del bloque citado a Cornell, fuente 15 de su ficha; la vida, la forma o el sabor, el nombre, la historia, la variedad, en la mesa), uno a la vez, con índice numerado, «Anterior» / «Siguiente», recuento con `aria-live` y flechas del teclado dentro del lector. Cada capítulo tiene `id` (`#shiitake-historia`, `#melena-nombre`…) y la URL se actualiza con `replaceState`; un enlace con ese fragmento abre la especie y el capítulo.
