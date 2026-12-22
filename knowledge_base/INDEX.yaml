@@ -244,9 +244,9 @@ documents:
     authority: canonical_knowledge
     category: species
     canonical: true
-    topics: [L. edodes, taxonomy, domestication, log cultivation, block maturation, induction, biological efficiency, postharvest, food safety]
-    keywords: [shiitake, Lentinula edodes, troncos, pardeamiento, cold shock, supplemented sawdust, umami, dermatitis flagelada, Tenjo]
-    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control]
+    topics: [L. edodes, taxonomy, domestication, log cultivation, block maturation, induction, biological efficiency, postharvest, food safety, shiitake, strain classes]
+    keywords: [shiitake, Lentinula edodes, troncos, pardeamiento, cold shock, supplemented sawdust, umami, dermatitis flagelada, Tenjo, strain class]
+    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control, verificacion-guia-fructificacion-shiitake-2026-12-14]
     depends_on: [substrate-library, sterilization]
     implemented_by: [quality-control, production-schedule]
     supersedes: null
@@ -1728,7 +1728,7 @@ documents:
     canonical: true
     topics: [active-research, ark-registry, p0-literature, evidence-distillation]
     keywords: [ARK, "active research knowledge", "p0 papers", Rocha, Gaitán-Hernández, Atila, Holgado-Rojas, Shi]
-    related_documents: ["literature-database", "unresolved-questions", "lentinula-edodes", "hericium-erinaceus", "colombia-mushroom-market-synthesis-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-bibliografia-2026-11-04", "genetica-sustratos-shiitake-2026-11-04"]
+    related_documents: ["literature-database", "unresolved-questions", "lentinula-edodes", "hericium-erinaceus", "colombia-mushroom-market-synthesis-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-bibliografia-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", verificacion-guia-fructificacion-shiitake-2026-12-14]
     depends_on: [literature-database]
     implemented_by: [lentinula-edodes, hericium-erinaceus, incubation, environmental-control]
     supersedes: null
@@ -2885,15 +2885,13 @@ documents:
     confidence: low
     status: active
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: verificacion-guia-fructificacion-shiitake-2026-12-14
     title: "Verificación por clúster de la guía técnica de fructificación de Lentinula edodes (2026-12-14)"
     path: 09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
-    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, investigacion-preguntas-abiertas-2026-12-14, verificacion-material-notebooklm-incubacion-doramiento-2026-12-14, lentinula-edodes, contamination]
+    canonical: false
+    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, investigacion-preguntas-abiertas-2026-12-14, verificacion-material-notebooklm-incubacion-doramiento-2026-12-14, lentinula-edodes, contamination, remojo-shiitake-sop-piloto-v1, active-research-knowledge, auditoria-formulas-alta-eb-cuaderno-2026-12-15, ensayo-salvado-arroz-15-vs-25-protocolo-2026-12-19]
     supersedes: null
     confidence: low
     status: active

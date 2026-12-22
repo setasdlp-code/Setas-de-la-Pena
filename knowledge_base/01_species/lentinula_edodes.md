@@ -39,6 +39,7 @@ related_documents:
   - ../06_operations/lote1_shiitake_especificacion_ambiental.md
   - ../06_operations/remojo_shiitake_sop_piloto_v1.md
   - ../06_operations/quality_control.md
+  - ../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md
 status: active
 ---
 
@@ -148,9 +149,11 @@ La paja pasteurizada y los residuos de café cuentan con estudios propios. El re
 
 ## Inducción y fructificación
 
-- **Inmersión.** El remojo puede aportar agua y provocar un cambio térmico en el mismo tratamiento. Chang y Miles describen 12–24 h en su sistema y Cenicafé 2–4 h con agua a 12 °C en el suyo. El SOP local gobierna el agua, la segregación y la higiene. Registrar tiempo, temperatura del agua, masa antes y después de escurrir y respuesta de los bloques.
+- **Inmersión.** El remojo puede aportar agua y provocar un cambio térmico en el mismo tratamiento. Chang y Miles describen 12–24 h en su sistema y Cenicafé 2–4 h con agua a 12 °C en el suyo. El [SOP piloto de remojo](../06_operations/remojo_shiitake_sop_piloto_v1.md) gobierna el agua, la segregación y la higiene. Registrar tiempo, temperatura del agua, masa antes y después de escurrir y respuesta de los bloques.
 - **Ambiente.** Registrar temperatura, humedad relativa, distribución de aire, luz, condensación y forma de los cuerpos fructíferos. La humedad relativa del aire, el agua libre sobre el bloque y el contenido de agua del sustrato son variables distintas. El CO₂ de la cámara requiere interpretación junto con la posición de los bloques, la ventilación y la morfología. Los valores genéricos no se promueven a estándar operacional.
 - **Oleadas.** Una oleada es un grupo de fructificaciones cosechadas en un mismo periodo. Registrar fechas, masa y descarte por oleada, junto con el reposo y la rehidratación cuando corresponda. La primera oleada puede concentrar buena parte de la producción, con variación por material y proceso. [Rocha et al., tabla 2](https://doi.org/10.3390/horticulturae11080915)
+
+- **Troncos de madera, referencia externa:** se perforan para introducir el inóculo. En troncos maduros, extensión describe unas 24 h de remojo para forzar una cosecha y varias semanas de descanso entre forzados. El protocolo corresponde a troncos naturales. [Virginia Cooperative Extension, Tier 2](https://www.pubs.ext.vt.edu/ANR/ANR-102/ANR-102.html)
 
 ## Cosecha, poscosecha y uso culinario
 
@@ -167,6 +170,7 @@ La paja pasteurizada y los residuos de café cuentan con estudios propios. El re
 | Lentinano | Beta-glucano estudiado en formulaciones específicas. Los resultados de preparaciones purificadas y los marcadores de ensayos dietarios breves tienen alcances distintos de los efectos clínicos del alimento. |
 | Eritadenina | Su contenido varía entre cepas. Los análisis de composición aportan evidencia sobre presencia, con alcance limitado para atribuir un efecto clínico. |
 | Ergosterol | Precursor que puede convertirse en vitamina D₂ con UV-B en las condiciones investigadas. El contenido del producto local requiere medición. |
+| Ergotioneína | Compuesto medido en shiitake seco. La concentración varió entre cultivares y tratamientos luminosos en un ensayo externo. [Kim et al., Tier 1](https://doi.org/10.1080/12298093.2024.2430052) |
 
 Las declaraciones nutricionales o de salud requieren evidencia del producto y revisión del rotulado aplicable en Colombia. [Evidencia clínica y analítica](../09_research/revision_ficha_shiitake_fuentes_2026-12-22.md) · [INVIMA, Resolución 810 de 2021](https://normograma.invima.gov.co/compilacion/docs/resolucion_minsaludps_0810_2021.htm)
 
@@ -231,6 +235,7 @@ En la [bitácora](../06_operations/batch_tracking.md) vincular cada bloque a pro
 | Sombreros pequeños o tallos largos | Ventilación/luz/CO₂ no validados | Medir CO₂ y caudal; no inferir ACH desde minutos de timer |
 | Contaminación post-inducción | Arrastre entre bloques por agua, equipo o manipulación | Revisar lotes, integridad, agua y saneamiento registrados según DOC-0161. |
 | Contaminación temprana | Carga, empaque o ciclo de esterilización deficiente | Retener lote y revisar termocuplas del autoclave |
+| Manchas húmedas o lesiones blandas | Condensación persistente o deterioro microbiano | Registrar patrón, secado y ventilación. Vincular con descarte y solicitar diagnóstico si se repite. [Evidencia y límites](../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md) |
 
 # Open Questions
 
@@ -264,6 +269,7 @@ Las referencias ampliadas sobre taxonomía, historia, maduración, poscosecha y 
 - **Sustrato:** madera dura + 20 % salvado sigue siendo la referencia (robinia 97 % y roble 92 % BE en base seca, con 5 oleadas y bolsas de 2,5 kg; Zhou 2025, corregido el 2026-12-06: decía «peso fresco»). Tusa de maíz y bagazo con gallinaza sustituyeron parte del aserrín con BE igual o mayor en sus ensayos (SH17). Excepción: en Xu et al. 2025 (*Front. Nutr.*, cepa Qihe#1, 1 kg de bolsa), sustituir el aserrín por 10–30 % de KP, LBP o HRP (con 20 % de salvado) redujo el rendimiento frente al control de encino (311 g/kg frente a 244 g/kg con 20 % KP; EB 62,2 % frente a 48,9 %); no hay evidencia de mejora por sustitución con esos residuos. No hay C:N óptimo único; el carbón de eucalipto no mejoró el rendimiento.
 - **Proceso y sanidad:** la pasteurización por aire caliente (75–100 °C) permitió colonizar en el ensayo citado, con rendimiento sin medir. Las pruebas de antagonismo con *Trichoderma* se hicieron in vitro. Para los bloques locales, seguir la especificación térmica del piloto y el procedimiento de diagnóstico.
 - **Brechas:** eficacia del choque frío, respuesta al remojo y valor predictivo de las protuberancias para el material del lote 1. Las respuestas deben vincularse con madurez, temperatura, humedad y cosecha por oleada.
+- **Validación pendiente en Tenjo:** comparar primero el momento de inducción y la hidratación. Los siguientes candidatos son luz azul frente a blanca en pardeamiento y sustituciones trazables de sustrato. El sauce con salvado respondió de manera distinta según la cepa, y el bagazo con salvado de arroz mostró resultados diferentes según se midiera EB o producción comercializable. [Fuentes y orden de ensayo](../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md#aplicación-y-prioridades-de-validación) · [Protocolo de salvado de arroz](../09_research/ensayo_salvado_arroz_15_vs_25_protocolo_2026-12-19.md)
 
 ## Procesamiento: jerky (consultivo)
 

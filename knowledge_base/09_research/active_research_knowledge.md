@@ -7,7 +7,7 @@ status_note: "active_research_registry"
 authority: advisory_research
 load_priority: selective
 owner: Setas de la Peña
-last_reviewed: 2026-11-05
+last_reviewed: 2026-12-22
 related_documents:
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
   - ../00_project/KNOWLEDGE_ARCHITECTURE.md
@@ -15,6 +15,7 @@ related_documents:
   - literature_index.md
   - p0_full_pdf_reprocessing_2026-08-13.md
   - unresolved_questions.md
+  - verificacion_guia_fructificacion_shiitake_2026-12-14.md
   - incubation_fruiting_chambers_state_of_knowledge_2026.md
   - environmental_morphology_customization_2026-08-28.md
   - weekly_reports_knowledge_synthesis_2026-08-29.md
@@ -310,3 +311,19 @@ Where applicable, experiments should preserve: strain/source identity; formulati
 - `transfer_limits`: the proposed fields and acceptance screen are a design, not an implemented system, legal response deadline or proof of food safety.
 - `next_validation`: authorized documentary simulation, all destinations identifiable and mass differences explained; responsible sanitary review before real release/recall procedures.
 - `prohibited_use`: treating a lot code as proof of safety, changing SOP or contacting customers/authorities from this entry alone.
+
+## Fructificación de shiitake — evidencia externa y transferencia a Tenjo
+
+### ARK-032 — Luz azul durante el pardeamiento
+- `entry_type`: project_hypothesis
+- `source_ids`: DOC-0169; [Kim et al. 2024, tabla 2](https://doi.org/10.1080/12298093.2024.2430052).
+- `source_demonstrates`: Tier 1, comparación en dos cultivares con azul y blanco de igual duración y flujo de fotones; respuesta distinta al prolongar el tratamiento blanco.
+- `project_interpretation`: aplicabilidad local media para diseñar el contraste y baja para predecir rendimiento. La receta, cepa, luz y madurez condicionan la respuesta.
+- `next_action`: SH16, ensayo posterior al lote 1 con cepa caracterizada. Comparar días desde inoculación, peso vendible por oleada y descartes, y reproducir el efecto en otro lote antes de proponer una consigna.
+
+### ARK-033 — Respuesta de la cepa y calidad vendible por formulación
+- `entry_type`: measurement_opportunity
+- `source_ids`: DOC-0169; [Roggero Luque et al. 2022](https://doi.org/10.30972/bon.3125933) y [Rossi et al. 2003](https://doi.org/10.1590/S1517-83822003000100014).
+- `source_demonstrates`: ensayos de formulación con transferencia local Tier 2. Dos cepas respondieron de forma distinta a chips de sauce con salvado de trigo. En bagazo, la suplementación que favoreció el rendimiento comercializable difirió de los tratamientos con mayor EB.
+- `project_interpretation`: aplicabilidad media cuando exista suministro trazable. La EB exige masa seca inicial y un horizonte común. La calidad vendible y el costo también condicionan la decisión.
+- `next_action`: SH17, validar contra la receta base por cepa y oleada. Para salvado de arroz, seguir el protocolo de 15 % frente a 25 %. Cualquier propuesta de adopción requiere confirmación local, costo y cosecha vendible.

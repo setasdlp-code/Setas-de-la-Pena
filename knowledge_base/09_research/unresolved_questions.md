@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-22
 confidence: high
 primary_sources:
   - Internal records
@@ -58,8 +58,8 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH13 | ¿Cuál es el precio B2B, el mínimo de pedido y el plazo de cada candidato para 5, 15 y 30 kg de spawn? | Cotización con fecha | Media |
 | SH14 | ¿Se puede ampliar o rediseñar el lote de 30 bloques para comparar un segundo proveedor sin perder el control del piloto? | Decisión del propietario sobre tamaño y capacidad del autoclave de 39 L | Media |
 | SH15 | ¿Qué requisitos, costo y plazo tiene importar micelio de *L. edodes* al país? | Respuesta de Cuarentena Vegetal del ICA; texto y vigencia de las resoluciones citadas | Baja (solo si fallan los nacionales) |
-| SH16 | ¿La luz LED azul tenue (~450–460 nm, ~4 μmol/m²/s) tras la incubación oscura acorta el ciclo o mejora el pardeamiento y el rendimiento con la cepa del proyecto a 10–20 °C? | Luz registrada en batch log desde el lote 1; contraste exploratorio de un factor con cepa caracterizada (DOC-0144, H5–H6) | Media (posterior al lote 1) |
-| SH17 | ¿La sustitución parcial del aserrín/pellet por tusa de maíz o bagazo mantiene la BE en Tenjo, y en qué rango de C:N? | Ensayo posterior al lote 1 con C:N, masa seca y denominador de BE registrados (DOC-0144, H2–H3) | Baja (fuera del piloto) |
+| SH16 | ¿La luz LED azul tenue (~450–460 nm, ~4 μmol/m²/s) tras la incubación oscura acorta el ciclo o mejora el pardeamiento y el rendimiento con la cepa del proyecto a 10–20 °C? | Luz registrada en batch log desde el lote 1; contraste azul frente a blanco durante pardeamiento, con mismo calendario y flujo de fotones en cepa caracterizada (DOC-0144, DOC-0169, ARK-032) | Media (posterior al lote 1) |
+| SH17 | ¿Qué sustitución parcial de aserrín/pellet mantiene la EB y la cosecha vendible en Tenjo? | Comparar con la receta actual en la misma cepa. Registrar C:N, masa seca, kilos vendibles, costo y oleadas. Candidatos: tusa de maíz, bagazo y sauce (DOC-0144, DOC-0169, ARK-033). | Baja (fuera del piloto) |
 | SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
 | SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % del total de 2 oleadas según sustrato (DOC-0163; en un estudio cuya BE parece calculada sobre masa húmeda) y de 19 % a 69 % del total de 3 según cepa (DOC-0164) | Media |
 
