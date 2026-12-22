@@ -10,11 +10,12 @@ const assert = require('node:assert/strict');
 const T = require('./species-targets.js');
 const RO = require('./recipe-optimizer.js');
 const cat = require('./substrate-catalog.js');
-// B5 (ADR-0012): paja_soya figura ahora con compositionStatus 'estimated', y el optimizador retira
-// el botón «aplicar» de las tarjetas de composición cuando hay un ingrediente así. Estas pruebas
-// ejercitan la lógica de alternativas, no esa política, así que se le quita la marca aquí.
-// La política tiene su propia prueba (composition-status-suggestions.test.js).
-delete cat.INGS.find((g) => g.id === 'paja_soya').compositionStatus;
+// Estas pruebas ejercitan la lógica de alternativas, no la política de composiciones estimadas
+// (esa tiene su propia prueba, composition-status-suggestions.test.js). El suplemento de la
+// receta de prueba era `paja_soya` hasta el 2026-12-22: con su N medido (1,10 %, Feedipedia
+// 19916) la mezcla sube a C:N 67 y el optimizador deja de llegar al caso que interesa aquí
+// —un suplemento en su tope con el C:N todavía alto—, así que se usa `cascarilla_girasol` al
+// mismo 28 %, que lo reproduce y no tiene la composición estimada.
 
 Object.assign(globalThis, cat);
 globalThis.SetasScoring = require('./scoring.js');
@@ -92,21 +93,21 @@ test('una alternativa nunca agrega críticos ni baja el score respecto de la rec
 });
 
 test('regresión: rastrojo de soya sobre su tope ya no propone bajarlo; propone otro ingrediente que baja el C:N', () => {
-  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'paja_soya', p: 28 }];
+  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }];
   const { evaluate, an, opt } = setup('p_ostreatus_gris', recipe);
   const it = opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(it && it.apply, opt.items.map(i => `${i.label}: ${i.action}`).join(' | '));
-  assert.equal(it.alternativeFor, 'paja_soya');
-  assert.doesNotMatch(it.action, /Bajar <b>Paja \/ rastrojo de soya/);
+  assert.equal(it.alternativeFor, 'cascarilla_girasol');
+  assert.doesNotMatch(it.action, /Bajar <b>Cascarilla de girasol/);
   assert.ok(evaluate(RO.applyOptToRecipe(recipe, it.apply, [], cat.INGS)).an.cn < an.cn);
 });
 
 test('alternativa respeta bloqueos y, con bodega, prefiere ingredientes en stock', () => {
-  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'paja_soya', p: 28 }];
+  const recipe = [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }];
   const free = setup('p_ostreatus_gris', recipe).opt.items.find(i => i.label === 'C:N demasiado alto');
   const lockedAlt = setup('p_ostreatus_gris', recipe, { lockedIds: [free.apply.id] }).opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(!lockedAlt.apply || lockedAlt.apply.id !== free.apply.id);
-  const stock = new Set(['paja_trigo', 'paja_soya', 'salvado_trigo']);
+  const stock = new Set(['paja_trigo', 'cascarilla_girasol', 'salvado_trigo']);
   const inStock = setup('p_ostreatus_gris', recipe, { stockIds: stock, useStock: true }).opt.items.find(i => i.label === 'C:N demasiado alto');
   assert.ok(inStock.apply, inStock.action);
   assert.ok(stock.has(inStock.apply.id), `con bodega propone ${inStock.apply.id}`);
@@ -147,7 +148,7 @@ test('sin alternativa posible lo dice en la tarjeta', () => {
 });
 
 test('la marca "tope alcanzado" no queda en una alternativa que deja la métrica en rango', () => {
-  const { opt, spp } = setup('p_ostreatus_gris', [{ id: 'paja_trigo', p: 72 }, { id: 'paja_soya', p: 28 }]);
+  const { opt, spp } = setup('p_ostreatus_gris', [{ id: 'paja_trigo', p: 72 }, { id: 'cascarilla_girasol', p: 28 }]);
   const it = opt.items.find(i => i.label === 'C:N demasiado alto');
   const range = spp.p_ostreatus_gris.cn_optimal;
   const val = parseFloat(it.delta.replace(/[^\d.]+/, ''));
@@ -187,7 +188,9 @@ test('alternativa que introduce una base nueva mayoritaria se redacta como reemp
 });
 
 test('alternativa que introduce una base nueva minoritaria se presenta como segunda base', () => {
-  const { opt } = setup('p_ostreatus_gris', [{ id: 'paja_avena', p: 97 }, { id: 'paja_soya', p: 3 }]);
+  // Combinación que deja al papel periódico como alternativa minoritaria; era paja_avena 97 +
+  // paja_soya 3 hasta el 2026-12-22, cuando el N medido de la soya cambió el resultado.
+  const { opt } = setup('p_ostreatus_gris', [{ id: 'paja_avena', p: 98 }, { id: 'bagazo_lulo', p: 2 }]);
   const it = opt.items.find(i => i.alternativeFor && i.apply?.id === 'papel_periodico');
   assert.ok(it, 'se esperaba la alternativa con papel periódico');
   assert.ok(!it.replacesBase);

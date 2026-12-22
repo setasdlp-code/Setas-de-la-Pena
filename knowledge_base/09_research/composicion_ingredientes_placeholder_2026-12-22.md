@@ -95,7 +95,7 @@ Simulado en memoria sobre el catálogo actual, sin escribir nada:
 
 Cada fila necesita autorización por separado.
 
-**Estado: las filas 1 y 2 fueron autorizadas y aplicadas el 2026-12-22.** En el catálogo, `sms` pasa a
+**Estado: las filas 1, 2, 3 y 4 fueron autorizadas y aplicadas el 2026-12-22.** En el catálogo, `sms` pasa a
 N 0,60 %, C 45,7 %, C:N 76, `role: base_carbono` y `compositionStatus: 'measured_literature'`,
 con la referencia de Vieira Junior et al. 2025 en `provenance` y la etiqueta «Valor sin
 diferenciar» retirada. Se adoptó el punto medio del rango publicado (N 0,50–0,69).
@@ -122,14 +122,32 @@ del 20 % de la orellana gris, el diagnóstico pasa a exigir autoclave, cosa que 
 Esa es la consecuencia práctica: una hoja con 2,34 % de N aporta riesgo de contaminación que el
 modelo antes no contaba.
 
-**Las filas 3 a 8 siguen pendientes.**
+Las filas 3 y 4 se aplicaron juntas, por ser el mismo tipo de fuente y la misma dirección:
+`paja_soya` pasa a N 1,10 % y C:N 40,9 (ficha 19916, n=13) y `rastrojo_frijol` a N 1,14 % y
+C:N 39,5 (ficha 266, n=13). Ambas conservan el role `suplemento_medio`: con esos valores quedan
+junto al capacho de uchuva (N 1,1, C:N 40), que ya estaba en esa clase. El %C 45 de las dos no
+está en ninguna ficha y sigue sin fuente, así que el C:N depende de él y su `claim` queda con
+confianza baja.
+
+En el rastrojo de fríjol la ficha advierte que la fracción manda: tallos ≈ 8 % de proteína
+bruta, vainas ≈ 4 %, hojas ≈ 20 %. Un rastrojo con mucha hoja puede acercarse al 1,8 % anterior
+y uno de puro tallo queda por debajo de 1,14; el valor adoptado es la media del rastrojo entero,
+y así queda dicho en la nota del catálogo.
+
+Efecto medido: `hojarasca` (orellana gris, 10 % de rastrojo) sube de EB 102,40 a 109,27, C:N 30
+a 31,5 y score 84 a 86, sin cambiar de estado. Es la única de las 27 recetas de referencia con
+deriva. Cuatro pruebas de alternativas usaban `paja_soya` al 28 % para reproducir un suplemento
+en su tope con el C:N todavía alto; con N 1,10 la mezcla sube a C:N 67 y el optimizador ya no
+llega a ese caso, así que pasaron a `cascarilla_girasol` al mismo 28 %, que lo reproduce.
+
+**Las filas 5 a 8 siguen pendientes.**
 
 | # | Cambio propuesto | Justificación | Riesgo si se aplica | Riesgo si no |
 |---|---|---|---|---|
 | 1 ✅ | `sms`: N 2,5 → **0,60 %**, C 45 → **45,7 %**, C:N 18 → **76**; y `role` de `suplemento_medio` a `base_carbono` | Única medición elemental del grupo (Tier 1, Tabla 2) | **Aplicada el 2026-12-22.** Ninguna receta de referencia lo usa; sin deriva | — |
 | 2 ✅ | `hoja_platano`: N 1,3 → **2,34 %**, C:N 35 → **19,7**, humedad 12 → **5,7 %** y `role` a `suplemento_medio` | Ficha 11813, n=3 | **Aplicada el 2026-12-22.** Sin deriva en recetas de referencia; en recetas nuevas activa la compuerta de autoclave | — |
-| 3 | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **41** | Ficha 19916, n=13 | Sube el C:N de las mezclas que la usan | Sobreestima el N aportado |
-| 4 | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39** | Ficha 266, n=13 | `hojarasca` sube ≈ 13 puntos de EB | Igual que arriba |
+| 3 ✅ | `paja_soya`: N 1,8 → **1,10 %**, C:N 25 → **40,9** | Ficha 19916, n=13 | **Aplicada el 2026-12-22.** Sin deriva en recetas de referencia | — |
+| 4 ✅ | `rastrojo_frijol`: N 1,8 → **1,14 %**, C:N 25 → **39,5** | Ficha 266, n=13 | **Aplicada el 2026-12-22.** `hojarasca` sube de EB 102,4 a 109,3 | — |
 | 5 | `cascara_platano`: C 45 → **40 %** (N y C:N quedan) | PMC10681972 | Cambio menor | Menor |
 | 6 | `estiercol_equino`: declarar que el valor depende de la cama y marcarlo `unverified`, sin cifra nueva | Las fuentes publicadas van de 15 a 30 de C:N | Ninguno; es una marca | Un valor único finge una precisión que no existe |
 | 7 | `kikuyo` y `cascara_cacao`: conservar el valor y **registrar su fuente** en `provenance` | Fichas 12233 y 15454 los respaldan | Ninguno | Siguen pareciendo plantilla sin serlo |
