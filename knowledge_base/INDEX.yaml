@@ -244,13 +244,13 @@ documents:
     authority: canonical_knowledge
     category: species
     canonical: true
-    topics: [L. edodes, shiitake, strain classes, block maturation, induction]
-    keywords: [shiitake, Lentinula edodes, strain class, cold shock, supplemented sawdust]
-    related_documents: [substrate-library, quality-control]
+    topics: [L. edodes, taxonomy, domestication, log cultivation, block maturation, induction, biological efficiency, postharvest, food safety]
+    keywords: [shiitake, Lentinula edodes, troncos, pardeamiento, cold shock, supplemented sawdust, umami, dermatitis flagelada, Tenjo]
+    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control]
     depends_on: [substrate-library, sterilization]
     implemented_by: [quality-control, production-schedule]
     supersedes: null
-    source_documents: [book_007, paper_006]
+    source_documents: [book_007, paper_006, paper_022, paper_023, paper_025, paper_026, revision-ficha-shiitake-fuentes-2026-12-22]
     confidence: medium
     status: active
 
@@ -2947,3 +2947,16 @@ documents:
     supersedes: null
     confidence: low
     status: draft
+
+  - id: revision-ficha-shiitake-fuentes-2026-12-22
+    title: "Shiitake — revisión de fuentes para la ficha de especie"
+    path: 09_research/revision_ficha_shiitake_fuentes_2026-12-22.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, source verification, cultivation, history, postharvest, food safety]
+    keywords: [Lentinula edodes, Cenicafé, eficiencia biológica, troncos, dermatitis flagelada]
+    related_documents: [lentinula-edodes, literature-database, active-research-knowledge, unresolved-questions, genetica-sustratos-shiitake-2026-11-04, calidad-poscosecha-economia-shiitake-2026-11-04, lote1-shiitake-especificacion-ambiental]
+    supersedes: null
+    confidence: medium
+    status: active
