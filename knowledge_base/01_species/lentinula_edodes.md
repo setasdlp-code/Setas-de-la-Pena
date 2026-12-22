@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-22
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -21,6 +21,8 @@ related_documents:
   - ../02_substrates/substrate_library.md
   - ../02_substrates/sterilization.md
   - ../06_operations/batch_tracking.md
+  - ../06_operations/remojo_shiitake_sop_piloto_v1.md
+  - ../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md
 status: active
 ---
 
@@ -123,7 +125,9 @@ No existe un setpoint universal aplicable a toda cepa.
 
 - **Inmersión en agua limpia:** 12–24 h para sistemas tradicionales (book_007), o 2–4 h a 12 °C en Cenicafé. Agua a 7–15 °C según las fuentes revisadas (12 °C Royse; 15 °C Kim 2009; 7–10 °C con hielo en verano, HB2; El Sebaaly 2024 remojó 24 h en agua con hielo). Medir masa antes y después para registrar ganancia hídrica exacta (paper_022).
 - **Inyección directa:** Evaluable como ensayo secundario; requiere aguja esterilizada térmicamente entre bloques para mitigar dispersión de *Trichoderma* (paper_022).
-- Las cepas de alta temperatura pueden no requerir choque frío.
+- Las cepas de alta temperatura pueden no requerir choque frío. El peso antes y después de la inducción ayuda a evaluar cuánto se rehidrató un bloque. Para la higiene del agua y del tanque, ver [SOP piloto de remojo](../06_operations/remojo_shiitake_sop_piloto_v1.md).
+- **Troncos de madera, referencia externa:** se perforan para introducir el inóculo. En troncos maduros, extensión describe unas 24 h de remojo para forzar una cosecha y varias semanas de descanso entre forzados. El protocolo corresponde a troncos naturales. [Virginia Cooperative Extension, Tier 2](https://www.pubs.ext.vt.edu/ANR/ANR-102/ANR-102.html)
+- **Cosecha y oleadas, criterio descriptivo:** en fresco, el borde ligeramente curvado hacia abajo es un indicador comercial de madurez. Registrar apertura, peso vendible y descarte por oleada. La recuperación entre cosechas depende de cepa, sustrato e hidratación del bloque. [Evidencia y comparaciones](../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md)
 - La humedad, ventilación, luz y CO₂ de la cámara deben definirse con la ficha del proveedor y un piloto instrumentado; los valores genéricos no se promueven aquí a estándar operacional.
 
 ## Compuestos bioactivos
@@ -133,6 +137,7 @@ No existe un setpoint universal aplicable a toda cepa.
 | Lentinano | Polisacárido estudiado; no sustenta por sí solo un claim del producto fresco |
 | Eritadenina | Compuesto investigado en metabolismo lipídico |
 | Ergosterol | Precursor de vitamina D₂ |
+| Ergotioneína | Compuesto medido en shiitake seco. La concentración varió entre cultivares y tratamientos luminosos en un ensayo externo. [Kim et al., Tier 1](https://doi.org/10.1080/12298093.2024.2430052) |
 
 Cualquier claim nutricional o medicinal requiere verificación regulatoria y evidencia específica del producto.
 
@@ -189,6 +194,7 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 | Sombreros pequeños o tallos largos | Ventilación/luz/CO₂ no validados | Medir CO₂ y caudal; no inferir ACH desde minutos de timer |
 | Contaminación post-inducción | Inyección sin desinfección de aguja (paper_022) o agua de inmersión sucia | Desinfectar aguja térmicamente; renovar agua y registrar lote |
 | Contaminación temprana | Carga, empaque o ciclo de esterilización deficiente | Retener lote y revisar termocuplas del autoclave |
+| Manchas húmedas o lesiones blandas | Condensación persistente o deterioro microbiano | Registrar patrón, secado y ventilación. Vincular con descarte y solicitar diagnóstico si se repite. [Evidencia y límites](../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md) |
 
 # Open Questions
 
@@ -219,7 +225,7 @@ Tenjo puede ofrecer condiciones compatibles con cepas frías o medias, pero la d
 - **Luz:** LED azul (450–460 nm, ~4 μmol/m²/s) tras 60 d de oscuridad con 100 d (60 d de oscuridad + 40 d de azul) igualó (L808, sin diferencia significativa) o superó (Sanbackhyang) el rendimiento de 120 d con luz blanca; los días de acortamiento vienen del diseño, no de una medición (Kim et al. 2024, Tier 1, estudio único, cultivares coreanos). El pardeamiento respondió mejor a luz muy tenue (~1,5 μmol/m²/s; nota corta 2018, confianza baja). Registrar la luz en el batch log; ensayo solo con cepa caracterizada (SH16).
 - **Sustrato:** madera dura + 20 % salvado sigue siendo la referencia (robinia 97 % y roble 92 % BE en base seca, con 5 oleadas y bolsas de 2,5 kg; Zhou 2025, corregido el 2026-12-06: decía «peso fresco»). Tusa de maíz y bagazo con gallinaza sustituyeron parte del aserrín con BE igual o mayor en sus ensayos (SH17). Excepción: en Xu et al. 2025 (*Front. Nutr.*, cepa Qihe#1, 1 kg de bolsa), sustituir el aserrín por 10–30 % de KP, LBP o HRP (con 20 % de salvado) redujo el rendimiento frente al control de encino (311 g/kg frente a 244 g/kg con 20 % KP; EB 62,2 % frente a 48,9 %); no hay evidencia de mejora por sustitución con esos residuos. No hay C:N óptimo único; el carbón de eucalipto no mejoró el rendimiento.
 - **Proceso y sanidad:** la pasteurización por aire caliente (75–100 °C) permitió colonizar, pero sin datos de rendimiento; se mantiene 121 °C. Las cepas comerciales resisten poco a *Trichoderma* in vitro.
-- **Brechas:** sin evidencia verificada sobre choque frío, remojo, fase popcorn, IoT o mercado.
+- **Validación pendiente en Tenjo:** comparar primero el momento de inducción y la hidratación. Los siguientes candidatos son luz azul frente a blanca en pardeamiento y sustituciones trazables de sustrato. El sauce con salvado respondió de manera distinta según la cepa, y el bagazo con salvado de arroz mostró resultados diferentes según se midiera EB o producción comercializable. [Fuentes y orden de ensayo](../09_research/verificacion_guia_fructificacion_shiitake_2026-12-14.md#aplicación-y-prioridades-de-validación) · [Protocolo de salvado de arroz](../09_research/ensayo_salvado_arroz_15_vs_25_protocolo_2026-12-19.md)
 
 ## Procesamiento: jerky (consultivo)
 
