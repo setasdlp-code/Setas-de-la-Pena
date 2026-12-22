@@ -3,7 +3,7 @@ title: Base de Datos de Literatura
 document_id: DOC-0042
 category: research
 load_priority: on_request
-last_reviewed: 2026-08-28
+last_reviewed: 2026-12-22
 confidence: high
 primary_sources:
   - Multiple peer-reviewed sources
@@ -198,7 +198,7 @@ tier: 2 (institución nacional de investigación)
 **Main findings:**
 - Investigación aplicada (30 unidades experimentales/formulación; 14 formulaciones; 3 cepas de shiitake + 1 de ganoderma) sobre subproductos del café.
 - Caracterización C/N de materias primas colombianas: pulpa de café 31, borra 33, aserrín de tallo de café 47, salvado de trigo 21, salvado de maíz 34. Objetivo de formulación: C/N ≈ 40 (shiitake), 40–60 (ganoderma). Humedad de sustrato 62,5%; partícula 0,5–2 cm; Ca (CaCO₃/CaSO₄) ≥ 0,6%.
-- **L. edodes:** mejor formulación T2 (28% aserrín de café + 50% borra + 19% salvado de maíz) → rendimiento medio 57,6% (umbral comercial >50%). Cepas recomendadas para Colombia: L54 y L4055. Incubación óptima 25°C (21–27°C), 60–120 días según cepa. Inoculación 3,6% comercial / 5–7,5% propia. Choque térmico −5°C (inmersión 12°C, 2–4 h). Pulpa de café sola → sin fructificación.
+- **L. edodes:** T2 (28 % aserrín de tallo de café, 50 % borra, 19 % salvado de maíz y fuentes de calcio) dio 57,6 % de rendimiento con L13 y tratamiento térmico, y 75,7 % con L4055 y esterilización. El boletín calcula el rendimiento sobre todas las bolsas sembradas y la eficiencia media sobre las bolsas productivas. Reporta máximo crecimiento a 25 °C en su contexto (rango de 21–27 °C), 60–120 días de incubación según cepa, 3,6 % de inóculo comercial y 5–7,5 % de inóculo propio, e inmersión a 12 °C durante 2–4 h. La pulpa de café sola no produjo fructificación. [Relectura documentada, A9](genetica_sustratos_shiitake_2026-11-04/informe.md) · [Bibliografía, S9](genetica_sustratos_shiitake_2026-11-04/bibliografia.md)
 - **G. lucidum:** primordios 30°C/95% HR; micelio 25–32°C, sustrato 65–70%, pH 4,2–5,3; fructificación óptima 27–32°C (<20°C deforma); HR escalonada 90% (inducción) → 70–80% (sombrero) → 30–40% (final); luz 50–450 lux; caída de CO₂ a ~350 ppm dispara el píleo. Mejor formulación T12 (borra 11,5%) → 13,1%; ciclo 90–120 días. Confirma que Tenjo (2.600 m, frío) exige calefacción activa para esta especie.
 - **Esterilización a altitud:** alternativa artesanal a presión atmosférica — vapor 5 h desde ebullición local (90–96°C). Técnicamente pasteurización intensa, no esterilización real; contaminación observada ~día 8; Neurospora si el sustrato queda en el esterilizador tras el tratamiento.
 - Contaminantes identificados: Trichoderma, Penicillium, Neurospora, Aspergillus. Dimensionamiento de cuarto: 1 m³ por 3,7 kg de sustrato; construcción por clima frío (plástico negro incubación / transparente fructificación).
@@ -206,7 +206,9 @@ tier: 2 (institución nacional de investigación)
 **Limitations:**
 - Contexto climático de zona cafetera (~1.000–1.800 m, 18–23°C), más cálido que Tenjo → revalidar BE bajo el régimen térmico local.
 - Cepas usadas fueron donaciones de investigación (S.T. Chang, P. Martínez), no necesariamente disponibles comercialmente en Colombia hoy.
-- BE de sustratos de café inferior a Master's Mix; la ruta atmosférica de esterilización eleva el riesgo de contaminación.
+- La comparación con otras formulaciones requiere igualar el denominador, el número de oleadas, la cepa y el tratamiento. El estudio registró contaminación en su ruta de vapor atmosférico.
+
+**Localizador y alcance de la revisión del 2026-12-22.** Boletín técnico 28, §3.7 y pp. impresas 44–48. Se trazó la atribución de cepa y denominador a la lectura del PDF original documentada el 2026-11-04. El servidor devolvió HTTP 403 al intentar reabrir el PDF en esta revisión. [Boletín Cenicafé](https://biblioteca.cenicafe.org/bitstream/10778/583/1/028.pdf)
 
 **Relevance to Setas de la Peña:** ★★★★★ — Fuente colombiana, medida, sobre dos especies medicinales ya priorizadas (L. edodes, G. lucidum) y sustratos localmente accesibles. Impacta `01_species/lentinula_edodes.md`, `ganoderma_lucidum.md`, `02_substrates/{substrate_library,sterilization,contamination,supplementation}.md`, `04_facility/{incubation,fruiting}.md`. Ver propuestas U-1…U-7 (curaduría 2026-07-04), pendientes de aprobación.
 
