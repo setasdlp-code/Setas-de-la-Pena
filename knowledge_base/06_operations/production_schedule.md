@@ -31,7 +31,7 @@ Production scheduling framework for *Lentinula edodes* as the primary species. T
 | ¿Qué lote está definido y cuál es su estado documentado? | [Estado de campo](../CURRENT_OPERATIONS.md) y [ficha del lote 1](ficha_piloto_shiitake_30_bolsas_v1.md) | Fecha de la última confirmación, escala y formulación aprobadas. |
 | ¿Qué evidencia falta para inocular? | [Matriz de comisionamiento](operational_commissioning.md) y [control de calidad](quality_control.md) | Cierre documentado de G1–G4 y autorización del responsable. |
 | ¿Qué ocurrió en cada bloque y oleada? | [Trazabilidad de lotes](batch_tracking.md) | Vincular lote de spawn, carga, bloque, cosecha, peso y grado en Setas OS. |
-| ¿Conviene repetir o escalar? | [Calidad poscosecha y economía, §§4–7](../09_research/calidad_poscosecha_economia_shiitake_2026-11-04.md) y [matriz G5](operational_commissioning.md) | Confrontar kg vendidos, merma, horas y días de ocupación con la demanda real. |
+| ¿Conviene repetir o escalar? | [Calidad poscosecha y economía, §§8 y 10](../09_research/calidad_poscosecha_economia_shiitake_2026-11-04.md) y [matriz G5](operational_commissioning.md) | Confrontar kg vendidos, merma, horas y días de ocupación con la demanda real. |
 
 # Core Principles
 
