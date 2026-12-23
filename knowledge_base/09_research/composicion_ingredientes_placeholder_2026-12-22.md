@@ -95,8 +95,8 @@ Simulado en memoria sobre el catálogo actual, sin escribir nada:
 
 Cada fila necesita autorización por separado.
 
-**Estado: las ocho filas fueron autorizadas y aplicadas el 2026-12-22.** Queda abierta una
-novena, que salió de aplicar la quinta (ver abajo). En el catálogo, `sms` pasa a
+**Estado: las nueve filas fueron autorizadas y aplicadas.** Las ocho primeras el 2026-12-22 y
+la novena el 2026-12-23; esta última salió de aplicar la quinta (ver abajo). En el catálogo, `sms` pasa a
 N 0,60 %, C 45,7 %, C:N 76, `role: base_carbono` y `compositionStatus: 'measured_literature'`,
 con la referencia de Vieira Junior et al. 2025 en `provenance` y la etiqueta «Valor sin
 diferenciar» retirada. Se adoptó el punto medio del rango publicado (N 0,50–0,69).
@@ -147,8 +147,16 @@ Las filas 5 a 8 se aplicaron juntas el 2026-12-22.
 **Fila 5.** `cascara_platano` pasa a C 40 % (PMC10681972). El C:N 30 y el N 1,5 % se conservan,
 porque la fila autorizada no los incluía, y eso deja una incoherencia conocida: con C 40 y
 N 1,5 el cociente da 26,7, no 30, y la misma fuente publica N 1,38, que con C 40 daría C:N 29.
-Queda como **fila 9, pendiente de autorización**; no se aplicó. La deriva que esta fila produce
-es `platano` (orellana rosada, 20 % de cáscara): EB 38,71 → 37,62, C:N 31,3 → 30,6, score 66 → 65.
+Quedó como **fila 9, autorizada y aplicada el 2026-12-23**: el N pasa a 1,38 % y el C:N a 29,
+con lo que 40/1,38 = 29,0 y los tres campos salen de la misma fuente.
+
+Las dos filas casi se cancelan en la única receta de referencia que usa el ingrediente. Con la
+fila 5 sola, `platano` (orellana rosada, 20 % de cáscara) bajaba de EB 38,71 a 37,62, C:N 31,3
+a 30,6 y score 66 a 65; con la 9 vuelve a EB 38,71 y score 66, con C:N 31,1. Menos carbono y
+menos nitrógeno se compensan, así que el efecto neto de las dos es un C:N 0,2 puntos más bajo y
+una composición que ya no se contradice. Con la fila 9, la cáscara de plátano es el segundo
+insumo del catálogo —tras el sustrato agotado— cuya composición entera lee «medida»: los tres
+campos vienen de la misma tabla.
 
 **Fila 6.** `estiercol_equino` conserva sus cifras y queda declarado sin valor único: el C:N
 depende de cuánta cama lleve, y las guías de extensión publicadas no concuerdan (15:1 Maryland,
@@ -189,7 +197,7 @@ sigue dependiendo de un %C sin fuente.
 | 6 ✅ | `estiercol_equino`: declarar que el valor depende de la cama y marcarlo no verificado, sin cifra nueva | Las fuentes publicadas van de 15 a 30 de C:N | **Aplicada el 2026-12-22.** Excluido también de la formulación automática | — |
 | 7 ✅ | `kikuyo` y `cascara_cacao`: conservar el valor y **registrar su fuente** en `provenance` | Fichas 12233 y 15454 los respaldan | **Aplicada el 2026-12-22.** Sin cambio de cifras | — |
 | 8 ✅ | `cascarilla_quinua`, `cascara_aguacate`, `tallo_rosa`, `residuo_clavel`, `pulpa_cacao`: marcar la composición como no verificada y excluirlos de la optimización automática hasta medirlos | No se halló fuente | **Aplicada el 2026-12-22.** El recomendador pasa de pulpa de cacao a borra de café | — |
-| 9 | `cascara_platano`: N 1,5 → **1,38 %** y C:N 30 → **29**, para que el C:N declarado corresponda al C 40 ya adoptado | PMC10681972, la misma fuente de la fila 5 | Deriva adicional en `platano` | El C:N declarado (30) no corresponde al cociente de sus propios C y N (26,7) |
+| 9 ✅ | `cascara_platano`: N 1,5 → **1,38 %** y C:N 30 → **29**, para que el C:N declarado corresponda al C 40 ya adoptado | PMC10681972, la misma fuente de la fila 5 | **Aplicada el 2026-12-23.** Devuelve `platano` a EB 38,71 y score 66; cancela casi toda la deriva de la fila 5 | — |
 
 # Lo que de verdad resolvería esto
 
