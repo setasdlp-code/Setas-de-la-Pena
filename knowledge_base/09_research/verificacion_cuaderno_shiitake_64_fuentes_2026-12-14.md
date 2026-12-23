@@ -2,11 +2,25 @@
 title: Verificación del cuaderno «Cultivo y Procesamiento del Hongo Shiitake» (64 entradas)
 document_id: DOC-0170
 category: research
+load_priority: selective
 status: active
 created: 2026-12-14
-authority: null
-canonical: null
-review_status: PENDING REVIEW
+last_reviewed: 2026-12-15
+confidence: medium
+primary_sources:
+  - "Xu et al. 2025, Front. Nutr., doi 10.3389/fnut.2025.1538039 (texto completo; cepa Qihe#1)"
+  - "Xu et al. 2020, RSC Advances, doi 10.1039/c9ra10405d (texto completo)"
+  - "El Sebaaly et al. 2024, PLOS ONE 19(11):e0309787 (EUC-OS-WB 40/40/20; base de EB ambigua)"
+  - "Kim et al. 2024, Mycobiology, doi 10.1080/12298093.2024.2430052 (texto completo, PMC11749003)"
+  - "Li et al. 2017, Front. Microbiol., doi 10.3389/fmicb.2017.00237 (texto completo, PMC5314409)"
+  - "Rossi et al. 2003, Braz. J. Microbiol. 34(1):66–71; Desisa et al. 2023, J. Fungi 9(8):811"
+related_documents:
+  - ../01_species/lentinula_edodes.md
+  - ../02_substrates/substrate_library.md
+  - verificacion_informe_shiitake_lentinula_2026-12-12.md
+  - verificacion_guia_fructificacion_shiitake_2026-12-14.md
+  - auditoria_formulas_alta_eb_cuaderno_2026-12-15.md
+  - unresolved_questions.md
 ---
 
 # Verificación del cuaderno shiitake (64 entradas)

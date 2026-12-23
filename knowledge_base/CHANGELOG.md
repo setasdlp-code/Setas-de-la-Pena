@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-23
 status: active
 ---
 
@@ -24,6 +24,15 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-12-23
+
+| Tipo | Descripción |
+|---|---|
+| [ARCH] | Nueva compuerta `scripts/quality/check_kb_links.py` (con `test_check_kb_links.py`), incorporada a `scripts/quality/run.sh`: verifica destino y ancla de cada enlace Markdown interno de `knowledge_base/` y que todo `DOC-XXXX` citado exista. Cubre el hueco que dejaban `audit_kb.py` (solo `related_documents`) y `generate_index.py --check` (solo `INDEX.yaml`). Las anclas se resuelven con las reglas de slug de GitHub, que no colapsa guiones consecutivos: un encabezado con raya («DEC-019 — …») deja dos. |
+| [KB] | `04_facility/comprehensive_guide.md`: dos entradas de la tabla de contenidos no resolvían. La 4 apuntaba a `#tratamiento-de-sustrato--pasteurización-y-esterilización` (doble guion; el encabezado lleva dos puntos, que dejan uno). La 5 apuntaba a una sección inexistente, «Adecuación por Tipo de Espacio»; el encabezado real es «Adecuación para Laboratorio de I+D». Sin cambios de contenido. |
+| [KB] | `INDEX.yaml`: curadas las siete entradas que seguían en `# PENDING REVIEW` con `authority` y `canonical` en `null` (DOC-0166, DOC-0167, DOC-0168, DOC-0170, DOC-0171, DOC-0172, DOC-0173). Todas quedan `authority: research_library` (CANON §14.1, nivel 7) y `canonical: false`, igual que las otras 53 entradas de `09_research/` del mismo tipo: son registros de verificación, auditoría, investigación y protocolo de ensayo, no fuente de verdad de su categoría. `status` se conserva como lo declara cada frontmatter. |
+| [KB] | `09_research/verificacion_cuaderno_shiitake_64_fuentes_2026-12-14.md` (DOC-0170): frontmatter alineado con la convención del directorio. Retirados `authority`, `canonical` y `review_status`, que `INDEX_GENERATION_SPEC.md` §5.4 sitúa en `INDEX.yaml` y no en el frontmatter; añadidos `load_priority`, `last_reviewed`, `confidence`, `primary_sources` y `related_documents` tomados del propio cuerpo del documento. Sin cambios de contenido. |
 
 ### 2026-12-14
 
