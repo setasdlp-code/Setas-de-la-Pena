@@ -105,6 +105,8 @@ test('el componente guarda la receta previa en el historial antes de aplicar Aut
   assert.doesNotMatch(propose, /setAutoImproveResult\(null\)/);
   assert.match(apply, /commitEdit\(\{\.\.\.draftRef\.current,next:proposal\.recipe,icons:proposal\.icons,ingredientIds:proposal\.ingredientIds\}\)/);
   assert.match(apply, /putDraft\(\{history,/);
+  // La misma regla del asesor, también al pulsar: no se aplica lo que no suma 100 %.
+  assert.match(apply, /!SetasMassBalanceApi\.isMassBalancedTotal\(proposal\.total\)\) return;/);
 });
 
 test('applyOptToRecipe no modifica un ingrediente bloqueado aunque sea el objetivo del ajuste', () => {

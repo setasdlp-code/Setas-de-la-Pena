@@ -19,16 +19,20 @@ const FIXTURES={
  'paja con borra':BASE,
  'filas reordenadas':[BASE[1],BASE[0]],
  'guadua con borra':[{id:'guadua',p:70},{id:'borra_cafe',p:30}],
+ // pH estimado: advertencia para assessSeverity y crítico en la lista del Perito.
+ 'paja con roble':[{id:'paja_trigo',p:60},{id:'aserrin_roble',p:40}],
 };
 const STALE='La receta o los datos cambiaron. Volver a comparar.';
 
 (async()=>{
  const server=http.createServer((req,res)=>{
-  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+  const url=new URL(req.url,'http://localhost'),pathname=decodeURIComponent(url.pathname);
   const file=path.resolve(root,`.${pathname}`);
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
   let body=fs.readFileSync(file);
   if(pathname==='/__harness.html')body=body.toString().replace('<script src="simulador-app.js">','<script src="formulator-api.js"></script><script src="perito-readiness.js"></script><script src="perito-ui-bridge.js"></script><script src="simulador-app.js">');
+  // Con ?hook=1 se cargan el enganche del puntaje y el puente de economía, como en el shell.
+  if(pathname==='/__harness.html'&&url.searchParams.has('hook'))body=body.toString().replace('</body>','<script type="module" src="perito-scoring-hook.js"></script><script type="module" src="perito-economy-bridge.js"></script></body>');
   res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':file.endsWith('.html')?'text/html':'application/octet-stream');res.end(body);
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -37,16 +41,21 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
  try{
   browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
 
-  const open=async(lots,viewport)=>{
+  const open=async(lots,viewport,{hook,prices}={})=>{
    const page=await browser.newPage({viewport});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
+   await page.addInitScript(prices=>{
+    if(prices) localStorage.setItem('setas_prices_v1',JSON.stringify(prices));
+    window.addEventListener('setas-perito-model',e=>{window.__lastModel=e.detail.recipe;});
+    window.addEventListener('setas-perito-economy',e=>{window.__lastEconomy=e.detail.recipe;});
+   },prices||null);
    await page.addInitScript(lots=>{
     localStorage.setItem('sdp_seeded','1');
     localStorage.setItem('setas_global_workmode','investigacion');
     localStorage.setItem('sdp_lotes',JSON.stringify(lots));
    },lots);
-   await page.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=formular`);
+   await page.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=formular${hook?'&hook=1':''}`);
    await page.waitForFunction(()=>window.SetasFormulatorAPI?.adapterType()==='native');
    await page.selectOption('#form-species-context-select','p_ostreatus_gris');
    const panel=page.locator('#bl-perito');
@@ -73,8 +82,8 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
    },String(value));
    return {page,panel,review,summary,errors,getRecipe,load,autoButton,propose,applyButton,cancelButton,undoButton,scoreOf,suggestions,panelCriticals,rows,candidate,cells,storage,byId,setInput};
   };
-  const scenario=async(name,fn,{lots=LOTS,viewport={width:1280,height:900}}={})=>{
-   const ctx=await open(lots,viewport);
+  const scenario=async(name,fn,{lots=LOTS,viewport={width:1280,height:900},...options}={})=>{
+   const ctx=await open(lots,viewport,options);
    try{await fn(ctx);assert.deepEqual(ctx.errors,[]);console.log(`PASS ${name}`);}
    catch(e){failures.push(name);console.log(`FAIL ${name}\n${String(e.message).split('\n').slice(0,14).join('\n')}`);}
    finally{await ctx.page.close();}
@@ -123,7 +132,7 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
     assert.deepEqual(await c.panelCriticals(),names);
     await expect(c.summary).toContainText(`Score ${curScore} → ${nextScore}`);
     const stated=(await c.summary.textContent()).match(/críticos (\d+) → (\d+)/).slice(1).map(Number);
-    if(stated[0]!==curCrit||stated[1]!==nextCrit) console.log(`NOTA ${name}: críticos del resumen ${stated} y de la lista ${[curCrit,nextCrit]}`);
+    assert.deepEqual(stated,[curCrit,nextCrit],'críticos del resumen y de la lista');
     await expect(c.undoButton).toHaveText(/Deshacer \(1\)/);
     await c.summary.getByRole('button',{name:'Deshacer Auto-mejorar'}).click();
     await expect.poll(c.getRecipe).toEqual(recipe);
@@ -280,6 +289,80 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
    await c.propose();
    assert.equal((await c.cells('cost'))[0],'Sin datos');
   },{lots:[...LOTS.filter(l=>l.ingredienteId!=='paja_trigo'),lot(['paja_trigo',10,0])]});
+
+  await scenario('sin mejora: el resumen cuenta los críticos de la lista',async c=>{
+   await c.load([{id:'aserrin_roble',p:75},{id:'salvado_trigo',p:24},{id:'yeso',p:1}]);
+   const n=(await c.panelCriticals()).length;
+   await c.autoButton.click();
+   await expect(c.summary).toContainText(`${n} crítico`);
+  });
+
+  await scenario('los puentes del modelo quedan en el borrador al proponer, cancelar, vencer y recomparar, y en lo aplicado',async c=>{
+   const economy=c.page.locator('#perito-economy-v1');
+   const onDraft=async when=>{
+    await c.page.waitForTimeout(600);
+    const draft=await c.getRecipe();
+    assert.deepEqual(await c.page.evaluate(()=>window.__lastModel),draft,`modelo ${when}`);
+    assert.deepEqual(await c.page.evaluate(()=>window.__lastEconomy),draft,`economía ${when}`);
+   };
+   await c.load(BASE);
+   await expect(economy).toBeAttached();
+   await c.page.waitForTimeout(600);
+   const shown=await economy.textContent();
+   await c.propose();
+   await onDraft('al proponer');
+   assert.equal(await economy.textContent(),shown);
+   await c.cancelButton.click();
+   await onDraft('al cancelar');
+   assert.equal(await economy.textContent(),shown);
+   await c.propose();
+   await c.page.locator('input.rec-pct-input').first().fill('90');
+   await expect(c.review.getByRole('alert')).toHaveText(STALE);
+   await onDraft('con propuesta vencida');
+   await c.review.getByRole('button',{name:'Volver a comparar'}).click();
+   await onDraft('al recomparar');
+   await c.applyButton.click();
+   await onDraft('al aplicar');
+   await c.load([{id:'aserrin_roble',p:75},{id:'salvado_trigo',p:24},{id:'yeso',p:1}]);
+   await c.autoButton.click();
+   await expect(c.summary).toHaveAttribute('data-steps','0');
+   await onDraft('sin cambio');
+  },{hook:true});
+
+  await scenario('una propuesta que no suma 100 % no se puede aplicar',async c=>{
+   await c.load(BASE);
+   for(const i of [0,1]) await c.page.locator('.rec-row .mix-lock-btn').nth(i).click();
+   await c.propose();
+   await expect(c.review.getByTestId('review-unbalanced')).toContainText('Balance de masa: 120%');
+   await expect(c.applyButton).toBeDisabled();
+   await c.applyButton.evaluate(el=>{el.disabled=false;el.click();});
+   assert.deepEqual(await c.getRecipe(),BASE);
+   await expect(c.undoButton).toHaveCount(0);
+  });
+
+  await scenario('con composición estimada no se puede volver a comparar y se dice por qué',async c=>{
+   await c.load(BASE);
+   await c.propose();
+   await c.page.locator('button[aria-label^="Mostrar perfil de"][aria-label*="Hickory"]').evaluate(el=>el.click());
+   await c.page.locator('.ing-item.expanded .add-btn').evaluate(el=>el.click());
+   await expect.poll(async()=>(await c.getRecipe()).length).toBe(3);
+   const again=c.review.getByRole('button',{name:'Volver a comparar'});
+   await expect(again).toBeDisabled();
+   await expect(c.review).toContainText('Composición estimada: conservar receta de referencia');
+  });
+
+  await scenario('costo: un precio editado en 0 es «Sin datos»',async c=>{
+   await c.load(BASE);
+   await c.propose();
+   assert.equal((await c.cells('cost'))[0],'Sin datos');
+  },{lots:LOTS.filter(l=>l.ingredienteId!=='paja_trigo'),prices:{paja_trigo:0}});
+
+  await scenario('la marca de desplegable va separada del texto',async c=>{
+   await c.load(BASE);
+   await c.propose();
+   const gaps=await c.review.locator('summary span[aria-hidden]').evaluateAll(els=>els.map(el=>parseFloat(getComputedStyle(el).marginLeft)));
+   assert.ok(gaps.length===2&&gaps.every(g=>g>0),`márgenes ${gaps}`);
+  });
 
   await scenario('a 360 px la revisión abierta no desborda',async c=>{
    await c.load(BASE);

@@ -3,6 +3,7 @@
 // los calcula el Formulador con los mismos evaluadores que verá el operador
 // tras aplicar; aquí solo se redactan y se pintan.
 const PERITO_REVIEW_STALE='La receta o los datos cambiaron. Volver a comparar.';
+const PERITO_ESTIMATED_REASON='Composición estimada: conservar receta de referencia';
 
 // Todas las filas de ambas recetas; null = el ingrediente no está en ese lado.
 const peritoReviewRows=(current,next,ingredients)=>{
@@ -19,7 +20,9 @@ const peritoReviewCost=(recipe,an,ingredients,sourceOf)=>{
   const used=recipe.filter(r=>Number(r.p)>0);
   const priced=used.every(r=>{
     const g=ingredients.find(i=>i.id===r.id);
-    return Number.isFinite(g?.cost)&&(sourceOf(r.id)!=='Bodega'||g.cost>0);
+    // Un 0 de Bodega o escrito a mano es un precio sin cargar. El 0 del catálogo
+    // es un dato declarado (SMS generado en la finca) y se conserva.
+    return Number.isFinite(g?.cost)&&(sourceOf(r.id)==='Catálogo'||g.cost>0);
   });
   if(!used.length||!priced||!Number.isFinite(an?.cost)) return {value:null,source:null};
   const sources=new Set(used.map(r=>sourceOf(r.id)));
@@ -65,17 +68,19 @@ const PeritoReviewTable=({label,rows})=>(
 // summary-tap oculta el marcador nativo: sin la flecha no parece desplegable.
 const PeritoReviewMore=({title,children})=>(
   <details style={{fontSize:'var(--text-sm)'}}>
-    <summary className="summary-tap" style={{cursor:'pointer',fontWeight:700}}>{title} <span aria-hidden="true">▾</span></summary>
+    <summary className="summary-tap" style={{cursor:'pointer',fontWeight:700}}>{title}<span aria-hidden="true" style={{marginLeft:6}}>▾</span></summary>
     {children}
   </details>
 );
 
-const PeritoReview=({review,stale,onApply,onCancel,onRecompare})=>{
+const PeritoReview=({review,stale,recompareBlocked,onApply,onCancel,onRecompare})=>{
   if(!review) return null;
   const {current,next,rows}=review;
   const costDiff=peritoReviewCostDiff(current.cost,next.cost);
   const onKeyDown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onCancel();}};
   const tap={minHeight:44};
+  // Misma regla que el asesor: lo que no suma 100 % no se aplica.
+  const balanced=SetasMassBalanceApi.isMassBalancedTotal(review.total);
   return(
     <section data-testid="perito-review" aria-labelledby="perito-review-title" onKeyDown={onKeyDown} style={{marginBottom:12,padding:12,border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',background:'var(--paper-100)',minWidth:0}}>
       <h3 id="perito-review-title" tabIndex={-1} style={{margin:'0 0 8px',fontSize:'var(--text-base)'}}>Revisar cambios</h3>
@@ -101,12 +106,14 @@ const PeritoReview=({review,stale,onApply,onCancel,onRecompare})=>{
           ]}/>
           <p style={{margin:'4px 0',color:'var(--ink-600)'}}>Comparación del modelo; no garantiza rendimiento en producción.</p>
         </PeritoReviewMore>
+        {!balanced&&<p data-testid="review-unbalanced" className="os-provenance-notice os-provenance-notice--estimated">{SetasMassBalanceApi.describeBalance(review.total)} No se puede aplicar: liberar una fila fijada y volver a comparar.</p>}
         <p style={{margin:'8px 0',fontSize:'var(--text-sm)'}}>Aplicar modifica solo el borrador. No autoriza producción.</p>
       </>}
+      {stale&&recompareBlocked&&<p style={{margin:'8px 0',fontSize:'var(--text-sm)'}}>{recompareBlocked}</p>}
       <div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:8}}>
         {stale
-          ?<button type="button" className="inv-btn inv-btn-pri" style={tap} onClick={onRecompare}>Volver a comparar</button>
-          :<button type="button" className="inv-btn inv-btn-pri" style={tap} onClick={onApply}>Aplicar al borrador</button>}
+          ?<button type="button" className="inv-btn inv-btn-pri" style={tap} disabled={!!recompareBlocked} onClick={onRecompare}>Volver a comparar</button>
+          :<button type="button" className="inv-btn inv-btn-pri" style={tap} disabled={!balanced} onClick={onApply}>Aplicar al borrador</button>}
         <button type="button" className="inv-btn inv-btn-sec" style={tap} onClick={onCancel}>Cancelar</button>
       </div>
     </section>

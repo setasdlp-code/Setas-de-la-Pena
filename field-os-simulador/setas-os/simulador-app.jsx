@@ -6312,6 +6312,8 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const result=generateOptimizer(a,sKey,stockIds,r,optimizerINGS,lockedIds,blend(a),optUseStock,icons,spp,counts,evaluate);
     return{
       score:result.score,
+      // Lo que afirma el resumen: los mismos críticos que lista el Perito.
+      stated:{score:result.score,criticals:result.items.filter(i=>i.priority==='critical').length},
       progress:{score:result.score,status:result.status,criticals:SetasScoring.assessSeverity(a).criticals},
       criticals:result.items.filter(i=>i.priority==='critical').map(i=>i.label),
       eb:recipeEBForecast(a,hist),
@@ -6335,12 +6337,12 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const next=planned.changed?reviewSide(res.recipe,planned.state,hObjFor(res.recipe)):null;
     if(!res.steps.length||!next||!autoImproveIsBetter(next.progress,current.progress)){
       showReview(null);
-      setAutoImproveResult({contextKey:draftContextKey(state),steps:[],before:current.progress,after:current.progress});
+      setAutoImproveResult({contextKey:draftContextKey(state),steps:[],before:current.stated,after:current.stated});
       return;
     }
     peritoFocusRef.current='review';
     showReview({
-      recipe:res.recipe,steps:res.steps,icons,ingredientIds,current,next,
+      recipe:res.recipe,steps:res.steps,icons,ingredientIds,current,next,total:SetasMassBalanceApi.totalPct(res.recipe),
       rows:peritoReviewRows(recipe,res.recipe,effectiveINGS),
       key:proposalKey(state,res.recipe),
     });
@@ -6348,17 +6350,25 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const applyReview=()=>{
     const proposal=reviewRef.current;
     if(!proposal||proposalKey(draftRef.current.state,proposal.recipe)!==proposal.key) return;
+    if(!SetasMassBalanceApi.isMassBalancedTotal(proposal.total)) return;
     showReview(null);
     const {history,state,changed}=SetasPeritoDraft.commitEdit({...draftRef.current,next:proposal.recipe,icons:proposal.icons,ingredientIds:proposal.ingredientIds});
     if(!changed) return;
-    const summary={contextKey:draftContextKey(state,hObjFor(state.recipe)),steps:proposal.steps,before:proposal.current.progress,after:proposal.next.progress};
+    const summary={contextKey:draftContextKey(state,hObjFor(state.recipe)),steps:proposal.steps,before:proposal.current.stated,after:proposal.next.stated};
     peritoFocusRef.current='summary';
     putDraft({history,state:{...state,summary}});
   };
   const cancelReview=()=>{peritoFocusRef.current='trigger';showReview(null);};
-  const recompareReview=()=>{peritoFocusRef.current='summary';autoImprove();};
+  const recompareReview=()=>{if(hasCompositionEstimate) return;peritoFocusRef.current='summary';autoImprove();};
   const reviewStale=!!review&&proposalKey({recipe,usageCounts,appliedIcons},review.recipe)!==review.key;
   const autoImproveSummary=autoImproveResult&&autoImproveResult.contextKey===draftContextKey({recipe,usageCounts,appliedIcons})?autoImproveResult:null;
+  // Los puentes del modelo (economía, escenarios, Recetario) se quedan con la
+  // última receta puntuada, y proponer puntúa candidatas. Tras cada cambio de
+  // borrador o de revisión se vuelve a puntuar el borrador, con la misma
+  // llamada del evaluador; sin su caché, que no repetiría el evento.
+  React.useEffect(()=>{
+    if(an&&recipe.length) scoreAn(an,{treatment:tr,recipe,stockIds,blendedEB});
+  },[recipe,opt,review,autoImproveResult]);
   // El diagnóstico pertenece a la receta activa; Escenarios y Comparar comparten su estado.
   const peritoItemKeys=list=>{const seen=new Map();return list.map(it=>{const base=`${it.priority}|${it.icon}|${it.label}`;const n=seen.get(base)||0;seen.set(base,n+1);return n?`${base}#${n}`:base;});};
   const renderPeritoPanel=()=>{
@@ -6415,7 +6425,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
 
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:4,flexShrink:0}}>
-                        {(criticals.length>0||warnings.length>0)&&<button data-perito-auto="" onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
+                        {(criticals.length>0||warnings.length>0)&&<button data-perito-auto="" onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?PERITO_ESTIMATED_REASON:undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
                         {canUndoDraft&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                           <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13C5.5 7 12 4 18 7a9 9 0 010 10"/></svg>
                           Deshacer ({recipeHistory.length})
@@ -6430,7 +6440,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
             </div>
           </div>
         )}
-        {hasPer&&<PeritoReview review={review} stale={reviewStale} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
+        {hasPer&&<PeritoReview review={review} stale={reviewStale} recompareBlocked={hasCompositionEstimate?PERITO_ESTIMATED_REASON:null} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
         {hasPer&&<div style={{marginTop:-8,marginBottom:12}}><SubstrateClassNote info={substrateClassInfo}/></div>}
         {hasPer&&ebForecast&&<div data-testid="recipe-eb-forecast" style={{marginBottom:12}}>
           <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%
