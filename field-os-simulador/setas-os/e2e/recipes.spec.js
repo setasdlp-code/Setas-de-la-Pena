@@ -96,6 +96,7 @@ test('el solver C:N calcula una receta y la carga en la Mesa de Mezcla', async (
   await expect(page.locator('.inv-result')).toBeVisible();
   await expect(page.locator('.inv-result')).not.toContainText(/no alcanzable|demasiado similares/i);
   await page.getByRole('button', { name: /Cargar en Mesa de Mezcla/ }).click();
+  await confirmDialogIfPresent(page);
 
   await expect(page.getByRole('tab', { name: /Mesa de Mezcla/ })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#form-species-context-select')).toHaveValue('p_ostreatus_gris');

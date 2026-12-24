@@ -48,3 +48,28 @@ test('la presentación elimina falsa precisión de pH, EB y contaminación', () 
   assert.match(bridge, /RIESGO INFERIDO ALTO DE CONTAMINACIÓN/);
   assert.doesNotMatch(bridge, /pH estimado[^'"\n]*toFixed/);
 });
+
+// ── Anuncio de cambios entre dos evaluaciones, por ID de comprobación ──
+const { compareChecks, describeChanges } = require('./perito-ui-bridge.js');
+const assessed = (...rows) => ({ checks: rows.map(([id, label, status]) => ({ id, label, status })) });
+
+test('compareChecks separa lo resuelto, lo nuevo y cuántas quedan sin contar la posición', () => {
+  const before = assessed(['composition', 'Composición', 'blocked'], ['stock', 'Bodega', 'ready'], ['process', 'Proceso disponible', 'unknown']);
+  const after = assessed(['process', 'Proceso disponible', 'unknown'], ['stock', 'Bodega', 'blocked'], ['composition', 'Composición', 'ready']);
+  assert.deepEqual(compareChecks(before, after), { resolved: ['Composición'], added: ['Bodega'], remaining: 2 });
+  assert.equal(describeChanges(compareChecks(before, after)), 'Resuelto: Composición. Nuevo: Bodega. Quedan 2 por resolver.');
+});
+
+test('sin cambio de pendientes no hay anuncio; bloqueada y por verificar siguen pendientes', () => {
+  const before = assessed(['model', 'Evaluación del modelo', 'blocked']);
+  const after = assessed(['model', 'Evaluación del modelo', 'unknown']);
+  assert.equal(describeChanges(compareChecks(before, before)), '');
+  assert.equal(describeChanges(compareChecks(before, after)), '');
+});
+
+test('una comprobación por verificar que deja de listarse no se anuncia como resuelta', () => {
+  const before = assessed(['water-excess', 'Exceso de agua', 'blocked'], ['moisture-provenance', 'Humedad de ingredientes', 'unknown']);
+  assert.deepEqual(compareChecks(before, assessed()), { resolved: ['Exceso de agua'], added: [], remaining: 0 });
+  assert.equal(describeChanges(compareChecks(before, assessed())), 'Resuelto: Exceso de agua. No queda nada por resolver.');
+  assert.equal(describeChanges({ resolved: [], added: ['Bodega'], remaining: 1 }), 'Nuevo: Bodega. Queda 1 por resolver.');
+});

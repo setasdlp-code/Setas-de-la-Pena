@@ -31,15 +31,16 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
  try{
   browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
 
-  const open=async()=>{
-   const page=await browser.newPage({viewport:{width:1280,height:900}});
+  const open=async({saved=[],width=1280}={})=>{
+   const page=await browser.newPage({viewport:{width,height:900}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
-   await page.addInitScript(lots=>{
+   await page.addInitScript(({lots,saved})=>{
+    if(saved.length) localStorage.setItem('setas_v6',JSON.stringify(saved));
     localStorage.setItem('sdp_seeded','1');
     localStorage.setItem('setas_global_workmode','investigacion');
     localStorage.setItem('sdp_lotes',JSON.stringify(lots));
-   },LOTS);
+   },{lots:LOTS,saved});
    await page.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=formular`);
    await page.waitForFunction(()=>window.SetasFormulatorAPI?.adapterType()==='native');
    await page.selectOption('#form-species-context-select','p_ostreatus_gris');
@@ -54,10 +55,39 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
     await panel.locator('button.pi-apply:enabled').first().evaluate(el=>el.click());
     await expect.poll(getRecipe).not.toEqual(before);
    };
-   return {page,panel,errors,getRecipe,load,suggestions,undoButton,applySuggestion};
+   const dialog=page.getByRole('dialog',{name:'Reemplazar borrador',exact:true});
+   const confirmButton=dialog.getByRole('button',{name:'Reemplazar borrador',exact:true});
+   const species=()=>page.locator('#form-species-context-select').inputValue();
+   const mesa=()=>page.locator('#formular-tab-mesa').evaluate(el=>el.click());
+   // Aviso completo: cancelar no toca nada; confirmar reemplaza y corta Deshacer.
+   const gate=async(trigger,{afterCancel=async()=>{},afterConfirm=mesa}={})=>{
+    await load(BASE);
+    await applySuggestion();
+    await expect(undoButton).toHaveCount(1);
+    const before=await getRecipe(),sp=await species();
+    const button=await trigger();
+    await button.evaluate(el=>el.click());
+    await expect(dialog).toContainText('No se podrá deshacer: el historial de este borrador termina.');
+    await expect(dialog.locator('li[data-ingredient-id]').first()).toBeVisible();
+    assert.deepEqual(await getRecipe(),before,'no se reemplaza antes de confirmar');
+    await dialog.getByRole('button',{name:'Cancelar'}).click();
+    await expect(dialog).toHaveCount(0);
+    await afterCancel(button);
+    assert.deepEqual(await getRecipe(),before);
+    await mesa();
+    assert.equal(await species(),sp);
+    await expect(undoButton).toHaveCount(1);
+    await (await trigger()).evaluate(el=>el.click());
+    await confirmButton.click();
+    await expect(dialog).toHaveCount(0);
+    await afterConfirm();
+    await expect.poll(getRecipe).not.toEqual(before);
+    await expect(undoButton).toHaveCount(0);
+   };
+   return {page,panel,errors,getRecipe,load,suggestions,undoButton,applySuggestion,dialog,confirmButton,species,mesa,gate};
   };
-  const scenario=async(name,fn)=>{
-   const ctx=await open();
+  const scenario=async(name,fn,options)=>{
+   const ctx=await open(options);
    try{await fn(ctx);assert.deepEqual(ctx.errors,[]);console.log(`PASS ${name}`);}
    catch(e){failures.push(name);console.log(`FAIL ${name}\n${String(e.message).split('\n').slice(0,14).join('\n')}`);}
    finally{await ctx.page.close();}
@@ -122,7 +152,7 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    const chooser=page.waitForEvent('filechooser');
    await page.getByRole('button',{name:'Importar'}).evaluate(el=>el.click());
    await (await chooser).setFiles({name:'receta.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({especie:{key:'p_ostreatus_gris'},receta:[{id:'guadua',porcentaje:70},{id:'borra_cafe',porcentaje:30}]}))});
-   await page.getByRole('button',{name:/^Confirmar$/}).click();
+   await page.getByRole('dialog',{name:'Reemplazar borrador'}).getByRole('button',{name:'Reemplazar borrador'}).click();
    await expect.poll(async()=>(await getRecipe()).map(r=>r.id).join()).toBe('guadua,borra_cafe');
    await expect(undoButton).toHaveCount(0);
   });
@@ -133,6 +163,13 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    await expect(undoButton).toHaveCount(1);
    const before=await getRecipe();
    await page.getByRole('button',{name:'Formular con Stock'}).evaluate(el=>el.click());
+   const dialog=page.getByRole('dialog',{name:'Reemplazar borrador'});
+   await expect(dialog).toBeVisible({timeout:20000});
+   // El aviso de éxito llega solo después de confirmar.
+   await expect(page.getByText('Receta formulada con stock de bodega')).toHaveCount(0);
+   assert.deepEqual(await getRecipe(),before);
+   await dialog.getByRole('button',{name:'Reemplazar borrador'}).click();
+   await expect(page.getByText('Receta formulada con stock de bodega')).toBeVisible();
    await expect.poll(getRecipe,{timeout:20000}).not.toEqual(before);
    await expect(undoButton).toHaveCount(0);
   });
@@ -168,6 +205,10 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    await expect(undoButton).toHaveText(/Deshacer \(1\)/);
    const balanced=await getRecipe();
    await panel.getByRole('button',{name:/Comparar/}).first().evaluate(el=>el.click());
+   // El diff se lee antes del botón que aplica.
+   const changes=page.getByTestId('morph-changes');
+   await expect(changes.locator('li[data-ingredient-id]').first()).toContainText('→');
+   assert.ok(await changes.evaluate(el=>Boolean(el.querySelector('ul').compareDocumentPosition(el.querySelector('button'))&Node.DOCUMENT_POSITION_FOLLOWING)));
    await page.getByRole('button',{name:/Aplicar en Mesa de Mezcla/}).click();
    await expect.poll(getRecipe).not.toEqual(balanced);
    await page.getByRole('button',{name:/^(Entendido|Aceptar|Cerrar|OK)$/}).first().click();
@@ -177,6 +218,131 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    await undoButton.click();
    await expect.poll(getRecipe).toEqual(typed);
   });
+
+
+  const SAVED=(extra={})=>({id:1,recipeId:'R-1',version:1,name:'Guardada E2E',sKey:'p_ostreatus_gris',date:'2026-12-01',recipe:[{id:'guadua',p:70},{id:'borra_cafe',p:30}],...extra});
+  const goView=(page,view)=>page.evaluate(v=>{window.SetasOSNavigation.navigate(window,v);window.dispatchEvent(new PopStateEvent('popstate'));},view);
+  const recetario=async page=>{
+   await goView(page,'catalogo');
+   return page.locator('[data-recipe-id="1"]').getByRole('button',{name:'Cargar',exact:true});
+  };
+
+  await scenario('(g1) «Usar esta receta» avisa, solo con teclado y sin perder el foco',async c=>{
+   const {page,dialog,confirmButton,getRecipe,load,gate}=c;
+   const trigger=async()=>{
+    const best=page.getByTestId('best-bodega-panel');
+    await best.evaluate(el=>{el.open=true;});
+    return best.getByTestId('best-pick-use').first();
+   };
+   await gate(trigger);
+   await load(BASE);
+   const button=await trigger();
+   await button.focus();
+   await page.keyboard.press('Enter');
+   await expect(dialog.getByRole('button',{name:'Cancelar'})).toBeFocused();
+   await page.keyboard.press('Escape');
+   await expect(dialog).toHaveCount(0);
+   await expect(button).toBeFocused();
+   assert.deepEqual(await getRecipe(),BASE);
+   await page.keyboard.press('Enter');
+   await page.keyboard.press('Tab');
+   await expect(confirmButton).toBeFocused();
+   await page.keyboard.press('Enter');
+   await expect.poll(getRecipe).not.toEqual(BASE);
+   await expect.poll(()=>page.evaluate(()=>document.activeElement===document.body)).toBe(false);
+  });
+
+  await scenario('(g2) el generador avisa en «Cargar en Mesa» y en «Planificar lote»',async({page,gate,load,getRecipe,applySuggestion,dialog,confirmButton,undoButton,mesa})=>{
+   const calculate=name=>async()=>{
+    await page.locator('#formular-tab-generador').evaluate(el=>el.click());
+    const panel=page.locator('#gen-panel');
+    const button=panel.getByRole('button',{name,exact:name==='Cargar en Mesa'}).and(panel.locator(':enabled')).first();
+    if(!await button.count()) await panel.getByRole('button',{name:'Calcular',exact:true}).click();
+    await expect(button).toBeVisible({timeout:30000});
+    return button;
+   };
+   await gate(calculate('Cargar en Mesa'),{afterCancel:button=>expect(button).toBeVisible()});
+   await load(BASE);
+   const before=await getRecipe(),url=page.url();
+   await (await calculate('Planificar lote')()).evaluate(el=>el.click());
+   await dialog.getByRole('button',{name:'Cancelar'}).click();
+   assert.equal(page.url(),url);
+   assert.deepEqual(await getRecipe(),before);
+   await (await calculate('Planificar lote')()).evaluate(el=>el.click());
+   await confirmButton.click();
+   await expect.poll(getRecipe).not.toEqual(before);
+   await expect.poll(()=>new URL(page.url()).searchParams.get('view')).toBe('produccion');
+  });
+
+  await scenario('(g3) la receta inversa C:N avisa',async({page,gate})=>{
+   await gate(async()=>{
+    await page.locator('#formular-tab-generador').evaluate(el=>el.click());
+    await page.getByRole('button',{name:'Por objetivo C:N'}).evaluate(el=>el.click());
+    await page.locator('#inv-base').selectOption('paja_trigo');
+    await page.locator('#inv-supp').selectOption('salvado_trigo');
+    await page.getByRole('button',{name:/Calcular proporciones exactas/}).evaluate(el=>el.click());
+    return page.getByRole('button',{name:/Cargar en Mesa de Mezcla/});
+   });
+  });
+
+  await scenario('(g4) el recetario usa el mismo diálogo',async({page,gate})=>{
+   const view=()=>new URL(page.url()).searchParams.get('view');
+   await gate(()=>recetario(page),{afterCancel:async()=>{assert.equal(view(),'catalogo');await goView(page,'formular');}});
+  },{saved:[SAVED()]});
+
+  await scenario('(g5) la versión nueva conserva su único diálogo y no deja Deshacer',async({page,load,getRecipe,applySuggestion,undoButton,dialog,mesa})=>{
+   await load(BASE);
+   await applySuggestion();
+   await (await recetario(page)).evaluate(el=>el.click());
+   await page.getByRole('button',{name:'Crear versión 2'}).click();
+   await expect(dialog).toHaveCount(0);
+   await page.getByRole('button',{name:/^Aceptar$/}).click();
+   await expect.poll(async()=>(await getRecipe()).map(r=>r.id).join()).toBe('guadua,borra_cafe');
+   await expect(undoButton).toHaveCount(0);
+  },{saved:[SAVED({status:'approved'})]});
+
+  await scenario('(g6) preparar un brazo de ensayo avisa y cancelar no cambia de pestaña',async({page,gate,mesa})=>{
+   const go=view=>goView(page,view);
+   const recipe=[{id:'guadua',p:70},{id:'borra_cafe',p:30}];
+   const trigger=async()=>{
+    await page.evaluate(recipe=>{if(!SetasPrototype.read(localStorage,SetasPrototype.PLANS).length)SetasPrototype.savePlan(localStorage,{
+     id:'gate-trial',title:'Ensayo E2E',hypothesis:'Aviso de reemplazo',speciesId:'p_ostreatus_gris',design:'exploratory',primaryMetric:'be_pct',status:'draft',
+     control:{id:'control',label:'Referencia',plannedReplicates:1,batchIds:[],recipeVersionId:'g-v1',recipeSnapshot:{versionId:'g-v1',sKey:'p_ostreatus_gris',recipe}},treatments:[]});},recipe);
+    await go('bitacora');
+    const trials=page.getByRole('region',{name:'Ensayos y respaldos'});
+    await trials.locator('details').filter({hasText:'Ensayo E2E'}).evaluate(el=>{el.open=true;});
+    return trials.getByRole('button',{name:'Planificar lote de Referencia (0/1)',exact:true});
+   };
+   await gate(async()=>trigger(),{afterCancel:async button=>{await expect(button).toBeVisible();await go('formular');},afterConfirm:async()=>{await expect.poll(()=>new URL(page.url()).searchParams.get('view')).toBe('formular');}});
+  });
+
+  await scenario('(g7) Limpiar conserva su diálogo y no deja Deshacer',async({page,load,getRecipe,applySuggestion,undoButton,dialog})=>{
+   await load(BASE);
+   await applySuggestion();
+   await page.getByTestId('recipe-edit-options').evaluate(el=>{el.open=true;});
+   await page.getByRole('button',{name:'Limpiar receta'}).evaluate(el=>el.click());
+   await expect(dialog).toHaveCount(0);
+   await page.getByRole('dialog',{name:'Limpiar receta'}).getByRole('button',{name:'Limpiar',exact:true}).click();
+   await expect.poll(getRecipe).toEqual([]);
+   await expect(undoButton).toHaveCount(0);
+  });
+
+  await scenario('(g8) receta idéntica o borrador vacío no preguntan; otra especie sí',async({page,load,getRecipe,dialog,species})=>{
+   const card=id=>page.locator(`[data-recipe-id="${id}"]`).getByRole('button',{name:'Cargar',exact:true});
+   const open=async id=>{await goView(page,'catalogo');await card(id).evaluate(el=>el.click());};
+   await open(1);
+   await expect.poll(async()=>(await getRecipe()).length).toBe(2);
+   await expect(dialog).toHaveCount(0);
+   await open(1);
+   await expect(page.locator('#formular-tab-mesa')).toHaveAttribute('aria-selected','true');
+   await expect(dialog).toHaveCount(0);
+   await open(2);
+   await expect(dialog).toContainText('Cambia la especie');
+   await expect(dialog).toContainText('Los porcentajes no cambian.');
+   await dialog.getByRole('button',{name:'Cancelar'}).click();
+   await goView(page,'formular');
+   assert.equal(await species(),'p_ostreatus_gris');
+  },{saved:[SAVED(),SAVED({id:2,recipeId:'R-2',name:'Misma mezcla, otra especie',sKey:'shiitake'})]});
 
   assert.deepEqual(failures,[],`escenarios fallidos: ${failures.length}`);
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

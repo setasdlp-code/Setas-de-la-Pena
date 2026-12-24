@@ -144,3 +144,13 @@ test('contextKey: existencia ausente, cero registrado y dato nulo son contextos 
   assert.equal(new Set(keys).size, 3);
   assert.notEqual(D.contextKey({ a: NaN }), D.contextKey({ a: null }));
 });
+
+// ── Textos de la revisión (views/perito-review.jsx no importa nada: se transforma) ──
+test('el total distinto de 100 % solo menciona filas fijadas cuando las hay', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { code } = require('esbuild').transformSync(fs.readFileSync(path.join(__dirname, 'views/perito-review.jsx'), 'utf8'), { loader: 'jsx' });
+  const advice = new Function(`${code}\nreturn peritoUnbalancedAdvice;`)();
+  assert.equal(advice(true), 'No se puede aplicar: liberar una fila fijada y volver a comparar.');
+  assert.equal(advice(false), 'No se puede aplicar: balancear primero el borrador y volver a comparar.');
+});

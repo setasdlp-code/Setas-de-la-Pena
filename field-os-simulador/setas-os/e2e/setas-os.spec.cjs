@@ -118,6 +118,9 @@ test.describe('desktop navigation contract', () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText('E2E_RECETA_CARGADA');
     await card.getByRole('button', { name: 'Cargar', exact: true }).click();
+    // La cuenta E2E puede traer un borrador: entonces pide confirmar el reemplazo.
+    const replace = page.getByRole('dialog', { name: 'Reemplazar borrador' });
+    if (await replace.isVisible()) await replace.getByRole('button', { name: 'Reemplazar borrador' }).click();
 
     await expectWorkspace(page, 'formular', 'Formular');
     await expect(breadcrumb(page)).toContainText(/Formul/i);

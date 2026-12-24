@@ -54,6 +54,27 @@ const PeritoReviewEb=({eb})=>eb?<>
 const peritoReviewPct=value=>value==null?'—':`${Number(value.toFixed(2))}%`;
 const PERITO_REVIEW_KIND={added:' (añadido)',removed:' (retirado)',changed:'',same:' (sin cambio)'};
 
+// Misma lista de cambios en la revisión, el asesor, Morphing y el aviso de reemplazo.
+const peritoDiffRows=(current,next,ingredients)=>SetasPeritoDraft.diffRecipeRows(current,next)
+  .map(row=>({...row,name:ingredients.find(g=>g.id===row.id)?.name||row.id}));
+const PeritoChangeList=({rows})=>(
+  <ul style={{margin:0,paddingLeft:18}}>{rows.map(row=><li key={row.id} data-ingredient-id={row.id} data-before={row.before??''} data-after={row.after??''} style={{overflowWrap:'anywhere'}}>{row.name}: {peritoReviewPct(row.before)} → {peritoReviewPct(row.after)}{PERITO_REVIEW_KIND[row.kind]}</li>)}</ul>
+);
+
+// Contenido del diálogo que precede a todo reemplazo del borrador.
+const PeritoReplaceWarning=({rows,intro,speciesChange})=>(
+  <>
+    {intro&&<p style={{margin:'0 0 8px'}}>{intro}</p>}
+    {speciesChange&&<p style={{margin:'0 0 8px'}}>Cambia la especie: {speciesChange}.</p>}
+    {rows.length
+      ?<><p style={{margin:'0 0 4px'}}>Porcentaje en base seca · actual → nuevo.</p><PeritoChangeList rows={rows}/></>
+      :<p style={{margin:0}}>Los porcentajes no cambian.</p>}
+    <p style={{margin:'8px 0 0'}}><strong>No se podrá deshacer: el historial de este borrador termina.</strong></p>
+  </>
+);
+
+const peritoUnbalancedAdvice=hasLockedRows=>`No se puede aplicar: ${hasLockedRows?'liberar una fila fijada':'balancear primero el borrador'} y volver a comparar.`;
+
 const PeritoReviewTable=({label,rows})=>(
   <table aria-label={label} style={{width:'100%',tableLayout:'fixed',borderCollapse:'collapse',fontSize:'var(--text-sm)',margin:'8px 0'}}>
     <colgroup><col style={{width:'28%'}}/><col/><col/></colgroup>
@@ -73,7 +94,7 @@ const PeritoReviewMore=({title,children})=>(
   </details>
 );
 
-const PeritoReview=({review,stale,recompareBlocked,onApply,onCancel,onRecompare})=>{
+const PeritoReview=({review,stale,recompareBlocked,hasLockedRows,onApply,onCancel,onRecompare})=>{
   if(!review) return null;
   const {current,next,rows}=review;
   const costDiff=peritoReviewCostDiff(current.cost,next.cost);
@@ -97,7 +118,7 @@ const PeritoReview=({review,stale,recompareBlocked,onApply,onCancel,onRecompare}
         ]}/>
         <PeritoReviewMore title="Ver cambios por ingrediente">
           <p style={{margin:'4px 0',color:'var(--ink-600)'}}>Porcentaje en base seca · actual → propuesto. Incluye la redistribución.</p>
-          <ul style={{margin:0,paddingLeft:18}}>{rows.map(row=><li key={row.id} data-ingredient-id={row.id} data-before={row.before??''} data-after={row.after??''} style={{overflowWrap:'anywhere'}}>{row.name}: {peritoReviewPct(row.before)} → {peritoReviewPct(row.after)}{PERITO_REVIEW_KIND[row.kind]}</li>)}</ul>
+          <PeritoChangeList rows={rows}/>
         </PeritoReviewMore>
         <PeritoReviewMore title="Comparación ampliada">
           <PeritoReviewTable label="Índice y EB estimada" rows={[
@@ -106,7 +127,7 @@ const PeritoReview=({review,stale,recompareBlocked,onApply,onCancel,onRecompare}
           ]}/>
           <p style={{margin:'4px 0',color:'var(--ink-600)'}}>Comparación del modelo; no garantiza rendimiento en producción.</p>
         </PeritoReviewMore>
-        {!balanced&&<p data-testid="review-unbalanced" className="os-provenance-notice os-provenance-notice--estimated">{SetasMassBalanceApi.describeBalance(review.total)} No se puede aplicar: liberar una fila fijada y volver a comparar.</p>}
+        {!balanced&&<p data-testid="review-unbalanced" className="os-provenance-notice os-provenance-notice--estimated">{SetasMassBalanceApi.describeBalance(review.total)} {peritoUnbalancedAdvice(hasLockedRows)}</p>}
         <p style={{margin:'8px 0',fontSize:'var(--text-sm)'}}>Aplicar modifica solo el borrador. No autoriza producción.</p>
       </>}
       {stale&&recompareBlocked&&<p style={{margin:'8px 0',fontSize:'var(--text-sm)'}}>{recompareBlocked}</p>}

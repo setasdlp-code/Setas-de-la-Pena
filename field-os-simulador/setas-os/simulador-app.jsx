@@ -632,7 +632,7 @@ const PeritoAdvisorPanel=({recipe,sKey,ings,spp,stockMap,batchDryKg,lockedIds,ba
       fixed.length?'Porcentaje fijado: '+fixed.map(nameOf).join(', '):
       !valid?'Revisa la composición de la propuesta.':!changes.length?'Sin cambios.':'';
     return <div className="adv-adj">
-      {changes.length>0&&<div>Antes → después · {changes.map(id=>nameOf(id)+' '+(before.get(id)??'—')+' → '+(after.get(id)??'—')+' %').join(' · ')}</div>}
+      {changes.length>0&&<div>Antes → después<PeritoChangeList rows={peritoDiffRows(recipe,next,ings)}/></div>}
       {reason&&<div role="status">{reason}</div>}
       <button type="button" className={className} disabled={!!reason} data-testid={testId} onClick={()=>{
         if(reason||consumed.current)return;
@@ -5755,8 +5755,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       try{ lifecycle.assertEditable(e); }
       catch(err){ setNewVersionFor(e); return; }
     }
-    if(recipe.length>0){setConfirmDlg({title:'Reemplazar receta activa',msg:`¿Reemplazar la receta activa con "${e.name}"? Se perderán los cambios sin guardar.`,onConfirm:()=>apply()});return;}
-    apply();
+    confirmReplaceDraft(e.recipe,{sKey:e.sKey,intro:`Cargar «${e.name}».`},()=>apply());
   };
   // Crea la versión siguiente de una receta aprobada, la guarda en borrador y la
   // carga para editar. La aprobada queda intacta para los lotes que ya la usan.
@@ -6010,12 +6009,14 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         return;
       }
       const formatted=cand.recipe.map(item=>({id:item.id,p:Number(item.p??item.pct??0)}));
-      replaceDraft(formatted);
-      const targetMoisture=cand.evaluation.analysis?.moistureTarget??cand.evaluation.analysis?.sp?.moisture?.ideal??65;
-      const maxKgWet=calcMaxBatchFromStock(cand.recipe,stockMap,10,targetMoisture,INGS);
-      setNoticeDlg({
-        title:'Receta formulada con stock de bodega',
-        msg:`Se cargó una alternativa para ${sp?.name||'la especie'} usando insumos en existencia. Capacidad estimada: ${maxKgWet.toFixed(1)} kg de sustrato húmedo al ${targetMoisture}% de humedad. Revisar el Perito y las cantidades del lote antes de preparar.`
+      confirmReplaceDraft(formatted,{},()=>{
+        replaceDraft(formatted);
+        const targetMoisture=cand.evaluation.analysis?.moistureTarget??cand.evaluation.analysis?.sp?.moisture?.ideal??65;
+        const maxKgWet=calcMaxBatchFromStock(cand.recipe,stockMap,10,targetMoisture,INGS);
+        setNoticeDlg({
+          title:'Receta formulada con stock de bodega',
+          msg:`Se cargó una alternativa para ${sp?.name||'la especie'} usando insumos en existencia. Capacidad estimada: ${maxKgWet.toFixed(1)} kg de sustrato húmedo al ${targetMoisture}% de humedad. Revisar el Perito y las cantidades del lote antes de preparar.`
+        });
       });
     }catch(err){
       setNoticeDlg({
@@ -6253,6 +6254,26 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     showReview(null);
   };
   replaceDraftRef.current=replaceDraft;
+  // Único aviso antes de que un control de la interfaz reemplace el borrador.
+  // `run` es la acción completa: al cancelar no cambia nada. Con borrador vacío
+  // o receta y especie idénticas no hay nada que perder. El adaptador nativo es
+  // programático y no pasa por aquí.
+  const confirmReplaceDraft=(nextRecipe,{sKey:nextSKey=sKey,intro}={},run)=>{
+    const current=draftRef.current.state.recipe;
+    if(!current.length||(nextSKey===sKey&&SetasPeritoDraft.recipeKey(current)===SetasPeritoDraft.recipeKey(nextRecipe))){run();return;}
+    setConfirmDlg({title:'Reemplazar borrador',confirmLabel:'Reemplazar borrador',
+      msg:<PeritoReplaceWarning intro={intro} rows={peritoDiffRows(current,nextRecipe,effectiveINGS)}
+        speciesChange={nextSKey===sKey?null:`${SPP[sKey]?.name||sKey} → ${SPP[nextSKey]?.name||nextSKey}`}/>,
+      onConfirm:()=>{
+        run();
+        // Si el control que abrió el diálogo ya no existe, el foco no queda en body.
+        requestAnimationFrame(()=>{
+          if(document.activeElement!==document.body) return;
+          const target=document.querySelector('#bl-receta:not([hidden])')||document.getElementById('setas-main');
+          if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
+        });
+      }});
+  };
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     const applyOps=Array.isArray(apply)?apply:[apply];
@@ -6440,7 +6461,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
             </div>
           </div>
         )}
-        {hasPer&&<PeritoReview review={review} stale={reviewStale} recompareBlocked={hasCompositionEstimate?PERITO_ESTIMATED_REASON:null} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
+        {hasPer&&<PeritoReview review={review} stale={reviewStale} recompareBlocked={hasCompositionEstimate?PERITO_ESTIMATED_REASON:null} hasLockedRows={recipe.some(r=>lockedIds.includes(r.id))} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
         {hasPer&&<div style={{marginTop:-8,marginBottom:12}}><SubstrateClassNote info={substrateClassInfo}/></div>}
         {hasPer&&ebForecast&&<div data-testid="recipe-eb-forecast" style={{marginBottom:12}}>
           <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%
@@ -7524,7 +7545,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         stockMap:{},
         spp:searchSPP,
       });
-      if(r.ranked?.length){replaceDraft(r.ranked[0].recipe,{lockedIds:[]});}
+      if(r.ranked?.length){const best=r.ranked[0].recipe;confirmReplaceDraft(best,{},()=>replaceDraft(best,{lockedIds:[]}));}
       else setNoticeDlg({msg:'No se encontró una combinación óptima para esta especie con los ingredientes disponibles.'});
     }catch(e){
       setNoticeDlg({msg:'No se pudieron calcular los Escenarios: '+(e.message||'error desconocido')});
@@ -11765,7 +11786,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   const BitacoraSection=()=>(
 <div>
   {fieldOperatorRole==='direccion'&&<PilotResetPanel counts={{lotes:bitLotes.length,bolsas:bitBolsas.length,cosechas:bitCosechas.length}} onReset={resetForPilot}/>}
-  <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);replaceDraft(arm.recipeSnapshot.recipe.map(r=>({...r})),{sKey:arm.recipeSnapshot.sKey});goTab('formular');}}/>
+  <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{const next=arm.recipeSnapshot.recipe.map(r=>({...r}));confirmReplaceDraft(next,{sKey:arm.recipeSnapshot.sKey},()=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);replaceDraft(next,{sKey:arm.recipeSnapshot.sKey});goTab('formular');});}}/>
 
             <div className="panel" style={{paddingBottom:0,marginBottom:0}}>
               <div className="bit-context-actions" style={{display:'flex',alignItems:'center',gap:6,minHeight:44,paddingBottom:8,flexWrap:'wrap'}}>
@@ -13431,7 +13452,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
           {hasPickedSpecies&&<MejorConBodegaPanel
             sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={invLotes} stockMap={stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
-            onUse={rec=>{replaceDraft(rec.map(r=>({...r})),{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}/>}
+            onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
 
           {/* ── STICKY LIVE MINI DASHBOARD (ULTRA-COMPACT SINGLE-LINE & COLLAPSIBLE TRAY) ──
@@ -14271,11 +14292,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       try{
                         const p=JSON.parse(ev.target.result);
                         if(p.receta&&p.especie){
-                          const apply=()=>{
-                            replaceDraft(p.receta.map(r=>({id:r.id,p:r.porcentaje})),{sKey:p.especie.key&&SPP[p.especie.key]?p.especie.key:undefined});
-                          };
-                          if(recipe.length>0){setConfirmDlg({title:'Reemplazar receta activa',msg:`¿Reemplazar la receta actual con "${p.especie.nombre||p.especie.key}"?`,onConfirm:apply});}
-                          else apply();
+                          const next=p.receta.map(r=>({id:r.id,p:r.porcentaje}));
+                          const nextSKey=p.especie.key&&SPP[p.especie.key]?p.especie.key:undefined;
+                          confirmReplaceDraft(next,{sKey:nextSKey,intro:`Importar «${file.name}».`},()=>replaceDraft(next,{sKey:nextSKey}));
                         } else {setNoticeDlg({msg:'JSON inválido — no contiene los campos receta/especie.'});}
                       } catch(err){setNoticeDlg({msg:'Error al leer el archivo JSON. Verificar que sea un archivo exportado desde el simulador.'});}
                     };
@@ -14459,20 +14478,6 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         <AppIcon name="scale" size={13} style={{marginRight:4}} /> Comparar y mezclar recetas
                       </h2>
                     </div>
-                    {hasCandidate&&hasBase&&(
-                      <button
-                        type="button"
-                        className="btn pri"
-                        style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-xs)',padding:'6px 14px',opacity:isMorphFeasible?1:0.6}}
-                        title={!isMorphFeasible?'La receta actual en este punto de transición no cumple los criterios agronómicos':''}
-                        onClick={()=>{
-                          commitDraftEdit(morphedRec);
-                          openBuilderSubTab('formular');
-                          setNoticeDlg({msg:isMorphFeasible?'Mezcla aplicada en la Mesa de Mezcla':'Receta aplicada (Atención: se encuentra fuera de rango óptimo)'});
-                        }}>
-                        <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Aplicar en Mesa de Mezcla {!isMorphFeasible?'(Atención: fuera de rango)':''}
-                      </button>
-                    )}
                   </div>
 
                   {(!hasBase || !hasCandidate)?(
@@ -14539,7 +14544,28 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         </div>
                       </div>
 
-                      <div style={{border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',overflow:'hidden'}}>
+                      {(()=>{const rows=peritoDiffRows(recipe,morphedRec,effectiveINGS);return(
+                        <div data-testid="morph-changes" style={{margin:'0 0 20px',fontSize:'var(--text-sm)',minWidth:0}}>
+                          <p style={{margin:'0 0 4px'}}><strong>Cambios en el borrador</strong> · actual → mezcla</p>
+                          {rows.length?<PeritoChangeList rows={rows}/>:<p style={{margin:0}}>La mezcla es igual al borrador actual.</p>}
+                          <div style={{marginTop:10}}>
+                            <button
+                              type="button"
+                              className="btn pri"
+                              style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-xs)',padding:'6px 14px',minHeight:44,maxWidth:'100%',whiteSpace:'normal',opacity:isMorphFeasible?1:0.6}}
+                              title={!isMorphFeasible?'La receta actual en este punto de transición no cumple los criterios agronómicos':''}
+                              onClick={()=>{
+                                commitDraftEdit(morphedRec);
+                                openBuilderSubTab('formular');
+                                setNoticeDlg({msg:isMorphFeasible?'Mezcla aplicada en la Mesa de Mezcla':'Receta aplicada (Atención: se encuentra fuera de rango óptimo)'});
+                              }}>
+                              <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Aplicar en Mesa de Mezcla {!isMorphFeasible?'(Atención: fuera de rango)':''}
+                            </button>
+                          </div>
+                        </div>
+                      );})()}
+
+                      <div style={{border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',overflow:'auto'}}>
                         <table style={{width:'100%',borderCollapse:'collapse',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}>
                           <thead>
                             <tr style={{background:'var(--paper-100)',borderBottom:'1px solid var(--border-soft)',textAlign:'left'}}>
@@ -14749,8 +14775,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                           {r.unpricedIds?.length>0&&<span className="opt-pill" data-testid="generator-unpriced-warning" style={{background:'var(--status-attention-bg)',borderColor:'var(--status-attention)',color:'var(--status-attention-text)',display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="currentColor" /> {`Sin precio en Bodega: ${r.unpricedIds.map(id=>INGS.find(g=>g.id===id)?.name||id).join(', ')}. El costo mostrado está subestimado.`}</span>}
                                         </div>
                                         <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                                          <button className="opt-load" onClick={()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
-                                          <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});goTab('produccion');}} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
+                                          <button className="opt-load" onClick={()=>confirmReplaceDraft(r.recipe,{sKey:optTarget},()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);})}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
+                                          <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>confirmReplaceDraft(r.recipe,{sKey:optTarget},()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});goTab('produccion');})} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
                                           <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe({rows:r.recipe,species:optTarget});openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
                                         </div>
                                       </div>
@@ -15043,7 +15069,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                       ))}
                                     </div>
                                   )}
-                                  <button className="btn pri" style={{width:'100%',minHeight:44}} onClick={()=>{replaceDraft(invResult.recipe,{sKey});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={13} style={{marginRight:6}} /> Cargar en Mesa de Mezcla</button>
+                                  <button className="btn pri" style={{width:'100%',minHeight:44}} onClick={()=>confirmReplaceDraft(invResult.recipe,{},()=>{replaceDraft(invResult.recipe,{sKey});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);})}><AppIcon name="bowl" size={13} style={{marginRight:6}} /> Cargar en Mesa de Mezcla</button>
                                 </>)
                               }
                             </div>

@@ -55,6 +55,7 @@ const root=path.resolve(__dirname,'..');
   await lock.click();
   await propose.click();
   await expect(advisor).toContainText('Antes → después');
+  await expect(advisor.locator('li[data-ingredient-id]').first()).toContainText('→');
   await apply.click();
   await expect.poll(getRecipe).not.toEqual(before);
   await panel.getByRole('button',{name:'Deshacer (1)',exact:true}).click();

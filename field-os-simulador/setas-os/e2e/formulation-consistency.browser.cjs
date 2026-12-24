@@ -36,6 +36,7 @@ const root = path.resolve(__dirname, '..');
       const panel = page.getByRole('tabpanel', { name: /Receta/ });
       await panel.getByRole('button', { name: 'Formular con Stock', exact: true }).click();
       if (compatible) {
+        await page.getByRole('dialog', { name: 'Reemplazar borrador' }).getByRole('button', { name: 'Reemplazar borrador' }).click();
         await expect.poll(() => page.evaluate(() => window.SetasFormulatorAPI.getRecipe())).toEqual([{ id: 'paja_trigo', p: 100 }]);
         await expect(panel.locator('.rec-pct-input').first()).toHaveValue('100');
       } else {
