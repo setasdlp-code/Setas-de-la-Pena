@@ -4059,7 +4059,10 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     const applyOps=Array.isArray(apply)?apply:[apply];
-    commitDraftEdit(applyOptToRecipe(draftRef.current.state.recipe,apply,lockedIds,optimizerINGS),{
+    // Revalidar el borrador vigente antes de tocar el historial o los contadores.
+    const adjustment=peritoAdjustment(draftRef.current.state.recipe,apply,lockedIds,optimizerINGS);
+    if(!adjustment.balanced) return;
+    commitDraftEdit(adjustment.next,{
       icons:icon?[icon]:[],
       ingredientIds:applyOps.map(op=>op&&op.id).filter(Boolean),
     });
