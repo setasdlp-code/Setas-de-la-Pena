@@ -372,6 +372,61 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
    assert.ok(await c.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'desborde de página');
   },{viewport:{width:360,height:780}});
 
+  // Búsquedas de escenarios del puente: se cuentan y deben acabar en el borrador.
+  const countSearches=c=>c.page.evaluate(()=>{
+   const engine=window.SetasPeritoScenarios,original=engine.searchScenarios;
+   window.__searches=0;window.__failNext=false;
+   window.SetasPeritoScenarios={...engine,searchScenarios:args=>{
+    window.__searches++;
+    if(window.__failNext){window.__failNext=false;throw Error('fallo provocado');}
+    return original(args);
+   }};
+  });
+  const searches=c=>c.page.evaluate(()=>new Promise(r=>setTimeout(()=>requestAnimationFrame(()=>setTimeout(()=>{const n=window.__searches;window.__searches=0;r(n);},50)),50)));
+  const panelDraft=c=>c.page.evaluate(()=>window.__setasLastScenarios.baseline.recipe.map(r=>({id:r.id,p:Number(r.p)})));
+  await scenario('el puente de escenarios busca una vez por ráfaga y termina en el borrador',async c=>{
+   await c.load(BASE);
+   await expect(c.page.locator('#perito-scenarios-v1')).toBeAttached({timeout:20000});
+   await countSearches(c);
+   await c.propose();
+   const onPropose=await searches(c);
+   await c.applyButton.click();
+   const onApply=await searches(c);
+   console.log(`   búsquedas: proponer ${onPropose}, aplicar ${onApply}`);
+   assert.ok(onPropose>=1&&onPropose<=3,`proponer: ${onPropose}`);
+   assert.ok(onApply>=1&&onApply<=3,`aplicar: ${onApply}`);
+   await expect.poll(async()=>JSON.stringify(await panelDraft(c))).toBe(JSON.stringify(await c.getRecipe()));
+  },{hook:true});
+  await scenario('un fallo en la búsqueda no deja el puente detenido',async c=>{
+   await c.load(BASE);
+   await expect(c.page.locator('#perito-scenarios-v1')).toBeAttached({timeout:20000});
+   await countSearches(c);
+   await c.page.evaluate(()=>{window.__failNext=true;});
+   await c.setInput('#bl-receta .rec-pct-input >> nth=0',90);
+   await c.setInput('#bl-receta .rec-pct-input >> nth=1',10);
+   assert.ok(await searches(c)>=1);
+   await c.setInput('#bl-receta .rec-pct-input >> nth=0',95);
+   await c.setInput('#bl-receta .rec-pct-input >> nth=1',5);
+   assert.ok(await searches(c)>=1);
+   await expect.poll(async()=>JSON.stringify(await panelDraft(c))).toBe(JSON.stringify(await c.getRecipe()));
+   c.errors.splice(0,c.errors.length,...c.errors.filter(m=>!m.includes('fallo provocado')));
+  },{hook:true});
+  await scenario('el panel de escenarios avisa que aplicar termina Deshacer y recupera la receta',async c=>{
+   await c.load(BASE);
+   const box=c.page.locator('#perito-scenarios-v1');
+   await expect(box.getByText('Aplicar un escenario termina el historial de Deshacer del Perito; «Deshacer escenario» recupera la receta anterior.')).toBeVisible({timeout:20000});
+   await c.panel.locator('button.pi-apply:enabled').first().evaluate(el=>el.click());
+   await expect(c.undoButton).toHaveCount(1);
+   const before=await c.getRecipe();
+   await expect.poll(async()=>JSON.stringify(await panelDraft(c))).toBe(JSON.stringify(before));
+   await box.locator('[data-scenario-action="apply"]').first().click();
+   await expect.poll(c.getRecipe).not.toEqual(before);
+   await expect(c.undoButton).toHaveCount(0);
+   await box.getByRole('button',{name:'↶ Deshacer escenario'}).click();
+   await expect.poll(c.getRecipe).toEqual(before);
+   await expect.poll(async()=>JSON.stringify(await panelDraft(c))).toBe(JSON.stringify(before));
+  },{hook:true});
+
   assert.deepEqual(failures,[],`escenarios fallidos: ${failures.length}`);
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

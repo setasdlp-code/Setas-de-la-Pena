@@ -154,3 +154,11 @@ test('el total distinto de 100 % solo menciona filas fijadas cuando las hay', ()
   assert.equal(advice(true), 'No se puede aplicar: liberar una fila fijada y volver a comparar.');
   assert.equal(advice(false), 'No se puede aplicar: balancear primero el borrador y volver a comparar.');
 });
+
+test('los ids repetidos se suman en el diff y no se colapsan', () => {
+  const { diffRecipeRows } = require('./perito-draft.js');
+  const doubled = [{ id: 'paja_trigo', p: 50 }, { id: 'paja_trigo', p: 50 }];
+  assert.deepEqual(diffRecipeRows([{ id: 'paja_trigo', p: 97 }], doubled), [{ id: 'paja_trigo', before: 97, after: 100, kind: 'changed' }]);
+  assert.deepEqual(diffRecipeRows(doubled, [{ id: 'paja_trigo', p: 100 }]), []);
+  assert.equal(doubled.length, 2);
+});

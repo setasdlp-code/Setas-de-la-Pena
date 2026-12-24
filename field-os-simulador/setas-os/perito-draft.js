@@ -26,7 +26,11 @@
   const recipeKey = (recipe) => JSON.stringify((recipe || []).map((r) => [r.id, Number(r.p) || 0]));
 
   const diffRecipeRows = (before, after) => {
-    const toMap = (recipe) => new Map((recipe || []).map((r) => [r.id, Number(r.p) || 0]));
+    // Filas repetidas (un JSON importado puede traerlas) suman: no se colapsan.
+    const toMap = (recipe) => (recipe || []).reduce(
+      (map, r) => map.set(r.id, (map.get(r.id) || 0) + (Number(r.p) || 0)),
+      new Map(),
+    );
     const a = toMap(before);
     const b = toMap(after);
     return [...new Set([...a.keys(), ...b.keys()])].flatMap((id) => {

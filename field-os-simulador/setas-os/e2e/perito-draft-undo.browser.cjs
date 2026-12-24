@@ -293,6 +293,16 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
   await scenario('(g5) la versión nueva conserva su único diálogo y no deja Deshacer',async({page,load,getRecipe,applySuggestion,undoButton,dialog,mesa})=>{
    await load(BASE);
    await applySuggestion();
+   const before=await getRecipe();
+   const version=page.getByRole('dialog',{name:'Receta aprobada — crear versión nueva'});
+   await (await recetario(page)).evaluate(el=>el.click());
+   await expect(version).toContainText('No se podrá deshacer: el historial de este borrador termina.');
+   await expect(version.locator('li[data-ingredient-id="guadua"]')).toContainText('→ 70%');
+   await version.getByRole('button',{name:'Cancelar'}).click();
+   await expect(version).toHaveCount(0);
+   assert.deepEqual(await getRecipe(),before);
+   await goView(page,'formular');
+   await expect(undoButton).toHaveCount(1);
    await (await recetario(page)).evaluate(el=>el.click());
    await page.getByRole('button',{name:'Crear versión 2'}).click();
    await expect(dialog).toHaveCount(0);
@@ -343,6 +353,35 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    await goView(page,'formular');
    assert.equal(await species(),'p_ostreatus_gris');
   },{saved:[SAVED(),SAVED({id:2,recipeId:'R-2',name:'Misma mezcla, otra especie',sKey:'shiitake'})]});
+
+  await scenario('(g9) receta y especie idénticas conservan historial y bloqueos',async({page,load,getRecipe,applySuggestion,undoButton,dialog})=>{
+   await load(BASE);
+   await page.locator('.rec-row .mix-lock-btn').nth(1).evaluate(el=>el.click());
+   const locks=()=>page.evaluate(()=>[...window.SetasFormulatorAPI.getLockedIds()]);
+   await expect.poll(async()=>(await locks()).length).toBe(1);
+   await applySuggestion();
+   await expect(undoButton).toHaveCount(1);
+   const recipe=await getRecipe(),locked=await locks();
+   const chooser=page.waitForEvent('filechooser');
+   await page.getByRole('button',{name:'Importar'}).evaluate(el=>el.click());
+   await (await chooser).setFiles({name:'igual.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({especie:{key:'p_ostreatus_gris'},receta:recipe.map(r=>({id:r.id,porcentaje:r.p}))}))});
+   await page.waitForTimeout(500);
+   await expect(dialog).toHaveCount(0);
+   assert.deepEqual(await getRecipe(),recipe);
+   assert.deepEqual(await locks(),locked);
+   await expect(undoButton).toHaveCount(1);
+   // El brazo de ensayo idéntico no toca el borrador, pero sí cambia de vista.
+   await page.evaluate(recipe=>SetasPrototype.savePlan(localStorage,{id:'same-trial',title:'Ensayo igual',hypothesis:'Sin cambio',speciesId:'p_ostreatus_gris',design:'exploratory',primaryMetric:'be_pct',status:'draft',
+    control:{id:'control',label:'Referencia',plannedReplicates:1,batchIds:[],recipeVersionId:'s-v1',recipeSnapshot:{versionId:'s-v1',sKey:'p_ostreatus_gris',recipe}},treatments:[]}),recipe);
+   await goView(page,'bitacora');
+   const trials=page.getByRole('region',{name:'Ensayos y respaldos'});
+   await trials.locator('details').filter({hasText:'Ensayo igual'}).evaluate(el=>{el.open=true;});
+   await trials.getByRole('button',{name:'Planificar lote de Referencia (0/1)',exact:true}).evaluate(el=>el.click());
+   await expect.poll(()=>new URL(page.url()).searchParams.get('view')).toBe('formular');
+   await expect(dialog).toHaveCount(0);
+   await expect(undoButton).toHaveCount(1);
+   assert.deepEqual(await locks(),locked);
+  });
 
   assert.deepEqual(failures,[],`escenarios fallidos: ${failures.length}`);
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}

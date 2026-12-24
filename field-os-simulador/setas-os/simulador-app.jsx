@@ -1836,7 +1836,7 @@ const NoticeModal=({dlg,onClose})=>{
 // (recipe-lifecycle.js assertEditable). La fricción es deliberada — cambiar
 // una receta en producción tiene que notarse — así que no hay "editar de
 // todos modos", solo "crear la versión siguiente".
-const NewRecipeVersionModal=({recipe,onClose,onConfirm})=>{
+const NewRecipeVersionModal=({recipe,warning,onClose,onConfirm})=>{
   const lifecycle=typeof window!=='undefined'?window.SetasRecipeLifecycle:null;
   const identity=lifecycle?lifecycle.recipeIdentity(recipe):{recipeId:recipe.recipeId||recipe.name,version:recipe.version||1};
   const label=lifecycle?(lifecycle.LIFECYCLE_LABELS[recipe.status]||recipe.status):recipe.status;
@@ -1845,6 +1845,7 @@ const NewRecipeVersionModal=({recipe,onClose,onConfirm})=>{
       <div className="inv-modal-title">Receta aprobada</div>
       <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-700)',marginBottom:18,lineHeight:1.5}}>
         «{recipe.name}» está <b>{label}</b> ({identity.recipeId} v{identity.version}) y no se puede editar directamente: cambiarla en sitio haría que los lotes ya producidos con ella dejen de poder compararse honestamente. Crear la versión siguiente a partir de ella — nace en borrador, y esta versión aprobada sigue intacta para los lotes que ya la usan.
+        {warning&&<div style={{marginTop:12,paddingTop:12,borderTop:'1px solid var(--border-soft)'}}>{warning}</div>}
       </div>
       <div className="inv-modal-actions">
         <button onClick={onClose} className="inv-btn inv-btn-sec" style={{minHeight:44}}>Cancelar</button>
@@ -6242,9 +6243,13 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     const result=SetasPeritoDraft.commitEdit({...draftRef.current,...meta,next});
     if(result.changed) putDraft(result);
   };
+  const isSameDraft=(nextRecipe,nextSKey=sKey)=>nextSKey===sKey
+    &&SetasPeritoDraft.recipeKey(draftRef.current.state.recipe)===SetasPeritoDraft.recipeKey(nextRecipe);
   // Único punto para reemplazar el borrador: nada del anterior se puede deshacer
   // aquí. Los contadores de sesión solo se reinician al cambiar de especie.
   const replaceDraft=(nextRecipe,{sKey:nextSKey,lockedIds:nextLockedIds}={})=>{
+    // Misma receta y especie: no hay reemplazo; historial y bloqueos siguen.
+    if(isSameDraft(nextRecipe,nextSKey)) return;
     draftRef.current={history:[],state:{...draftRef.current.state,recipe:nextRecipe,summary:null}};
     if(nextSKey!==undefined) setSKey(nextSKey);
     setRecipe(nextRecipe);
@@ -6254,16 +6259,21 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     showReview(null);
   };
   replaceDraftRef.current=replaceDraft;
-  // Único aviso antes de que un control de la interfaz reemplace el borrador.
-  // `run` es la acción completa: al cancelar no cambia nada. Con borrador vacío
-  // o receta y especie idénticas no hay nada que perder. El adaptador nativo es
-  // programático y no pasa por aquí.
-  const confirmReplaceDraft=(nextRecipe,{sKey:nextSKey=sKey,intro}={},run)=>{
+  // Aviso de lo que se pierde al reemplazar el borrador, o null si no se pierde
+  // nada (borrador vacío, o receta y especie idénticas).
+  const replaceWarning=(nextRecipe,{sKey:nextSKey=sKey,intro}={})=>{
     const current=draftRef.current.state.recipe;
-    if(!current.length||(nextSKey===sKey&&SetasPeritoDraft.recipeKey(current)===SetasPeritoDraft.recipeKey(nextRecipe))){run();return;}
-    setConfirmDlg({title:'Reemplazar borrador',confirmLabel:'Reemplazar borrador',
-      msg:<PeritoReplaceWarning intro={intro} rows={peritoDiffRows(current,nextRecipe,effectiveINGS)}
-        speciesChange={nextSKey===sKey?null:`${SPP[sKey]?.name||sKey} → ${SPP[nextSKey]?.name||nextSKey}`}/>,
+    if(!current.length||isSameDraft(nextRecipe,nextSKey)) return null;
+    return <PeritoReplaceWarning intro={intro} rows={peritoDiffRows(current,nextRecipe,effectiveINGS)}
+      speciesChange={nextSKey===sKey?null:`${SPP[sKey]?.name||sKey} → ${SPP[nextSKey]?.name||nextSKey}`}/>;
+  };
+  // Único diálogo antes de que un control de la interfaz reemplace el borrador.
+  // `run` es la acción completa: al cancelar no cambia nada. El adaptador nativo
+  // es programático y no pasa por aquí.
+  const confirmReplaceDraft=(nextRecipe,options,run)=>{
+    const msg=replaceWarning(nextRecipe,options);
+    if(!msg){run();return;}
+    setConfirmDlg({title:'Reemplazar borrador',confirmLabel:'Reemplazar borrador',msg,
       onConfirm:()=>{
         run();
         // Si el control que abrió el diálogo ya no existe, el foco no queda en body.
@@ -15768,7 +15778,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {confirmDlg&&<ConfirmModal dlg={confirmDlg} onClose={()=>setConfirmDlg(null)}/>}
         {moveDlg&&<MoveRoomModal dlg={moveDlg} onClose={()=>setMoveDlg(null)}/>}
-        {newVersionFor&&<NewRecipeVersionModal recipe={newVersionFor} onClose={()=>setNewVersionFor(null)} onConfirm={confirmNewRecipeVersion}/>}
+        {newVersionFor&&<NewRecipeVersionModal recipe={newVersionFor} warning={replaceWarning(newVersionFor.recipe,{sKey:newVersionFor.sKey})} onClose={()=>setNewVersionFor(null)} onConfirm={confirmNewRecipeVersion}/>}
         {promptDlg&&<PromptModal dlg={promptDlg} onClose={()=>setPromptDlg(null)}/>}
         {desktopInoc&&(()=>{const d=desktopInoc,lote=bitLotes.find(l=>l.id===d.loteId),label=id=>bitBolsas.find(b=>b.id===id)?.codigo||id;const close=()=>setDesktopInoc(null);return <AccessibleModal onClose={close} title="Confirmar inoculación" maxWidth={480}>
           <h3 style={{marginTop:0}}>Confirmar inoculación · {lote?.codigo||d.loteId}</h3>

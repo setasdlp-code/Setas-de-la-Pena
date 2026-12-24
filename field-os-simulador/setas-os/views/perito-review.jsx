@@ -9,7 +9,7 @@ const PERITO_ESTIMATED_REASON='Composición estimada: conservar receta de refere
 const peritoReviewRows=(current,next,ingredients)=>{
   const changes=new Map(SetasPeritoDraft.diffRecipeRows(current,next).map(row=>[row.id,row]));
   return [...new Set([...current,...next].map(r=>r.id))].map(id=>{
-    const same=Number(current.find(r=>r.id===id)?.p)||0;
+    const same=current.filter(r=>r.id===id).reduce((sum,r)=>sum+(Number(r.p)||0),0);
     return {kind:'same',before:same,after:same,...changes.get(id),id,name:ingredients.find(g=>g.id===id)?.name||id};
   });
 };

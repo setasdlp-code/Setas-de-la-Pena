@@ -73,3 +73,33 @@ test('una comprobación por verificar que deja de listarse no se anuncia como re
   assert.equal(describeChanges(compareChecks(before, assessed())), 'Resuelto: Exceso de agua. No queda nada por resolver.');
   assert.equal(describeChanges({ resolved: [], added: ['Bodega'], remaining: 1 }), 'Nuevo: Bodega. Queda 1 por resolver.');
 });
+
+// Puente real sobre un DOM mínimo: comprobaciones guionadas y temporizador manual.
+function announcer() {
+  const listeners = {}, frames = [], timers = new Map(), byId = {};
+  let nextTimer = 0, checks = [];
+  const element = () => ({ dataset: {}, style: {}, textContent: '', setAttribute() {}, querySelectorAll: () => [], querySelector: () => null, contains: () => false, remove() {} });
+  byId['bl-perito'] = { querySelectorAll: () => [], insertBefore: box => { byId[box.id] = box; } };
+  const context = {
+    document: { documentElement: {}, body: { appendChild: el => { byId[el.id] = el; } }, getElementById: id => byId[id] || null, createElement: element, createTreeWalker: () => ({ nextNode: () => false }) },
+    NodeFilter: { SHOW_TEXT: 4 }, window: { addEventListener: (name, fn) => { listeners[name] = fn; } }, MutationObserver: class { observe() {} },
+    requestAnimationFrame: fn => frames.push(fn), setTimeout: fn => { timers.set(++nextTimer, fn); return nextTimer; }, clearTimeout: id => timers.delete(id),
+    SetasScoring: { assessSeverity: () => ({}), scoreRecipe: () => ({ dimensions: {}, uncertainty: {} }) },
+    SetasPeritoReadiness: { assessReadiness: () => ({ status: 'verify', checks: checks.map(([id, status]) => ({ id, label: id, status, action: 'a', actionLabel: 'a', detail: '' })) }) },
+  };
+  require('node:vm').runInNewContext(bridge, context);
+  return (...rows) => {
+    checks = rows;
+    listeners['setas-perito-input']({ detail: { an: {}, recipe: [{}], species: { key: 'x' } } });
+    while (frames.length) frames.shift()();
+    [...timers].forEach(([id, fn]) => { timers.delete(id); fn(); });
+    return byId['perito-model-live'].textContent;
+  };
+}
+
+test('un cambio silencioso actualiza la base: lo bloqueado que luego desaparece se anuncia resuelto', () => {
+  const render = announcer();
+  assert.equal(render(['water', 'unknown']), '');
+  assert.equal(render(['water', 'blocked']), '');
+  assert.equal(render(), 'Resuelto: water. No queda nada por resolver.');
+});

@@ -112,10 +112,13 @@
     if (!region) return;
     if (announced?.speciesKey !== speciesKey) { resetAnnouncements(next); return; }
     clearTimeout(announceTimer);
+    announceTimer = null;
     const changes = compareChecks(announced, next);
-    if (!describeChanges(changes)) return;
+    // Sin nada que decir la base avanza: un bloqueo que aparece sin anuncio
+    // tiene que poder anunciarse resuelto después.
+    if (!describeChanges(changes)) { announced = next; return; }
     region.textContent = '';
-    announceTimer = setTimeout(() => { region.textContent = describeChanges(changes); announced = next; }, ANNOUNCE_DELAY_MS);
+    announceTimer = setTimeout(() => { announceTimer = null; region.textContent = describeChanges(changes); announced = next; }, ANNOUNCE_DELAY_MS);
   };
   // El control enfocado dentro del bloque, por comprobación y acción.
   const focusedControl = box => {

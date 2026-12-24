@@ -270,6 +270,7 @@ import './formulator-api.js';
         <div style="font-family:var(--font-mono);font-size:10px;color:var(--ink-2)">${result.explored} explorados · ${result.pareto?.length || 0} Pareto</div>
       </div>
       ${canUndo ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button data-scenario-action="undo" style="cursor:pointer;min-height:36px;border:1px solid var(--border-hairline);background:var(--paper-1);padding:5px 10px;border-radius:var(--radius-sm,2px);font-family:var(--font-mono);font-size:10px;font-weight:600;color:var(--ink-0)">↶ Deshacer escenario</button></div>' : ''}
+      ${rows.length ? '<div style="margin-bottom:8px;font-family:var(--font-mono);font-size:10px;color:var(--ink-500)">Aplicar un escenario termina el historial de Deshacer del Perito; «Deshacer escenario» recupera la receta anterior.</div>' : ''}
       ${rows.length ? rows.map((c, i) => {
         const d = c.evaluation?.dimensions || {};
         const an = c.evaluation?.analysis || {};
@@ -386,9 +387,17 @@ import './formulator-api.js';
     if (!render(result, names)) requestAnimationFrame(() => render(result, names));
   };
 
+  // Un repintado puede emitir decenas de eventos seguidos (Auto-mejorar puntúa
+  // cada candidata): una sola búsqueda por ráfaga, con el último detalle.
+  let queued = false;
   window.addEventListener('setas-perito-model', e => {
     lastDetail = e.detail;
-    if (!applying) queueMicrotask(() => compute(lastDetail));
+    if (applying || queued) return;
+    queued = true;
+    queueMicrotask(() => {
+      queued = false;
+      compute(lastDetail);
+    });
   });
 
   const observer = new MutationObserver(() => {
