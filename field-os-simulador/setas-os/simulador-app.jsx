@@ -1378,9 +1378,14 @@ const peritoCorreccionMinima=(opt)=>{
   return first.action.replace(/<[^>]+>/g,'');
 };
 // Preview uses the same transformation and live inputs as applyOptStep.
-const describePeritoChanges=(recipe,apply,lockedIds,ingredients)=>{
-  if(!apply) return [];
+const peritoAdjustment=(recipe,apply,lockedIds,ingredients)=>{
+  if(!apply) return {next:null,balanced:false};
   const next=applyOptToRecipe(recipe,apply,lockedIds,ingredients);
+  const total=SetasMassBalanceApi.totalPct(next);
+  return {next,total,balanced:SetasMassBalanceApi.isMassBalancedTotal(total)};
+};
+const describePeritoChanges=(recipe,next,ingredients)=>{
+  if(!next) return [];
   const before=new Map(recipe.map(r=>[r.id,Number(r.p)||0]));
   const after=new Map(next.map(r=>[r.id,Number(r.p)||0]));
   return [...new Set([...before.keys(),...after.keys()])].map(id=>({
@@ -1464,9 +1469,16 @@ const AutoImproveSummary=({result,onUndo,canUndo})=>{
     </div>
   );
 };
+const PeritoBalanceWarning=({adjustment,lockedIds,testId})=>adjustment.next&&!adjustment.balanced?(
+  <p data-testid={testId} className="os-provenance-notice os-provenance-notice--estimated">
+    {SetasMassBalanceApi.describeBalance(adjustment.total)} {peritoUnbalancedAdvice(lockedIds.length>0)}
+  </p>
+):null;
 const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredients,evaluate,onMorph})=>{
-  const changes=describePeritoChanges(recipe,item.apply,lockedIds,ingredients);
-  const comboChanges=describePeritoChanges(recipe,item.comboApply,lockedIds,ingredients);
+  const adjustment=peritoAdjustment(recipe,item.apply,lockedIds,ingredients);
+  const combo=peritoAdjustment(recipe,item.comboApply,lockedIds,ingredients);
+  const changes=describePeritoChanges(recipe,adjustment.next,ingredients);
+  const comboChanges=describePeritoChanges(recipe,combo.next,ingredients);
   const hasPrediction=item.predictedScore!=null&&baseScore!=null;
   const scoreDelta=hasPrediction?Math.round(item.predictedScore-baseScore):null;
 
@@ -1498,7 +1510,7 @@ const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredient
   const comboClassChange=React.useMemo(()=>{
     if(!item.comboApply||typeof evaluate!=='function'||!SetasSpeciesTargetsApi?.describeClassChange) return null;
     const from=evaluate(recipe)?.an?.targets;
-    const to=evaluate(applyOptToRecipe(recipe,item.comboApply,lockedIds,ingredients))?.an?.targets;
+    const to=evaluate(combo.next)?.an?.targets;
     return from&&to?SetasSpeciesTargetsApi.describeClassChange(from,to):null;
   },[evaluate,recipe,item.comboApply,lockedIds,ingredients]);
 
@@ -1560,7 +1572,8 @@ const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredient
         <div style={{fontSize:"var(--text-sm)",color:'var(--accent-olive)',fontFamily:'var(--font-mono)'}}>Índice estimado con ambos cambios: {Math.round(item.comboPredictedScore)}/100</div>
         <ClassChangeNote change={comboClassChange} testId="perito-combo-class-change"/>
         <PeritoChangePreview changes={comboChanges}/>
-        <button disabled={!comboChanges.length} aria-label={`Aplicar corrección combinada: ${item.label}`} onClick={()=>onApply(item.comboApply,item.icon)} className="pi-apply" style={{marginTop:4}}>Aplicar corrección combinada</button>
+        <PeritoBalanceWarning adjustment={combo} lockedIds={lockedIds} testId="combo-unbalanced"/>
+        <button disabled={!combo.balanced||!comboChanges.length} aria-label={`Aplicar corrección combinada: ${item.label}`} onClick={()=>onApply(item.comboApply,item.icon)} className="pi-apply" style={{marginTop:4}}>Aplicar corrección combinada</button>
       </div>}
   </>;
   return(
@@ -1578,13 +1591,14 @@ const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredient
       {item.repeatedApply&&<div style={{fontSize:"var(--text-sm)",color:'var(--status-warn-text)',fontFamily:'var(--font-mono)',marginBottom:2}}>↻ Aplicado {item.repeatedApply}x en esta sesión y el problema sigue — considerar un ingrediente distinto o cambiar a “Paleta completa”.</div>}
       <div className="pi-action" dangerouslySetInnerHTML={{__html:item.action}}/>
       <div className="pi-effect">{item.effect}</div>
+      <PeritoBalanceWarning adjustment={adjustment} lockedIds={lockedIds} testId="adjustment-unbalanced"/>
       {compact?<>{bRisk}{bSide}<details className="pi-more" data-testid="pi-more"><summary className="summary-tap">Detalle del ajuste</summary>{bDeltas}{bEvidence}{bWhy}{bIndice}{bDisclaimer}{bClassNote}{bPreview}{bCombo}</details></>:<>{bDeltas}{bIndice}{bDisclaimer}{bRisk}{bSide}{bPreview}{bCombo}{(item.evidence||item.why||classChange)&&<details className="pi-more" data-testid="pi-evidence"><summary className="summary-tap">Ver evidencia</summary>{bEvidence}{bWhy}{bClassNote}</details>}</>}
     </div>
     <div className="pi-actions" style={{display:'flex',gap:6,alignItems:'center',flexDirection:'column'}}>
       {item.apply
-        ?<button disabled={!changes.length} aria-label={`Aplicar ajuste: ${item.label}`} onClick={()=>onApply(item.apply,item.icon)} className="pi-apply">Aplicar ajuste</button>
+        ?<button disabled={!adjustment.balanced||!changes.length} aria-label={`Aplicar ajuste: ${item.label}`} onClick={()=>onApply(item.apply,item.icon)} className="pi-apply">Aplicar ajuste</button>
         :<div className="pi-spacer"/>}
-      {deltaSim?.resultingRecipe&&onMorph&&(
+      {adjustment.balanced&&deltaSim?.resultingRecipe&&onMorph&&(
         <button
           type="button"
           title="Comparar y mezclar la receta activa con el resultado de esta sugerencia"
@@ -6290,7 +6304,10 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     const applyOps=Array.isArray(apply)?apply:[apply];
-    commitDraftEdit(applyOptToRecipe(draftRef.current.state.recipe,apply,lockedIds,optimizerINGS),{
+    // Revalidar el borrador vigente antes de tocar el historial o los contadores.
+    const adjustment=peritoAdjustment(draftRef.current.state.recipe,apply,lockedIds,optimizerINGS);
+    if(!adjustment.balanced) return;
+    commitDraftEdit(adjustment.next,{
       icons:icon?[icon]:[],
       ingredientIds:applyOps.map(op=>op&&op.id).filter(Boolean),
     });
