@@ -329,6 +329,32 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
    await onDraft('sin cambio');
   },{hook:true});
 
+  await scenario('los ajustes simples y combinados respetan el balance con filas fijadas',async c=>{
+   await c.load(BASE);
+   const lock=c.page.locator('.rec-row .mix-lock-btn').first();
+   await lock.click();
+   const card=c.panel.locator('.perito-item').filter({hasText:'C:N demasiado alto'}).first();
+   const simple=card.locator('[aria-label^="Aplicar ajuste:"]');
+   const combo=card.locator('[aria-label^="Aplicar corrección combinada:"]');
+   await expect(simple).toBeDisabled();
+   await expect(card.getByTestId('adjustment-unbalanced')).toContainText('117%');
+   await expect(combo).toBeDisabled();
+   await expect(card.getByTestId('combo-unbalanced')).toContainText('fila fijada');
+   for(const button of [simple,combo]){
+    await button.evaluate(el=>{el.disabled=false;el.click();});
+    assert.deepEqual(await c.getRecipe(),BASE);
+    await expect(c.undoButton).toHaveCount(0);
+   }
+   await expect(c.panel.locator('[aria-label="Aplicar ajuste: Centrar pH"]')).toBeEnabled();
+   await lock.click();
+   await expect(simple).toBeEnabled();
+   await expect(card.getByTestId('adjustment-unbalanced')).toHaveCount(0);
+   await simple.click();
+   await expect(c.undoButton).toBeVisible();
+   await c.undoButton.click();
+   assert.deepEqual(await c.getRecipe(),BASE);
+  });
+
   await scenario('una propuesta que no suma 100 % no se puede aplicar',async c=>{
    await c.load(BASE);
    for(const i of [0,1]) await c.page.locator('.rec-row .mix-lock-btn').nth(i).click();
