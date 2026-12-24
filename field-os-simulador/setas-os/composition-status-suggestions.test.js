@@ -10,7 +10,7 @@ const { analyze } = require('./substrate-analysis.js');
 
 test('la etiqueta de composición y compositionStatus no se contradicen', () => {
   // La etiqueta «Valor sin diferenciar — ver peritaje» marcaba las trece composiciones de
-  // plantilla de DOC-0178. Tras aplicar las ocho filas de DOC-0179 (2026-12-22) ya no la lleva
+  // plantilla de DOC-0180. Tras aplicar las ocho filas de DOC-0179 (2026-12-22) ya no la lleva
   // ninguna: seis pasaron a `measured_literature` con su fuente y las demás a una etiqueta que
   // dice por qué siguen sin medir. Lo que se comprueba ahora es que esas etiquetas y el
   // compositionStatus digan lo mismo.

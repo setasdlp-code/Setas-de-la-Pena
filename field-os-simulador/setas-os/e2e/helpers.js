@@ -78,11 +78,11 @@ async function seedLocalStorage(page, data) {
 
 /**
  * Cierra el ConfirmDlg genérico de la app (reemplazo de window.confirm) si
- * está visible — p.ej. "Reemplazar receta activa" al cargar una receta con
- * cambios sin guardar. No falla si no aparece.
+ * está visible — p.ej. "Reemplazar borrador" al cargar una receta distinta
+ * sobre un borrador no vacío. No falla si no aparece.
  * @param {import('@playwright/test').Page} page
  */
-async function confirmDialogIfPresent(page, label = 'Confirmar') {
+async function confirmDialogIfPresent(page, label = 'Reemplazar borrador') {
   const modal = page.locator('.inv-modal-bg');
   try {
     await modal.waitFor({ state: 'visible', timeout: 3000 });

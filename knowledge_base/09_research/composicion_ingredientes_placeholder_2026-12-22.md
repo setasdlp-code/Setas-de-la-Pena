@@ -19,7 +19,7 @@ status: active
 
 # Propósito
 
-DOC-0178 (H5) dejó asentado que trece ingredientes del catálogo comparten composición en cinco
+DOC-0180 (H5) dejó asentado que trece ingredientes del catálogo comparten composición en cinco
 tripletas idénticas de C:N/%N/%C entre materiales sin relación botánica. Este documento busca
 una fuente por material y propone qué hacer con cada uno. **No cambia ningún valor:** cada
 sustitución es un cambio de parámetro de operación y necesita autorización explícita, por lo

@@ -1,6 +1,6 @@
 ---
 title: "Auditoría de vacíos de parámetros del Perito — 2026-12-22"
-document_id: DOC-0178
+document_id: DOC-0180
 category: research
 load_priority: on_request
 last_reviewed: 2026-12-22

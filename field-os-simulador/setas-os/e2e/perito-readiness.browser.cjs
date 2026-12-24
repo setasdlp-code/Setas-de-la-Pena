@@ -33,14 +33,56 @@ const root=path.resolve(__dirname,'..');
   await page.evaluate(recipe=>window.SetasFormulatorAPI.applyRecipe(recipe),original);
   const assessment=page.locator('#perito-model-v2');await expect(assessment).toBeVisible();
   await expect(assessment).toHaveAttribute('data-readiness','blocked');
+  // Región persistente, fuera del bloque que se repinta; muda en el primer render.
+  const live=page.locator('#perito-model-live');
+  await expect(live).toHaveCount(1);
+  await expect(live).toHaveAttribute('aria-live','polite');
+  assert.equal(await live.evaluate(el=>Boolean(el.closest('#perito-model-v2'))),false);
+  await page.waitForTimeout(1200);
+  await expect(live).toHaveText('');
+  await page.evaluate(()=>{const region=document.getElementById('perito-model-live');window.__said=[];new MutationObserver(()=>{if(region.textContent)window.__said.push(region.textContent);}).observe(region,{childList:true,characterData:true,subtree:true});});
+  // Escribir sin mover el foco del panel, como una actualización del borrador.
+  const type=(index,values)=>page.evaluate(async({index,values})=>{
+   const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+   for(const value of values){const input=document.querySelectorAll('#bl-receta .rec-pct-input')[index];set.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(r=>setTimeout(r,120));}
+  },{index,values});
   await assessment.locator('[data-perito-detail="checks"] summary').click();
   await expect(assessment.locator('[data-readiness-check="approval"]')).toHaveAttribute('data-status','unknown');
   const row=page.locator('#bl-receta .rec-pct-input').nth(1);
   await row.fill('0');
   const review=assessment.locator('[data-readiness-check="composition"] button');
   await expect(review).toBeVisible();
-  await review.click();
+  // Solo teclado: comprobación señalada → campo → de vuelta a la revisión.
+  await review.focus();
+  await page.keyboard.press('Enter');
   await expect(row).toBeFocused();
+  await expect(live).toContainText('Nuevo: Composición');
+  await page.evaluate(()=>{window.__said.length=0;});
+  // Varias pulsaciones seguidas dan un solo anuncio, por nombre de comprobación.
+  await type(1,['5','2','20']);
+  await expect(live).toContainText('Resuelto: Composición');
+  await expect(live).toContainText(/Quedan? \d+ por resolver\./);
+  assert.equal((await page.evaluate(()=>window.__said)).length,1);
+  // Al repintar, el foco sigue en el control equivalente y no en body.
+  const summary=assessment.locator('[data-perito-detail="checks"] summary');
+  await summary.focus();
+  await type(1,['0']);
+  await expect(assessment.locator('[data-readiness-check="composition"]')).toHaveAttribute('data-status','blocked');
+  await expect(summary).toBeFocused();
+  await expect(live).toContainText('Nuevo: Composición');
+  await review.focus();
+  await type(1,['1']);
+  await expect(review).toBeFocused();
+  // La comprobación se resuelve: su botón ya no existe y el foco pasa al título.
+  await type(1,['20']);
+  await expect(assessment.locator('h3')).toBeFocused();
+  await type(1,['0']);
+  await expect(review).toBeVisible();
+  // Fila retirada: un ingrediente que ya no está lleva el foco a la lista.
+  const revisionNow=()=>page.evaluate(()=>window.__setasPeritoInput.inputRevision);
+  const go=async ingredientId=>page.evaluate(({ingredientId,inputRevision})=>window.dispatchEvent(new CustomEvent('setas-perito-navigate',{detail:{action:'recipe',ingredientId,inputRevision}})),{ingredientId,inputRevision:await revisionNow()});
+  await go('guadua');
+  await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('setas-perito-navigate',
     {detail:{action:'recipe',inputRevision:-1,ingredientId:'salvado_trigo'}})));
   await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
@@ -61,6 +103,17 @@ const root=path.resolve(__dirname,'..');
   await expect.poll(()=>page.evaluate(()=>window.__setasPeritoInput.batch.targetMoisturePct)).toBe(60);
   await page.selectOption('#form-species-context-select','shiitake');
   await expect(assessment).toContainText('Shiitake');
+  await page.waitForTimeout(1200);
+  await expect(live).toHaveText('');
+  await expect(live).toHaveCount(1);
+  // Fila duplicada (solo posible al importar): sin campo inequívoco, foco en la lista.
+  const chooser=page.waitForEvent('filechooser');
+  await page.getByRole('button',{name:'Importar'}).evaluate(el=>el.click());
+  await (await chooser).setFiles({name:'dup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({especie:{key:'shiitake'},receta:[{id:'paja_trigo',porcentaje:50},{id:'paja_trigo',porcentaje:50}]}))});
+  await page.getByRole('dialog',{name:'Reemplazar borrador'}).getByRole('button',{name:'Reemplazar borrador'}).click();
+  await expect(page.locator('#bl-receta .rec-pct-input')).toHaveCount(2);
+  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('setas-perito-navigate',{detail:{action:'recipe',ingredientId:'paja_trigo',inputRevision:window.__setasPeritoInput.inputRevision}})));
+  await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
   await page.setViewportSize({width:390,height:844});
   await expect(assessment).toBeVisible();
   assert.ok(await assessment.evaluate(el=>el.scrollWidth<=el.clientWidth),'readiness panel must not overflow on mobile');

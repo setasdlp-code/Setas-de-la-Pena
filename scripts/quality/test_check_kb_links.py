@@ -94,6 +94,16 @@ class Check(unittest.TestCase):
         source = self.write("x.md", "---\ndocument_id: DOC-0006\n---\n\n# x\n\nDesde DOC-0180 cada rama reserva.\n")
         self.assertEqual(check([source]), [])
 
+    def test_los_extremos_de_un_bloque_reservado_tampoco_son_citas_rotas(self):
+        # Al explicar un rango se citan los dos extremos y el siguiente al final
+        # («DOC-0180–DOC-0199», «arranca en DOC-0200»). Salen del registro, así
+        # que reservar un bloque nuevo no obliga a tocar el verificador.
+        source = self.write(
+            "z.md",
+            "---\ndocument_id: DOC-0008\n---\n\n# z\n\nBloque DOC-0180–DOC-0199; el siguiente arranca en DOC-0200.\n",
+        )
+        self.assertEqual(check([source]), [])
+
     def test_un_identificador_inexistente_que_no_nombra_un_limite_si_se_reporta(self):
         source = self.write("y.md", "---\ndocument_id: DOC-0007\n---\n\n# y\n\nVer DOC-9999.\n")
         self.assertEqual(check([source]), ["y.md: identificador citado inexistente DOC-9999"])

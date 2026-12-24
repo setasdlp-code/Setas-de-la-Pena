@@ -3,6 +3,7 @@ const { skipIfAuthUnavailable } = require('./auth-policy.cjs');
 
 const { test, expect } = require('@playwright/test');
 const { expectDesktopWorkspace, expectDesktopIngredientScroll } = require('./formulator-layout-contract.cjs');
+const { confirmDialogIfPresent } = require('./helpers.js');
 
 const APP = '/Setas%20OS%20v5.dc.html';
 
@@ -118,6 +119,8 @@ test.describe('desktop navigation contract', () => {
     await expect(card).toBeVisible();
     await expect(card).toContainText('E2E_RECETA_CARGADA');
     await card.getByRole('button', { name: 'Cargar', exact: true }).click();
+    // La cuenta E2E puede traer un borrador: entonces pide confirmar el reemplazo.
+    await confirmDialogIfPresent(page);
 
     await expectWorkspace(page, 'formular', 'Formular');
     await expect(breadcrumb(page)).toContainText(/Formul/i);

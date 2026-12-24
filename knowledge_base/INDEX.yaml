@@ -3013,3 +3013,18 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: propuesta-lote1-escalonado-2026-12-24
+    title: "Propuesta: ejecutar el lote 1 en cargas escalonadas"
+    path: 09_research/propuesta_lote1_escalonado_2026-12-24.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [lot-1, pilot, sterilization, risk, governance]
+    keywords: ["lote 1 escalonado", "cargas separadas", "capacidad del 1941X", "DEC-033", "DEC-034", "DOC-0178"]
+    related_documents: [decisions, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, arranque-lote1-checklist, operational-commissioning, autoclaves, grain-spawn]
+    supersedes: null
+    confidence: medium
+    status: draft

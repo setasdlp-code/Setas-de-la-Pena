@@ -24,6 +24,7 @@
   const engine = () => globalThis.SetasPeritoScenarios;
 
   const getRecipe = () => snapshotRecipe(nativeAdapter?.getRecipe ? nativeAdapter.getRecipe() : []);
+  const getSpecies = () => (nativeAdapter?.getSpecies ? nativeAdapter.getSpecies() : null);
   const getLockedIds = () => (nativeAdapter?.getLockedIds ? new Set(nativeAdapter.getLockedIds() || []) : new Set());
   const getState = () => ({
     recipe: getRecipe(),
@@ -31,6 +32,17 @@
     batchWetKg: nativeAdapter?.getBatchWetKg ? nativeAdapter.getBatchWetKg() : null,
     adapter: nativeAdapter ? 'native' : null,
   });
+
+  // Deshacer solo es válido sobre el resultado exacto de la transacción (filas,
+  // orden y porcentajes) y en la especie donde se aplicó. Devuelve el motivo
+  // que lo impide, o null.
+  const recipeKey = rows => JSON.stringify((rows || []).map(row => [row.id, Number(row.p) || 0]));
+  const undoBlocker = () => {
+    if (!lastTransaction) return 'No hay un escenario para deshacer.';
+    if (lastTransaction.species !== getSpecies()) return 'La especie cambió después del escenario; no se deshizo para evitar cargar la receta de otra especie.';
+    if (recipeKey(getRecipe()) !== lastTransaction.afterKey) return 'La receta cambió después del escenario; no se deshizo para evitar sobrescribir ajustes nuevos.';
+    return null;
+  };
 
   const validateRecipe = (targetRecipe, restoringDraft = false) => {
     const tol = balanceTolerance();
@@ -64,6 +76,7 @@
     // Match the shape accepted by validation without rescaling percentages.
     const target = targetRecipe.map(row => ({ ...row, id: row.id.trim(), p: Number(row.p ?? row.pct) }));
     const before = getRecipe(names);
+    const species = getSpecies();
 
     const distanceFn = engine()?.recipeDistance;
     if (!options.force && options.expectedRecipe && typeof distanceFn === 'function' && distanceFn(before, options.expectedRecipe) > 0.012) {
@@ -99,7 +112,7 @@
     }
 
     if (options.recordHistory !== false) {
-      lastTransaction = { before: snapshotRecipe(before), after: snapshotRecipe(result.recipe), names: { ...names }, at: Date.now() };
+      lastTransaction = { before: snapshotRecipe(before), afterKey: recipeKey(result.recipe), species, names: { ...names }, at: Date.now() };
     }
     return result;
   };
@@ -109,15 +122,11 @@
 
   const undoRecipe = async (options = {}) => {
     if (!nativeAdapter?.applyRecipe) return { ...NO_ADAPTER };
-    if (!lastTransaction) return { ok: false, message: 'No hay un escenario para deshacer.' };
-    const names = options.names || lastTransaction.names || {};
-    const current = getRecipe(names);
-    const distance = engine()?.recipeDistance;
-    if (!options.force && typeof distance === 'function' && distance(current, lastTransaction.after) > 0.012) {
-      return { ok: false, message: 'La receta cambió después del escenario; no se deshizo para evitar sobrescribir ajustes nuevos.' };
-    }
+    const blocker = undoBlocker();
+    if (blocker) return { ok: false, message: blocker };
     const tx = lastTransaction;
-    const result = await applyRecipeInternal(tx.before, { ...options, names, expectedRecipe: current, force: true, recordHistory: false }, true);
+    const names = options.names || tx.names || {};
+    const result = await applyRecipeInternal(tx.before, { ...options, names, force: true, recordHistory: false }, true);
     if (result.ok) lastTransaction = null;
     return result;
   };
@@ -145,7 +154,7 @@
     getState,
     applyRecipe,
     undoRecipe,
-    canUndo: () => !!lastTransaction,
+    canUndo: () => !undoBlocker(),
     validateRecipe: targetRecipe => validateRecipe(targetRecipe),
     registerNativeAdapter,
     adapterType: () => nativeAdapter ? 'native' : null,

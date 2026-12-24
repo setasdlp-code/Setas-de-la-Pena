@@ -350,3 +350,67 @@ test('accepted pct aliases and trimmed ids become numeric p rows without rescali
     assert.deepEqual(target, [{ id: ' paja_trigo ', pct: '60' }, { id: 'kikuyo', pct: 40.4 }]);
   } finally { unregister(); }
 });
+
+// --- «Deshacer escenario» solo vuelve atrás sobre su propio resultado ---
+
+const scenarioSetup = async () => {
+  const api = globalThis.SetasFormulatorAPI;
+  const before = [{ id: 'paja_trigo', p: 97 }, { id: 'borra_cafe', p: 3 }];
+  const scenario = [{ id: 'paja_trigo', p: 60 }, { id: 'kikuyo', p: 40 }];
+  const world = { recipe: before, sKey: 'p_ostreatus_gris' };
+  const unregister = api.registerNativeAdapter({
+    getRecipe: () => world.recipe,
+    getSpecies: () => world.sKey,
+    applyRecipe: async (rows) => { world.recipe = rows; return { ok: true, recipe: rows }; },
+  });
+  assert.equal((await api.applyRecipe(scenario)).ok, true);
+  assert.equal(api.canUndo(), true);
+  return { api, world, before, scenario, unregister };
+};
+
+test('cambiar de especie impide deshacer el escenario de la especie anterior', async () => {
+  const { api, world, scenario, unregister } = await scenarioSetup();
+  try {
+    world.sKey = 'shiitake';
+    assert.equal(api.canUndo(), false);
+    const undo = await api.undoRecipe();
+    assert.equal(undo.ok, false);
+    assert.match(undo.message, /especie/);
+    assert.equal((await api.undoRecipe({ force: true })).ok, false, 'force no cruza especies');
+    assert.deepEqual(world.recipe, scenario);
+  } finally { unregister(); }
+});
+
+test('un ajuste manual pequeño impide deshacer el escenario y no se descarta', async () => {
+  const { api, world, unregister } = await scenarioSetup();
+  try {
+    const edited = [{ id: 'paja_trigo', p: 60.5 }, { id: 'kikuyo', p: 40 }];
+    world.recipe = edited;
+    assert.equal(api.canUndo(), false);
+    const undo = await api.undoRecipe();
+    assert.equal(undo.ok, false);
+    assert.match(undo.message, /cambió después del escenario/);
+    assert.deepEqual(world.recipe, edited);
+  } finally { unregister(); }
+});
+
+test('reordenar las filas impide deshacer el escenario', async () => {
+  const { api, world, scenario, unregister } = await scenarioSetup();
+  try {
+    world.recipe = [...scenario].reverse();
+    assert.equal(api.canUndo(), false);
+    assert.equal((await api.undoRecipe()).ok, false);
+  } finally { unregister(); }
+});
+
+test('volver al resultado exacto del escenario permite deshacerlo', async () => {
+  const { api, world, before, scenario, unregister } = await scenarioSetup();
+  try {
+    world.recipe = [{ id: 'paja_trigo', p: 60.5 }, { id: 'kikuyo', p: 40 }];
+    assert.equal(api.canUndo(), false);
+    world.recipe = scenario.map(row => ({ ...row, p: String(row.p) }));
+    assert.equal(api.canUndo(), true);
+    assert.equal((await api.undoRecipe()).ok, true);
+    assert.deepEqual(world.recipe, before);
+  } finally { unregister(); }
+});
