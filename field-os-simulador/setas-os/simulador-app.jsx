@@ -4531,6 +4531,8 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   React.useEffect(()=>{recipeRef.current=recipe;},[recipe]);
   const lockedIdsRef=React.useRef(lockedIds);
   React.useEffect(()=>{lockedIdsRef.current=lockedIds;},[lockedIds]);
+  const speciesRef=React.useRef(sKey);
+  React.useEffect(()=>{speciesRef.current=sKey;},[sKey]);
   const batchRef=React.useRef({numBags,kgBag});
   React.useEffect(()=>{batchRef.current={numBags,kgBag};},[numBags,kgBag]);
   React.useEffect(()=>{
@@ -4538,6 +4540,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     if(!api||typeof api.registerNativeAdapter!=='function') return;
     const adapter={
       getRecipe:()=>recipeRef.current,
+      getSpecies:()=>speciesRef.current,
       getLockedIds:()=>new Set(lockedIdsRef.current),
       getBatchWetKg:()=>batchRef.current.numBags*batchRef.current.kgBag,
       applyRecipe:async(targetRecipe)=>{
