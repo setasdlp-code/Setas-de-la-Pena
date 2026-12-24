@@ -22,6 +22,12 @@ Bibliografía curada de la base de conocimiento. Las notas entre corchetes descr
 
 Alberti, M. M., Jaramillo Mejía, S., Pérez-Chávez, A. M., Lio, V., & Albertó, E. (2022). Effects of incubation time and “browning” on yield and proximate composition of the edible mushroom *Lentinula edodes*. *Brazilian Archives of Biology and Technology, 65*, e22210246. https://doi.org/10.1590/1678-4324-2022210246 [paper_015; incubación y pardeamiento]
 
+Maki, C. S., Teixeira, F. F., Paiva, E., & Paccola-Meirelles, L. D. (2001). Analyses of genetic variability in *Lentinula edodes* through mycelia responses to different abiotic conditions and RAPD molecular markers. *Brazilian Journal of Microbiology, 32*, 170–175. [paper_031; 34 cepas a 16/25/28/37 °C; óptimo 25–28 °C; 37 °C extremadamente desfavorable; cultivo sumergido, no bloque]
+
+Park, Y. A., Seo, S., & Ka, K. H. (2018). Cultural characteristics and morphological comparison of the wild mushroom *Lentinula edodes* cultivated on sawdust substrate. *The Korean Journal of Mycology, 46*(2), 177–185. [paper_033; 26 cepas silvestres; 3–446 g por 2 kg de medio; temperatura sin correlación significativa con producción]
+
+Zăgrean, A. V., Neață, G., & Stănciulescu, B. (2017). Influence of temperature on mycelial growth of some *Pleurotus eryngii* and *Lentinula edodes* strains in vitro. *Bulletin of University of Agricultural Sciences and Veterinary Medicine Cluj-Napoca. Horticulture, 74*(1). https://doi.org/10.15835/buasvmcn-hort:12353 [paper_032; PDA a 18/24/30 °C; óptimo 24–30 °C; las cepas más rápidas, a 30 °C]
+
 Castro, C. P. de, Abreu, C. G. de, Moraes, T. S. J. de, Zied, D. C., Siqueira, F. G. de, & Dias, E. S. (2024). Shiitake mushroom cultivation in composted substrate: Is it possible? *Ciência e Agrotecnologia, 48*, e013224. https://doi.org/10.1590/1413-7054202448013224 [paper_009; compostaje y tratamiento térmico]
 
 Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M. (2024). A non-destructive measurement approach for the internal temperature of shiitake mushroom sticks based on a data–physics hybrid-driven model. *Agriculture, 14*(10), 1841. https://doi.org/10.3390/agriculture14101841 [paper_030; temperatura interna del bloque de shiitake; laboratorio, bloques pequeños en germinación; los autores acotan la diferencia bloque–aire a ~2 °C]

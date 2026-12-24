@@ -88,7 +88,12 @@ species:
     incubation_temp_c: [21, 25]
     incubation_temp_optimal_c: 25
     incubation_core_temp_max_c: 28
-    incubation_core_temp_max_provenance: heuristic_unsourced
+    # 2026-12-24: valor sin cambio (28). Deja de ser heurística sin fuente: cae
+    # DENTRO del óptimo in vitro publicado (Maki 2001, 25-28 C; Zagrean 2017,
+    # 24-30 C), así que no es umbral de muerte térmica sino límite de control.
+    # No autoriza subir la consigna de aire: agar no es bloque de 2,0 kg.
+    # 09_research/limites_termicos_micelio_shiitake_2026-12-24.md
+    incubation_core_temp_max_provenance: control_limit_within_published_in_vitro_optimum
     incubation_core_over_air_delta_literature_c: [4, 8]
     # 2026-12-24: valor sin cambio; se corrige su procedencia. No viene de
     # paper_026 (no la contiene). Respaldo: Cornell Small Farms, 5,6-8,3 C en
