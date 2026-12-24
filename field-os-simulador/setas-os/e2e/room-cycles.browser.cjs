@@ -9,6 +9,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 (async()=>{
@@ -22,7 +23,7 @@ const root=path.resolve(__dirname,'..');
  const port=server.address().port;
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   for(const [width,height] of [[1280,900],[390,844]]){
    const page=await browser.newPage({viewport:{width,height}});
    // El formulario se abre después de cruzar un minuto, antes de que se

@@ -75,6 +75,29 @@ test('launchOptions deja sobreescribir headless y cualquier otra opción', () =>
   });
 });
 
+test('ninguna prueba de navegador de Setas OS fija la ruta de Chromium por su cuenta', () => {
+  // Mismo motivo que abajo, en los 58 archivos de e2e/ y *.test.js de setas-os:
+  // cada uno llevaba `process.env.SETAS_CHROMIUM_EXECUTABLE || undefined`, así
+  // que sin esa variable las 19 compuertas y las 56 pruebas de navegador
+  // fallaban por entorno.
+  const base = path.join(__dirname, '..', '..', 'field-os-simulador', 'setas-os');
+  if (!fs.existsSync(base)) return; // checkout parcial: nada que comprobar
+  const offenders = [];
+  const dirs = [base, path.join(base, 'e2e')];
+  for (const dir of dirs) {
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (!/\.(cjs|js)$/.test(name) || name === 'chromium-path.cjs') continue;
+      const file = path.join(dir, name);
+      if (!fs.statSync(file).isFile()) continue;
+      const body = fs.readFileSync(file, 'utf8');
+      if (!/chromium\.launch|launchOptions:/.test(body)) continue;
+      if (/SETAS_CHROMIUM_EXECUTABLE/.test(body)) offenders.push(path.relative(base, file));
+    }
+  }
+  assert.deepEqual(offenders, [], `leen la variable en vez de usar el resolutor: ${offenders.join(', ')}`);
+});
+
 test('ningún verificador de la raíz fija la ruta de Chromium por su cuenta', () => {
   // La regresión que esto evita: cada script resolvía el ejecutable a su manera
   // —dos variables distintas, dos con /usr/bin/chromium fijo— y fallaban en los

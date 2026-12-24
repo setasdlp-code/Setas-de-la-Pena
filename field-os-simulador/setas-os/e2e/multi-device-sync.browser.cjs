@@ -11,6 +11,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 const {qualifiedJournal}=require('./autoclave-fixture.cjs');
 const AQ_JOURNAL=qualifiedJournal();
@@ -65,7 +66,7 @@ const stockDe=(page,ing)=>page.evaluate(id=>JSON.parse(localStorage.getItem('sdp
 
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const errores=[];
   const abrir=async(nombre,seed)=>{
    const ctx=await browser.newContext({viewport:{width:1280,height:900}});

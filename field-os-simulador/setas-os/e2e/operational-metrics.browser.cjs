@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 const artifactDir=process.env.SETAS_METRICS_ARTIFACT_DIR;
 if(artifactDir)fs.mkdirSync(artifactDir,{recursive:true});
@@ -12,7 +13,7 @@ if(artifactDir)fs.mkdirSync(artifactDir,{recursive:true});
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const base=`http://127.0.0.1:${server.address().port}`;
   for(const width of [1280,390]){
    const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));

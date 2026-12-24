@@ -2,6 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const os=require('node:os');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 (async()=>{
  const artifacts=fs.mkdtempSync(path.join(os.tmpdir(),'setas-thermal-label-'));
@@ -12,7 +13,7 @@ const root=path.resolve(__dirname,'..');
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   for(const width of [1280,390]){
    const page=await browser.newPage({viewport:{width,height:900},timezoneId:'America/Bogota'});
    await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());

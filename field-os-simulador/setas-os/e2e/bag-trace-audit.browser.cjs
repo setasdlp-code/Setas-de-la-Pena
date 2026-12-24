@@ -16,6 +16,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 // functions/shared es generado (npm run functions:sync) y no está en el repo.
@@ -235,7 +236,7 @@ const seedBolsas=[
  const cargaEvents=ev=>ev.filter(e=>e.type==='carga');
 
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
 
   // ── 1. Conflicto de carga entre dos teléfonos ─────────────────────────────
   for(const [orden,resuelve,haciaNueve] of [['AB','A',true],['BA','B',false]]){

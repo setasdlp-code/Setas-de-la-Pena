@@ -14,6 +14,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 const RECETA_NORMAL=[{id:'paja_trigo',p:80},{id:'salvado_trigo',p:20}];
@@ -63,7 +64,7 @@ const arranca=async(server,browser,recipe)=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
 
   // 1. Receta normal (80% paja de trigo + 20% salvado de trigo): la nota de
   //    procedencia bajo la rejilla .mgrid es visible y nombra el catálogo, la
