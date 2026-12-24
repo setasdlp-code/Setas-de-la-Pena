@@ -1,6 +1,6 @@
 # Metadata — Especies Cultivadas
 # Setas de la Peña
-# Última actualización: 2026-11-28
+# Última actualización: 2026-12-24
 #
 # TEMPERATURA DE AIRE vs TEMPERATURA DE NÚCLEO
 # ---------------------------------------------
@@ -9,10 +9,15 @@
 # lo que se consigna. Nadie regula el núcleo — es una consecuencia del aire más
 # el calor metabólico del micelio.
 #
-# Shi et al. 2026 (paper_026; ARK-012) midieron ese calor metabólico: durante el
-# pico de colonización el núcleo del bloque corre 4–8 °C por encima del aire, con
-# desfase térmico de 2–4 h (cifras sin localizar en el artículo real, Agriculture
-# 16(13):1454; tratar como hipótesis, DEC-026). De ahí se sigue que el setpoint de aire tiene que ir
+# Durante el pico de colonización el núcleo del bloque corre por encima del aire.
+# La KB usa 4–8 °C con desfase de 2–4 h. Esas cifras se atribuyeron a Shi et al.
+# 2026 (paper_026; ARK-012), pero NO están en ese artículo, que excluye el calor
+# metabólico de su modelo (verificado el 2026-12-24 sobre el texto completo:
+# 09_research/verificacion_delta_nucleo_aire_2026-12-24.md). La magnitud la
+# respalda Cornell Small Farms para bolsas de aserrín suplementado de 5–10 lb
+# (5,6–8,3 °C); en contra, Zhang et al. 2024 (paper_030) acotan la diferencia a
+# ~2 °C en bloques pequeños de laboratorio. Sin medición local: hipótesis de
+# diseño (DEC-026, SH06). De ahí se sigue que el setpoint de aire tiene que ir
 # POR DEBAJO del objetivo de núcleo, nunca por encima. Confundir las dos medidas
 # es el error que empuja el aire hacia arriba y cuece el núcleo.
 #
@@ -85,6 +90,11 @@ species:
     incubation_core_temp_max_c: 28
     incubation_core_temp_max_provenance: heuristic_unsourced
     incubation_core_over_air_delta_literature_c: [4, 8]
+    # 2026-12-24: valor sin cambio; se corrige su procedencia. No viene de
+    # paper_026 (no la contiene). Respaldo: Cornell Small Farms, 5,6-8,3 C en
+    # bolsas de 5-10 lb, mayores que las nuestras; contraria: paper_030, ~2 C
+    # en bloques pequenos de laboratorio. Sin medir en Tenjo (SH06).
+    incubation_core_over_air_delta_provenance: extension_guide_larger_bags_contradicted_by_lab_study
     incubation_core_measurement: required_witness_block_per_lot
     literature_humidity_percent: [80, 95]
     humidity_percent: [80, 92]
@@ -113,6 +123,9 @@ species:
     incubation_temp_c: [20, 24]
     incubation_core_temp_max_c: 28
     incubation_core_over_air_delta_literature_c: [4, 8]
+    # 2026-12-24: valor sin cambio. Las fuentes localizadas son de L. edodes;
+    # para esta especie no se busco fuente propia: es traslado entre especies.
+    incubation_core_over_air_delta_provenance: transferred_from_lentinula_edodes_unverified
     incubation_core_measurement: required_witness_block_per_lot
     humidity_percent: [85, 95]
     fruiting_co2_ppm_max: 1000

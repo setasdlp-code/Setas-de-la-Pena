@@ -12,7 +12,7 @@ revisions:
   - date: 2026-12-24
     change: "Conciliada la matriz con los valores que Setas OS tiene hoy. Seis de las siete divergencias se cerraron a favor de knowledge_base entre octubre y diciembre; la matriz seguía mostrando los valores antiguos del app como si fueran vigentes. Solo queda abierta la de CO₂ en Ganoderma. Añadido yieldPerBlock como divergencia nueva sin contraparte en la KB."
   - date: 2026-10-03
-    change: "Anulada la afirmación de que el delta núcleo-aire no está cuantificado: sí lo está, en paper_026 (Shi et al. 2026, 4-8 °C), y ya estaba en el propio KB. Fallo de búsqueda, no de evidencia. La conclusión de dirección no cambia; se refuerza."
+    change: "Anulada la afirmación de que el delta núcleo-aire no está cuantificado: sí lo está, en paper_026 (Shi et al. 2026, 4-8 °C), y ya estaba en el propio KB. Fallo de búsqueda, no de evidencia. La conclusión de dirección no cambia; se refuerza. — ESTA REVISIÓN QUEDA ANULADA A SU VEZ EL 2026-12-24: paper_026 no contiene la cifra."
 species:
   - "Pleurotus ostreatus"
   - "Ganoderma lucidum"
@@ -45,13 +45,19 @@ related:
 > anotadas en su sección. Los veredictos de esa segunda ronda están en
 > «Preguntas abiertas».
 >
-> **Revisada el 2026-10-03.** La segunda corrección era a su vez errónea en su
-> parte factual: el delta núcleo–aire **sí** está cuantificado y revisado por
-> pares (`paper_026`, 4–8 °C), y ya estaba consignado en `04_facility/
-> incubation.md` y `01_species/lentinula_edodes.md`. Las dos rondas buscaron
-> fuera y no revisaron el KB para ese parámetro. La conclusión de dirección de
-> la temperatura de incubación no cambia — se refuerza. Ver la sección de
-> incubación.
+> **Revisada el 2026-10-03, y esa revisión anulada el 2026-12-24.** La del
+> 2026-10-03 afirmaba que el delta núcleo–aire estaba cuantificado y revisado por
+> pares en `paper_026`. **Es falso.** La lectura del texto completo el 2026-12-24
+> confirmó que ese artículo deja el calor metabólico fuera de su modelo y no da
+> ninguna magnitud; además estudia *Ganoderma*, *Pleurotus* y *Auricularia*, no
+> shiitake. Lo que la ficha leyó como confirmación era la propia cifra del KB
+> citándose a sí misma con una atribución equivocada, que `incubation.md` y
+> `lentinula_edodes.md` ya marcaban como no localizada. Tercera corrección sobre
+> el mismo parámetro, y la lección es la misma las tres veces: verificar contra
+> el texto de la fuente, no contra documentos que la citan. La magnitud sí tiene
+> respaldo ahora, de otras fuentes y con límites de aplicabilidad:
+> [verificación 2026-12-24](../verificacion_delta_nucleo_aire_2026-12-24.md). La
+> conclusión de dirección de la temperatura de incubación no cambia.
 
 ## Por qué existe
 
@@ -217,7 +223,7 @@ project knowledge is available."*
 
 Tres consecuencias:
 
-1. El delta es **4–8 °C**, no 2–5. Mi cifra original era baja además de estar
+1. [**Anulado el 2026-12-24:** la atribución a paper_026 es falsa; ver la nota de cabecera.] El delta es **4–8 °C**, no 2–5. Mi cifra original era baja además de estar
    mal clasificada.
 2. La conclusión de dirección **no cambia** — al contrario, se refuerza: con un
    delta de 4–8 °C, el techo de aire de 24 °C ya pone el núcleo en 28–32 °C.

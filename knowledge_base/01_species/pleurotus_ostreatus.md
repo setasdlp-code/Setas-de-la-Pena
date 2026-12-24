@@ -3,7 +3,7 @@ title: Pleurotus ostreatus — Oyster / Orellana
 document_id: DOC-0009
 category: species
 load_priority: selective
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-24
 confidence: medium
 primary_sources:
   - Stamets 2000
@@ -60,12 +60,12 @@ Por encima de ~1.5 % de N (base seca) se inhibe el crecimiento micelial (Bellett
 Mismo fenómeno físico ya documentado para *L. edodes*; aquí se consigna para *P. ostreatus* porque su banda de incubación es más baja y el margen hasta el techo es, por tanto, distinto.
 
 - El núcleo del bloque presenta desfase térmico (*thermal lag*) de 2–4 h y memoria térmica respecto al aire circundante.
-- Durante el pico de colonización, el calor metabólico del micelio eleva el núcleo por encima del aire; la KB usa **4–8 °C**. La cifra de 4–8 °C se atribuyó a paper_026, pero no aparece en la síntesis del texto completo (`09_research/p0_full_pdf_reprocessing_2026-08-13.md`), y ARK-012 prohíbe trasladar constantes del estudio; tratarla como hipótesis hasta medir el núcleo en Tenjo (ver `09_research/microclima_operacion_remota_2026-11-04/informe.md`).
+- Durante el pico de colonización, el calor metabólico del micelio eleva el núcleo por encima del aire; la KB usa **4–8 °C**. **Atribución corregida el 2026-12-24:** no está en paper_026, que excluye el calor metabólico de su modelo. La magnitud la respalda Cornell Small Farms para bolsas de aserrín suplementado de 5–10 lb (5,6–8,3 °C), con evidencia contraria de ~2 °C en bloques pequeños de laboratorio (paper_030). Ambas son de *L. edodes*: para *P. ostreatus* no se buscó fuente propia, así que aquí el delta es traslado entre especies, no evidencia ([verificación 2026-12-24](../09_research/verificacion_delta_nucleo_aire_2026-12-24.md)). Medir el núcleo antes de usarlo como parámetro (ver `09_research/microclima_operacion_remota_2026-11-04/informe.md`).
 - De ahí la consecuencia operativa: con la banda de aire 20–24 °C, el núcleo llega a **24–32 °C**. El techo de aire no puede subirse "para acercarse al óptimo de sustrato" — subirlo empuja el núcleo, que es lo que ya está arriba.
 - **Techo de núcleo: 28 °C.** Es un **límite de alarma derivado**, no un valor de literatura sobre la tolerancia térmica de la especie: sale del techo de aire declarado (24) más el delta mínimo documentado (4). Por encima de 28 °C el núcleo está fuera de lo que la banda de aire puede explicar, así que la alarma señala el lazo de control, no la biología.
 - Requiere sonda de núcleo (DS18B20) en al menos un bloque testigo por lote y amortiguamiento del control por medias móviles ponderadas (EWMA), igual que en *L. edodes*.
 
-**Strength of evidence:** ★★☆☆☆ para la magnitud del delta núcleo–aire (paper_026 documenta memoria térmica y desfase en bolsas, pero la cifra 4–8 °C no está localizada en el artículo). El techo de 28 °C es una derivación interna de la banda de aire, no una medición: ★☆☆☆☆ como afirmación biológica, y debe tratarse como umbral de control provisional hasta tener medición local de núcleo en Tenjo.
+**Strength of evidence:** para la magnitud del delta núcleo–aire, Tier 2 en *L. edodes* (extensión universitaria) con evidencia contraria Tier 1 de laboratorio, y **sin fuente propia para *P. ostreatus***: aquí es traslado entre especies. El techo de 28 °C no es una medición sino una derivación interna de la banda de aire (24 + 4), así que como afirmación biológica no tiene respaldo y debe tratarse como umbral de control provisional hasta tener medición local de núcleo en Tenjo.
 
 # Technical Details
 
@@ -81,7 +81,7 @@ Mismo fenómeno físico ya documentado para *L. edodes*; aquí se consigna para 
 | Parámetro | Valor |
 |---|---|
 | Temperatura **aire** (consigna) | 20–24°C |
-| Temperatura **núcleo** (vigilancia) | techo 28 °C · alarma si T_núcleo > 28 °C · delta sobre aire 4–8 °C (paper_026) |
+| Temperatura **núcleo** (vigilancia) | techo 28 °C · alarma si T_núcleo > 28 °C · delta sobre aire 4–8 °C, supuesto trasladado de *L. edodes* y sin medir |
 | Medición de núcleo | Sonda DS18B20 en un bloque testigo por lote (obligatoria) |
 | HR ambiente | 70% |
 | Duración | 10–18 días |

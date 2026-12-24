@@ -3,7 +3,7 @@ title: Bibliografía Completa
 document_id: DOC-0046
 category: references
 load_priority: on_request
-last_reviewed: 2026-08-28
+last_reviewed: 2026-12-24
 confidence: high
 primary_sources:
   - literature_database.md
@@ -23,6 +23,8 @@ Bibliografía curada de la base de conocimiento. Las notas entre corchetes descr
 Alberti, M. M., Jaramillo Mejía, S., Pérez-Chávez, A. M., Lio, V., & Albertó, E. (2022). Effects of incubation time and “browning” on yield and proximate composition of the edible mushroom *Lentinula edodes*. *Brazilian Archives of Biology and Technology, 65*, e22210246. https://doi.org/10.1590/1678-4324-2022210246 [paper_015; incubación y pardeamiento]
 
 Castro, C. P. de, Abreu, C. G. de, Moraes, T. S. J. de, Zied, D. C., Siqueira, F. G. de, & Dias, E. S. (2024). Shiitake mushroom cultivation in composted substrate: Is it possible? *Ciência e Agrotecnologia, 48*, e013224. https://doi.org/10.1590/1413-7054202448013224 [paper_009; compostaje y tratamiento térmico]
+
+Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M. (2024). A non-destructive measurement approach for the internal temperature of shiitake mushroom sticks based on a data–physics hybrid-driven model. *Agriculture, 14*(10), 1841. https://doi.org/10.3390/agriculture14101841 [paper_030; temperatura interna del bloque de shiitake; laboratorio, bloques pequeños en germinación; los autores acotan la diferencia bloque–aire a ~2 °C]
 
 Dawadi, E., Magar, P. B., Bhandari, S., Subedi, S., Shrestha, S., & Shrestha, J. (2022). Nutritional and post-harvest quality preservation of mushrooms: A review. *Heliyon, 8*(12), e12093. https://doi.org/10.1016/j.heliyon.2022.e12093 [paper_010; revisión poscosecha]
 
@@ -117,6 +119,8 @@ MushWorld. (2004). *Mushroom growers' handbook 1: Oyster mushroom cultivation*. 
 Colorado Cultures LLC. (n.d.). *Why humidity and airflow matter in mushroom cultivation*. https://www.coloradoculturesllc.com/post/why-humidity-and-airflow-matter [Consultar fecha de actualización antes de usar]
 
 Cornell Mushroom Blog. (n.d.). Cornell University. https://blog.mycology.cornell.edu
+
+Cornell Small Farms Program. (n.d.). *Methods of commercial mushroom cultivation in the northeastern United States: 2. Seven stages of cultivation*. Cornell University College of Agriculture and Life Sciences / Cornell Cooperative Extension. https://smallfarms.cornell.edu/resources/methods-of-commercial-mushroom-cultivation-in-the-northeastern-united-states/2-seven-stages-of-cultivation/ [guía de extensión; máximo de incubación 26,7 °C de aire; delta núcleo–aire de 5,6–8,3 °C en bolsas de aserrín suplementado de 5–10 lb]
 
 Shroomery. (n.d.). *Mushroom cultivation resources*. https://www.shroomery.org [Tier 3; no usar como única base de un parámetro]
 

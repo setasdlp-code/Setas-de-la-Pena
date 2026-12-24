@@ -2959,3 +2959,18 @@ documents:
     supersedes: null
     confidence: high
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: verificacion-delta-nucleo-aire-2026-12-24
+    title: "Verificación del delta núcleo–aire en incubación de shiitake"
+    path: 09_research/verificacion_delta_nucleo_aire_2026-12-24.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, incubation, instrumentation, evidence]
+    keywords: ["delta núcleo-aire", "calor metabólico", "paper_026", "paper_030", "Cornell Small Farms", "DOC-0176", "SH06"]
+    related_documents: [incubation, lentinula-edodes, pleurotus-ostreatus, lote1-shiitake-especificacion-ambiental, app-kb-parameter-discrepancies-2026-09-28, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active

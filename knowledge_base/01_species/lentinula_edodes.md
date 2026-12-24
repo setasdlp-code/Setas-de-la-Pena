@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -101,7 +101,7 @@ Holgado-Rojas et al. (2019) evaluaron el cultivo artesanal de shiitake en tres c
 
 ## Inercia Térmica del Núcleo y Calor Metabólico (Shi et al. 2026 — paper_026; ARK-012)
 
-Shi et al. (2026) estudiaron la memoria térmica de bolsas de *Ganoderma*, *Pleurotus* y *Auricularia*. Las variables de historial térmico, incluidas medias móviles ponderadas (EWMA), ayudaron al modelo a predecir la temperatura interna en los sistemas ensayados. El modelo trató el sustrato como masa térmica pasiva y omitió el calor respiratorio. Para shiitake, este trabajo respalda la pregunta de cómo difieren aire y núcleo a lo largo del tiempo. La magnitud del calentamiento respiratorio, el desfase y la respuesta del bloque quedan pendientes de medición. Los límites de ingeniería del piloto se describen en «Piloto en Tenjo». [Shi et al., §2.1, tabla 1 y limitaciones](https://doi.org/10.3390/agriculture16131454)
+Shi et al. (2026) estudiaron la memoria térmica de bolsas de *Ganoderma*, *Pleurotus* y *Auricularia*. Las variables de historial térmico, incluidas medias móviles ponderadas (EWMA), ayudaron al modelo a predecir la temperatura interna en los sistemas ensayados. El modelo trató el sustrato como masa térmica pasiva y omitió el calor respiratorio; su discusión lo reconoce y no da magnitud, de modo que **este artículo no sostiene el delta de 4–8 °C** que se le atribuía ([verificación 2026-12-24](../09_research/verificacion_delta_nucleo_aire_2026-12-24.md)). Para la magnitud, Cornell Small Farms da 5,6–8,3 °C en bolsas de aserrín suplementado de 5–10 lb y fija el máximo de incubación en 26,7 °C de aire; en sentido contrario, Zhang et al. 2024 (paper_030) acotan la diferencia a ~2 °C en bloques pequeños de laboratorio en germinación. Para shiitake, este trabajo respalda la pregunta de cómo difieren aire y núcleo a lo largo del tiempo. La magnitud del calentamiento respiratorio, el desfase y la respuesta del bloque quedan pendientes de medición. Los límites de ingeniería del piloto se describen en «Piloto en Tenjo». [Shi et al., §2.1, tabla 1 y limitaciones](https://doi.org/10.3390/agriculture16131454)
 
 ## Evidencia colombiana
 
