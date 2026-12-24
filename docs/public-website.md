@@ -51,7 +51,7 @@ En otra terminal:
 node scripts/quality/check_public_website.cjs
 ```
 
-El chequeo reutiliza `@playwright/test` de `field-os-simulador/setas-os`. En un checkout nuevo, ejecutar `npm ci` en ese directorio e instalar Chromium con `npx playwright install chromium`. El script usa Chromium del sistema si existe o el navegador de Playwright. `CHROMIUM_EXECUTABLE_PATH` permite elegir otro ejecutable.
+El chequeo reutiliza `@playwright/test` de `field-os-simulador/setas-os`. En un checkout nuevo, ejecutar `npm ci` en ese directorio e instalar Chromium con `npx playwright install chromium`. El ejecutable lo resuelve `scripts/quality/chromium-path.cjs`, compartido por todos los verificadores: `SETAS_CHROMIUM_EXECUTABLE` (la misma variable que usan las pruebas de Setas OS), luego `CHROMIUM_EXECUTABLE_PATH`, luego Chromium del sistema y, por último, el navegador preinstalado bajo `/opt/pw-browsers` —por el enlace sin número de build, de modo que una actualización del contenedor no rompa la ruta—. Si una de esas variables apunta a algo que no existe, el script falla nombrando esa ruta en vez de dejar que Playwright responda «npx playwright install», que en un contenedor con el navegador ya instalado despista.
 
 `SETAS_WEBSITE_BASE_URL` permite cambiar el servidor de prueba; `SETAS_WEBSITE_AUDIT_DIR` cambia la carpeta de resultados. Por defecto crea una carpeta temporal con capturas, PDFs y `audit.json` con hashes del código y los renders.
 

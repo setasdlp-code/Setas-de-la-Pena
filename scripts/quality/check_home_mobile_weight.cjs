@@ -12,6 +12,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const { chromium, devices } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const publicDir = process.env.SETAS_EXPORT_DIR;
 assert.ok(publicDir, 'SETAS_EXPORT_DIR is required');
 // Presupuesto de imágenes en la primera carga (iPhone 13, DPR 3).
@@ -31,7 +32,7 @@ const server = http.createServer((req, res) => {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch(process.env.SETAS_CHROMIUM_EXECUTABLE ? { executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE } : {});
+  const browser = await chromium.launch(launchOptions());
   try {
     const context = await browser.newContext({ ...devices['iPhone 13'] });
     const page = await context.newPage();

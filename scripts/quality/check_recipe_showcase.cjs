@@ -5,11 +5,12 @@ const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
 const {chromium} = require(path.resolve(__dirname, '../../field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187/';
 const output = process.env.SETAS_SHOWCASE_AUDIT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'setas-showcase-'));
 const routes = [['recetas', 9], ['recetas-melena', 7], ['recetas-eryngii', 6]];
 (async () => {
-  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)});
+  const browser = await chromium.launch(launchOptions());
   const errors = [], checks = [];
   try {
     const context = await browser.newContext({reducedMotion:'reduce'});

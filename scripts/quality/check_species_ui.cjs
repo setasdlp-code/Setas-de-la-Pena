@@ -3,11 +3,12 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require(path.resolve(__dirname, '../../field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const base = process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187';
 // Fichas con un índice de lectura y #historia como tarjeta visible.
 const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
+  const browser = await chromium.launch(launchOptions());
   let checked = 0;
   try {
     for (const width of [320, 390, 768, 1440]) {
