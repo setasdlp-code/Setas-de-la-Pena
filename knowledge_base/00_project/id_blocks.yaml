@@ -36,4 +36,9 @@ block_size: 20
 # Un bloque nunca se libera ni se reasigna, ni siquiera agotado o con ids sin
 # usar: §11.3 prohíbe reasignar un identificador, y un hueco dentro de un bloque
 # cerrado es un id que nadie usó, no uno disponible.
-blocks: []
+blocks:
+- start: 180
+  end: 199
+  branch: claude/youthful-einstein-9i7izn
+  reserved_on: '2026-12-24'
+  status: active
