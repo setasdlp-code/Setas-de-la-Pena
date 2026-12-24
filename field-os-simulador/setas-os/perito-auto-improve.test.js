@@ -93,11 +93,18 @@ test('autoImproveRecipe sigue devolviendo solo la receta (compatibilidad)', () =
 
 test('el componente guarda la receta previa en el historial antes de aplicar Auto-mejorar', () => {
   const jsx = require('node:fs').readFileSync(require('node:path').join(__dirname, 'simulador-app.jsx'), 'utf8');
-  const body = jsx.slice(jsx.indexOf('const autoImprove=()=>{'), jsx.indexOf('const autoImproveSummary='));
-  // commitDraftEdit es quien guarda el borrador previo (perito-draft.test.js).
-  assert.match(body, /commitDraftEdit\(res\.recipe,\{/);
-  assert.match(body, /ingredientIds:res\.steps\.flatMap\(st=>st\.ingredientIds\)/);
-  assert.match(body, /setAutoImproveResult/);
+  const between = (from, to) => jsx.slice(jsx.indexOf(from), jsx.indexOf(to));
+  const propose = between('const autoImprove=()=>{', 'const applyReview=()=>{');
+  const apply = between('const applyReview=()=>{', 'const autoImproveSummary=');
+  // Proponer no edita el borrador; aplicar pasa por commitEdit, que guarda el
+  // borrador previo (perito-draft.test.js).
+  assert.doesNotMatch(propose, /commitDraftEdit|putDraft|setRecipe/);
+  assert.match(propose, /ingredientIds=res\.steps\.flatMap\(st=>st\.ingredientIds\)/);
+  assert.match(propose, /setAutoImproveResult/);
+  // Ni borra el resumen vigente: cancelar no deja efectos.
+  assert.doesNotMatch(propose, /setAutoImproveResult\(null\)/);
+  assert.match(apply, /commitEdit\(\{\.\.\.draftRef\.current,next:proposal\.recipe,icons:proposal\.icons,ingredientIds:proposal\.ingredientIds\}\)/);
+  assert.match(apply, /putDraft\(\{history,/);
 });
 
 test('applyOptToRecipe no modifica un ingrediente bloqueado aunque sea el objetivo del ajuste', () => {

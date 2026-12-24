@@ -1450,12 +1450,12 @@ const AutoImproveSummary=({result,onUndo,canUndo})=>{
   if(!result) return null;
   const {steps,before,after}=result;
   if(!steps.length) return(
-    <div data-testid="auto-improve-summary" data-steps="0" role="status" aria-live="polite" className="os-provenance-notice" style={{marginBottom:10}}>
+    <div data-testid="auto-improve-summary" data-steps="0" tabIndex={-1} role="status" aria-live="polite" className="os-provenance-notice" style={{marginBottom:10}}>
       Auto-mejorar no encontró un ajuste que quite críticos o suba el score con los ingredientes y bloqueos actuales{before?` (score ${before.score}, ${before.criticals} crítico${before.criticals===1?'':'s'})`:''}.
     </div>
   );
   return(
-    <div data-testid="auto-improve-summary" data-steps={steps.length} role="status" aria-live="polite" className="os-provenance-notice" style={{marginBottom:10,display:'flex',gap:10,alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap'}}>
+    <div data-testid="auto-improve-summary" data-steps={steps.length} tabIndex={-1} role="status" aria-live="polite" className="os-provenance-notice" style={{marginBottom:10,display:'flex',gap:10,alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap'}}>
       <div style={{flex:'1 1 240px',minWidth:0}}>
         <b>Auto-mejorar aplicó {steps.length} ajuste{steps.length===1?'':'s'}</b> para: {steps.map(st=>st.labels.join(' + ')).join(' → ')}.
         {before&&after&&<> Score {before.score} → {after.score} · críticos {before.criticals} → {after.criticals}.</>}
@@ -6207,8 +6207,23 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const [recipeHistory,setRecipeHistory]=React.useState([]);
   React.useLayoutEffect(()=>{setRecipeHistory([]);},[sKey,lockedIds]);
   const [autoImproveResult,setAutoImproveResult]=React.useState(null);
-  // Contexto del resumen de Auto-mejorar: solo se muestra donde se calculó.
-  const draftContextKey=r=>JSON.stringify([SetasPeritoDraft.recipeKey(r),sKey]);
+  // Propuesta de Auto-mejorar en revisión (solo memoria). La ref permite
+  // consumirla una sola vez aunque lleguen dos pulsaciones seguidas.
+  const [review,setReview]=React.useState(null);
+  const reviewRef=React.useRef(null);
+  const showReview=proposal=>{reviewRef.current=proposal;setReview(proposal);};
+  React.useLayoutEffect(()=>{showReview(null);},[sKey]);
+  // Destino del foco tras el próximo repintado: 'review', 'trigger' o 'summary'.
+  const peritoFocusRef=React.useRef(null);
+  React.useEffect(()=>{
+    const target=peritoFocusRef.current;
+    if(!target) return;
+    const panel=document.getElementById('bl-perito');
+    const el=panel?.querySelector({review:'#perito-review-title',trigger:'[data-perito-auto]:enabled',summary:'[data-testid="auto-improve-summary"]'}[target]);
+    if(el){el.focus();peritoFocusRef.current=null;return;}
+    // Sin botón (ya no hay alertas) el foco queda en el panel, no pendiente.
+    if(target==='trigger'&&panel){panel.tabIndex=-1;panel.focus();peritoFocusRef.current=null;}
+  });
   // Borrador vigente. commit/replace/undo lo actualizan en el acto, de modo que
   // dos llamadas en el mismo evento encadenan sobre el resultado de la anterior.
   const draftRef=React.useRef(null);
@@ -6235,12 +6250,13 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     if(nextLockedIds!==undefined) setLockedIds(nextLockedIds);
     setRecipeHistory([]);
     setAutoImproveResult(null);
+    showReview(null);
   };
   replaceDraftRef.current=replaceDraft;
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
     const applyOps=Array.isArray(apply)?apply:[apply];
-    commitDraftEdit(applyOptToRecipe(recipe,apply,lockedIds,optimizerINGS),{
+    commitDraftEdit(applyOptToRecipe(draftRef.current.state.recipe,apply,lockedIds,optimizerINGS),{
       icons:icon?[icon]:[],
       ingredientIds:applyOps.map(op=>op&&op.id).filter(Boolean),
     });
@@ -6259,24 +6275,90 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   // accionables con mejor predictedScore (generateOptimizer ya lo calcula) y
   // se queda con el que de verdad produce el mejor resultado tras aplicarlo —
   // no solo el primero de la lista.
-  // Auto-mejorar entra al historial como un solo paso: "Deshacer" devuelve la
-  // receta de antes de todos sus ajustes. Registra ingredientes e íconos igual
-  // que "Aplicar ajuste" y deja un resumen visible mientras el contexto sea el
-  // que produjo (autoImproveResult.contextKey).
+  // Auto-mejorar propone, el operador revisa y solo "Aplicar al borrador"
+  // edita. Entra al historial como un solo paso: "Deshacer" devuelve la receta
+  // de antes de todos sus ajustes. El resumen queda visible mientras el
+  // contexto sea el que produjo (autoImproveResult.contextKey).
+  const draftHistStats=r=>r===recipe?histStats:historicalEB(sKey,histRows,r);
+  // Humedad objetivo que quedará vigente con esa receta (ver el efecto de hObj).
+  const hObjFor=r=>{
+    if(moistureTouched.current.hObj) return hObj;
+    const to=analyze(r,sKey,effectiveINGS,resolvePeritoSpp(r));
+    const changes=to?.targets?.resolvedClass!==an?.targets?.resolvedClass||to?.moistureTarget!==an?.moistureTarget;
+    return changes&&to?.moistureTarget!=null?to.moistureTarget:hObj;
+  };
+  const priceSourceOf=id=>precioPonderado(id,invLotes)!==null?'Bodega':priceOverrides[id]!==undefined?'Editado':'Catálogo';
+  const historyPrint=h=>h&&{n:h.n,avg:h.avg,sd:h.sd,weight:h.weight,matched:h.matched,similarity:h.similarity,subs:h.subs};
+  // Todo lo que entra a una propuesta o a lo que la revisión muestra de ella.
+  const contextInput=({recipe:r,usageCounts:counts,appliedIcons:icons},moisture=hObj)=>({
+    recipe:r.map(row=>({id:row.id,p:Number(row.p)||0})),sKey,lockedIds:new Set(lockedIds),optUseStock,
+    // Un lote registrado en 0 kg no es lo mismo que no tener lote.
+    stockKg:invLotes.filter(l=>l.activo).reduce((m,l)=>({...m,[l.ingredienteId]:(m[l.ingredienteId]||0)+l.cantidadKgDisponible}),{}),
+    numBags:Number(numBags),kgBag:Number(kgBag),hObj:Number(moisture),moistureById:prodMoist,
+    inventoryLoaded:peritoInventoryLoaded,histStats:historyPrint(draftHistStats(r)),usageCounts:counts,appliedIcons:icons,
+    hasCompositionEstimate:CompositionScenarios.hasEstimatedComposition(r,effectiveINGS),
+    enabledIds:new Set(optimizerINGS.map(g=>g.id)),
+    costById:Object.fromEntries(effectiveINGS.map(g=>[g.id,[g.cost??null,priceSourceOf(g.id)]])),
+  });
+  const draftContextKey=(state,moisture)=>SetasPeritoDraft.contextKey(contextInput(state,moisture));
+  // La candidata se puntúa con su propio historial: también vence si ese cambia.
+  const proposalKey=(state,candidate)=>SetasPeritoDraft.contextKey({...contextInput(state),candidateHistStats:historyPrint(draftHistStats(candidate))});
+  // Una receta tal como la mostrará el Perito cuando sea el borrador: sus
+  // objetivos, su historial y los contadores que estarán vigentes.
+  const reviewSide=(r,{usageCounts:counts,appliedIcons:icons},moisture)=>{
+    const spp=resolvePeritoSpp(r),hist=draftHistStats(r),blend=a=>blendEBWithHistory(a,hist);
+    const a=analyze(r,sKey,effectiveINGS,spp);
+    const evaluate=createRecipeEvaluator({sKey,ings:effectiveINGS,resolveSpp:resolvePeritoSpp,stockIds,blendEB:blend,analyzeFn:analyze});
+    const result=generateOptimizer(a,sKey,stockIds,r,optimizerINGS,lockedIds,blend(a),optUseStock,icons,spp,counts,evaluate);
+    return{
+      score:result.score,
+      progress:{score:result.score,status:result.status,criticals:SetasScoring.assessSeverity(a).criticals},
+      criticals:result.items.filter(i=>i.priority==='critical').map(i=>i.label),
+      eb:recipeEBForecast(a,hist),
+      cost:peritoReviewCost(r,a,effectiveINGS,priceSourceOf),
+      stock:peritoReviewStock({
+        recipe:r,species:{key:sKey,confirmed:hasPickedSpecies},
+        ingredients:effectiveINGS.map(g=>({id:g.id,name:g.name})),
+        batch:{wetKg:Number(numBags)*Number(kgBag),targetMoisturePct:Number(moisture)},
+        inventory:{available:peritoInventoryLoaded,stockKgById:stockMap},
+        ingredientMoistureById:Object.fromEntries(effectiveINGS.map(g=>[g.id,prodMoist[g.id]??g.moisture??null])),
+      }),
+    };
+  };
   const autoImprove=()=>{
     if(hasCompositionEstimate) return;
+    const state={recipe,usageCounts,appliedIcons};
     const res=autoImproveRecipeDetailed({recipe,sKey,ings:effectiveINGS,optimizerINGS,spp:effectiveSPP,resolveSpp:resolvePeritoSpp,stockIds,lockedIds,useStock:optUseStock,usageCounts,histStats});
-    if(!res.steps.length){
-      setAutoImproveResult({contextKey:draftContextKey(recipe),steps:[],before:res.before,after:res.before});
+    const current=reviewSide(recipe,state,hObj);
+    const icons=res.steps.flatMap(st=>st.icons),ingredientIds=res.steps.flatMap(st=>st.ingredientIds);
+    const planned=SetasPeritoDraft.commitEdit({...draftRef.current,next:res.recipe,icons,ingredientIds});
+    const next=planned.changed?reviewSide(res.recipe,planned.state,hObjFor(res.recipe)):null;
+    if(!res.steps.length||!next||!autoImproveIsBetter(next.progress,current.progress)){
+      showReview(null);
+      setAutoImproveResult({contextKey:draftContextKey(state),steps:[],before:current.progress,after:current.progress});
       return;
     }
-    commitDraftEdit(res.recipe,{
-      icons:res.steps.flatMap(st=>st.icons),
-      ingredientIds:res.steps.flatMap(st=>st.ingredientIds),
-      summary:{contextKey:draftContextKey(res.recipe),steps:res.steps,before:res.before,after:res.after},
+    peritoFocusRef.current='review';
+    showReview({
+      recipe:res.recipe,steps:res.steps,icons,ingredientIds,current,next,
+      rows:peritoReviewRows(recipe,res.recipe,effectiveINGS),
+      key:proposalKey(state,res.recipe),
     });
   };
-  const autoImproveSummary=autoImproveResult&&autoImproveResult.contextKey===draftContextKey(recipe)?autoImproveResult:null;
+  const applyReview=()=>{
+    const proposal=reviewRef.current;
+    if(!proposal||proposalKey(draftRef.current.state,proposal.recipe)!==proposal.key) return;
+    showReview(null);
+    const {history,state,changed}=SetasPeritoDraft.commitEdit({...draftRef.current,next:proposal.recipe,icons:proposal.icons,ingredientIds:proposal.ingredientIds});
+    if(!changed) return;
+    const summary={contextKey:draftContextKey(state,hObjFor(state.recipe)),steps:proposal.steps,before:proposal.current.progress,after:proposal.next.progress};
+    peritoFocusRef.current='summary';
+    putDraft({history,state:{...state,summary}});
+  };
+  const cancelReview=()=>{peritoFocusRef.current='trigger';showReview(null);};
+  const recompareReview=()=>{peritoFocusRef.current='summary';autoImprove();};
+  const reviewStale=!!review&&proposalKey({recipe,usageCounts,appliedIcons},review.recipe)!==review.key;
+  const autoImproveSummary=autoImproveResult&&autoImproveResult.contextKey===draftContextKey({recipe,usageCounts,appliedIcons})?autoImproveResult:null;
   // El diagnóstico pertenece a la receta activa; Escenarios y Comparar comparten su estado.
   const peritoItemKeys=list=>{const seen=new Map();return list.map(it=>{const base=`${it.priority}|${it.icon}|${it.label}`;const n=seen.get(base)||0;seen.set(base,n+1);return n?`${base}#${n}`:base;});};
   const renderPeritoPanel=()=>{
@@ -6333,7 +6415,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
 
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:4,flexShrink:0}}>
-                        {(criticals.length>0||warnings.length>0)&&<button onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
+                        {(criticals.length>0||warnings.length>0)&&<button data-perito-auto="" onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
                         {canUndoDraft&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                           <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13C5.5 7 12 4 18 7a9 9 0 010 10"/></svg>
                           Deshacer ({recipeHistory.length})
@@ -6348,6 +6430,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
             </div>
           </div>
         )}
+        {hasPer&&<PeritoReview review={review} stale={reviewStale} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
         {hasPer&&<div style={{marginTop:-8,marginBottom:12}}><SubstrateClassNote info={substrateClassInfo}/></div>}
         {hasPer&&ebForecast&&<div data-testid="recipe-eb-forecast" style={{marginBottom:12}}>
           <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%

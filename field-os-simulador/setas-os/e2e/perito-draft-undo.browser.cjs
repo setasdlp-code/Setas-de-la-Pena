@@ -141,6 +141,7 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
    await load(BASE);
    const r0=await getRecipe(),l0=await suggestions();
    await panel.getByRole('button',{name:/Auto-mejorar/}).first().click();
+   await panel.getByRole('button',{name:'Aplicar al borrador'}).click();
    const summary=panel.getByTestId('auto-improve-summary');
    await expect(summary).toHaveAttribute('data-steps',/^[1-9]\d*$/);
    const r1=await getRecipe(),text=await summary.textContent();

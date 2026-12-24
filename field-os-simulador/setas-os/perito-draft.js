@@ -66,7 +66,23 @@
     ? { history: history.slice(0, -1), state: copy(history[history.length - 1].state) }
     : null);
 
-  const api = { recipeKey, diffRecipeRows, commitEdit, canUndo, undoEdit };
+  // Huella por valores de todo lo que entra a una propuesta o a su presentación.
+  // El orden de las claves, de un Set o de un Map no importa; el de un arreglo
+  // sí (las filas de la receta). Clave ausente, 0, null y NaN se distinguen.
+  const canonical = (value) => {
+    if (value === undefined) return 'u';
+    if (typeof value === 'number') return Number.isFinite(value) ? String(value) : `n:${value}`;
+    if (value instanceof Set) return `S[${[...value].map(canonical).sort().join()}]`;
+    if (value instanceof Map) return canonical(Object.fromEntries(value));
+    if (Array.isArray(value)) return `[${value.map(canonical).join()}]`;
+    if (value && typeof value === 'object') {
+      return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${canonical(value[k])}`).join()}}`;
+    }
+    return JSON.stringify(value);
+  };
+  const contextKey = (input) => canonical(input);
+
+  const api = { contextKey, recipeKey, diffRecipeRows, commitEdit, canUndo, undoEdit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasPeritoDraft = api;
 })();

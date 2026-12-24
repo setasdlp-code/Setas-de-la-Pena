@@ -109,3 +109,38 @@ test('tras deshacer, las sugerencias con alternativas empatadas vuelven a ser la
   assert.notDeepEqual(suggest({ ...done.state, recipe }), first, 'fixture inválido: los contadores deben cambiar la sugerencia');
   assert.deepEqual(suggest(D.undoEdit({ history: done.history, recipe: done.state.recipe }).state), first);
 });
+
+const CONTEXT = () => ({
+  recipe: R0, sKey: 'p_ostreatus_gris', lockedIds: new Set(['yeso', 'borra_cafe']), optUseStock: true,
+  stockKg: new Map([['yeso', 5], ['borra_cafe', 2]]), batch: { numBags: 6, kgBag: 1.5, hObj: 65 },
+  inventoryLoaded: true, histStats: { n: 0, avg: null, weight: 0 }, usageCounts: { yeso: 1 }, appliedIcons: {},
+  hasCompositionEstimate: false, enabledIds: ['borra_cafe', 'paja_trigo'], costById: { paja_trigo: 100, borra_cafe: 200 },
+});
+
+test('contextKey: mismos valores dan la misma cadena, sin importar el orden de claves, Set o Map', () => {
+  const a = CONTEXT();
+  const b = Object.fromEntries(Object.entries(CONTEXT()).reverse());
+  b.lockedIds = new Set(['borra_cafe', 'yeso']);
+  b.stockKg = new Map([['borra_cafe', 2], ['yeso', 5]]);
+  b.costById = { borra_cafe: 200, paja_trigo: 100 };
+  assert.equal(typeof D.contextKey(a), 'string');
+  assert.equal(D.contextKey(freeze(a)), D.contextKey(b));
+});
+
+test('contextKey: cambia con cada valor del contexto, con la receta idéntica', () => {
+  const base = D.contextKey(CONTEXT());
+  const variants = {
+    porcentaje: { recipe: R1 }, orden: { recipe: [...R0].reverse() }, especie: { sKey: 'shiitake' },
+    bloqueo: { lockedIds: new Set(['yeso']) }, bodega: { optUseStock: false }, kilos: { stockKg: new Map([['yeso', 4], ['borra_cafe', 2]]) },
+    lote: { batch: { numBags: 7, kgBag: 1.5, hObj: 65 } }, carga: { inventoryLoaded: false }, historial: { histStats: { n: 1, avg: 80, weight: 0.1 } },
+    contadores: { usageCounts: { yeso: 2 } }, iconos: { appliedIcons: { '↑N': 1 } }, estimada: { hasCompositionEstimate: true },
+    habilitados: { enabledIds: ['paja_trigo'] }, costo: { costById: { paja_trigo: 101, borra_cafe: 200 } },
+  };
+  Object.entries(variants).forEach(([name, patch]) => assert.notEqual(D.contextKey({ ...CONTEXT(), ...patch }), base, name));
+});
+
+test('contextKey: existencia ausente, cero registrado y dato nulo son contextos distintos', () => {
+  const keys = [{}, { yeso: 0 }, { yeso: null }].map(stockKg => D.contextKey({ ...CONTEXT(), stockKg }));
+  assert.equal(new Set(keys).size, 3);
+  assert.notEqual(D.contextKey({ a: NaN }), D.contextKey({ a: null }));
+});
