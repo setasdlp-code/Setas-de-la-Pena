@@ -1,6 +1,6 @@
 ---
 title: "Composición de los trece ingredientes con valores de plantilla — propuesta con fuente por material (2026-12-22)"
-document_id: DOC-0172
+document_id: DOC-0176
 category: research
 load_priority: on_request
 last_reviewed: 2026-12-22
@@ -19,7 +19,7 @@ status: active
 
 # Propósito
 
-DOC-0171 (H5) dejó asentado que trece ingredientes del catálogo comparten composición en cinco
+DOC-0175 (H5) dejó asentado que trece ingredientes del catálogo comparten composición en cinco
 tripletas idénticas de C:N/%N/%C entre materiales sin relación botánica. Este documento busca
 una fuente por material y propone qué hacer con cada uno. **No cambia ningún valor:** cada
 sustitución es un cambio de parámetro de operación y necesita autorización explícita, por lo
