@@ -5,10 +5,12 @@ status: active
 status_note: "PENDIENTE DE VALIDACIÓN · REVISADA"
 confidence: medium
 date: 2026-09-28
-last_reviewed: 2026-10-03
+last_reviewed: 2026-12-24
 revisions:
   - date: 2026-10-02
     change: "Corregida la conclusión de temperatura de incubación (iba en dirección contraria) y reclasificado el delta de autocalentamiento como supuesto, no hallazgo. Añadidos los veredictos de la segunda ronda de investigación."
+  - date: 2026-12-24
+    change: "Conciliada la matriz con los valores que Setas OS tiene hoy. Seis de las siete divergencias se cerraron a favor de knowledge_base entre octubre y diciembre; la matriz seguía mostrando los valores antiguos del app como si fueran vigentes. Solo queda abierta la de CO₂ en Ganoderma. Añadido yieldPerBlock como divergencia nueva sin contraparte en la KB."
   - date: 2026-10-03
     change: "Anulada la afirmación de que el delta núcleo-aire no está cuantificado: sí lo está, en paper_026 (Shi et al. 2026, 4-8 °C), y ya estaba en el propio KB. Fallo de búsqueda, no de evidencia. La conclusión de dirección no cambia; se refuerza."
 species:
@@ -63,6 +65,11 @@ respaldado que el app. Eso es una señal sobre el origen de los valores del app
 —parecen heredados de techos de literatura o de compromisos de amplio
 espectro— más que sobre la calidad del KB.
 
+> **Conciliado el 2026-12-24.** La columna «App» de la matriz es el estado que
+> tenía Setas OS cuando se escribió esta ficha, no el de hoy. Seis de las siete
+> divergencias ya se cerraron. El estado actual está en «Estado al 2026-12-24»,
+> más abajo; léelo antes que la matriz.
+
 ## Matriz de evidencia
 
 | Parámetro | App | knowledge_base | Veredicto de literatura | Nivel |
@@ -74,6 +81,36 @@ espectro— más que sobre la calidad del KB.
 | CO₂ fructificación *G. lucidum* | escalar 2000 ppm | régimen de 3 estados | KB gana: es control morfológico, no techo | **Alta** |
 | UAE etanol *H. erinaceus* | 70% | 75–95% | KB gana; 80% es el único valor optimizado publicado | **Media-alta** |
 | Decocción acuosa reishi | 95 °C | 85–90 °C | **Sin diferencia sustantiva**; ambos dentro de lo aceptado | **Media-alta** |
+
+## Estado al 2026-12-24
+
+Verificado contra `field-os-simulador/setas-os/Setas OS v5.dc.html`,
+`kpi-thresholds.js` y `extraction-factors.json`. Es una comprobación documental
+de qué número carga el app, no una validación de que el número sea correcto.
+
+| Parámetro | App hoy | Estado |
+|---|---|---|
+| EB objetivo / óptimo | Umbrales por especie de `kpi-thresholds.js` (*L. edodes* 40/55/75; respaldo 40/55/70) | **Cerrada.** El app abandonó el 80/100 y toma la propuesta por especie de `../../06_operations/production_schedule.md`. Siguen siendo propuestas de literatura, no mediciones de esta finca |
+| Umbral de contaminación | Semáforo 5 / 10 / 15 % y `contamMax` 10 | **Cerrada** a favor del umbral único de `../../02_substrates/contamination.md`. El 15 % sin fuente desapareció |
+| Fructificación *P. ostreatus* | 13–24 °C | **Cerrada** a favor de la KB |
+| Incubación *P. ostreatus* | 20–24 °C de aire, con tope de núcleo 28 °C | **Cerrada** a favor de la KB |
+| CO₂ fructificación *G. lucidum* | Escalar único de 1.000 ppm | **Abierta.** Sigue siendo un techo escalar donde la KB documenta un régimen de tres estados. El propio código la anota como la simplificación pendiente. Es la única fila de esta ficha sin resolver |
+| UAE etanol *H. erinaceus* | 80 % | **Cerrada** a favor de la KB; 80 % cae dentro de 75–95 % |
+| Decocción acuosa reishi | 88 °C | **Cerrada**; cae dentro de 85–90 °C. No había diferencia sustantiva |
+
+**Divergencia nueva, no cubierta por la matriz original:** `KPI.yieldPerBlock`
+fija **800 g por bloque** y la KB no documenta ninguna cifra equivalente —
+`production_schedule.md` dice expresamente que no se establece todavía una
+proyección de rendimiento. El propio código la rotula setpoint no validado.
+Importa ahora que arranca el lote 1: 800 g × 30 bloques es la expectativa
+implícita que traería cualquier tablero, sin respaldo en la KB ni en campo.
+Queda como divergencia abierta; no se adopta ni se corrige aquí.
+
+Lectura de conjunto: el patrón que esta ficha identificó en septiembre —valores
+del app heredados de techos de literatura— se corrigió en seis de siete casos
+moviendo el app hacia la KB, sin editar la KB. Las dos que quedan son de
+naturaleza distinta: una es un modelo que no cabe en un escalar (Ganoderma), y
+la otra es un número que nunca tuvo fuente (yieldPerBlock).
 
 ## Hallazgos que cambian la lectura del parámetro, no solo su valor
 
@@ -250,7 +287,13 @@ Registrados aquí para trazabilidad. Ninguno tocó `knowledge_base/`:
   números no es planificable y el sistema debería abstenerse, no dar un número.
 - `KPI.beAlert / beTarget / beOptimal`: 70/80/100 → 40/55/70. El piso y el techo
   salen del rango documentado en `production_schedule.md`; el 55 es un setpoint
-  elegido dentro de la banda, **no un valor medido**.
+  elegido dentro de la banda, **no un valor medido**. Posteriormente (corroboración
+  de octubre) esos escalares pasaron a ser el respaldo de `kpi-thresholds.js`, que
+  aplica umbrales por especie tomados de la misma propuesta de la KB.
+- `KPI.contamAlert`: 15 → 10 %, y semáforo 5/10/15 en `kpi-thresholds.js`. El 15 %
+  no tenía fuente; `contamination.md` fija un solo umbral de revisión en >10 %.
+- `extraction-factors.json`, UAE de *H. erinaceus*: 70 → 80 % de etanol, y
+  decocción de reishi 95 → 88 °C. Ambos quedaron dentro del rango de la KB.
 
 ## Preguntas abiertas
 

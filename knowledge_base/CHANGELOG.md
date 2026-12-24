@@ -25,6 +25,13 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-24
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | `09_research/intake/app_kb_parameter_discrepancies_2026-09-28.md` conciliado con el estado real de Setas OS (mantenimiento de evidencia, DEC-035). Su matriz seguía mostrando como vigentes valores del app ya corregidos: EB 80/100, contaminación 15 %, fructificación de *P. ostreatus* 10–21 °C, incubación 22–27 °C, UAE de *H. erinaceus* al 70 % y decocción de reishi a 95 °C. Seis de las siete divergencias están cerradas, todas movidas hacia la KB sin editar la KB; la de CO₂ en *Ganoderma* sigue abierta porque un escalar no representa el régimen de tres estados. Añadida una divergencia nueva: `KPI.yieldPerBlock` fija 800 g por bloque sin contraparte en la KB. Ningún valor de la KB cambia. |
+| [KB] | Nueva pregunta abierta SH20 en `09_research/unresolved_questions.md`: qué masa fresca por bloque esperar del lote 1 y de dónde sale, dado que los 800 g del app no tienen fuente y con 30 bloques implican 24 kg. Se resuelve midiendo, no eligiendo. |
+
 ### 2026-12-23
 
 | Tipo | Descripción |
