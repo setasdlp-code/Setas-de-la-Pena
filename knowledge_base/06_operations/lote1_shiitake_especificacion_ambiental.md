@@ -3,7 +3,7 @@ title: Especificación Ambiental del Lote 1 de Shiitake — Plantilla Versionada
 document_id: DOC-0122
 category: operations
 load_priority: selective
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-24
 confidence: low
 primary_sources:
   - docs/superpowers/specs/2026-10-13-piloto-shiitake-incubacion-design.md
@@ -119,4 +119,4 @@ Esto cierra la parte documental de la compuerta 10 de DOC-0123. La compilación 
 
 # Tensión de la banda propuesta
 
-El KB documenta que el calor metabólico del micelio puede subir el núcleo del bloque 4–8 °C sobre el aire (paper_026; cifra sin localizar en el artículo, tratar como hipótesis hasta medir en Tenjo). Con el aire a 22 °C el núcleo podría llegar a 26–30 °C, cerca de la alarma de 28 °C. Con sonda de núcleo y lógica calificada, el sobrecalentamiento exigiría corte y revisión del diseño. No asumir que el firmware por aire lo detecta ni cambiar el objetivo sin revisión versionada. Con DEC-023 esa alarma de núcleo no existe en el firmware y este calentamiento no se detecta entre visitas (riesgo aceptado); una bolsa que marque de forma repetida una superficie infrarroja claramente más caliente que las demás o que el aire reabre DEC-023. Las búsquedas web coinciden en que el micelio crece mejor cerca de 24–27 °C y no encontraron un umbral letal (`../09_research/shiitake_verificacion_web_2026-10-25.md`), de modo que el límite de 28 °C en el núcleo es una decisión de diseño conservadora.
+El KB documenta que el calor metabólico del micelio puede subir el núcleo del bloque 4–8 °C sobre el aire. La atribución a paper_026 se corrigió el 2026-12-24: esa cifra no está en el artículo, pero Cornell Small Farms respalda 5,6–8,3 °C en bolsas de aserrín suplementado de 5–10 lb ([verificación 2026-12-24](../09_research/verificacion_delta_nucleo_aire_2026-12-24.md)). **Dos tensiones quedan abiertas:** nuestros bloques de 2,0 kg son menores que los de esa fuente, y el `aire_max_c` provisional de 28,0 °C queda por encima del máximo de incubación de 26,7 °C de aire que da Cornell, porque hereda un techo pensado para el núcleo. Ninguna se resuelve sin autorización del propietario ni sin medir el núcleo de un bloque testigo. Con el aire a 22 °C el núcleo podría llegar a 26–30 °C, cerca de la alarma de 28 °C. Con sonda de núcleo y lógica calificada, el sobrecalentamiento exigiría corte y revisión del diseño. No asumir que el firmware por aire lo detecta ni cambiar el objetivo sin revisión versionada. Con DEC-023 esa alarma de núcleo no existe en el firmware y este calentamiento no se detecta entre visitas (riesgo aceptado); una bolsa que marque de forma repetida una superficie infrarroja claramente más caliente que las demás o que el aire reabre DEC-023. Las búsquedas web coinciden en que el micelio crece mejor cerca de 24–27 °C y no encontraron un umbral letal (`../09_research/shiitake_verificacion_web_2026-10-25.md`), de modo que el límite de 28 °C en el núcleo es una decisión de diseño conservadora.

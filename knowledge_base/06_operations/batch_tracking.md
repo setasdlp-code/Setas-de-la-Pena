@@ -3,7 +3,7 @@ title: Trazabilidad y Seguimiento de Lotes
 document_id: DOC-0030
 category: operations
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-23
 confidence: high
 primary_sources:
   - Internal protocols
@@ -163,7 +163,7 @@ Cross-Reference to:
 
 ## Formato adicional del microlote shiitake-pellets
 
-Para la receta `../02_substrates/shiitake_pellets_microlote_receta_v1.md`, completar la tabla de cuatro bolsas en `shiitake_microlote_pellets_sop_v1.md`. Los 10 kg de sustrato húmedo antes de spawn, 1 kg de spawn y 4 bolsas inoculadas de 2,75 kg son *objetivos*, no registros reales. Registrar masa seca inicial, humedad, pH, origen del insumo, porcentaje spawn y su denominador, temperatura del núcleo durante proceso, ciclo validado, contaminación y cosecha por bolsa. No utilizar "121 °C = 15 psi" como equivalencia a 2.600 m.
+Para la receta `../02_substrates/shiitake_pellets_microlote_receta_v1.md`, el lote 1 vigente son 30 bloques de 2,0 kg (DEC-033); su registro sigue `lote1_shiitake_especificacion_ambiental.md`. La tabla de cuatro bolsas de `shiitake_microlote_pellets_sop_v1.md` es antecedente histórico: sus 10 kg de sustrato húmedo antes de spawn, 1 kg de spawn y 4 bolsas inoculadas de 2,75 kg son *objetivos*, no registros reales. En ambos casos, registrar masa seca inicial, humedad, pH, origen del insumo, porcentaje spawn y su denominador, temperatura del núcleo durante proceso, ciclo validado, contaminación y cosecha por bolsa. No utilizar "121 °C = 15 psi" como equivalencia a 2.600 m.
 
 ## Digital Recording (Alternative to Paper)
 

@@ -69,6 +69,10 @@ bash -n push_to_github.sh
 "$PY" -m unittest discover -s esphome -p "test_incubadora_piloto.py"
 # Parsing regressions: guards the extractor against fabricating KB values.
 "$PY" scripts/quality/check_kb_sync_parsing.py
+# Internal Knowledge Base links: target, anchor and cited DOC-XXXX must resolve
+# (DEC-032 «Referencias»; CROSS_REFERENCE_STANDARD.md §3).
+"$PY" scripts/quality/test_check_kb_links.py
+"$PY" scripts/quality/check_kb_links.py
 # INDEX.yaml generator must never drop curated fields or entries.
 "$PY" scripts/quality/check_generate_index.py
 # INDEX.yaml must be in sync with the knowledge base (DEC-027): a new or moved

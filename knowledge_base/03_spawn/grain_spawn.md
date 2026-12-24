@@ -3,7 +3,7 @@ title: Spawn en Grano — Producción y Uso
 document_id: DOC-0017
 category: spawn
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-23
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -38,7 +38,7 @@ Supported by:
 - Cotter 2014
 
 El trigo y el centeno producen el spawn más homogéneo y de mayor superficie de colonización por grano. El arroz funciona bien en clima tropical húmedo donde el trigo puede absorber exceso de humedad.
-**Strength of evidence:** ★★★★☆
+**Strength of evidence:** Tier 2 (dos guías técnicas); sin comparación primaria entre granos citada ni validación local.
 **Conflicting evidence:** Preferencias regionales. En Colombia, trigo/maíz/arroz son más accesibles que centeno.
 
 ## Phase 1 — Current Implementation: Commercial Spawn
@@ -142,7 +142,7 @@ Delaying internal grain spawn production until laboratory maturity is establishe
 
 ## Inoculation Rate (Usage Proportion)
 
-**Approved project value:** none (`metadata/substrates.yaml` → `spawn_ratio.approved_percent: null`). Rates reported by the sources already cited in this KB:
+**Approved project value:** none (`metadata/substrates.yaml` → `spawn_ratio.approved_percent: null`). Lot 1 uses a provisional pilot rate above the range of these sources, accepted as a risk in DEC-033 (`../06_operations/lote1_shiitake_especificacion_ambiental.md`; «provisional — piloto», not a project standard). Rates reported by the sources already cited in this KB:
 
 | Source | Species / process | Rate | Basis |
 |---|---|---|---|

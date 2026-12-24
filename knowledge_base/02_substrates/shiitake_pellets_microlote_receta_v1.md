@@ -4,7 +4,7 @@ document_id: DOC-0127
 category: substrates
 load_priority: selective
 status: active
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-23
 confidence: experimental
 primary_sources:
   - "Monte Jongas, Sustrato de shiitake con pellets de madera dura, octubre de 2026 (manual recibido, 13 páginas)"
@@ -29,6 +29,9 @@ related_documents:
 **Alcance de las cantidades históricas de esta hoja:** 4 bolsas de 2,5 kg antes de inocular y 250 g de spawn por bolsa, 2,75 kg inoculada. El lote 1 aprobado por DEC-033 es de 30 bloques de 2,0 kg + 200 g de spawn; rige DOC-0122 v2. [DOC-0162](../06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) contiene la hoja de ejecución escalada propuesta por DEC-034. La composición no cambia. El ciclo térmico se califica para la carga real.
 
 # Composición y denominadores
+
+> **Abastecimiento (2026-12-23):** Bodega no registra cal hidratada. Lo registrado es cal viva (CaO, `CON-MIN-QUICKLIME-001`), que **no es intercambiable** con el Ca(OH)₂ de esta receta, y carbonato de calcio. Ver [Arranque del lote 1 §2](../06_operations/arranque_lote1_checklist.md#2-la-cal-el-inventario-no-tiene-la-que-pide-la-receta).
+
 
 - **Base seca de la mezcla lignocelulósica/nutritiva:** pellets **80%** + salvado de trigo **20%** = 100% de la mezcla base seca.
 - **Ca(OH)₂:** **1% sobre el peso SECO de la mezcla base**; NO forma parte del 100% anterior. Se trata de *cal hidratada*, distinta del carbonato de calcio (CaCO₃) y del yeso (CaSO₄).

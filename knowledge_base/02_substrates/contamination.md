@@ -3,7 +3,7 @@ title: Contaminación — Identificación y Control
 document_id: DOC-0010
 category: substrates
 load_priority: selective
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-23
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -31,8 +31,8 @@ Supported by:
 - Zied 2017
 
 *Trichoderma* spp. es el competidor más frecuente en cultivo de hongos comestibles en sustratos pasteurizados. Temperaturas de incubación >25°C y sustrato húmedo favorecen su establecimiento.
-**Strength of evidence:** ★★★★★
-**Conflicting evidence:** Ninguno.
+**Strength of evidence:** Tier 2 (guías técnicas, concordantes); sin tasas de incidencia medidas en esta KB ni datos de Tenjo.
+**Conflicting evidence:** No se ha localizado; la búsqueda no ha sido sistemática.
 
 # Core Principles
 - Identificar y aislar lotes contaminados inmediatamente — las esporas se dispersan.

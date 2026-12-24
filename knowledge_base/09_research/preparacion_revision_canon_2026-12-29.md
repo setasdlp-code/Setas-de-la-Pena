@@ -3,7 +3,7 @@ title: "Preparación de la revisión del CANON — 2026-12-29"
 document_id: DOC-0155
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-23
 status: draft
 authority: advisory_research
 confidence: high
@@ -23,6 +23,13 @@ related_documents:
 # Preparación de la revisión del CANON — 2026-12-29
 
 > **Actualización 2026-12-01.** El propietario eligió las recomendaciones A2 (b), A5 (b), A7 (b) y A8 (a). El texto completo de CANON v1.7 está en `canon_v1_7_propuesta_2026-12-29.md` (DOC-0157). `CURRENT_OPERATIONS.md` quedó revisado el 2026-12-01 (A4): 0 lotes, y el comisionamiento del 1941X declarado completo por el propietario, con los registros pendientes de incorporar. La auditoría de DEC-025 está en `auditoria_dec025_controlador_69pro_2026-12-01.md` (DOC-0156).
+
+> **Actualización 2026-12-23.** Cambios desde el corte:
+>
+> - **Decisiones nuevas.** DEC-033 (lote 1) y DEC-035 (auditoría delegada) están activas. DEC-034 (simplificación del piloto) sigue como «Propuesta» en `DECISIONS.md`, aunque el PR #563 que la contiene se fusionó el 2026-12-01. Su texto condicionaba la aprobación a la revisión de ese PR. **Decisión requerida:** confirmar si pasa a Activa; de eso depende si DOC-0162 rige la ejecución del lote 1.
+> - **Parámetros piloto (§1, fila DEC-026).** Ya hay tres registros «Piloto en Tenjo», ninguno vencido: aire de incubación (`lote1_shiitake_especificacion_ambiental.md`, revisión 2027-03-01), higiene del remojo (`remojo_shiitake_sop_piloto_v1.md`, 2027-03-01) y CO₂ de fructificación (`../01_species/lentinula_edodes.md`, 2027-03-14).
+> - **DEC-023 (§2).** Su criterio de revisión se activa antes de cargar más de cuatro bolsas, y el lote 1 aprobado son 30. DEC-034 propone cómo resolverlo.
+> - **Estado operacional (A4).** La última confirmación del propietario es del 2026-12-01; el 2026-12-29 superará las dos semanas de §19. Conviene confirmar antes lotes, spawn, registros del 1941X y las cinco tareas vencidas de `../CURRENT_OPERATIONS.md`.
 
 ## 1. Qué se revisa ese día
 
