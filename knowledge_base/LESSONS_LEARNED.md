@@ -1,7 +1,7 @@
 ---
 title: Lecciones Aprendidas — Setas de la Peña
 document_id: DOC-0050
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-23
 category: meta
 load_priority: selective
 status: active
@@ -78,10 +78,10 @@ Consecuencias observadas o que hubieran ocurrido sin detección.
 
 | ID | Pregunta | Origen | Estado |
 |---|---|---|---|
-| I-001 | ¿Qué BE real se obtiene con paja de trigo de la Sabana de Bogotá? | Planificación Fase 1 | Pendiente primer lote |
+| I-001 | ¿Qué BE real se obtiene con paja de trigo de la Sabana de Bogotá? | Planificación anterior a DEC-013 | Diferida; línea futura de Pleurotus, no la responde el lote 1 de shiitake |
 | I-002 | ¿Baja la T° nocturna en Tenjo de 18°C en época seca? | Investigación futura de P. djamor | Diferida; no bloquea el arranque shiitake |
 | I-003 | ¿SCD30 requiere ajuste adicional más allá de `altitude_compensation: 2600`? | ESPHome docs | Pendiente banco de pruebas |
-| I-004 | ¿Proveedores de spawn colombianos: calidad y disponibilidad real? | Planificación Fase 1 | Investigación pendiente |
+| I-004 | ¿Proveedores de spawn colombianos: calidad y disponibilidad real? | Planificación Fase 1 | Fungiilab es el proveedor del lote 1 (DEC-019); otros tres candidatos condicionados a cuestionario (DEC-021, SH12). Calidad sin medir |
 
 ---
 

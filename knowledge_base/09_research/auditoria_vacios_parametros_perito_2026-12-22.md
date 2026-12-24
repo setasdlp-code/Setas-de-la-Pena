@@ -1,6 +1,6 @@
 ---
 title: "Auditoría de vacíos de parámetros del Perito — 2026-12-22"
-document_id: DOC-0175
+document_id: DOC-0178
 category: research
 load_priority: on_request
 last_reviewed: 2026-12-22
@@ -116,7 +116,7 @@ Estos valores entran en el C:N y el %N de la mezcla, y de ahí a la EB predicha.
 receta que los use arrastra ese supuesto. Resolverlos exige análisis bromatológico o una
 fuente publicada por material, y cada sustitución es un cambio de parámetro de operación.
 
-**Seguimiento (2026-12-22):** `composicion_ingredientes_placeholder_2026-12-22.md` (DOC-0176)
+**Seguimiento (2026-12-22):** `composicion_ingredientes_placeholder_2026-12-22.md` (DOC-0179)
 busca una fuente por material y propone qué hacer con cada uno. Resultado: dos se confirman
 (kikuyo y cáscara de cacao), cinco se corrigen —el mayor es el sustrato agotado, con N medido
 0,50–0,69 % frente al 2,5 % del catálogo— y cinco siguen sin fuente publicada.
@@ -129,7 +129,7 @@ busca una fuente por material y propone qué hacer con cada uno. Resultado: dos 
 | H2 | Marca a `en_conflicto_con_kb`; notas sin promesa de rendimiento | Decidir qué hacer con el 50–160 heredado | Canónica (parámetro de operación) |
 | H3 | Nombre rotulado como comercial; estado taxonómico en la nota | Identificar la cepa; decidir si blanca conserva rangos propios | Canónica |
 | H4 | Registrado como F08 | Retirar del catálogo o marcar exploratorias en la interfaz | Decisión del propietario |
-| H5 | Tripletas documentadas en conjunto; fuente por material en DOC-0176 | Aplicar la hoja de aprobación de DOC-0176; análisis CHN de los insumos reales | Canónica por ingrediente |
+| H5 | Tripletas documentadas en conjunto; fuente por material en DOC-0179 | Aplicar la hoja de aprobación de DOC-0179; análisis CHN de los insumos reales | Canónica por ingrediente |
 
 # Lo que esta auditoría no hace
 

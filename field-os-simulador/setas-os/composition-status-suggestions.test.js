@@ -1,5 +1,5 @@
 'use strict';
-// B5 (ADR-0012) y DOC-0176: la etiqueta de composición y compositionStatus concuerdan.
+// B5 (ADR-0012) y DOC-0179: la etiqueta de composición y compositionStatus concuerdan.
 // Una receta que los usa sigue recibiendo tarjetas del optimizador, pero sin ajuste aplicable
 // (la composición real no está medida), y el análisis lo declara en estimatedCompositionIds.
 const { test } = require('node:test');
@@ -10,7 +10,7 @@ const { analyze } = require('./substrate-analysis.js');
 
 test('la etiqueta de composición y compositionStatus no se contradicen', () => {
   // La etiqueta «Valor sin diferenciar — ver peritaje» marcaba las trece composiciones de
-  // plantilla de DOC-0175. Tras aplicar las ocho filas de DOC-0176 (2026-12-22) ya no la lleva
+  // plantilla de DOC-0178. Tras aplicar las ocho filas de DOC-0179 (2026-12-22) ya no la lleva
   // ninguna: seis pasaron a `measured_literature` con su fuente y las demás a una etiqueta que
   // dice por qué siguen sin medir. Lo que se comprueba ahora es que esas etiquetas y el
   // compositionStatus digan lo mismo.
@@ -18,7 +18,7 @@ test('la etiqueta de composición y compositionStatus no se contradicen', () => 
   assert.ok(flagged.length >= 6, `solo ${flagged.length} etiquetados`);
   for (const g of flagged) assert.equal(g.compositionStatus, 'estimated', `${g.id} etiquetado pero no estimado`);
 
-  // Los seis que sí tienen fuente publicada, con la fila de DOC-0176 que los cambió.
+  // Los seis que sí tienen fuente publicada, con la fila de DOC-0179 que los cambió.
   for (const id of ['sms', 'hoja_platano', 'paja_soya', 'rastrojo_frijol', 'kikuyo', 'cascara_cacao', 'cascara_platano']) {
     const g = cat.INGS.find((x) => x.id === id);
     assert.equal(g.compositionStatus, 'measured_literature', id);
@@ -28,7 +28,7 @@ test('la etiqueta de composición y compositionStatus no se contradicen', () => 
 });
 
 test('un insumo excluido de la formulación automática está marcado como estimado', () => {
-  // Fila 8 de DOC-0176: los cinco sin fuente publicada, más el estiércol equino (fila 6, cuyo
+  // Fila 8 de DOC-0179: los cinco sin fuente publicada, más el estiércol equino (fila 6, cuyo
   // C:N depende de la cama). El motor no los propone; la persona sí puede ponerlos a mano.
   const excluded = cat.INGS.filter((g) => g.excludeFromAutoFormulation === true).map((g) => g.id).sort();
   assert.deepEqual(excluded, ['cascara_aguacate', 'cascarilla_quinua', 'estiercol_equino', 'pulpa_cacao', 'residuo_clavel', 'tallo_rosa']);

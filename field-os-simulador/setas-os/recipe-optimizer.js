@@ -441,7 +441,7 @@
   // Mejora mínima de EB simulada para proponer un suplemento en la tarjeta ↑EB
   // (misma regla de empate que la vista Mejor con Bodega).
   const UEB_MIN_GAIN_PTS = 1;
-  // Fila 8 de DOC-0176 (autorizada 2026-12-22): un ingrediente marcado
+  // Fila 8 de DOC-0179 (autorizada 2026-12-22): un ingrediente marcado
 // excludeFromAutoFormulation no se propone como candidato. Son los materiales cuya
 // composición no tiene fuente publicada —el recomendador elegía pulpa de cacao por un
 // 2,5 % de N que nadie midió— y el estiércol equino, cuyo C:N depende de la cama. Si ya

@@ -10,7 +10,7 @@ B4 (ADR-0012) añadió `paramProvenance` al catálogo de especies: una marca por
 dice que la KB no respalda ese valor, con tres clases — `sin_ficha_kb`, `sin_fuente` y
 `en_conflicto_con_kb`. Las marcas se pusieron a mano y nunca se revisaron contra las fichas
 que citan. Esta revisión las cotejó una por una
-(`knowledge_base/09_research/auditoria_vacios_parametros_perito_2026-12-22.md`, DOC-0175).
+(`knowledge_base/09_research/auditoria_vacios_parametros_perito_2026-12-22.md`, DOC-0178).
 
 Dos de nueve estaban mal puestas, y en direcciones opuestas: una inventaba un conflicto que no
 existe y otra callaba uno que sí.

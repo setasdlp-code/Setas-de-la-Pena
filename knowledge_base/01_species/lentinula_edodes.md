@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -101,7 +101,13 @@ Holgado-Rojas et al. (2019) evaluaron el cultivo artesanal de shiitake en tres c
 
 ## Inercia Térmica del Núcleo y Calor Metabólico (Shi et al. 2026 — paper_026; ARK-012)
 
-Shi et al. (2026) estudiaron la memoria térmica de bolsas de *Ganoderma*, *Pleurotus* y *Auricularia*. Las variables de historial térmico, incluidas medias móviles ponderadas (EWMA), ayudaron al modelo a predecir la temperatura interna en los sistemas ensayados. El modelo trató el sustrato como masa térmica pasiva y omitió el calor respiratorio. Para shiitake, este trabajo respalda la pregunta de cómo difieren aire y núcleo a lo largo del tiempo. La magnitud del calentamiento respiratorio, el desfase y la respuesta del bloque quedan pendientes de medición. Los límites de ingeniería del piloto se describen en «Piloto en Tenjo». [Shi et al., §2.1, tabla 1 y limitaciones](https://doi.org/10.3390/agriculture16131454)
+Shi et al. (2026) estudiaron la memoria térmica de bolsas de *Ganoderma*, *Pleurotus* y *Auricularia*. Las variables de historial térmico, incluidas medias móviles ponderadas (EWMA), ayudaron al modelo a predecir la temperatura interna en los sistemas ensayados. El modelo trató el sustrato como masa térmica pasiva y omitió el calor respiratorio; su discusión lo reconoce y no da magnitud, de modo que **este artículo no sostiene el delta de 4–8 °C** que se le atribuía ([verificación 2026-12-24](../09_research/verificacion_delta_nucleo_aire_2026-12-24.md)). Para la magnitud, Cornell Small Farms da 5,6–8,3 °C en bolsas de aserrín suplementado de 5–10 lb y fija el máximo de incubación en 26,7 °C de aire; en sentido contrario, Zhang et al. 2024 (paper_030) acotan la diferencia a ~2 °C en bloques pequeños de laboratorio en germinación. Para shiitake, este trabajo respalda la pregunta de cómo difieren aire y núcleo a lo largo del tiempo. La magnitud del calentamiento respiratorio, el desfase y la respuesta del bloque quedan pendientes de medición. Los límites de ingeniería del piloto se describen en «Piloto en Tenjo». [Shi et al., §2.1, tabla 1 y limitaciones](https://doi.org/10.3390/agriculture16131454)
+
+## Límites térmicos del micelio (2026-12-24)
+
+El techo de núcleo de 28 °C no corresponde a un umbral de muerte térmica: cae dentro del óptimo in vitro publicado. Maki et al. 2001 (paper_031), con 34 cepas en cultivo sumergido a 16, 25, 28 y 37 °C, sitúan el óptimo en 25–28 °C y describen 37 °C como extremadamente desfavorable; solo dos cepas se desarrollaron a 16 °C. Zăgrean et al. 2017 (paper_032), con cuatro cepas en PDA, dan 24–30 °C y sus cepas más rápidas lo fueron a 30 °C. Krishnen 2001 observó el óptimo a 25 °C en seis de siete cepas, y la patente de la cepa GNA01 declara crecimiento de 5 a 29 °C con óptimo de 17–23 °C. Park et al. 2018 (paper_033), con 26 cepas silvestres, no hallaron correlación significativa entre temperatura y crecimiento micelial o producción.
+
+Lo que domina es la cepa, no un umbral: los óptimos publicados abarcan de 17 a 30 °C. Dos consecuencias. La primera, que el 28 °C es un **límite de control** —señala que el núcleo salió de lo que la banda de aire explica— y no un límite biológico; **esto no autoriza subir la consigna de aire**, porque son medidas de agar y caldo, no de la salud de un bloque de 2,0 kg, donde cambian el oxígeno, la acumulación de calor y la ventaja de los contaminantes. La segunda, que con la cepa sin identificar (DEC-019) el proyecto no puede saber dónde cae la suya en ese rango, lo que sostiene a la vez el techo conservador y la necesidad de caracterizarla (SH02). Detalle y límites en [DOC-0177](../09_research/limites_termicos_micelio_shiitake_2026-12-24.md).
 
 ## Evidencia colombiana
 

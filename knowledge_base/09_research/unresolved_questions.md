@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-24
 confidence: high
 primary_sources:
   - Internal records
@@ -61,6 +61,7 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH16 | ¿La luz LED azul tenue (~450–460 nm, ~4 μmol/m²/s) tras la incubación oscura acorta el ciclo o mejora el pardeamiento y el rendimiento con la cepa del proyecto a 10–20 °C? | Luz registrada en batch log desde el lote 1; contraste azul frente a blanco durante pardeamiento, con mismo calendario y flujo de fotones en cepa caracterizada (DOC-0144, DOC-0169, ARK-032) | Media (posterior al lote 1) |
 | SH17 | ¿Qué sustitución parcial de aserrín/pellet mantiene la EB y la cosecha vendible en Tenjo? | Comparar con la receta actual en la misma cepa. Registrar C:N, masa seca, kilos vendibles, costo y oleadas. Candidatos: tusa de maíz, bagazo y sauce (DOC-0144, DOC-0169, ARK-033). | Baja (fuera del piloto) |
 | SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
+| SH20 | ¿Qué masa fresca por bloque se espera del lote 1, y de dónde sale? | Setas OS fija `KPI.yieldPerBlock` en 800 g por bloque y la KB no documenta cifra equivalente: `../06_operations/production_schedule.md` dice que no se establece todavía una proyección de rendimiento, y el propio código rotula el valor como setpuesto no validado. Con 30 bloques la expectativa implícita es 24 kg. Anclaje localizado: Park et al. 2018 (paper_033) reportan 3–446 g por 2 kg de medio en 26 cepas silvestres sobre aserrín, con las tres mejores entre 421 y 446 g, de modo que 800 g por bloque de 2,0 kg sería casi el doble de la mejor de ellas (cepas silvestres, base de masa sin especificar; ver `limites_termicos_micelio_shiitake_2026-12-24.md`). Se resuelve midiendo el lote 1, no eligiendo un número (ver `intake/app_kb_parameter_discrepancies_2026-09-28.md`) | Media; no bloquea la inoculación |
 | SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % del total de 2 oleadas según sustrato (DOC-0163; en un estudio cuya BE parece calculada sobre masa húmeda) y de 19 % a 69 % del total de 3 según cepa (DOC-0164) | Media |
 
 ## Evidencia consultiva para SH01–SH04/SH07/SH08 — 2026-11-05
@@ -250,6 +251,7 @@ La evaluación `09_research/factibilidad_shiitake_tenjo_evaluacion_2026-11-03.md
 | F06 | ¿Cuál es el pH de sustrato de *P. djamor*? La ficha solo trae el 7,0 del medio de cultivo madre (PDA/MEA, guide_002); el 5,5–6,5 de la aplicación no tiene fuente en la KB | Baja mientras djamor siga siendo especie futura |
 | F07 | ¿Qué eficiencia biológica cabe esperar de *H. erinaceus* en Tenjo? La ficha niega los rangos universales de BE (`../01_species/hericium_erinaceus.md`:156); el 50–160 de la aplicación es heredado y la contradice | Media antes de prometer rendimiento de melena |
 | F08 | ¿Enoki (*Flammulina velutipes*) y nameko (*Pholiota nameko*) siguen siendo líneas exploratorias? `multispecies_source_map_2026-08-03.md`:38,52 las clasifica como biblioteca exploratoria sin plan de producción, y no tienen ficha, cepa ni mercado; la aplicación sí les asigna rangos completos | Baja; decidir si se retiran del catálogo o se marcan como exploratorias |
+| F09 | ¿Cómo se asignan los `document_id` para que dos ramas simultáneas no colisionen? Hoy se toma «máximo visible + 1», y cada rama ve un máximo distinto: en diciembre de 2026 los mismos dos documentos chocaron dos veces seguidas (DOC-0171/0172, luego DOC-0175/0176) y hubo que renumerarlos, con todas sus referencias, al fusionar. `check_repository.py` detecta la colisión pero no la evita, y renumerar rompe las referencias que ya circularon | Media; afecta a cualquier rama que cree documentos, no al contenido. Opciones: reservar bloques por rama, usar un id no secuencial, o asignar el número al fusionar y no al escribir |
 
 # Método de resolución
 
