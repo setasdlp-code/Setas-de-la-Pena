@@ -3,7 +3,7 @@ title: "Auditoría — Fuentes de café, residuos tropicales y valor agregado (s
 document_id: DOC-0172
 category: research
 load_priority: selective
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 confidence: low
 status: draft
 primary_sources:
@@ -30,7 +30,7 @@ related_documents:
 
 | # | Fórmula / fuente | Especie | Afirmación | Verificación (2026-12-15) | Tier | Destino |
 |---|---|---|---|---|---|---|
-| A | Cenicafé AT287: 40 % aserrín de tronco de cafeto + 44 % borra de café + 14 % salvado de trigo + 1 % CaCO₃ + 1 % azúcar | **Shiitake** | EB hasta 75 % | **Confirmados** autoría, especie y fórmula (abstract Cenicafé, DOI 10.38141/10779/0287). La cifra de 75 % de EB no se leyó en texto completo. | Tier 2 | Setas OS (referencia) |
+| A | Cenicafé AT287: 40 % aserrín de tronco de cafeto + 44 % borra de café + 14 % salvado de trigo + 1 % CaCO₃ + 1 % azúcar | **Shiitake** | EB hasta 75 % | **Texto completo verificado (2026-12-23):** Avances Técnicos Cenicafé 287, mayo 2001, Jaramillo-López y Rodríguez-Valencia, DOI 10.38141/10779/0287. Autoría, especie, fórmula, humedad 58–62 %, baño María 90–100 °C/9 h, inóculo 2 % BH y 3–5 cosechas, todo confirmado. La EB de 75 % es cita literal («se ha alcanzado **hasta el 75 % en condiciones óptimas**»), pero es afirmación general, **no dato experimental por tratamiento**: el AT287 es boletín de extensión sin tabla ni réplicas; el respaldo estaría en informes internos citados (exp. QIN-09-23, 1999; informe anual 1999-2000), no públicos. | Tier 2 | Setas OS (referencia) |
 | B | UPB Bucaramanga (Arenas Díaz 2018): 80 % borra de café + 20 % tusa de maíz (TE) | Pleurotus (probable) | Biodegradación 44,43 %; 5 cuerpos/unidad | **No localizable (2026-12-22).** No existe esa tesis con la atribución dada: el repositorio UPB no la devuelve en ninguna búsqueda. Lo más cercano en Santander con café + maíz es otra cosa (Universidad Libre, El Socorro, W. F. *Rodríguez Arenas* y Tapias, 2019 — cisco de café/cascarilla de arroz/pulpa de cartón/heno; UNAD Málaga — borra 27,09 % + rastrojo de maíz 23,23 %). La atribución «Arenas Díaz 2018 UPB» del cuaderno es muy probablemente errónea. Cifras sin verificar. | Sin verificar | Solo este registro |
 | C | Tingo María (Tuesta Blas 2025): bagazo de caña (T3) | **Shiitake** (*Lentinula edodes*) | EB 49,50 %; cajonería biodegradación 65,60 % | **Localizada (2026-12-22).** Pamela M. Tuesta Blas, tesis pregrado UNAS, «Efecto de los sustratos lignocelulósicos en la producción artesanal del hongo comestible *Lentinula edodes* (Shiitake) en Tingo María». Registro: https://repositorio.unas.edu.pe/items/1550cd67-328e-4575-bd1b-78b628291813 — confirma especie (**shiitake**, no Pleurotus), sustratos (T1 bolaina blanca, T2 cajonería, T3 bagazo, 10 rep.) y EB 49,50 % en bagazo. **Texto completo verificado (2026-12-22)** contra las tablas (PDF `TS_PMTB_2025_.pdf`, 116 pp.); cifras y correcciones en la nota de abajo. | Tier 3 | Solo este registro |
 | D | Timm et al. (2024): 80 % cáscara de chontaduro + 20 % harina de sorgo | **Shiitake** | β-glucanos 29,53 g/100 g; FES nutracéutica | **Confirmada** la dirección: shiitake sobre cáscaras (*shells*) de chontaduro con 20 % de harina de sorgo; β-glucano alto. El valor 29,53 % aparece en el estudio de 2023 relacionado. Es fermentación en estado sólido para bioactivos, no fructificación de cuerpos. | Tier 2 | Setas OS (referencia, con aviso) |
@@ -80,6 +80,6 @@ Las tres fórmulas «Cafetera-Bogotá», «Borra-Tusa» y «Bagazo-Paja» son **
 
 ## Pendientes
 
-- Leer AT287 completo para confirmar EB (75 %), humedad objetivo y manejo térmico.
+- ~~Leer AT287 completo para confirmar EB (75 %), humedad objetivo y manejo térmico.~~ **Hecho (2026-12-23):** texto completo verificado (ver fila A). EB «hasta 75 % en condiciones óptimas» es cita literal pero afirmación general, sin tabla experimental; humedad 58–62 % y baño María 90–100 °C/9 h confirmados.
 - ~~Localizar Arenas Díaz 2018 y Tuesta Blas 2025.~~ **Hecho (2026-12-22):** Tuesta Blas localizada (UNAS, ver fila C) y **PDF completo verificado (2026-12-22)** — cifras reales y correcciones en la subsección «Fórmula C». Arenas Díaz no localizable con la atribución dada (ver fila B).
 - Verificar los ítems «nuevo, por verificar» antes de cualquier cambio operativo.
