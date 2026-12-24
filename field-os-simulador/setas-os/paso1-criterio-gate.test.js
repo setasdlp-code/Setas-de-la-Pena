@@ -14,7 +14,7 @@ const CANON_DS = path.join(REPO_ROOT, '08_brand', 'ds-2026');
 const PACKAGED_DS = path.join(APP_ROOT, 'ds-2026');
 
 const shell = fs.readFileSync(path.join(APP_ROOT, 'Setas OS v5.dc.html'), 'utf8');
-const source = fs.readFileSync(path.join(APP_ROOT, 'simulador-app.jsx'), 'utf8');
+const source = require('./test-support/jsx-source.js').readJsxSource();
 const operationsCss = fs.readFileSync(path.join(PACKAGED_DS, 'operations.css'), 'utf8');
 const fontsCss = fs.readFileSync(path.join(PACKAGED_DS, 'tokens', 'fonts.css'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(CANON_DS, 'distribution-manifest.json'), 'utf8'));

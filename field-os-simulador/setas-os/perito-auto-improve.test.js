@@ -92,7 +92,7 @@ test('autoImproveRecipe sigue devolviendo solo la receta (compatibilidad)', () =
 });
 
 test('el componente guarda la receta previa en el historial antes de aplicar Auto-mejorar', () => {
-  const jsx = require('node:fs').readFileSync(require('node:path').join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const between = (from, to) => jsx.slice(jsx.indexOf(from), jsx.indexOf(to));
   const propose = between('const autoImprove=()=>{', 'const applyReview=()=>{');
   const apply = between('const applyReview=()=>{', 'const autoImproveSummary=');

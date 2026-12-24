@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const shell = fs.readFileSync(path.join(__dirname, 'Setas OS v5.dc.html'), 'utf8');
-const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 
 function stateBlock() {
   const i = shell.indexOf('class Component extends DCLogic {');

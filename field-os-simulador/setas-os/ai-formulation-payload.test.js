@@ -9,7 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { extractConsts } = require('./test-support/jsx-extract.js');
 
-const SRC = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const SRC = require('./test-support/jsx-source.js').readJsxSource();
 
 function analysisPayloadSource() {
   const call = SRC.indexOf('window.SetasAI.suggestFormulationAdjustments({');

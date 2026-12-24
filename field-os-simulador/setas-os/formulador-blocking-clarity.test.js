@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const css = fs.readFileSync(path.join(__dirname, 'sim.css'), 'utf8');
 
 test('las filas de receta no bloqueadas se marcan como ajustables cuando el balance no cierra', () => {

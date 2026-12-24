@@ -261,7 +261,7 @@ test('una op stuck bloquea las posteriores de su key, pero no las de otras keys'
 });
 
 test('el drenador confirma y penaliza con la op enviada, no con su id', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const drain = jsx.slice(jsx.indexOf('const drainOnce=async()=>{'), jsx.indexOf('const drainAll=()=>{'));
   assert.match(drain, /markSynced\(syncQueueRef\.current,op\)/);
   assert.match(drain, /markFailed\(syncQueueRef\.current,op,err,/);

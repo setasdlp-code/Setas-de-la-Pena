@@ -1,10 +1,9 @@
 'use strict';
 // Extrae declaraciones `const NOMBRE=` de nivel superior de simulador-app.jsx y las
 // evalúa juntas, para probar funciones puras del JSX sin cargar React.
-const fs = require('node:fs');
 const path = require('node:path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'simulador-app.jsx'), 'utf8');
+const SRC = require('./jsx-source.js').readJsxSource();
 
 function sliceDeclaration(name) {
   const re = new RegExp(`(^|\\n)const ${name}\\s*=`);

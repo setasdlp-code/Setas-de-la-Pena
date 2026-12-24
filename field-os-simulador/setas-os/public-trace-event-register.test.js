@@ -10,7 +10,6 @@ const publicTraceDto = require('./public-trace-dto.js');
 const navigationState = require('./navigation-state.js');
 
 const TRACE_HTML_PATH = path.join(__dirname, 'public', 'trace.html');
-const SIMULADOR_APP_PATH = path.join(__dirname, 'simulador-app.jsx');
 const PUBLIC_SYNC_PATH = path.join(__dirname, 'firebase', 'public-trace-sync.js');
 
 // ────────────────────────────────────────────────────────────────────────────

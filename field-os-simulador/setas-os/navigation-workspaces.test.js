@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const shell = fs.readFileSync(path.join(ROOT, 'Setas OS v5.dc.html'), 'utf8');
-const jsx = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const css = fs.readFileSync(path.join(ROOT, 'sim.css'), 'utf8');
 
 test('the primary navigation exposes exactly four operational workspaces', () => {

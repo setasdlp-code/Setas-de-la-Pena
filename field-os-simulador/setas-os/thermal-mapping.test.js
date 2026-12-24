@@ -105,7 +105,7 @@ test('offsets medidos después del inicio del ensayo se rechazan (fecha-hora)', 
 });
 
 test('la app monta el panel de mapa térmico y lo incluye en el respaldo', () => {
-  const app = require('node:fs').readFileSync(require.resolve('./simulador-app.jsx'), 'utf8');
+  const app = require('./test-support/jsx-source.js').readJsxSource();
   const sources = require('./jsx-sources.cjs');
   assert.ok(sources.indexOf('autoclave-qualification.js') < sources.indexOf('views/incubation-thermal-panel.jsx'), 'el panel usa el lector CSV y AQForm');
   assert.ok(sources.indexOf('views/autoclave-qualification-panel.jsx') < sources.indexOf('views/incubation-thermal-panel.jsx'));

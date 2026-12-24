@@ -32,7 +32,7 @@ test('auth-gate carga eventos-cultivo-sync.js junto con bitacora-sync y public-t
 });
 
 test('reportarEventoCultivo construye el evento con batchSheetApi.buildCultivoEvento y lo respalda vía SetasEventosCultivoDB', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const start = jsx.indexOf('const reportarEventoCultivo = ');
   const end = jsx.indexOf('// Registra la acción elegida en la ficha');
   assert.ok(start > -1, 'no se encontró reportarEventoCultivo');
@@ -44,7 +44,7 @@ test('reportarEventoCultivo construye el evento con batchSheetApi.buildCultivoEv
 });
 
 test('reportarEventoCultivo confirma guardado local y respalda el log del lote', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const start = jsx.indexOf('const reportarEventoCultivo = ');
   const end = jsx.indexOf('// Registra la acción elegida en la ficha');
   const body = jsx.slice(start, end);
@@ -54,7 +54,7 @@ test('reportarEventoCultivo confirma guardado local y respalda el log del lote',
 });
 
 test('reportarEventoCultivo abre setShowDiagModal para contaminación y setShowBitCosecha para cosecha parcial', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const start = jsx.indexOf('const reportarEventoCultivo = ');
   const end = jsx.indexOf('// Registra la acción elegida en la ficha');
   const body = jsx.slice(start, end);
@@ -65,7 +65,7 @@ test('reportarEventoCultivo abre setShowDiagModal para contaminación y setShowB
 });
 
 test('el action sheet móvil ofrece los 4 botones de "Reportar evento"', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /data-testid="qr-reportar-evento"/);
   ['evento-observacion', 'evento-riego', 'evento-contaminacion', 'evento-cosecha_parcial'].forEach(action => {
     assert.match(jsx, new RegExp(`data-action="${action}"`), `falta el botón data-action="${action}"`);
