@@ -35,5 +35,7 @@ module.exports = [
   'thermal-mapping.js',
   'views/incubation-thermal-panel.jsx',
   'views/bolsa-trace-panel.jsx',
+  'perito-draft.js',
+  'views/perito-review.jsx',
   'simulador-app.jsx',
 ];

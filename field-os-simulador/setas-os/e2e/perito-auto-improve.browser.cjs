@@ -55,6 +55,7 @@ const root=path.resolve(__dirname,'..');
   await lock.click();
   await propose.click();
   await expect(advisor).toContainText('Antes → después');
+  await expect(advisor.locator('li[data-ingredient-id]').first()).toContainText('→');
   await apply.click();
   await expect.poll(getRecipe).not.toEqual(before);
   await panel.getByRole('button',{name:'Deshacer (1)',exact:true}).click();
@@ -103,6 +104,15 @@ const root=path.resolve(__dirname,'..');
   const scoreBefore=await scoreOf();
   await panel.getByRole('button',{name:/Auto-mejorar/}).first().click();
   const summary=panel.getByTestId('auto-improve-summary');
+  // Primero se revisa: nada cambia hasta aplicar.
+  const review=panel.getByTestId('perito-review');
+  const accept=review.getByRole('button',{name:'Aplicar al borrador'});
+  await expect(review).toBeVisible();
+  // Sin el módulo de disponibilidad cargado, la cobertura no se inventa.
+  assert.deepEqual(await review.getByTestId('review-row-stock').locator('td').allTextContents(),['Sin verificar','Sin verificar']);
+  await expect(summary).toHaveCount(0);
+  assert.deepEqual(await getRecipe(),before);
+  await accept.click();
   await expect(summary).toBeVisible();
   assert.ok(Number(await summary.getAttribute('data-steps'))>=1);
   await expect(summary).toContainText(/críticos 2 → [01]/);
@@ -119,11 +129,13 @@ const root=path.resolve(__dirname,'..');
   await expect(panel.locator('.perito-item').first()).toBeVisible();
   const stuckBefore=await getRecipe();
   await panel.getByRole('button',{name:/Auto-mejorar/}).first().click();
+  await accept.click();
   await expect(summary).toHaveAttribute('data-steps',/^[1-9]\d*$/);
   assert.notDeepEqual(await getRecipe(),stuckBefore);
   await summary.getByRole('button',{name:'Deshacer Auto-mejorar'}).click();
   await expect.poll(getRecipe).toEqual(stuckBefore);
   await panel.getByRole('button',{name:/Auto-mejorar/}).first().click();
+  await accept.click();
   await expect(summary).toHaveAttribute('data-steps',/^[1-9]\d*$/);
 
   await page.setViewportSize({width:390,height:844});

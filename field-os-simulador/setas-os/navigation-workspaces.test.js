@@ -211,7 +211,7 @@ test('mobile production flow resets scroll and exposes one progressive next acti
   assert.match(jsx, /id="form-species-context-select"/);
   assert.doesNotMatch(jsx, /id="form-mobile-species-select"|id="generator-species-select"/);
   assert.match(jsx, /form-species-context \$\{recipe\.length>0\?'has-recipe':'is-empty'\}/);
-  assert.match(jsx, /setSKey\(sKey\);setRecipe\(invResult\.recipe\);openBuilderSubTab\('formular'\)/);
+  assert.match(jsx, /replaceDraft\(invResult\.recipe,\{sKey\}\);openBuilderSubTab\('formular'\)/);
   assert.match(css, /\.form-production-command\{[\s\S]*position:sticky;[\s\S]*top:0;[\s\S]*z-index:var\(--z-sticky-panel\)/);
   assert.match(css, /@media\(max-width:560px\)[\s\S]*\.formular-mode-nav\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /\.formular-mode-wrapper\{[\s\S]*grid-template-columns:minmax\(0,1fr\) minmax\(13\.75rem,\.45fr\)/);

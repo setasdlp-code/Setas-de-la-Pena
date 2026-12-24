@@ -2,6 +2,29 @@
 // Presentation consumes one explicit React snapshot; no domain inputs are
 // reconstructed from DOM text, generated source or asynchronous storage reads.
 (function () {
+  // Cambios entre dos evaluaciones, por ID de comprobación. Pendiente es todo lo
+  // que no está `ready`. Algo por verificar que deja de listarse no se da por
+  // resuelto; un bloqueo que desaparece, sí.
+  const compareChecks = (previous, next) => {
+    const unresolved = list => new Map((list?.checks || []).filter(c => c.status !== 'ready').map(c => [c.id, c]));
+    const before = unresolved(previous), after = unresolved(next);
+    const listed = new Set((next?.checks || []).map(c => c.id));
+    return {
+      resolved: [...before.values()].filter(c => !after.has(c.id) && (listed.has(c.id) || c.status === 'blocked')).map(c => c.label),
+      added: [...after.values()].filter(c => !before.has(c.id)).map(c => c.label),
+      remaining: after.size,
+    };
+  };
+  const describeChanges = ({ resolved, added, remaining }) => {
+    if (!resolved.length && !added.length) return '';
+    return [
+      resolved.length && `Resuelto: ${resolved.join(', ')}.`,
+      added.length && `Nuevo: ${added.join(', ')}.`,
+      remaining === 0 ? 'No queda nada por resolver.' : `${remaining === 1 ? 'Queda' : 'Quedan'} ${remaining} por resolver.`,
+    ].filter(Boolean).join(' ');
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { compareChecks, describeChanges };
+  if (typeof window === 'undefined') return;
   if (globalThis.__setasPeritoUiBridgeLoaded) return;
   globalThis.__setasPeritoUiBridgeLoaded = true;
   const CONFIDENCE_ES = { low: 'BAJA', medium: 'MEDIA', high: 'ALTA' };
@@ -57,12 +80,78 @@
     });
   };
 
+  // Región viva única en <body>: fuera del bloque repintado y de la vista React,
+  // para que exista antes de escribir en ella y nunca se duplique.
+  const liveRegion = () => {
+    if (!document.body) return null;
+    let region = document.getElementById('perito-model-live');
+    if (!region) {
+      region = document.createElement('div');
+      region.id = 'perito-model-live';
+      region.setAttribute('aria-live', 'polite');
+      region.setAttribute('aria-atomic', 'true');
+      region.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+      document.body.appendChild(region);
+    }
+    return region;
+  };
+  // Se compara contra lo último anunciado, cuando la escritura se detiene.
+  const ANNOUNCE_DELAY_MS = 800;
+  let announced = null;
+  let announceTimer = null;
+  const resetAnnouncements = next => {
+    const region = liveRegion();
+    if (!region) return;
+    clearTimeout(announceTimer);
+    announced = next;
+    region.textContent = '';
+  };
+  const announce = (speciesKey, assessment) => {
+    const next = { speciesKey, checks: assessment.checks };
+    const region = liveRegion();
+    if (!region) return;
+    if (announced?.speciesKey !== speciesKey) { resetAnnouncements(next); return; }
+    clearTimeout(announceTimer);
+    announceTimer = null;
+    const changes = compareChecks(announced, next);
+    // Sin nada que decir la base avanza: un bloqueo que aparece sin anuncio
+    // tiene que poder anunciarse resuelto después.
+    if (!describeChanges(changes)) { announced = next; return; }
+    region.textContent = '';
+    announceTimer = setTimeout(() => { announceTimer = null; region.textContent = describeChanges(changes); announced = next; }, ANNOUNCE_DELAY_MS);
+  };
+  // El control enfocado dentro del bloque, por comprobación y acción.
+  const focusedControl = box => {
+    const el = document.activeElement;
+    if (!box || !el || !box.contains(el)) return null;
+    return {
+      action: el.dataset.peritoAction,
+      check: el.closest('[data-readiness-check]')?.dataset.readinessCheck || el.closest('[data-readiness-next]')?.dataset.readinessNext,
+      next: Boolean(el.closest('[data-readiness-next]')),
+      summaryOf: el.tagName === 'SUMMARY' ? el.parentElement.dataset.peritoDetail : null,
+    };
+  };
+  const restoreFocus = (box, focus) => {
+    if (!focus) return;
+    let target = null;
+    if (focus.summaryOf) target = box.querySelector(`details[data-perito-detail="${focus.summaryOf}"] > summary`);
+    else if (focus.action) {
+      const control = `[data-perito-action="${focus.action}"]`;
+      const inNext = box.querySelector(`[data-readiness-next="${focus.check}"] ${control}`);
+      const listed = box.querySelector(`details[open] [data-readiness-check="${focus.check}"] ${control}`);
+      target = focus.next ? inNext || listed : listed || inNext;
+    }
+    target = target || box.querySelector('h3');
+    target.focus({ preventScroll: true });
+  };
+
   const renderModel = detail => {
     const root = document.getElementById('bl-perito');
     if (!root) return false;
     if (!detail?.an || !detail?.recipe?.length) {
       document.getElementById('perito-model-v2')?.remove();
       globalThis.__setasPeritoAssessment = null;
+      resetAnnouncements(null);
       return true;
     }
     if (!globalThis.SetasScoring || !globalThis.SetasPeritoReadiness) return false;
@@ -110,10 +199,11 @@
     const unresolved = assessment.checks.filter(check => check.status !== 'ready');
     const next = unresolved.find(check => check.status === 'blocked') || unresolved[0];
     const expanded = new Set([...box.querySelectorAll('details[open][data-perito-detail]')].map(el => el.dataset.peritoDetail));
-    box.innerHTML = `<h3 style="margin:0">Preparación para producir · ${title}</h3>
+    const focus = focusedControl(box);
+    box.innerHTML = `<h3 tabindex="-1" style="margin:0">Preparación para producir · ${title}</h3>
       <p style="margin:6px 0">${escapeHtml(detail.species?.name || detail.species?.key)} · revisión ${escapeHtml(detail.inputRevision)} · datos del Formulador actual.</p>
       <p>Evaluación: <strong>${VIABILITY_ES[model.dimensions?.safety?.status] || 'REVISAR'}</strong>. La aprobación humana se verifica por separado.</p>
-      ${next ? `<div style="margin:12px 0"><strong>Siguiente paso · ${escapeHtml(next.label)}</strong><div>${escapeHtml(next.detail)}</div><button type="button" class="inv-btn inv-btn-sec" data-perito-action="${next.action}" style="min-height:48px;font:inherit;margin-top:8px">${escapeHtml(next.actionLabel)}</button></div>` : ''}
+      ${next ? `<div data-readiness-next="${next.id}" style="margin:12px 0"><strong>Siguiente paso · ${escapeHtml(next.label)}</strong><div>${escapeHtml(next.detail)}</div><button type="button" class="inv-btn inv-btn-sec" data-perito-action="${next.action}" style="min-height:48px;font:inherit;margin-top:8px">${escapeHtml(next.actionLabel)}</button></div>` : ''}
       <details data-perito-detail="checks" ${expanded.has('checks') ? 'open' : ''}><summary style="cursor:pointer;min-height:48px">Ver ${assessment.checks.length} comprobaciones · ${unresolved.length} por resolver</summary><ul style="list-style:none;margin:0;padding:0">${rowHtml}</ul></details>
       ${shortages.length ? `<div style="margin-top:12px"><strong>Faltantes estimados según Bodega</strong><ul>${shortages.map(row=>`<li>${escapeHtml(row.name)}: requiere ${row.requiredWetKg.toFixed(2)} kg · registrado ${row.availableWetKg.toFixed(2)} kg · faltan ${row.missingWetKg.toFixed(2)} kg (peso del ingrediente con su humedad declarada).</li>`).join('')}</ul></div>` : ''}
       <details data-perito-detail="estimates" ${expanded.has('estimates') ? 'open' : ''} style="margin-top:12px"><summary style="cursor:pointer;min-height:48px">Estimaciones y evidencia del modelo</summary>
@@ -131,6 +221,8 @@
         ingredientId:assessment.checks.find(c=>c.id==='composition')?.ingredientId
       }}));
     }));
+    restoreFocus(box, focus);
+    announce(detail.species?.key, assessment);
     replaceLegacyMetric(root, 'EB esperada', `${eb.low ?? '—'}–${eb.high ?? '—'}%`, `Conf. ${CONFIDENCE_ES[eb.confidence] || 'BAJA'}`);
     replaceLegacyMetric(root, 'pH estimado', ph.trend || 'tendencia', 'Medir');
     softenLegacyText(root);
