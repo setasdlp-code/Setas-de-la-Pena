@@ -124,8 +124,8 @@ const PAGES_WITH_NAV = ['home', 'setas', 'cocina', 'tecnicas', 'cultivo', 'resta
     assert.equal(await page.locator('#primary-nav a[aria-current="page"]').textContent(), 'Cuaderno');
     pass('navegacion', 'cuaderno-quinto-elemento');
 
-    // 11. /restaurantes se enlaza desde la portada y /setas, y no desde la navegación.
-    for (const route of ['home', 'setas']) {
+    // 11. /restaurantes se enlaza desde /setas, y no desde la navegación. La portada es solo el banner.
+    for (const route of ['setas']) {
       await visit(route);
       const link = page.locator('main a[href="/restaurantes"]');
       assert.equal(await link.count(), 1, `enlace a /restaurantes en ${route}`);
@@ -133,9 +133,7 @@ const PAGES_WITH_NAV = ['home', 'setas', 'cocina', 'tecnicas', 'cultivo', 'resta
       assert.ok((await link.boundingBox()).height >= 44, 'objetivo táctil');
       assert.equal(await page.locator('#primary-nav a[href="/restaurantes"]').count(), 0);
     }
-    await visit('home');
-    assert.equal(await page.locator('main a[href="/cuaderno"]').count(), 1, 'portada enlaza al cuaderno');
-    pass('navegacion', 'restaurantes-desde-portada-y-setas');
+    pass('navegacion', 'restaurantes-desde-setas');
 
     assert.deepEqual(browserErrors, []);
     console.log(JSON.stringify({ checks: checks.length, browserErrors: browserErrors.length, cases: checks.map(c => c.case) }));
