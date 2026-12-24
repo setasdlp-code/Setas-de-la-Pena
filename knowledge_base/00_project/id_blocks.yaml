@@ -1,0 +1,39 @@
+# Reserva de bloques de `document_id` por rama — DEC-036
+#
+# Por qué existe: hasta DOC-0179 el id se asignaba como «máximo visible + 1».
+# Cada rama ve un máximo distinto, así que dos ramas que escriben documentos a la
+# vez eligen el mismo número y la colisión solo aparece al fusionar, cuando ya
+# hay referencias escritas. En diciembre de 2026 los mismos dos documentos
+# chocaron dos veces seguidas (DOC-0171/0172, luego DOC-0175/0176) y hubo que
+# renumerarlos con todas sus referencias, contra §11.2 del estándar de
+# identificadores.
+#
+# Desde DOC-0180 cada rama reserva un bloque antes de escribir, y toma sus ids de
+# ahí. Dos ramas simultáneas trabajan en rangos distintos, así que sus documentos
+# no colisionan aunque se fusionen el mismo día.
+#
+# Cómo se reserva (no editar este archivo a mano):
+#
+#   python3 scripts/quality/reserve_id_block.py            # reserva para la rama actual
+#   python3 scripts/quality/reserve_id_block.py --next     # siguiente id libre del bloque
+#   python3 scripts/quality/reserve_id_block.py --verify    # ids de la rama dentro de su bloque
+#
+# Lo que esto NO resuelve: si dos ramas reservan a la vez partiendo del mismo
+# commit, las dos escriben el mismo bloque en este archivo. Eso sí da conflicto
+# de texto al fusionar —el archivo es una lista ordenada— y se resuelve moviendo
+# la reserva de la rama que se fusiona después, que es un cambio de dos líneas,
+# no un renumerado de documentos. `--verify` lo detecta antes, en la rama.
+#
+# `epoch` es el primer id que debe salir de un bloque. Los anteriores son previos
+# a esta decisión y no se tocan (§11.2: un identificador no se modifica).
+
+epoch: 180
+block_size: 20
+
+# status: active (rama viva) · merged (fusionada; el bloque no se reutiliza) ·
+# exhausted (bloque agotado; la rama reservó otro)
+#
+# Un bloque nunca se libera ni se reasigna, ni siquiera agotado o con ids sin
+# usar: §11.3 prohíbe reasignar un identificador, y un hueco dentro de un bloque
+# cerrado es un id que nadie usó, no uno disponible.
+blocks: []

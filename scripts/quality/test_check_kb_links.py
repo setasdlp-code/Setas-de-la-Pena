@@ -86,5 +86,18 @@ class Check(unittest.TestCase):
         self.assertEqual(check([source]), [])
 
 
+    def test_un_identificador_que_nombra_un_limite_no_es_una_cita_rota(self):
+        # DOC-0180 es el epoch de la reserva de bloques (DEC-036): nombra el
+        # primer número que debe salir de un bloque, no un documento. Mientras
+        # ninguna rama reserve, no existe ningún documento con ese id, y eso es
+        # lo correcto, no un enlace roto.
+        source = self.write("x.md", "---\ndocument_id: DOC-0006\n---\n\n# x\n\nDesde DOC-0180 cada rama reserva.\n")
+        self.assertEqual(check([source]), [])
+
+    def test_un_identificador_inexistente_que_no_nombra_un_limite_si_se_reporta(self):
+        source = self.write("y.md", "---\ndocument_id: DOC-0007\n---\n\n# y\n\nVer DOC-9999.\n")
+        self.assertEqual(check([source]), ["y.md: identificador citado inexistente DOC-9999"])
+
+
 if __name__ == "__main__":
     unittest.main()

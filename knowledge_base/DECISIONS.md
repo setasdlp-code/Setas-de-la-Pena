@@ -1226,5 +1226,40 @@ La humedad de operación de los controladores 79 y AI+ es de 35 a 85 % RH. Las c
 
 ---
 
+## DEC-036 — Los `document_id` se asignan desde un bloque reservado por rama
+
+**Fecha:** 2026-12-24
+**Estado:** Activa al integrarse en main
+**Área:** Gobernanza documental
+
+**Problema.** El `document_id` se asignaba como «máximo visible + 1», y cada rama ve un máximo distinto. Dos ramas que escriben documentos a la vez eligen el mismo número, y la colisión solo aparece al fusionar, cuando ya hay referencias escritas en el catálogo de Setas OS, en los ADR y en este registro. En diciembre de 2026 pasó dos veces seguidas con los mismos dos documentos: la auditoría de vacíos de parámetros y la propuesta de composición de ingredientes fueron DOC-0171/0172, luego DOC-0175/0176 y acabaron en DOC-0178/0179, con 35 referencias reescritas cada vez. `check_repository.py` detectaba la colisión al fusionar, pero no la evitaba, y cada renumerado incumple §11.2 del estándar de identificadores —un identificador no se modifica después de asignado— y rompe las referencias que ya circularon fuera del repositorio.
+
+**Alternativas evaluadas:**
+
+| Opción | Ventajas | Desventajas |
+|---|---|---|
+| Seguir con «máximo + 1» y renumerar al fusionar | Ningún cambio; numeración densa y sin huecos | Cada colisión cuesta un renumerado con todas sus referencias, e incumple §11.2 cada vez |
+| Identificadores no secuenciales (aleatorios o derivados del contenido) | Elimina la colisión por construcción, sin coordinación | Contra §4.2 (secuencial desde `0001`); ilegibles al citarlos de memoria; no ordenan por antigüedad |
+| Asignar el número al fusionar, no al escribir | Numeración densa y sin colisión | El documento se escribe sin id, así que no puede citarse ni referenciarse mientras está en la rama, que es justo cuando se revisa |
+| Reservar un bloque por rama | La colisión desaparece mientras los bloques sean disjuntos; el documento tiene id desde el primer borrador | Deja huecos donde una rama no agota su bloque; exige un registro versionado y un paso antes de escribir |
+
+**Decisión:** reservar un bloque por rama, con `knowledge_base/00_project/id_blocks.yaml` como registro y `scripts/quality/reserve_id_block.py` como única vía de reserva.
+
+- **Epoch: DOC-0180.** Desde ese número, todo `document_id` debe caer dentro de un bloque reservado. DOC-0179 y anteriores son previos a esta decisión y no se tocan (§11.2).
+- **Bloques de 20**, contiguos y disjuntos. Un bloque no se libera ni se reasigna nunca, ni agotado ni con ids sin usar: §11.3 prohíbe reasignar un identificador, y un hueco dentro de un bloque cerrado es un id que nadie usó, no uno disponible.
+- **Antes de escribir un documento nuevo**, la rama reserva su bloque y commitea el registro en su primer commit, para que una rama que parta de ahí vea la reserva.
+- **`check_repository.py` lo comprueba** en cada corrida de la compuerta: ningún id desde el epoch fuera de un bloque, ningún bloque solapado, ninguno anterior al epoch. Sin esa comprobación la reserva sería una convención que nadie verifica.
+- **`--verify`** compara los documentos que la rama añade sobre `origin/main` contra su bloque, de modo que un id mal elegido se vea en la rama y no al fusionar.
+
+**Justificación:** el Canon pide que la evidencia sea trazable, y una referencia es trazable solo si el identificador al que apunta no cambia. El coste de la reserva son huecos en la numeración; el coste de no reservarla es reescribir referencias cada vez que dos ramas coinciden, que es lo que ya pasó dos veces en un mes. Los huecos no contradicen §4.2 en lo que protege —que el número no codifique nada y no se reutilice—, pero sí en «incrementa de uno en uno», así que queda registrado como excepción en §11.8.
+
+**Lo que esta decisión no resuelve:** si dos ramas reservan a la vez partiendo del mismo commit, las dos escriben el mismo bloque en el registro. Eso sí da conflicto de texto al fusionar —el registro es una lista ordenada— y se resuelve moviendo la reserva de la rama que se fusiona después: dos líneas en vez de un renumerado de documentos. `--verify` lo detecta antes. La eliminación total exigiría identificadores no secuenciales, que es la opción descartada arriba.
+
+**Criterio de revisión:** si vuelve a haber una colisión de `document_id` pese a la reserva, o si los huecos superan la mitad del rango asignado, reconsiderar los identificadores no secuenciales.
+
+**Documentos afectados:** `00_project/IDENTIFIER_STANDARD.md` §11.8 y §11.9, `00_project/id_blocks.yaml`, `scripts/quality/reserve_id_block.py`, `scripts/quality/test_reserve_id_block.py`, `scripts/quality/check_repository.py`, `scripts/quality/run.sh`, `09_research/unresolved_questions.md` (F09).
+
+---
+
 *Las decisiones se revisan solo cuando el criterio de revisión se cumple o cuando nueva evidencia Tier 1 contradice la justificación original.*
 *El proceso de revisión sigue `SETAS_DE_LA_PENA_CANON.md` §16.*

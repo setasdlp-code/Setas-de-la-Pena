@@ -38,6 +38,12 @@ from check_repository import KB, ROOT, frontmatter
 # mostrar la forma de un enlace. No son destinos reales.
 SYNTAX_EXAMPLES = {"ruta", "relative/path.md", "path.md", "ruta/al/documento.md"}
 
+# Identificadores que nombran un límite, no un documento: citarlos no es citar
+# una ficha. DOC-0180 es el `epoch` de la reserva de bloques (DEC-036), el primer
+# número que debe salir de un bloque; mientras ninguna rama reserve, no existe
+# ningún documento con ese id, y eso es lo correcto, no un enlace roto.
+ID_BOUNDARIES = {"DOC-0180"}
+
 # Directorios de material histórico: se conservan tal cual (AGENTS.md).
 SKIPPED_DIRS = {"archive_phase0"}
 
@@ -141,6 +147,8 @@ def check(files: list[Path], root: Path = ROOT) -> list[str]:
                     findings.append(f"{relative}: ancla ausente `{target}`")
 
         for doc_id in sorted(set(DOC_ID.findall(body))):
+            if doc_id in ID_BOUNDARIES:
+                continue
             if doc_id not in known_ids:
                 findings.append(f"{relative}: identificador citado inexistente {doc_id}")
 
