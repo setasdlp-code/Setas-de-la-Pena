@@ -1444,7 +1444,6 @@ const ClassChangeNote=({change,testId='perito-item-class-change'})=>{
     </div>
   );
 };
-const recipeKeyOf=r=>JSON.stringify((r||[]).map(x=>[x.id,Number(x.p)||0]));
 // Resumen de Auto-mejorar: qué aplicó, cómo cambió el veredicto y cómo
 // volver atrás. Sin cambios, lo dice en vez de no hacer nada visible.
 const AutoImproveSummary=({result,onUndo,canUndo})=>{
@@ -4527,6 +4526,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   });
   const [usePantry,setUsePantry]=useState(globalMode === 'produccion');
   const recipeRef=React.useRef(recipe);
+  const replaceDraftRef=React.useRef(null);
   React.useEffect(()=>{recipeRef.current=recipe;},[recipe]);
   const lockedIdsRef=React.useRef(lockedIds);
   React.useEffect(()=>{lockedIdsRef.current=lockedIds;},[lockedIds]);
@@ -4540,7 +4540,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       getLockedIds:()=>new Set(lockedIdsRef.current),
       getBatchWetKg:()=>batchRef.current.numBags*batchRef.current.kgBag,
       applyRecipe:async(targetRecipe)=>{
-        setRecipe(targetRecipe);
+        replaceDraftRef.current(targetRecipe);
         return{ok:true,recipe:targetRecipe,adapter:'native'};
       },
     };
@@ -5726,8 +5726,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         setSaved(u);
         try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
       }
-      setSKey(targetSKey);
-      setRecipe(targetRecipe);
+      replaceDraft(targetRecipe,{sKey:targetSKey});
       goTab('produccion');
       setNoticeDlg({
         title:'Receta promovida a Producción',
@@ -5747,7 +5746,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
     }
   };
   const loadR=e=>{
-    const apply=(receta=e)=>{setSKey(receta.sKey);setRecipe(receta.recipe);setLockedIds([]);openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);};
+    const apply=(receta=e)=>{replaceDraft(receta.recipe,{sKey:receta.sKey,lockedIds:[]});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);};
     // Una receta aprobada (o retirada) no se edita en sitio: editarla dejaría a
     // los lotes ya producidos con ella sin poder compararse honestamente. El
     // diálogo ofrece el único camino válido, crear la versión siguiente.
@@ -5771,7 +5770,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
       setSaved(u);
       try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
       setNewVersionFor(null);
-      setSKey(nueva.sKey);setRecipe(nueva.recipe);setLockedIds([]);
+      replaceDraft(nueva.recipe,{sKey:nueva.sKey,lockedIds:[]});
       openBuilderSubTab('formular');goTab('formular');
       setNoticeDlg({title:`Versión ${nueva.version} creada`,msg:`«${nueva.name}» v${nueva.version} nace en borrador y ya está cargada para editar. La versión aprobada anterior queda intacta.`});
     }catch(err){ setNewVersionFor(null); setNoticeDlg({title:'No se pudo crear la versión',msg:err.message}); }
@@ -6011,7 +6010,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         return;
       }
       const formatted=cand.recipe.map(item=>({id:item.id,p:Number(item.p??item.pct??0)}));
-      setRecipe(formatted);
+      replaceDraft(formatted);
       const targetMoisture=cand.evaluation.analysis?.moistureTarget??cand.evaluation.analysis?.sp?.moisture?.ideal??65;
       const maxKgWet=calcMaxBatchFromStock(cand.recipe,stockMap,10,targetMoisture,INGS);
       setNoticeDlg({
@@ -6207,22 +6206,49 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   const addI=id=>{if(recipe.find(r=>r.id===id)) return;setRecipe([...recipe,{id,p:10}]);};
   const [recipeHistory,setRecipeHistory]=React.useState([]);
   React.useLayoutEffect(()=>{setRecipeHistory([]);},[sKey,lockedIds]);
+  const [autoImproveResult,setAutoImproveResult]=React.useState(null);
+  // Contexto del resumen de Auto-mejorar: solo se muestra donde se calculó.
+  const draftContextKey=r=>JSON.stringify([SetasPeritoDraft.recipeKey(r),sKey]);
+  // Borrador vigente. commit/replace/undo lo actualizan en el acto, de modo que
+  // dos llamadas en el mismo evento encadenan sobre el resultado de la anterior.
+  const draftRef=React.useRef(null);
+  React.useLayoutEffect(()=>{draftRef.current={history:recipeHistory,state:{recipe,usageCounts,appliedIcons,summary:autoImproveResult}};});
+  const putDraft=({history,state})=>{
+    draftRef.current={history,state};
+    setRecipeHistory(history);
+    setRecipe(state.recipe);
+    setUsageCounts(state.usageCounts);
+    setAppliedIcons(state.appliedIcons);
+    setAutoImproveResult(state.summary);
+  };
+  // Único punto para editar el borrador con opción de deshacer.
+  const commitDraftEdit=(next,meta={})=>{
+    const result=SetasPeritoDraft.commitEdit({...draftRef.current,...meta,next});
+    if(result.changed) putDraft(result);
+  };
+  // Único punto para reemplazar el borrador: nada del anterior se puede deshacer
+  // aquí. Los contadores de sesión solo se reinician al cambiar de especie.
+  const replaceDraft=(nextRecipe,{sKey:nextSKey,lockedIds:nextLockedIds}={})=>{
+    draftRef.current={history:[],state:{...draftRef.current.state,recipe:nextRecipe,summary:null}};
+    if(nextSKey!==undefined) setSKey(nextSKey);
+    setRecipe(nextRecipe);
+    if(nextLockedIds!==undefined) setLockedIds(nextLockedIds);
+    setRecipeHistory([]);
+    setAutoImproveResult(null);
+  };
+  replaceDraftRef.current=replaceDraft;
   const applyOptStep=(apply,icon)=>{
     if(!apply) return;
-    setRecipeHistory(h=>[...h,recipe]);
-    setRecipe(applyOptToRecipe(recipe,apply,lockedIds,optimizerINGS));
-    if(icon) setAppliedIcons(s=>({...s,[icon]:(s[icon]||0)+1}));
     const applyOps=Array.isArray(apply)?apply:[apply];
-    setUsageCounts(s=>{
-      const next={...s};
-      applyOps.forEach(op=>{if(op&&op.id) next[op.id]=(next[op.id]||0)+1;});
-      return next;
+    commitDraftEdit(applyOptToRecipe(recipe,apply,lockedIds,optimizerINGS),{
+      icons:icon?[icon]:[],
+      ingredientIds:applyOps.map(op=>op&&op.id).filter(Boolean),
     });
   };
+  const canUndoDraft=SetasPeritoDraft.canUndo(recipeHistory,recipe);
   const undoLastRec=()=>{
-    if(recipeHistory.length===0) return;
-    setRecipe(recipeHistory[recipeHistory.length-1]);
-    setRecipeHistory(h=>h.slice(0,-1));
+    const result=SetasPeritoDraft.undoEdit({history:draftRef.current.history,recipe:draftRef.current.state.recipe});
+    if(result) putDraft(result);
   };
   // Auto-mejorar: itera aplicando la mejor sugerencia válida, recalcula y para cuando
   // el score deja de subir. Máximo 6 vueltas. Evita el ciclo "aplico la 1 → la 2 ya no aplica".
@@ -6235,23 +6261,22 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
   // no solo el primero de la lista.
   // Auto-mejorar entra al historial como un solo paso: "Deshacer" devuelve la
   // receta de antes de todos sus ajustes. Registra ingredientes e íconos igual
-  // que "Aplicar ajuste" y deja un resumen visible mientras la receta sea la
-  // que produjo (autoImproveResult.recipeKey).
-  const [autoImproveResult,setAutoImproveResult]=React.useState(null);
+  // que "Aplicar ajuste" y deja un resumen visible mientras el contexto sea el
+  // que produjo (autoImproveResult.contextKey).
   const autoImprove=()=>{
     if(hasCompositionEstimate) return;
     const res=autoImproveRecipeDetailed({recipe,sKey,ings:effectiveINGS,optimizerINGS,spp:effectiveSPP,resolveSpp:resolvePeritoSpp,stockIds,lockedIds,useStock:optUseStock,usageCounts,histStats});
     if(!res.steps.length){
-      setAutoImproveResult({recipeKey:recipeKeyOf(recipe),steps:[],before:res.before,after:res.before});
+      setAutoImproveResult({contextKey:draftContextKey(recipe),steps:[],before:res.before,after:res.before});
       return;
     }
-    setRecipeHistory(h=>[...h,recipe]);
-    setRecipe(res.recipe);
-    setAppliedIcons(s=>{const next={...s};res.steps.forEach(st=>st.icons.forEach(ic=>{next[ic]=(next[ic]||0)+1;}));return next;});
-    setUsageCounts(s=>{const next={...s};res.steps.forEach(st=>st.ingredientIds.forEach(id=>{next[id]=(next[id]||0)+1;}));return next;});
-    setAutoImproveResult({recipeKey:recipeKeyOf(res.recipe),steps:res.steps,before:res.before,after:res.after});
+    commitDraftEdit(res.recipe,{
+      icons:res.steps.flatMap(st=>st.icons),
+      ingredientIds:res.steps.flatMap(st=>st.ingredientIds),
+      summary:{contextKey:draftContextKey(res.recipe),steps:res.steps,before:res.before,after:res.after},
+    });
   };
-  const autoImproveSummary=autoImproveResult&&autoImproveResult.recipeKey===recipeKeyOf(recipe)?autoImproveResult:null;
+  const autoImproveSummary=autoImproveResult&&autoImproveResult.contextKey===draftContextKey(recipe)?autoImproveResult:null;
   // El diagnóstico pertenece a la receta activa; Escenarios y Comparar comparten su estado.
   const peritoItemKeys=list=>{const seen=new Map();return list.map(it=>{const base=`${it.priority}|${it.icon}|${it.label}`;const n=seen.get(base)||0;seen.set(base,n+1);return n?`${base}#${n}`:base;});};
   const renderPeritoPanel=()=>{
@@ -6309,7 +6334,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:4,flexShrink:0}}>
                         {(criticals.length>0||warnings.length>0)&&<button onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?'Composición estimada: conservar receta de referencia':undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
-                        {recipeHistory.length>0&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
+                        {canUndoDraft&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
                           <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13C5.5 7 12 4 18 7a9 9 0 010 10"/></svg>
                           Deshacer ({recipeHistory.length})
                         </button>}
@@ -6333,7 +6358,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
         </div>}
         {hasPer&&<PeritoScoreDetails result={peritoEvaluate(recipe)?.scoreObj} score={score}
           stockCheck={productionReadiness.checks.find(c=>c.id==='stock')} onInventory={()=>goTab('inventario')} onReview={openProductionReadiness}/>}
-        {hasPer&&<AutoImproveSummary result={autoImproveSummary} onUndo={undoLastRec} canUndo={recipeHistory.length>0}/>}
+        {hasPer&&<AutoImproveSummary result={autoImproveSummary} onUndo={undoLastRec} canUndo={canUndoDraft}/>}
 
         {wrapDeep('Factor restrictivo y capacidad de proceso',<>
                   {/* Factor Restrictivo Estimado & Oportunidad Contrafactual */}
@@ -6482,7 +6507,7 @@ function sowingRecommendation(deficitKg, speciesKey = 'p_ostreatus_gris', option
                     {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
                   </>)}
                   <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} lockedIds={lockedIds} batchKey={JSON.stringify([numBags,kgBag,hObj,peritoInventoryLoaded])} canEdit={!hasCompositionEstimate}
-                    onApply={r=>{setRecipeHistory(h=>[...h,recipe]);setRecipe(r);}}/>
+                    onApply={r=>commitDraftEdit(r)}/>
         </>)}
       </section>
     );
@@ -7406,7 +7431,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         stockMap:{},
         spp:searchSPP,
       });
-      if(r.ranked?.length){setRecipe(r.ranked[0].recipe);setLockedIds([]);}
+      if(r.ranked?.length){replaceDraft(r.ranked[0].recipe,{lockedIds:[]});}
       else setNoticeDlg({msg:'No se encontró una combinación óptima para esta especie con los ingredientes disponibles.'});
     }catch(e){
       setNoticeDlg({msg:'No se pudieron calcular los Escenarios: '+(e.message||'error desconocido')});
@@ -7956,8 +7981,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const result=SetasMassBalanceApi.balanceRecipe(recipe,{lockedIds,mode});
     if(!result.ok){setNoticeDlg({title:'No se pudo balancear',msg:result.message});return;}
     if(JSON.stringify(result.recipe)===JSON.stringify(recipe)) return;
-    setRecipeHistory(h=>[...h,recipe]);
-    setRecipe(result.recipe);
+    commitDraftEdit(result.recipe);
   };
   const formCriticals=(opt?.items||[]).filter(item=>item.priority==='critical');
   const formNextState=!hasPickedSpecies?'species':!balanced?'balance':formCriticals.length?'review':'produce';
@@ -11648,7 +11672,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   const BitacoraSection=()=>(
 <div>
   {fieldOperatorRole==='direccion'&&<PilotResetPanel counts={{lotes:bitLotes.length,bolsas:bitBolsas.length,cosechas:bitCosechas.length}} onReset={resetForPilot}/>}
-  <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);setSKey(arm.recipeSnapshot.sKey);setRecipe(arm.recipeSnapshot.recipe.map(r=>({...r})));goTab('formular');}}/>
+  <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);replaceDraft(arm.recipeSnapshot.recipe.map(r=>({...r})),{sKey:arm.recipeSnapshot.sKey});goTab('formular');}}/>
 
             <div className="panel" style={{paddingBottom:0,marginBottom:0}}>
               <div className="bit-context-actions" style={{display:'flex',alignItems:'center',gap:6,minHeight:44,paddingBottom:8,flexWrap:'wrap'}}>
@@ -13314,7 +13338,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
           {hasPickedSpecies&&<MejorConBodegaPanel
             sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={invLotes} stockMap={stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
-            onUse={rec=>{setRecipe(rec.map(r=>({...r})));setLockedIds([]);setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}/>}
+            onUse={rec=>{replaceDraft(rec.map(r=>({...r})),{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}/>}
 
 
           {/* ── STICKY LIVE MINI DASHBOARD (ULTRA-COMPACT SINGLE-LINE & COLLAPSIBLE TRAY) ──
@@ -13499,7 +13523,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           <p>El botón de siguiente paso aplica esta estrategia y respeta los porcentajes bloqueados.</p>
                           <button type="button" className={`tog${normMode?' on':''}`} aria-pressed={normMode} onClick={()=>setNormMode(!normMode)}>Auto-ajustar al editar</button>
                           <p>Al cambiar un porcentaje, redistribuye los demás proporcionalmente sin cambiar los bloqueados.</p>
-                          <button type="button" className="tog" onClick={()=>setConfirmDlg({title:'Limpiar receta',msg:'¿Limpiar la receta activa? Se perderán los ingredientes y porcentajes actuales.',danger:true,confirmLabel:'Limpiar',onConfirm:()=>{setRecipe([]);setLockedIds([]);}})}>Limpiar receta</button>
+                          <button type="button" className="tog" onClick={()=>setConfirmDlg({title:'Limpiar receta',msg:'¿Limpiar la receta activa? Se perderán los ingredientes y porcentajes actuales.',danger:true,confirmLabel:'Limpiar',onConfirm:()=>replaceDraft([],{lockedIds:[]})})}>Limpiar receta</button>
                         </div>
                       </details>
 
@@ -14155,8 +14179,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         const p=JSON.parse(ev.target.result);
                         if(p.receta&&p.especie){
                           const apply=()=>{
-                            if(p.especie.key&&SPP[p.especie.key]) setSKey(p.especie.key);
-                            setRecipe(p.receta.map(r=>({id:r.id,p:r.porcentaje})));
+                            replaceDraft(p.receta.map(r=>({id:r.id,p:r.porcentaje})),{sKey:p.especie.key&&SPP[p.especie.key]?p.especie.key:undefined});
                           };
                           if(recipe.length>0){setConfirmDlg({title:'Reemplazar receta activa',msg:`¿Reemplazar la receta actual con "${p.especie.nombre||p.especie.key}"?`,onConfirm:apply});}
                           else apply();
@@ -14350,7 +14373,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-xs)',padding:'6px 14px',opacity:isMorphFeasible?1:0.6}}
                         title={!isMorphFeasible?'La receta actual en este punto de transición no cumple los criterios agronómicos':''}
                         onClick={()=>{
-                          setRecipe(morphedRec);
+                          commitDraftEdit(morphedRec);
                           openBuilderSubTab('formular');
                           setNoticeDlg({msg:isMorphFeasible?'Mezcla aplicada en la Mesa de Mezcla':'Receta aplicada (Atención: se encuentra fuera de rango óptimo)'});
                         }}>
@@ -14633,8 +14656,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                           {r.unpricedIds?.length>0&&<span className="opt-pill" data-testid="generator-unpriced-warning" style={{background:'var(--status-attention-bg)',borderColor:'var(--status-attention)',color:'var(--status-attention-text)',display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="currentColor" /> {`Sin precio en Bodega: ${r.unpricedIds.map(id=>INGS.find(g=>g.id===id)?.name||id).join(', ')}. El costo mostrado está subestimado.`}</span>}
                                         </div>
                                         <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                                          <button className="opt-load" onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
-                                          <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>{setSKey(optTarget);setRecipe(r.recipe);setLockedIds(lockedIds.filter(id=>r.recipe.some(item=>item.id===id)));goTab('produccion');}} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
+                                          <button className="opt-load" onClick={()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={12} style={{marginRight:4}} /> Cargar en Mesa</button>
+                                          <button className="opt-load" style={{background:'var(--moss-600,var(--accent-olive))',borderColor:'var(--moss-700,var(--accent-olive))'}} onClick={()=>{replaceDraft(r.recipe,{sKey:optTarget,lockedIds:lockedIds.filter(id=>r.recipe.some(item=>item.id===id))});goTab('produccion');}} disabled={!SetasGeneratorPresentationApi.isViableRow(r)} title={SetasGeneratorPresentationApi.isViableRow(r)?undefined:'Escenario marcado «No ejecutar»: cargarlo en la Mesa para corregirlo antes de planificar.'}>Planificar lote</button>
                                           <button type="button" className="opt-load" style={{background:'var(--slate-800)',borderColor:'var(--slate-900)',color:'var(--paper-50)'}} onClick={()=>{setMorphTargetRecipe({rows:r.recipe,species:optTarget});openBuilderSubTab('generador',{mode:'morphing'});}}><AppIcon name="scale" size={12} style={{marginRight:4}} /> Comparar</button>
                                         </div>
                                       </div>
@@ -14927,7 +14950,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                       ))}
                                     </div>
                                   )}
-                                  <button className="btn pri" style={{width:'100%',minHeight:44}} onClick={()=>{setSKey(sKey);setRecipe(invResult.recipe);openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={13} style={{marginRight:6}} /> Cargar en Mesa de Mezcla</button>
+                                  <button className="btn pri" style={{width:'100%',minHeight:44}} onClick={()=>{replaceDraft(invResult.recipe,{sKey});openBuilderSubTab('formular');goTab('formular');setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);}}><AppIcon name="bowl" size={13} style={{marginRight:6}} /> Cargar en Mesa de Mezcla</button>
                                 </>)
                               }
                             </div>

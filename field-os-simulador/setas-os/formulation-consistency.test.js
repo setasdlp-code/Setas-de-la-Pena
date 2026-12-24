@@ -53,7 +53,7 @@ function stockAction(stockMap) {
   const end = src.indexOf('\n  // Mismo EB mezclado', start);
   assert.ok(start >= 0 && end > start);
   let loaded = null, notice;
-  const handler = new Function('stockMap', 'setNoticeDlg', 'runHybridRecipeSearch', 'sKey', 'invLotes', 'INGS', 'optProfile', 'SetasSpeciesTargetsApi', 'SPP', 'setRecipe', 'calcMaxBatchFromStock', 'sp', 'numBags', 'kgBag', 'hObj', src.slice(start, end) + '\nreturn formularConStockBodega;')(
+  const handler = new Function('stockMap', 'setNoticeDlg', 'runHybridRecipeSearch', 'sKey', 'invLotes', 'INGS', 'optProfile', 'SetasSpeciesTargetsApi', 'SPP', 'replaceDraft', 'calcMaxBatchFromStock', 'sp', 'numBags', 'kgBag', 'hObj', src.slice(start, end) + '\nreturn formularConStockBodega;')(
     stockMap, n => notice = n, X.runHybridRecipeSearch, sk, [], X.INGS, 'produccion', T, X.SPP, r => loaded = r, RO.calcMaxBatchFromStock, X.SPP[sk], 6, 1.5, 67);
   handler();
   return { loaded, notice };

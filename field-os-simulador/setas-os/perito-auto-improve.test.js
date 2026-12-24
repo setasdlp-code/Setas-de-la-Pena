@@ -94,8 +94,9 @@ test('autoImproveRecipe sigue devolviendo solo la receta (compatibilidad)', () =
 test('el componente guarda la receta previa en el historial antes de aplicar Auto-mejorar', () => {
   const jsx = require('node:fs').readFileSync(require('node:path').join(__dirname, 'simulador-app.jsx'), 'utf8');
   const body = jsx.slice(jsx.indexOf('const autoImprove=()=>{'), jsx.indexOf('const autoImproveSummary='));
-  assert.match(body, /setRecipeHistory\(h=>\[\.\.\.h,recipe\]\);\s*setRecipe\(res\.recipe\)/);
-  assert.match(body, /setUsageCounts/);
+  // commitDraftEdit es quien guarda el borrador previo (perito-draft.test.js).
+  assert.match(body, /commitDraftEdit\(res\.recipe,\{/);
+  assert.match(body, /ingredientIds:res\.steps\.flatMap\(st=>st\.ingredientIds\)/);
   assert.match(body, /setAutoImproveResult/);
 });
 

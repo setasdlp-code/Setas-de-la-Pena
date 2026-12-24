@@ -1,0 +1,111 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const D = require('./perito-draft.js');
+const { generateOptimizer } = require('./recipe-optimizer.js');
+
+const freeze = value => {
+  if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
+  return value;
+};
+const R0 = [{ id: 'paja_trigo', p: 97 }, { id: 'borra_cafe', p: 3 }];
+const R1 = [{ id: 'paja_trigo', p: 80 }, { id: 'borra_cafe', p: 20 }];
+const R2 = [{ id: 'paja_trigo', p: 75 }, { id: 'borra_cafe', p: 20 }, { id: 'yeso', p: 5 }];
+const state = (recipe, extra) => ({ recipe, usageCounts: {}, appliedIcons: {}, summary: null, ...extra });
+
+test('recipeKey depende del contenido y del orden, no de la referencia ni del tipo de p', () => {
+  assert.equal(D.recipeKey(R0), JSON.stringify([['paja_trigo', 97], ['borra_cafe', 3]]));
+  assert.equal(D.recipeKey([{ id: 'paja_trigo', p: '97' }, { id: 'borra_cafe', p: 3, x: 1 }]), D.recipeKey(R0));
+  assert.notEqual(D.recipeKey([...R0].reverse()), D.recipeKey(R0));
+  assert.equal(D.recipeKey([{ id: 'a', p: '' }]), JSON.stringify([['a', 0]]));
+  assert.equal(D.recipeKey(), '[]');
+});
+
+test('diffRecipeRows: orden de before y luego añadidas, ausente es null, ignora ruido', () => {
+  const before = freeze([{ id: 'a', p: 50 }, { id: 'b', p: 30 }, { id: 'c', p: 20 }]);
+  const after = freeze([{ id: 'd', p: 0 }, { id: 'c', p: 20.0000001 }, { id: 'a', p: 70 }]);
+  assert.deepEqual(D.diffRecipeRows(before, after), [
+    { id: 'a', before: 50, after: 70, kind: 'changed' },
+    { id: 'b', before: 30, after: null, kind: 'removed' },
+    { id: 'd', before: null, after: 0, kind: 'added' },
+  ]);
+});
+
+test('commitEdit registra estado completo y cuenta repetidos, sin mutar entradas', () => {
+  const input = freeze({
+    history: [], state: state(R0, { usageCounts: { borra_cafe: 1 }, appliedIcons: { '↑N': 1 } }),
+    next: R1, icons: ['↑N', '↑N'], ingredientIds: ['borra_cafe', 'yeso', 'yeso'], summary: { contextKey: 'k', steps: [1] },
+  });
+  const out = D.commitEdit(input);
+  assert.equal(out.changed, true);
+  assert.deepEqual(out.state, {
+    recipe: R1, usageCounts: { borra_cafe: 2, yeso: 2 }, appliedIcons: { '↑N': 3 },
+    summary: { contextKey: 'k', steps: [1] },
+  });
+  assert.equal(out.history.length, 1);
+  assert.deepEqual(out.history[0], { state: input.state, afterKey: D.recipeKey(R1) });
+  assert.notEqual(out.history[0].state, input.state);
+  assert.ok(Object.isFrozen(out.history[0].state.recipe[0]));
+});
+
+test('commitEdit: la entrada no comparte objetos con el llamador', () => {
+  const recipe = R0.map(r => ({ ...r }));
+  const out = D.commitEdit({ history: [], state: state(recipe), next: R1 });
+  recipe[0].p = 1;
+  assert.equal(out.history[0].state.recipe[0].p, 97);
+});
+
+test('commitEdit sin cambio de contenido devuelve las mismas referencias', () => {
+  const history = [], current = state(R0);
+  const out = D.commitEdit({ history, state: current, next: R0.map(r => ({ ...r })), icons: ['x'], ingredientIds: ['y'] });
+  assert.equal(out.changed, false);
+  assert.equal(out.history, history);
+  assert.equal(out.state, current);
+});
+
+test('dos ediciones y dos deshacer devuelven cada estado exacto', () => {
+  const a = D.commitEdit({ history: [], state: state(R0), next: R1, ingredientIds: ['borra_cafe'], summary: { n: 1 } });
+  const b = D.commitEdit({ history: a.history, state: a.state, next: R2, icons: ['Ca'] });
+  const u1 = D.undoEdit({ history: b.history, recipe: b.state.recipe });
+  assert.deepEqual(u1.state, a.state);
+  const u2 = D.undoEdit({ history: u1.history, recipe: u1.state.recipe });
+  assert.deepEqual(u2.state, state(R0));
+  assert.deepEqual(u2.history, []);
+  assert.equal(Object.isFrozen(u2.state.recipe[0]), false, 'el estado restaurado se puede editar');
+  assert.equal(D.undoEdit({ history: u2.history, recipe: R0 }), null);
+});
+
+test('una edición sin registrar bloquea Deshacer y corta el historial anterior', () => {
+  const a = D.commitEdit({ history: [], state: state(R0), next: R1 });
+  const typed = [{ id: 'paja_trigo', p: 41 }, { id: 'borra_cafe', p: 20 }];
+  assert.equal(D.canUndo(a.history, R1), true);
+  assert.equal(D.canUndo(a.history, typed), false);
+  assert.equal(D.canUndo([], R1), false);
+  assert.equal(D.undoEdit({ history: a.history, recipe: typed }), null);
+  const b = D.commitEdit({ history: a.history, state: { ...a.state, recipe: typed }, next: R2 });
+  assert.equal(b.history.length, 1);
+  assert.deepEqual(D.undoEdit({ history: b.history, recipe: R2 }).state.recipe, typed);
+});
+
+test('tras deshacer, las sugerencias con alternativas empatadas vuelven a ser las mismas', () => {
+  const sp = {
+    name: 'Orellana Gris', cn_optimal: { min: 25, max: 50, ideal: 35 }, n_optimal: { min: 0.8, max: 2.0, ideal: 1.4 },
+    ph_optimal: { min: 6.0, max: 7.5 }, eb_baseline: 90, eb_optimal: 130, supplementation_max: 20, spawn_rate: 8, moisture: { ideal: 65 },
+  };
+  const ing = (id, extra) => ({ id, name: id, cs: ['p_ostreatus_gris'], moisture: 10, ...extra });
+  const ings = [
+    ing('paja_trigo', { role: 'base_carbono', c: 45, n: 0.55, cn: 82, ph: 6.5, dig: 5, cost: 450 }),
+    ing('salvado_trigo', { role: 'suplemento_n', c: 43, n: 2.6, cn: 17, ph: 6.4, dig: 8, cost: 900 }),
+    ing('harina_pescado', { role: 'suplemento_n', c: 40, n: 9, cn: 4, ph: 6.8, dig: 8, cost: 3200 }),
+  ];
+  const an = { sp, cn: 35, avgN: 0.5, avgPh: 6.8, eb: 90, cost: 450, tot: 100, suppP: 0, addP: 0, avgDig: 7, airP: 15, densaP: 0, trichoderma: false, incompat: [] };
+  const recipe = [{ id: 'paja_trigo', p: 100 }];
+  const stock = new Set(ings.map(g => g.id));
+  const suggest = s => generateOptimizer(an, 'p_ostreatus_gris', stock, s.recipe, ings, [], null, true, s.appliedIcons, { p_ostreatus_gris: sp }, s.usageCounts).items
+    .map(i => [i.icon, i.apply?.id ?? null, i.repeatedApply ?? 0]);
+  const before = state(recipe);
+  const first = suggest(before);
+  const done = D.commitEdit({ history: [], state: before, next: [{ id: 'paja_trigo', p: 90 }, { id: 'salvado_trigo', p: 10 }], icons: ['↑N'], ingredientIds: ['salvado_trigo'] });
+  assert.notDeepEqual(suggest({ ...done.state, recipe }), first, 'fixture inválido: los contadores deben cambiar la sugerencia');
+  assert.deepEqual(suggest(D.undoEdit({ history: done.history, recipe: done.state.recipe }).state), first);
+});

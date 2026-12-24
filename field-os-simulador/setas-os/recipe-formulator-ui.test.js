@@ -42,8 +42,8 @@ test('Setas OS — Formulator UI/UX Elite Suite', async (t) => {
 
     assert.match(generatorCall, /recipe\s*:\s*lockedIds\.length\s*\?\s*recipe\s*:\s*\[\]/);
     assert.match(generatorCall, /\blockedIds\s*,/);
-    assert.doesNotMatch(resultActions, /setLockedIds\(\[\]\)/);
-    assert.match(resultActions, /setLockedIds\(lockedIds\.filter\(id=>r\.recipe\.some\(item=>item\.id===id\)\)\)/);
+    assert.doesNotMatch(resultActions, /setLockedIds\(\[\]\)|lockedIds:\[\]/);
+    assert.match(resultActions, /replaceDraft\(r\.recipe,\{sKey:optTarget,lockedIds:lockedIds\.filter\(id=>r\.recipe\.some\(item=>item\.id===id\)\)\}\)/);
   });
 
   await t.test('Formulator integrates batch launching calculator with moisture, bag count, and primary CTA', () => {
