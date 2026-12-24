@@ -53,6 +53,9 @@ El proyecto está en preproducción, con 0 lotes activos. No existen todavía se
 
 # Piloto de 30 bolsas (pellets): compuertas específicas
 
+El estado de cada compuerta y lo que falta conseguir o medir está reunido en [Arranque del lote 1](arranque_lote1_checklist.md) (DOC-0175), que no sustituye a este SOP: las compuertas se cierran aquí y en la matriz.
+
+
 DEC-033 aprobó 30 × 2,0 kg + 200 g de spawn por bolsa. [DOC-0162](ficha_piloto_shiitake_30_bolsas_v1.md) propone, conforme a DEC-034, una sola hoja de ejecución y evidencia proporcional. Mantiene G1–G4 y retención por falta de seguridad o validación; G5 es de escala comercial. El antecedente de cuatro bolsas se conserva abajo exclusivamente como histórico.
 
 La evidencia de seguridad, penetración, controles A/B y spawn C se reúne en la [matriz Go / No-Go G1–G5](operational_commissioning.md#matriz-de-demostración-go--no-go--1941x-y-shiitake). G1–G4 requieren cierre documentado y autorización humana antes de inoculación productiva; datos ausentes o ensayos inválidos mantienen retención. Los ensayos de commissioning requieren protocolo aprobado y no equivalen a producción liberada. G5 gobierna el compromiso de escala/capital comercial. Los umbrales candidatos de la matriz no se convierten automáticamente en parámetros validados y la excepción de cepa del lote 1 (DEC-019) se conserva.

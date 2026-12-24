@@ -19,9 +19,13 @@ Estado operacional granular. Actualizar en cada visita al cultivo o cada vez que
 
 ## FASE ACTUAL
 
+**El propietario confirmó el 2026-12-23 que no hay lotes todavía y que va a arrancar el primero.**
+
 **¿Se puede inocular el lote 1?** La última evidencia registrada mantiene el piloto de shiitake en preproducción, pendiente de liberación. DEC-033 aprobó el plan de 30 bloques de 2,0 kg. La autorización para inocular depende del cierre documentado de G1–G4 y de la revisión del responsable. [Ficha del lote 1](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) · [Matriz de comisionamiento](06_operations/operational_commissioning.md).
 
 **¿Qué respalda ese estado?** El 1 de diciembre de 2026 el propietario confirmó cero lotes activos, sin recepción de spawn de shiitake ni inoculación. Ese día declaró completo el comisionamiento del All American 1941X. Los registros que respaldan las compuertas siguen pendientes de incorporación. La presencia, masa y condición del spawn de otras especies requieren confirmación en Tenjo.
+
+**¿Qué falta para inocular?** El inventario único de materiales, instrumentos y compuertas pendientes está en [Arranque del lote 1](06_operations/arranque_lote1_checklist.md) (DOC-0175). Faltantes principales al 2026-12-23, según los registros de este repositorio: el spawn (sin recibir), ~19,7 kg de pellets, la cal hidratada de la receta (Bodega registra cal viva, que es otro compuesto) y los instrumentos de pesaje, pH y temperatura de producto, que no figuran en el inventario de equipos.
 
 **¿Qué cambiaría la decisión?** Vincular las evidencias existentes de G1–G4 a la matriz, registrar la recepción y trazabilidad del spawn y presentar los resultados al responsable para que registre su decisión. DEC-019 admite «cepa no identificada» en el lote 1 y exige proveedor, lote, fecha de elaboración, fecha y condición de recepción, y almacenamiento. Si el responsable libera el lote, registrar la inoculación efectiva en Setas OS cuando ocurra. [Control de calidad](06_operations/quality_control.md) · [Seguimiento de lotes](06_operations/batch_tracking.md).
 

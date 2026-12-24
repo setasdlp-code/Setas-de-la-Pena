@@ -2944,3 +2944,18 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: arranque-lote1-checklist
+    title: "Arranque del lote 1 — qué falta para inocular"
+    path: 06_operations/arranque_lote1_checklist.md
+    authority: sops_and_workflows
+    category: operations
+    canonical: false
+    topics: [shiitake, pilot, readiness, inventory, instrumentation, commissioning]
+    keywords: ["arranque lote 1", "qué falta para inocular", "cal hidratada", "Ca(OH)2", "báscula", "pH-metro", "DEC-033", "DOC-0175"]
+    related_documents: [lote1-shiitake-especificacion-ambiental, ficha-piloto-shiitake-30-bolsas-v1, piloto-shiitake-incubacion-protocolo, shiitake-microlote-pellets-sop-v1, operational-commissioning, quality-control, shiitake-pellets-microlote-receta-v1, sterilization, current-operations, decisions]
+    supersedes: null
+    confidence: high
+    status: active

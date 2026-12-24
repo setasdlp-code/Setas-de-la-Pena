@@ -3,10 +3,11 @@ title: Flujo de Trabajo — Piloto Inicial de Shiitake
 document_id: DOC-0024
 category: facility
 load_priority: selective
-last_reviewed: 2026-07-24
+last_reviewed: 2026-12-23
 confidence: medium
 primary_sources:
   - DEC-013
+  - DEC-033
   - book_007
   - paper_006
 related_documents:
@@ -16,12 +17,13 @@ related_documents:
   - ../06_operations/production_schedule.md
   - ../06_operations/batch_tracking.md
   - ../06_operations/quality_control.md
+  - ../06_operations/arranque_lote1_checklist.md
 status: active
 ---
 
 # Executive Summary
 
-Flujo de trabajo para el primer piloto de *Lentinula edodes*. Avanza por compuertas verificables y no por un calendario fijo. El lote 1 permanece bloqueado hasta contar con spawn trazable, formulación aprobada y ciclo de autoclave validado con carga representativa.
+Flujo de trabajo para el primer piloto de *Lentinula edodes*. Avanza por compuertas verificables y no por un calendario fijo. DEC-033 definió el lote 1: 30 bloques de 2,0 kg con la receta DOC-0127 y 10 % de spawn. Sigue bloqueado hasta contar con spawn trazable, el ciclo de autoclave validado para esa carga y las demás compuertas cerradas; el inventario de lo que falta está en [`../06_operations/arranque_lote1_checklist.md`](../06_operations/arranque_lote1_checklist.md).
 
 # Flujo
 
@@ -42,10 +44,10 @@ Aprobar spawn y formulación
 
 | Transición | Condición |
 |---|---|
-| Compra -> preparación | Proveedor, lote y cepa/código de spawn registrados; formulación versionada |
+| Compra -> preparación | Proveedor, lote y fecha de elaboración del spawn registrados (la cepa puede ir como «no identificada» en el lote 1, DEC-019); formulación versionada |
 | Preparación -> esterilización | Pesos, humedad, insumos y empaque completos |
 | Esterilización -> inoculación | Ciclo validado y registro de la carga aprobado |
-| Inoculación -> incubación | ID LE, operador, tasa real y ubicación registrados |
+| Inoculación -> incubación | Código de lote, operador, tasa real y ubicación registrados |
 | Incubación -> inducción | Criterio de madurez específico del lote cumplido |
 | Inducción -> fructificación | Método, tiempo, temperatura y respuesta inicial documentados |
 | Fructificación -> cosecha | Criterio de cosecha y condición de producto aprobados |
@@ -54,7 +56,7 @@ Aprobar spawn y formulación
 # Registro mínimo del lote
 
 ```
-Lote: YYYY-MM-LE-###
+Lote: SDP-AAMMDD-SHI-Rnn, generado por Setas OS (DEC-030); bolsas -Bnn
 Spawn: proveedor / cepa o código / lote / fecha
 Formulación: ID y versión
 Sustrato: peso seco / peso húmedo / humedad medida
@@ -73,7 +75,7 @@ La planificación provisional del ciclo total es de 90–150 días, pero ninguna
 
 # Reglas de operación
 
-- No mezclar lotes o formulaciones en el primer piloto.
+- No mezclar lotes o formulaciones en el primer piloto: una sola receta y una sola dosis (DEC-033).
 - No cambiar más de una variable deliberada dentro del mismo ensayo.
 - No abrir bolsas durante incubación para “comprobar” colonización.
 - Aislar cualquier material sospechoso y registrar evidencia.

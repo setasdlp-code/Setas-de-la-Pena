@@ -31,6 +31,7 @@ status: active
 **Sustrato del lote 1:** receta DOC-0127, aprobada por DEC-033: pellets de madera dura + salvado de trigo, con Ca(OH)₂. Sin validar en Tenjo (humedad, pH y ciclo térmico). Esterilización obligatoria.
 **Capacidad actual validada:** 0 kg/mes. No proyectar capacidad comercial hasta completar los primeros ciclos documentados.
 
+> Qué falta para inocular el lote 1 → `06_operations/arranque_lote1_checklist.md`
 > Parámetros por especie → `01_species/lentinula_edodes.md`
 > Recetas de sustrato → `02_substrates/substrate_library.md`
 > Especificación de incubación → `04_facility/incubation.md`
@@ -84,6 +85,7 @@ status: active
 4. **Spawn de shiitake:** Fungiilab es el proveedor del lote 1, con cepa y clase térmica no identificadas (DEC-019). Sin recepción registrada al 2026-12-01.
 5. **Autoclave:** comisionamiento declarado completo (2026-12-01); falta incorporar los registros de G1–G5 y el ciclo validado (presión, temperatura de producto, tiempo, carga) para liberar el lote 1.
 6. **Formulación del lote 1:** seleccionada (DOC-0127, DEC-033); falta verificar humedad, pH y origen de la madera con los insumos reales.
+7. **Materiales e instrumentos:** faltan pellets, la cal hidratada de la receta y los instrumentos de pesaje, pH y temperatura de producto (`06_operations/arranque_lote1_checklist.md`).
 
 ---
 
