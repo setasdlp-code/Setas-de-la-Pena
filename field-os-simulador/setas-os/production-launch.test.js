@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = __dirname;
-const jsx = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const css = fs.readFileSync(path.join(ROOT, 'sim.css'), 'utf8');
 
 const { consumirInventarioFIFO } = require('./inventario.js');

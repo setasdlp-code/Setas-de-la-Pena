@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
 const batchSheetApi=require('./batch-sheet.js');const qrEvents=require('./field-qr-events.js');
-const jsx=fs.readFileSync(`${__dirname}/simulador-app.jsx`,'utf8');
+const jsx=require('./test-support/jsx-source.js').readJsxSource();
 const start=jsx.indexOf('  const reportarEventoCultivo = ');const end=jsx.indexOf('  const renderQrCaptures=',start);
 const tick=()=>new Promise(setImmediate);
 const harness=({failLocal=false,actions=['inspection'],eventWrite=async()=>{},logWrite=async()=>{}}={})=>{

@@ -58,7 +58,7 @@ test('diagnose resuelve species-targets de forma perezosa, no al cargarse', () =
 });
 
 test('simulador-app.jsx ya no declara el catálogo ni analyze, solo los puentea', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   for (const name of ['SPP', 'INGS', 'CATS', 'PRESETS']) {
     assert.ok(
       !new RegExp(`(^|\\n)const ${name}\\s*=\\s*[[{]`).test(jsx),

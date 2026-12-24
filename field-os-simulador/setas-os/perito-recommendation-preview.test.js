@@ -1,10 +1,9 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { applyOptToRecipe } = require('./recipe-optimizer.js');
-const jsx = fs.readFileSync(`${__dirname}/simulador-app.jsx`, 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const start = jsx.indexOf('const peritoAdjustment=');
 const end = jsx.indexOf('const PeritoChangePreview=', start);
 assert.ok(start >= 0 && end > start, 'preview helper must exist');

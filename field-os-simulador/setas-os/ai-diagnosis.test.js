@@ -101,8 +101,7 @@ test('buildFormulationPrompt incluye métricas agronómicas, receta actual y obj
 });
 
 test('simulador-app.jsx incluye ContaminationDiagnosisModal y disparadores en TodayV2 y BatchDetailV2', () => {
-  const jsxPath = path.join(__dirname, 'simulador-app.jsx');
-  const content = fs.readFileSync(jsxPath, 'utf8');
+  const content = require('./test-support/jsx-source.js').readJsxSource();
 
   assert.ok(content.includes('ai-contamination-diagnosis-modal'), 'Debe existir el modal de diagnostico AI');
   assert.ok(content.includes('diagnoseContaminationImage'), 'Debe invocar el metodo de diagnostico AI');

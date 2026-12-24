@@ -1,15 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // El dibujo de etiquetas vive en thermal-label.js; estos contratos de texto
 // se leen sobre ambos fuentes.
-const SIM_APP_JSX = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8')
+const SIM_APP_JSX = require('./test-support/jsx-source.js').readJsxSource()
   + '\n' + fs.readFileSync(path.join(__dirname, 'thermal-label.js'), 'utf8');
 const SIM_CSS = fs.readFileSync(path.join(__dirname, 'sim.css'), 'utf8');
 const TRACE_HTML = fs.readFileSync(path.join(__dirname, 'public/trace.html'), 'utf8');

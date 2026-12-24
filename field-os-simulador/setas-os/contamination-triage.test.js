@@ -144,7 +144,7 @@ test('auth-gate.js registra contamination-workflow.js en DC_RUNTIME_SCRIPTS', ()
 });
 
 test('simulador-app.jsx y simulador-app.js integran el modal de triaje y estados de cuarentena', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const js = fs.readFileSync(path.join(__dirname, 'simulador-app.js'), 'utf8');
 
   // Integración de estado y modal
@@ -181,7 +181,7 @@ test('sim.css contiene clases de estilo de bioseguridad FOS v2', () => {
 });
 
 test('TodayV2 prioriza lotes en cuarentena como críticos y bloqueados', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /isQuarantine=lote\.estado==='cuarentena'\|\|lote\.lifecycleState==='quarantine'/);
   assert.match(jsx, /Lote en Cuarentena · Revisión Fitosanitaria/);
 });
@@ -190,7 +190,7 @@ test('TodayV2 prioriza lotes en cuarentena como críticos y bloqueados', () => {
 // sea descartar el lote: marcarlas 'descartada' las sacaba del % de
 // contaminación (calcLoteStats solo cuenta estado === 'contaminada').
 test('el triaje marca las bolsas afectadas como contaminadas, también al descartar', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const start = jsx.indexOf('const handleConfirmTriage = () => {');
   assert.ok(start > 0, 'handleConfirmTriage debe existir');
   const marking = jsx.slice(jsx.indexOf('bagsToMark.forEach', start), jsx.indexOf('const updatedEvents', start));

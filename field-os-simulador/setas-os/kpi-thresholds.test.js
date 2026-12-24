@@ -83,7 +83,7 @@ test('los niveles de contaminacion coinciden con la KB', () => {
 });
 
 test('la app colorea la contaminacion solo con el semaforo del modulo, sin cortes propios', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   // Cortes sueltos (>15, >20, >=20) se desalinean de la KB: todo pasa por contamLevelOf/contamColor.
   assert.doesNotMatch(src, /contPct\s*>=?\s*[1-9]/); // >0 ("tiene contaminacion") si vale
   assert.doesNotMatch(src, /avgCont\s*>=?\s*[1-9]/);
@@ -92,7 +92,7 @@ test('la app colorea la contaminacion solo con el semaforo del modulo, sin corte
 });
 
 test('Bitacora colorea la EB por especie con nota de literatura, sin cortes fijos', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   assert.doesNotMatch(src, /\.be\s*>=?\s*[1-9]/, 'cortes de EB fijos (>80, >60) ignoran la especie');
   assert.ok((src.match(/beColorFor\(lote,stats\?\.be\)/g) || []).length >= 2, 'tabla de lotes y comparador');
   assert.match(src, /beWorstOf\(wd\.map/, 'resumen: peor especie');

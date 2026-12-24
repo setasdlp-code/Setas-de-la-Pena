@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const source = require('./test-support/jsx-source.js').readJsxSource();
 const styles = fs.readFileSync(path.join(__dirname, 'sim.css'), 'utf8');
 
 test('calcBatch calcula masa seca, insumos comerciales y agua neta correctamente', () => {

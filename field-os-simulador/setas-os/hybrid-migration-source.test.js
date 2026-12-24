@@ -17,7 +17,7 @@ test('bridge activa hybrid con targetKey/spp y sin inventar perfil del Formulado
 });
 
 test('simulador deja de consumir runAutoOptimizer y enruta los tres flujos al helper hybrid', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.doesNotMatch(jsx, /\brunAutoOptimizer\s*\(/);
   assert.doesNotMatch(jsx, /\brunAutoOptimizer\s*,/);
   assert.match(jsx, /const runHybridRecipeSearch=/);

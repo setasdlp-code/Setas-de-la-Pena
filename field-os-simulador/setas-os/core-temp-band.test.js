@@ -16,7 +16,7 @@ const path = require('node:path');
 
 const HERE = __dirname;
 const shell = fs.readFileSync(path.join(HERE, 'Setas OS v5.dc.html'), 'utf8');
-const jsx = fs.readFileSync(path.join(HERE, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 
 // Especies con techo de núcleo documentado en knowledge_base (ADR-0008).
 const DOCUMENTED = ['pleurotus_ostreatus', 'lentinula_edodes'];

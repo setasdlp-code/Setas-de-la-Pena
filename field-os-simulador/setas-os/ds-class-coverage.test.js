@@ -16,7 +16,6 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const PAGES = ['Setas OS v5.dc.html', '__harness.html'];
-const SRC = path.join(ROOT, 'simulador-app.jsx');
 
 // Resuelve la cadena de @import en profundidad, con guardia de ciclo: una hoja
 // que se importa a sí misma (directa o indirectamente) colgaría el recorrido.
@@ -61,7 +60,7 @@ function classesWritten(jsx) {
 }
 
 test('toda clase sdp-*/ed-* del JSX tiene regla en el CSS que la página carga', () => {
-  const jsx = fs.readFileSync(SRC, 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const used = classesWritten(jsx);
   assert.ok(used.length > 0, 'no se encontró ninguna clase del sistema en el JSX — el extractor se rompió');
 

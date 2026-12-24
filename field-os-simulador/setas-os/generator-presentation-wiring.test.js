@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const bundle = fs.readFileSync(path.join(__dirname, 'simulador-app.js'), 'utf8');
 
 test('el generador usa generator-presentation.js', () => {

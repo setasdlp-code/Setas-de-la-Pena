@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = __dirname;
-const jsx = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const js = fs.readFileSync(path.join(ROOT, 'simulador-app.js'), 'utf8');
 const authGate = fs.readFileSync(path.join(ROOT, 'firebase/auth-gate.js'), 'utf8');
 
@@ -90,9 +90,9 @@ test('simulador-app.jsx expone botones accesibles y modales de los 4 motores', (
   assert.match(jsx, /setShowPostHarvestModal\(true\)/);
 
   // Modales accesibles interactivos
-  assert.match(jsx, /showAutoclaveModal\s*&&\s*\(\(\)\s*=>/);
-  assert.match(jsx, /showCoCultivationModal\s*&&\s*\(\(\)\s*=>/);
-  assert.match(jsx, /showPostHarvestModal\s*&&\s*\(\(\)\s*=>/);
+  assert.match(jsx, /showAutoclaveModal\s*&&\s*<AutoclaveModal\b/);
+  assert.match(jsx, /showCoCultivationModal\s*&&\s*<CoCultivationModal\b/);
+  assert.match(jsx, /showPostHarvestModal\s*&&\s*<PostHarvestModal\b/);
 
   // Verificación de textos operativos clave
   assert.match(jsx, /Cinética de Autoclave & Integral F₀/);

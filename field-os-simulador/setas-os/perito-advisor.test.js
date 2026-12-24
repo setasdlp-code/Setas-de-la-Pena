@@ -90,7 +90,7 @@ test('el plan nunca pasa carbonato de 1 % ni yeso de 2 %', () => {
 });
 
 test('topes KB: el generador y el asesor usan el mismo mapa', () => {
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   const m = src.match(/const KB_ADDITIVE_MAX_PCT=(\{[^}]*\})/);
   assert.ok(m);
   assert.deepEqual(Function(`return ${m[1]}`)(), A.KB_ADDITIVE_MAX_PCT);

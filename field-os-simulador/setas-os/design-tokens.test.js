@@ -23,7 +23,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const SHELL = fs.readFileSync(path.join(ROOT, 'Setas OS v5.dc.html'), 'utf8');
-const APP = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const APP = require('./test-support/jsx-source.js').readJsxSource();
 
 const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 

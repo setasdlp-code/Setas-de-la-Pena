@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const shell = fs.readFileSync(path.join(ROOT, 'Setas OS v5.dc.html'), 'utf8');
-const source = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const source = require('./test-support/jsx-source.js').readJsxSource();
 const bundle = fs.readFileSync(path.join(ROOT, 'simulador-app.js'), 'utf8');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 

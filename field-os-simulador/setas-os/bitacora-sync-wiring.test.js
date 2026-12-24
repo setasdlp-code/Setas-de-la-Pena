@@ -69,7 +69,7 @@ const TIPOS_Y_SITIOS = [
 ];
 
 test('cada mutador de Bitácora encola su operación en vez de dispararla y olvidarla', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   TIPOS_Y_SITIOS.forEach(([nombre, ancla, tipo]) => {
     const start = jsx.indexOf(ancla);
     assert.ok(start > -1, `no se encontró ${ancla}`);
@@ -84,7 +84,7 @@ test('los tipos encolados existen como funciones reales de bitacora-sync.js o re
   // paralelo: si alguien renombra una función de respaldo, esto debe fallar.
   // Desde ADR-0009 el drenador une SetasBitacoraDB y SetasRemoteSyncDB, así que
   // un tipo vale si existe en cualquiera de los dos módulos.
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const src = read('firebase/bitacora-sync.js') + read('firebase/remote-sync.js');
   const tipos = [...jsx.matchAll(/encolarSync\(\{\s*type:\s*'([a-zA-Z]+)'/g)].map(m => m[1]);
   assert.ok(tipos.length >= 7, `se esperaban al menos 7 encolados, hubo ${tipos.length}`);
@@ -94,7 +94,7 @@ test('los tipos encolados existen como funciones reales de bitacora-sync.js o re
 });
 
 test('ya no queda ninguna escritura fire-and-forget que pierda el cambio al fallar', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   // El patrón viejo: llamar y, al fallar, sólo dejar un mensaje. Nadie
   // reintentaba, así que el cambio se perdía para el servidor en silencio.
   assert.doesNotMatch(jsx, /catch\(err\)\{\s*setBitSyncErr\(/,
@@ -104,7 +104,7 @@ test('ya no queda ninguna escritura fire-and-forget que pierda el cambio al fall
 });
 
 test('el drenador reintenta hasta que el cambio entra, y limpia al desmontar', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /nextPending\(/, 'el drenador debe pedir la siguiente operación pendiente');
   assert.match(jsx, /markSynced\(/, 'una operación que entra sale de la cola');
   assert.match(jsx, /markFailed\(/, 'una operación que falla se reintenta con retroceso');
@@ -113,7 +113,7 @@ test('el drenador reintenta hasta que el cambio entra, y limpia al desmontar', (
 });
 
 test('la cola sobrevive a recargar el navegador', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   // El caso real: el operario cierra la app en la sala y la reabre en la
   // oficina. Una cola que sólo vive en memoria pierde justo lo que protege.
   assert.match(jsx, /sdp_sync_queue/, 'la cola debe persistirse');
@@ -121,7 +121,7 @@ test('la cola sobrevive a recargar el navegador', () => {
 });
 
 test('el operario ve siempre si queda algo sin sincronizar', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /describeForOperator\(/, 'el indicador sale del módulo, no de un texto inventado');
   assert.match(jsx, /data-testid="sync-indicator"/);
   assert.match(jsx, /aria-live="polite"/, 'el cambio de estado debe anunciarse');
@@ -157,7 +157,7 @@ test('ADR-0009: remote-sync conserva el id guardado en los datos al leer', () =>
 });
 
 test('eliminar un lote y reiniciar para el piloto comparten el mismo borrado', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const del = jsx.slice(jsx.indexOf('const deleteBitLote='), jsx.indexOf('const deleteBitLote=') + 400);
   assert.match(del, /purgeBitLote\(loteId\)/);
   const start = jsx.indexOf('const resetForPilot=');

@@ -48,7 +48,7 @@ test('cada candidato se analiza y puntúa con su propia clase', () => {
 
 // Handler real, buscador real; solo se capturan el estado React y el aviso.
 function stockAction(stockMap) {
-  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   const start = src.indexOf('  const formularConStockBodega=()=>{');
   const end = src.indexOf('\n  // Mismo EB mezclado', start);
   assert.ok(start >= 0 && end > start);

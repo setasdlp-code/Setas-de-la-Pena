@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const read = (f) => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const sources = require('./jsx-sources.cjs');
-const app = read('simulador-app.jsx');
+const app = require('./test-support/jsx-source.js').readJsxSource();
 const panel = read('views/harvest-quality-panel.jsx');
 const css = read('sim.css');
 const authGate = read('firebase/auth-gate.js');

@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const jsx=fs.readFileSync(`${__dirname}/simulador-app.jsx`,'utf8');
+const jsx=require('./test-support/jsx-source.js').readJsxSource();
 const climate=require('./climate-math.js');
 const start=jsx.indexOf('            const missing=[];');
 const end=jsx.indexOf('            return <div className="climate-kpi-card" data-testid="room-fae"',start);
