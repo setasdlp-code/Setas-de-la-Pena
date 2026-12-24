@@ -1,5 +1,7 @@
 """Audit KB references and inventory structure. Unknown observations remain unknown."""
+import re
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -7,12 +9,52 @@ import yaml
 from check_repository import KB, frontmatter
 
 
-def audit(root: Path, *, tasks=None):
+ISO = r"(\d{4}-\d{2}-\d{2})"
+
+
+def overdue(path: Path, today: date):
+    """Avisos por fecha: parámetros piloto vencidos (DEC-026) y tareas vencidas.
+
+    Solo informa. Una fecha que pasa no puede romper la CI de un PR ajeno.
+    """
+    text = path.read_text(encoding="utf-8")
+    found, level, deadline = [], 0, None
+    for line in text.splitlines():
+        heading = re.match(r"(#+) (.*)", line)
+        if heading:
+            depth = len(heading[1])
+            if "Piloto en Tenjo" in heading[2]:
+                level = depth
+            elif level and depth <= level:
+                level = 0
+        if level:
+            for value in re.findall(r"[Rr]evisión[^\n]{0,90}?" + ISO, line):
+                if date.fromisoformat(value) < today:
+                    found.append(f"parámetro piloto con revisión vencida el {value}")
+        if not line.startswith("|"):
+            deadline = None
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if "Fecha límite" in cells:
+            deadline = cells.index("Fecha límite")
+        elif deadline is not None and len(cells) > deadline and "✅" not in line:
+            if re.fullmatch(ISO, cells[deadline]) and date.fromisoformat(cells[deadline]) < today:
+                found.append(f"tarea vencida el {cells[deadline]}: {cells[0][:70]}")
+    return found
+
+
+def audit(root: Path, *, tasks=None, today=None):
+    today = today or date.today()
     errors, pending = [], []
     counts = Counter()
     for path in sorted(root.rglob("*.md")):
         meta = frontmatter(path) or {}
         counts["documents"] += 1
+        for notice in overdue(path, today):
+            counts["overdue"] += 1
+            pending.append(f"{path.relative_to(root)}: {notice}")
+            if tasks is not None:
+                tasks.append((1, "Vencimientos", str(path.relative_to(root)), notice))
         refs = meta.get("related_documents") or []
         if not isinstance(refs, list):
             errors.append(f"{path.relative_to(root)}: related_documents debe ser una lista")

@@ -3,7 +3,7 @@ title: Blueprint General de la Instalación
 document_id: DOC-0023
 category: facility
 load_priority: selective
-last_reviewed: 2026-08-05
+last_reviewed: 2026-12-23
 confidence: medium
 primary_sources:
   - Internal design
@@ -72,7 +72,7 @@ Las cajas de incubación 60 × 40 × 40–41 cm están en calificación bajo DEC
 
 ## Tratamiento e inoculación
 
-- Autoclave pendiente de comisionamiento y validación con carga representativa.
+- Autoclave 1941X: comisionamiento declarado completo por el propietario (2026-12-01); registros G1–G5 y validación con carga representativa pendientes (`../CURRENT_OPERATIONS.md`).
 - Trabajo limpio condicionado a equipo, recinto y procedimientos aprobados.
 
 # Marranera — secuencia funcional de investigación

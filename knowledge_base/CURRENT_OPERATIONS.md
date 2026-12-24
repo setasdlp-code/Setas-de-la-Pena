@@ -3,8 +3,8 @@ title: Estado Operacional Actual — Setas de la Peña
 document_id: DOC-0051
 category: meta
 load_priority: always
-last_updated: 2026-12-01
-last_reviewed: 2026-12-22
+last_updated: 2026-12-23
+last_reviewed: 2026-12-23
 status: active
 ---
 
@@ -77,7 +77,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 
 ## LOTE 1 SHIITAKE — 30 bolsas (DEC-033)
 
-**Plan vigente:** 30 bolsas de 2,0 kg antes de inocular + 200 g de spawn, 66 kg finales; receta DOC-0127. [DOC-0162](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) propone simplificar la preparación, las mediciones y el montaje (DEC-034, pendiente de revisión del PR). No se declara ninguna compuerta cerrada ni lote inoculado. El siguiente párrafo y cantidades de cuatro bolsas se conservan como antecedente histórico y no describen el plan vigente.
+**Plan vigente:** 30 bolsas de 2,0 kg antes de inocular + 200 g de spawn, 66 kg finales; receta DOC-0127. [DOC-0162](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) propone simplificar la preparación, las mediciones y el montaje (DEC-034; el PR #563 que la contiene se fusionó el 2026-12-01, pero la entrada conserva el estado «Propuesta» y falta que el propietario lo confirme). No se declara ninguna compuerta cerrada ni lote inoculado. El siguiente párrafo y cantidades de cuatro bolsas se conservan como antecedente histórico y no describen el plan vigente.
 
 ### Antecedente: microlote documental 2026-10-28
 
@@ -142,19 +142,21 @@ Especificación del lote 1: `06_operations/lote1_shiitake_especificacion_ambient
 
 ---
 
-## PENDIENTES CRÍTICOS — SEMANA ACTUAL
+## PENDIENTES CRÍTICOS
+
+*Tabla conciliada el 2026-12-23 con los registros de este repositorio, sin visita ni dato nuevo de campo. Las fechas son las originales; las vencidas necesitan fecha nueva o cierre del responsable.*
 
 | Tarea | Responsable | Fecha límite | Estado |
 |---|---|---|---|
 | Recepción física de activos de cultivo en Tenjo | Sebastián / cuidador | 2026-08-14 | ✅ Completado |
-| Poner en marcha RPi4 + Home Assistant OS con backup local | Sebastián | 2026-09-10 | ⏳ En curso |
-| Comparación cruzada de sensores SHT45, SHT3x e Inkbird en banco | Sebastián | 2026-09-12 | ⏳ En curso |
-| Calibrar MH-Z19C y SCD30 con ABC=OFF y compensación barométrica de 2600 m | Sebastián | 2026-09-15 | ⏳ Pendiente |
-| Comisionar All American 1941X con estufa a propano y registrar curvas de penetración | Sebastián / cuidador | 2026-09-20 | ⏳ Pendiente |
-| Monitorear viabilidad y refrigeración de spawn en banco (P. djamor, H. erinaceus, P. ostreatus) | Cuidador | Continuo | ⏳ Activo |
-| Adquirir spawn de *Lentinula edodes* con ficha técnica, cepa y clase térmica confirmada | Sebastián | 2026-09-25 | ⏳ Pendiente |
-| Definir formulación piloto de serrín de roble suplementado (base seca estricta) | Sebastián | Post-autoclave | Bloqueado |
-| Ejecutar ciclo de esterilización e inoculación de lote piloto LE-001 | Sebastián / cuidador | Post-validaciones | Bloqueado |
+| Poner en marcha RPi4 + Home Assistant OS con backup local | Sebastián | 2026-09-10 | ⚠️ Vencida; último estado registrado: en curso |
+| Comparación cruzada de sensores SHT45, SHT3x e Inkbird en banco | Sebastián | 2026-09-12 | ⚠️ Vencida; los SHT45 figuran sin conectar (2026-11-11) |
+| Calibrar MH-Z19C y SCD30 con ABC=OFF y compensación barométrica de 2600 m | Sebastián | 2026-09-15 | ⚠️ Vencida; sin registro de calibración |
+| Incorporar los registros del comisionamiento del All American 1941X (declarado completo el 2026-12-01): curvas de penetración y evidencia de G1–G4 | Sebastián / cuidador | 2026-09-20 | ⚠️ Vencida; registros pendientes |
+| Confirmar en Tenjo presencia, masa, temperatura y condición del spawn de *P. djamor*, *H. erinaceus* y *P. ostreatus* | Cuidador | Próxima visita | ⏳ Sin confirmar |
+| Recibir spawn de *Lentinula edodes* de Fungiilab con lote, fecha de elaboración y condición de recepción (cepa no identificada admitida en el lote 1, DEC-019) | Sebastián | 2026-09-25 | ⚠️ Vencida; sin recepción al 2026-12-01 |
+| Definir formulación del lote 1 | Sebastián | — | ✅ Cerrada el 2026-12-01: DOC-0127 (DEC-033). Pendiente medir humedad y pH con los insumos reales |
+| Esterilizar e inocular el lote 1 (código `SDP-AAMMDD-SHI-Rnn` generado por Setas OS, DEC-030) | Sebastián / cuidador | Tras cerrar G1–G4 | Bloqueado |
 
 ---
 

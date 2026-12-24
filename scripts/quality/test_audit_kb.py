@@ -1,4 +1,5 @@
 import unittest
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -45,6 +46,25 @@ inventory:
         finding.severity = "real"
         self.assertEqual(sync_task(finding)[0], 0)
         self.assertEqual(cell(" =1+1"), "' =1+1")
+
+    def test_overdue_pilots_and_tasks_warn_without_failing(self):
+        (self.root / "ops.md").write_text("""# Piloto en Tenjo
+Inicio 2026-01-01, revisión a más tardar el 2026-03-01.
+| Revisión | Como máximo el 2026-09-01 |
+# Otra sección
+Revisión 2026-01-01
+| Tarea | Fecha límite | Estado |
+|---|---|---|
+| Vieja | 2026-02-01 | Pendiente |
+| Hecha | 2026-02-01 | ✅ |
+| Futura | 2026-09-01 | Pendiente |
+| Sin fecha | Continuo | Activo |
+""")
+        counts, errors, pending = audit(self.root, today=date(2026, 6, 1))
+        self.assertEqual(errors, [])
+        self.assertEqual(counts["overdue"], 2)
+        self.assertIn("2026-03-01", pending[0])
+        self.assertIn("Vieja", pending[1])
 
     def test_broken_references_and_duplicate_id(self):
         (self.root / "record.md").write_text("---\nrelated_documents: [missing.md, record.md#heading]\n---\n")
