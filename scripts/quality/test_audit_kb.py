@@ -47,6 +47,51 @@ inventory:
         self.assertEqual(sync_task(finding)[0], 0)
         self.assertEqual(cell(" =1+1"), "' =1+1")
 
+    def write_species(self):
+        (self.root / "metadata/species.yaml").write_text("""species:
+  - id: lentinula_edodes
+    common_name: Shiitake
+    scientific_name: Lentinula edodes
+    fruiting_temp_c: [12, 18]
+    incubation_temp_c: [21, 25]
+""")
+
+    def band_notices(self):
+        return [note for note in audit(self.root)[2] if "banda canónica" in note]
+
+    def test_execution_sheet_citing_a_band_above_the_canonical_one_is_flagged(self):
+        self.write_species()
+        ops = self.root / "06_operations"
+        ops.mkdir()
+        (ops / "ficha.md").write_text(
+            "| Fructificación | 15–21 °C para shiitake, referencias de manual |\n")
+        notices = self.band_notices()
+        self.assertEqual(len(notices), 1)
+        self.assertIn("21 °C", notices[0])
+        self.assertIn("termina en 18 °C", notices[0])
+
+    def test_declared_divergence_and_research_notes_are_not_flagged(self):
+        self.write_species()
+        ops = self.root / "06_operations"
+        ops.mkdir()
+        (ops / "declarada.md").write_text(
+            "| Fructificación | 15–21 °C de shiitake, por encima de la canónica de 12–18 |\n")
+        research = self.root / "09_research"
+        research.mkdir()
+        (research / "estudio.md").write_text(
+            "El estudio cultivó shiitake en fructificación a 15–21 °C.\n")
+        self.assertEqual(self.band_notices(), [])
+
+    def test_range_belonging_to_another_stage_on_the_same_line_is_not_flagged(self):
+        self.write_species()
+        ops = self.root / "06_operations"
+        ops.mkdir()
+        # El 20–25 es de colonización y cae dentro de su banda; que la línea
+        # nombre también la fructificación no debe emparejarlo con su techo.
+        (ops / "mixta.md").write_text(
+            "| Shiitake | Colonización 20–25 °C; fructificación según especificación |\n")
+        self.assertEqual(self.band_notices(), [])
+
     def test_overdue_pilots_and_tasks_warn_without_failing(self):
         (self.root / "ops.md").write_text("""# Piloto en Tenjo
 Inicio 2026-01-01, revisión a más tardar el 2026-03-01.

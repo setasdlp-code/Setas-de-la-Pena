@@ -43,13 +43,92 @@ def overdue(path: Path, today: date):
     return found
 
 
+STAGES = {
+    "fruiting_temp_c": ("fructificaci", "fruiting"),
+    "incubation_temp_c": ("incubaci", "colonizaci", "incubation"),
+}
+# Frases con las que un documento declara que cita una banda ajena a propósito.
+FLAGGED = ("por encima", "fuera de", "diverge", "no presuponer", "excede",
+           "no rige", "anulad", "más alta que", "supera")
+RANGE = re.compile(r"(\d{1,2})\s*[–-]\s*(\d{1,2})\s*°C")
+
+
+def species_bands(root: Path):
+    """Bandas canónicas por especie, leídas de metadata/species.yaml."""
+    source = root / "metadata" / "species.yaml"
+    if not source.exists():
+        return {}
+    data = yaml.safe_load(source.read_text(encoding="utf-8")) or {}
+    bands = {}
+    for entry in data.get("species", []):
+        names = {entry["id"].split("_")[-1].lower()}
+        for key in ("common_name", "scientific_name"):
+            value = entry.get(key)
+            if value:
+                names.add(value.lower())
+                names.add(value.lower().split()[-1])
+        stages = {}
+        for field, keywords in STAGES.items():
+            value = entry.get(field)
+            if isinstance(value, list) and len(value) == 2:
+                stages[keywords] = value
+        if stages:
+            bands[entry["id"]] = (names, stages)
+    return bands
+
+
+def band_divergences(path: Path, text: str, bands):
+    """Bandas citadas por encima del techo canónico sin declarar la divergencia.
+
+    Solo informa, y solo en el sentido peligroso (techo por encima del canónico).
+    Una línea que ya dice que la banda diverge no se reporta.
+    """
+    # Solo la ruta de ejecución: un SOP o una ficha de lote es lo que alguien
+    # sigue en campo. Las notas de 09_research citan condiciones de estudios
+    # ajenos a propósito, y el CHANGELOG es historia.
+    parts = path.parts
+    if not any(part in ("06_operations", "04_facility") for part in parts):
+        return []
+    if "transcripcion" in path.name:
+        return []
+    found = []
+    for line in text.splitlines():
+        low = line.lower()
+        if any(mark in low for mark in FLAGGED):
+            continue
+        for species, (names, stages) in bands.items():
+            if not any(name in low for name in names) and path.stem != species:
+                continue
+            for keywords, (_, ceiling) in stages.items():
+                for word in keywords:
+                    start = low.find(word)
+                    if start < 0:
+                        continue
+                    # El rango tiene que ir junto a la etapa, o una línea con
+                    # varias etapas empareja el número con la equivocada.
+                    for _, high in RANGE.findall(line[start:start + 60]):
+                        if int(high) > ceiling:
+                            found.append(
+                                f"{species}: cita {high} °C junto a «{word}» donde la "
+                                f"banda canónica termina en {ceiling} °C, sin declarar "
+                                "la divergencia"
+                            )
+    return found
+
+
 def audit(root: Path, *, tasks=None, today=None):
     today = today or date.today()
+    bands = species_bands(root)
     errors, pending = [], []
     counts = Counter()
     for path in sorted(root.rglob("*.md")):
         meta = frontmatter(path) or {}
         counts["documents"] += 1
+        for notice in band_divergences(path, path.read_text(encoding="utf-8"), bands):
+            counts["band_divergence"] += 1
+            pending.append(f"{path.relative_to(root)}: {notice}")
+            if tasks is not None:
+                tasks.append((2, "Bandas", str(path.relative_to(root)), notice))
         for notice in overdue(path, today):
             counts["overdue"] += 1
             pending.append(f"{path.relative_to(root)}: {notice}")
