@@ -2846,40 +2846,34 @@ documents:
     confidence: medium
     status: active
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: verificacion-informe-shiitake-lentinula-2026-12-12
     title: "Verificación del informe técnico integral sobre Lentinula edodes: genética, sustratos, fisiología, fitosanidad, nutrición y mercado (2026-12-12)"
     path: 09_research/verificacion_informe_shiitake_lentinula_2026-12-12.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     related_documents: [lentinula-edodes, contamination, supplementation, fruiting, verificacion-informe-gemini-sustrato-shiitake-2026-12-09, verificacion-parametros-shiitake-cn-eb-2026-12-06, tendencias-cultivo-shiitake-2026-11-08, unresolved-questions]
     supersedes: null
     confidence: medium
     status: active
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: investigacion-preguntas-abiertas-2026-12-14
     title: "Investigación documental de preguntas abiertas: qué responde la literatura y qué no (2026-12-14)"
     path: 09_research/investigacion_preguntas_abiertas_2026-12-14.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, unresolved-questions, lentinula-edodes, hericium-erinaceus, verificacion-informe-gemini-be-oleadas-2026-12-09]
     supersedes: null
     confidence: medium
     status: active
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: verificacion-material-notebooklm-incubacion-doramiento-2026-12-14
     title: "Verificación del material generado con NotebookLM sobre incubación y doramiento (browning) de Lentinula edodes (2026-12-14)"
     path: 09_research/verificacion_material_notebooklm_incubacion_doramiento_2026-12-14.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     related_documents: [lentinula-edodes, incubation, tendencias-cultivo-shiitake-2026-11-08, investigacion-preguntas-abiertas-2026-12-14, verificacion-informe-shiitake-lentinula-2026-12-12, unresolved-questions]
     supersedes: null
     confidence: low
@@ -2896,14 +2890,12 @@ documents:
     confidence: low
     status: active
 
-  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
-  # authority / canonical / status stay null until curated against CANON §14.
   - id: verificacion-cuaderno-shiitake-64-fuentes-2026-12-14
     title: "Verificación del cuaderno «Cultivo y Procesamiento del Hongo Shiitake» (64 entradas)"
     path: 09_research/verificacion_cuaderno_shiitake_64_fuentes_2026-12-14.md
-    authority: null
+    authority: research_library
     category: research
-    canonical: null
+    canonical: false
     supersedes: null
     status: active
 
@@ -2949,6 +2941,51 @@ documents:
     topics: [shiitake, source verification, cultivation, history, postharvest, food safety]
     keywords: [Lentinula edodes, Cenicafé, eficiencia biológica, troncos, dermatitis flagelada]
     related_documents: [lentinula-edodes, literature-database, active-research-knowledge, unresolved-questions, genetica-sustratos-shiitake-2026-11-04, calidad-poscosecha-economia-shiitake-2026-11-04, lote1-shiitake-especificacion-ambiental]
+    supersedes: null
+    confidence: medium
+    status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: arranque-lote1-checklist
+    title: "Arranque del lote 1 — qué falta para inocular"
+    path: 06_operations/arranque_lote1_checklist.md
+    authority: sops_and_workflows
+    category: operations
+    canonical: false
+    topics: [shiitake, pilot, readiness, inventory, instrumentation, commissioning]
+    keywords: ["arranque lote 1", "qué falta para inocular", "cal hidratada", "Ca(OH)2", "báscula", "pH-metro", "DEC-033", "DOC-0175"]
+    related_documents: [lote1-shiitake-especificacion-ambiental, ficha-piloto-shiitake-30-bolsas-v1, piloto-shiitake-incubacion-protocolo, shiitake-microlote-pellets-sop-v1, operational-commissioning, quality-control, shiitake-pellets-microlote-receta-v1, sterilization, current-operations, decisions]
+    supersedes: null
+    confidence: high
+    status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: verificacion-delta-nucleo-aire-2026-12-24
+    title: "Verificación del delta núcleo–aire en incubación de shiitake"
+    path: 09_research/verificacion_delta_nucleo_aire_2026-12-24.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, incubation, instrumentation, evidence]
+    keywords: ["delta núcleo-aire", "calor metabólico", "paper_026", "paper_030", "Cornell Small Farms", "DOC-0176", "SH06"]
+    related_documents: [incubation, lentinula-edodes, pleurotus-ostreatus, lote1-shiitake-especificacion-ambiental, app-kb-parameter-discrepancies-2026-09-28, unresolved-questions]
+    supersedes: null
+    confidence: medium
+    status: active
+
+  # PENDING REVIEW — added by scripts/generate_index.py from frontmatter.
+  # authority / canonical / status stay null until curated against CANON §14.
+  - id: limites-termicos-micelio-shiitake-2026-12-24
+    title: "Límites térmicos del micelio de *Lentinula edodes* y el techo de 28 °C"
+    path: 09_research/limites_termicos_micelio_shiitake_2026-12-24.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, incubation, strain, evidence]
+    keywords: ["límites térmicos", "techo de núcleo 28 °C", "temperaturas cardinales", "paper_031", "paper_032", "paper_033", "DOC-0177", "SH20"]
+    related_documents: [verificacion-delta-nucleo-aire-2026-12-24, lentinula-edodes, lote1-shiitake-especificacion-ambiental, shiitake-verificacion-web-2026-10-25, unresolved-questions]
     supersedes: null
     confidence: medium
     status: active

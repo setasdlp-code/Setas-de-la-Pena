@@ -3,7 +3,7 @@ title: Zona de Incubación — Setup y Operación
 document_id: DOC-0021
 category: facility
 load_priority: selective
-last_reviewed: 2026-11-19
+last_reviewed: 2026-12-24
 confidence: medium
 primary_sources:
   - Rodríguez Valencia & Jaramillo López 2005 (Cenicafé — paper_006)
@@ -35,7 +35,7 @@ Las cajas plásticas apilables de 60 × 40 × 40–41 cm permanecen como **proto
 - Las bolsas permanecen cerradas y su parche filtrante no se cubre ni se presiona contra paredes u otras bolsas.
 - El módulo secundario opera ventilado durante incubación normal. El cierre completo se reserva para traslado o cuarentena breve de material sospechoso.
 - La HR dentro del módulo es una variable diagnóstica. No humidificar la caja ni instalar platos de agua mientras las bolsas permanezcan selladas.
-- **Inercia Térmica del Núcleo y Calor Metabólico (Shi et al. 2026 — paper_026; ARK-012):** Los bloques de sustrato presentan marcada resistencia térmica interna y disipación retardada. Durante la colonización activa, la actividad metabólica puede generar un sobrecalentamiento de 4–8 °C en el centro del bloque por encima del aire. Si el aire se mantiene a 24 °C, el núcleo puede superar 30–32 °C provocando muerte celular o inducción de estrés térmico. Es obligatorio insertar sonda de núcleo en al menos un bloque testigo por lote y amortiguar el control ambiental mediante medias móviles ponderadas (EWMA). La cifra de 4–8 °C se atribuyó a paper_026, pero no aparece en la síntesis del texto completo (`09_research/p0_full_pdf_reprocessing_2026-08-13.md`), y ARK-012 prohíbe trasladar constantes del estudio; tratarla como hipótesis hasta medir el núcleo en Tenjo (ver `09_research/microclima_operacion_remota_2026-11-04/informe.md`).
+- **Inercia Térmica del Núcleo y Calor Metabólico (Shi et al. 2026 — paper_026; ARK-012):** Los bloques de sustrato presentan marcada resistencia térmica interna y disipación retardada. Durante la colonización activa, la actividad metabólica puede generar un sobrecalentamiento de 4–8 °C en el centro del bloque por encima del aire. Si el aire se mantiene a 24 °C, el núcleo puede superar 30–32 °C provocando muerte celular o inducción de estrés térmico. Es obligatorio insertar sonda de núcleo en al menos un bloque testigo por lote y amortiguar el control ambiental mediante medias móviles ponderadas (EWMA). **Atribución corregida el 2026-12-24:** la cifra no está en paper_026 — ese artículo deja el calor metabólico fuera de su modelo y no da magnitud alguna ([verificación 2026-12-24](../09_research/verificacion_delta_nucleo_aire_2026-12-24.md)). Quien sí respalda esa magnitud es Cornell Small Farms: en bolsas de aserrín suplementado de 5–10 lb el interior puede estar 5,6–8,3 °C sobre el exterior, con máximo de incubación de 26,7 °C de aire. Evidencia contraria, revisada por pares: Zhang et al. 2024 (paper_030) acotan la diferencia bloque–aire a ~2 °C en bloques de shiitake pequeños de laboratorio. Nuestros bloques de 2,0 kg son menores que los de Cornell, así que la magnitud local sigue sin medir (SH06).
 - El micelio genera calor y CO₂. La carga, separación entre bolsas y ventilación se validan con el módulo lleno.
 - Bolsa, módulo y recinto se califican como un sistema térmico y de intercambio gaseoso único.
 - Calefacción, ventilador y electrónica quedan fuera del volumen que contiene las bolsas siempre que sea posible.

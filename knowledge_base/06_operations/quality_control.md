@@ -3,7 +3,7 @@ title: Control de Calidad — Programa Inicial de Shiitake
 document_id: DOC-0033
 category: operations
 load_priority: selective
-last_reviewed: 2026-11-03
+last_reviewed: 2026-12-23
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, capítulo 13)
@@ -49,9 +49,12 @@ El proyecto está en preproducción, con 0 lotes activos. No existen todavía se
 | Proceso térmico validado | Referencia al ciclo aprobado en `02_substrates/sterilization.md`, carga representativa y registro completo | Bloquear inoculación |
 | Instrumentación disponible | Sensor principal identificado, verificación cruzada y registro continuo listo | Bloquear validación ambiental |
 | Especificación del lote | Criterio de madurez, estrategia de inducción, bandas ambientales y criterio de cosecha definidos antes de aplicar cada fase | Retener transición de fase |
-| Trazabilidad | ID `YYYY-MM-LE-###` y vínculos a spawn, sustrato, ciclo, ubicación y operador | Bloquear liberación |
+| Trazabilidad | Código de lote `SDP-AAMMDD-SHI-Rnn` generado por Setas OS (DEC-030) y vínculos a spawn, sustrato, ciclo, ubicación y operador | Bloquear liberación |
 
 # Piloto de 30 bolsas (pellets): compuertas específicas
+
+El estado de cada compuerta y lo que falta conseguir o medir está reunido en [Arranque del lote 1](arranque_lote1_checklist.md) (DOC-0175), que no sustituye a este SOP: las compuertas se cierran aquí y en la matriz.
+
 
 DEC-033 aprobó 30 × 2,0 kg + 200 g de spawn por bolsa. [DOC-0162](ficha_piloto_shiitake_30_bolsas_v1.md) propone, conforme a DEC-034, una sola hoja de ejecución y evidencia proporcional. Mantiene G1–G4 y retención por falta de seguridad o validación; G5 es de escala comercial. El antecedente de cuatro bolsas se conserva abajo exclusivamente como histórico.
 

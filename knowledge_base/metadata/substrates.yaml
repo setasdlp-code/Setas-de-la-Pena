@@ -1,13 +1,14 @@
 # Metadata — Sustratos y Recetas
 # Setas de la Peña
-# Última actualización: 2026-07-24
+# Última actualización: 2026-12-23
 
 substrate_program:
   active_species: lentinula_edodes
-  approved_formula: null
-  status: blocked_pending_formula_and_autoclave_validation
+  approved_formula: null  # sin fórmula canónica; la del lote 1 es piloto
+  lot1_pilot_formula: {document_id: DOC-0127, path: 02_substrates/shiitake_pellets_microlote_receta_v1.md, decision: DEC-033, validation: not_validated_in_tenjo}
+  status: blocked_pending_spawn_and_autoclave_validation
   primary_family: supplemented_hardwood_sawdust
-  note: "DEC-013 retira paja pasteurizada como sustrato inicial. Elegir y versionar una sola formulación antes del lote 1."
+  note: "DEC-013 retira paja pasteurizada como sustrato inicial. DEC-033 eligió la formulación del lote 1 (DOC-0127) como piloto."
 
 substrates:
   - id: wheat_straw_pasteurized
@@ -32,7 +33,7 @@ substrates:
     availability: requires_sourcing
     evidence_rating: 4
     project_status: candidate_not_approved
-    notes: "Candidato para el piloto de shiitake; verificar disponibilidad de materias primas y validar la carga."
+    notes: "Candidato sin aprobar; el lote 1 de shiitake usa DOC-0127 (DEC-033)."
 
   - id: supplemented_sawdust
     name: Serrín de Madera Dura Suplementado
@@ -42,7 +43,7 @@ substrates:
     compatible_species: [lentinula_edodes, ganoderma_lucidum, hericium_erinaceus]
     availability: requires_sourcing
     evidence_rating: 4
-    project_status: primary_family_formula_pending
+    project_status: primary_family_lot1_pilot_formula_selected
     notes: "Familia de sustrato prioritaria para shiitake. Especie de madera, suplemento, humedad y base de porcentaje deben quedar versionados."
 
   - id: rice_straw
@@ -94,6 +95,7 @@ compatibility_cautions:
 
 spawn_ratio:
   approved_percent: null
+  lot1_pilot_reference: {document_id: DOC-0122, decision: DEC-033}
   lentinula_literature_percent: [3.6, 7.5]
   definition_check_required: true
   notes: "Confirmar si cada cifra usa base húmeda o seca y si corresponde a spawn comercial o propio antes de aprobarla."

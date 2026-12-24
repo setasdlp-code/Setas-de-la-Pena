@@ -5,7 +5,7 @@ category: operations
 load_priority: selective
 status: draft
 confidence: low
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-24
 related_documents:
   - lote1_shiitake_especificacion_ambiental.md
   - piloto_shiitake_incubacion_protocolo.md
@@ -86,10 +86,10 @@ No exige mapa permanente ni repetir 48–72 h de comparación de cuatro DS18B20.
 
 | Fase | Referencia Monte Jongas / observación |
 |---|---|
-| Colonización | 20–25 °C, oscuridad o penumbra, 3–6 semanas orientativas; registrar porcentaje visible y días, no abrir. |
+| Colonización | 20–25 °C, oscuridad o penumbra, 3–6 semanas orientativas; registrar porcentaje visible y días, no abrir. **Para este lote no rige esta banda sino la del piloto aprobado: 22 °C con banda 20–24 °C (DOC-0122, DEC-033).** |
 | Maduración | Pardeamiento progresivo, 7–12 semanas o más; observar colonización completa, corteza firme y uniforme, ausencia de deterioro; cepa desconocida, no inducir por fecha. |
 | Inducción | Monte Jongas propone choque o remojo 12–24 h; no se presume necesario. Cuando maduro, definir una comparación exploratoria si responsable aprueba; seguir SOP de higiene DOC-0161, agua y disposición verificadas antes de remojar. |
-| Fructificación | 15–21 °C y 85–90 % HR, referencias de manual; documentar especificación de etapa antes de transferir. Caudal real/CO₂ y morfología; luz tenue blanca en fotoperiodo registrado, sin valor universal. |
+| Fructificación | 15–21 °C y 85–90 % HR, referencias de manual. **Esa banda corre por encima de la canónica de la KB: `../01_species/lentinula_edodes.md` y `../metadata/species.yaml` dan 12–18 °C para cepa de clase media, 8–14 °C si es fría, con setpoint de referencia 15 °C. Como la clase térmica de nuestra cepa es desconocida (DEC-019), tomar 21 °C sería apostar a cepa de clase alta. La divergencia se resuelve en la especificación de etapa, no aquí.** Documentar esa especificación antes de transferir. Caudal real/CO₂ y morfología; luz tenue blanca en fotoperiodo registrado, sin valor universal. |
 | Cosecha | Registrar masa fresca por bolsa/oleada, calidad y descarte observable, sin cuota Grade A. |
 
 ## 6. Una ficha de registros (imprimir o transcribir a Setas OS)
