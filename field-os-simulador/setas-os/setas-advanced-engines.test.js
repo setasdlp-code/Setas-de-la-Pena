@@ -90,9 +90,9 @@ test('simulador-app.jsx expone botones accesibles y modales de los 4 motores', (
   assert.match(jsx, /setShowPostHarvestModal\(true\)/);
 
   // Modales accesibles interactivos
-  assert.match(jsx, /showAutoclaveModal\s*&&\s*\(\(\)\s*=>/);
-  assert.match(jsx, /showCoCultivationModal\s*&&\s*\(\(\)\s*=>/);
-  assert.match(jsx, /showPostHarvestModal\s*&&\s*\(\(\)\s*=>/);
+  assert.match(jsx, /showAutoclaveModal\s*&&\s*<AutoclaveModal\b/);
+  assert.match(jsx, /showCoCultivationModal\s*&&\s*<CoCultivationModal\b/);
+  assert.match(jsx, /showPostHarvestModal\s*&&\s*<PostHarvestModal\b/);
 
   // Verificación de textos operativos clave
   assert.match(jsx, /Cinética de Autoclave & Integral F₀/);

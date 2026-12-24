@@ -51,5 +51,12 @@ module.exports = [
   'views/thermal-label-card.jsx',
   'views/live-telemetry.jsx',
   'views/operational-metrics.jsx',
+  'views/thermal-label-modal.jsx',
+  'views/production-launch-modal.jsx',
+  'views/tasting-modal.jsx',
+  'views/esp32-config-modal.jsx',
+  'views/autoclave-modal.jsx',
+  'views/co-cultivation-modal.jsx',
+  'views/post-harvest-modal.jsx',
   'simulador-app.jsx',
 ];
