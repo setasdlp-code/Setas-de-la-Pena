@@ -3772,6 +3772,9 @@ const coberturaBadge = 'warn';
   const peritoEvaluate=useMemo(()=>createRecipeEvaluator({sKey,ings:effectiveINGS,resolveSpp:resolvePeritoSpp,stockIds,blendEB:a=>blendEBWithHistory(a,histStats),analyzeFn:analyze}),[sKey,effectiveINGS,resolvePeritoSpp,stockIds,histStats]);
   const substrateClassInfo=useMemo(()=>SetasSpeciesTargetsApi.describeSubstrateClass?SetasSpeciesTargetsApi.describeSubstrateClass({speciesId:sKey,recipe,ings:effectiveINGS,legacySpp:SPP}):null,[sKey,recipe,effectiveINGS]);
   const opt=useMemo(()=>generateOptimizer(an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate),[an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate]);
+  const firstStep=useMemo(()=>!hasCompositionEstimate&&isMassBalanced(an)&&recipe.length
+    ?peritoFirstStep({items:opt.items,recipe,lockedIds,ingredients:optimizerINGS,evaluate:peritoEvaluate,stockIds,useStock:optUseStock})
+    :null,[hasCompositionEstimate,an,recipe,opt,lockedIds,optimizerINGS,peritoEvaluate,stockIds,optUseStock]);
   // Códigos de lotes borrados (DEC-030): no se reutilizan porque sus
   // etiquetas impresas siguen en circulación. Ver sugerirCodigoLote.
   const LOT_CODES_RETIRED_KEY='sdp_bit_codigos_retirados';
@@ -4141,7 +4144,10 @@ const coberturaBadge = 'warn';
     const optHold=engineCalcOptimalHoldTime?engineCalcOptimalHoldTime({weightKg:kgBag||2.0,moisturePct:hObj||65,altitudeM:2600,gaugePressurePsi:reqPsi}):null;
     const wrapDeep=(summary,node)=><details className="perito-deep-details" data-testid="perito-deep-details"><summary className="summary-tap">{summary}</summary>{node}</details>;
     const onMorph=tgt=>{setMorphTargetRecipe({rows:tgt,species:sKey});openBuilderSubTab('generador',{mode:'morphing'});};
-    const renderItems=list=>{const keys=peritoItemKeys(list);return list.map((item,i)=><PeritoItem key={keys[i]} item={item} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
+    const renderItems=group=>{
+      const list=firstStep&&group.includes(firstStep.item)?[firstStep.item,...group.filter(it=>it!==firstStep.item)]:group;
+      const keys=peritoItemKeys(list);
+      return list.map((item,i)=><PeritoItem key={keys[i]} item={item} step={firstStep?.item===item?firstStep:null} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
     return(
       <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{'--perito-state':hasPer?sm.border:'var(--border-soft)',marginBottom:12}}>
         {compositionComparison&&<aside className="os-provenance-notice" data-testid="weber-composition" aria-label="Estimación de Weber Hickory">
@@ -4324,7 +4330,11 @@ const coberturaBadge = 'warn';
                         {criticals.length===0&&warnings.length===0&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'rgba(74,107,74,.1)',border:'1px solid rgba(74,107,74,.2)',borderRadius:3,color:'var(--status-ok)'}}>Todos los parámetros en rango</span>}
                         {!isMassBalanced(an)&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'color-mix(in srgb, var(--status-error) 10%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 25%, transparent)',borderRadius:3,color:'var(--status-error)',fontWeight:700,display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="var(--status-error)" /> Total {an.tot.toFixed(1)}%</span>}
                       </div>
-                      {(criticals.length>0||warnings.length>0)&&<div className="perito-apply-hint"><b id="perito-recommendations">Aplicar una sugerencia a la vez</b> — cada cambio recalcula. <b>Auto-mejorar</b> lo automatiza.</div>}
+                      {(criticals.length>0||warnings.length>0)&&<div className="perito-apply-hint"><span id="perito-recommendations">{firstStep
+                        ?'Compara los cambios antes de aplicar. El Perito recalcula después de cada ajuste.'
+                        :!isMassBalanced(an)?'Balancea la receta al 100 % para comparar ajustes.'
+                        :hasCompositionEstimate?'Valida la composición antes de ajustar la receta.'
+                        :'Revisa los avisos antes de cambiar la receta. No hay un ajuste prioritario con mejora clara.'}</span></div>}
             {criticals.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--status-error)',padding:'5px 0',background:'transparent',borderBottom:'1px solid color-mix(in srgb, var(--status-error) 20%, transparent)'}}>Críticos ({criticals.length})</div>{renderItems(criticals)}</div>}
             {warnings.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))'}}>Mejoras ({warnings.length})</div>{renderItems(warnings)}</div>}
             {tips.length>0&&<details open={!phoneCompact} style={{marginBottom:6}}><summary className="summary-tap" style={{fontFamily:'var(--font-sans)',fontWeight:600,fontSize:"var(--text-sm)",padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))',cursor:'pointer',listStyle:'none',alignItems:'center',display:'flex',justifyContent:'space-between'}}><span>Opcionales ({tips.length})</span><span style={{fontSize:"var(--text-xs)"}}>▾</span></summary>{renderItems(tips)}</details>}
