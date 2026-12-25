@@ -310,7 +310,8 @@ service cloud.firestore {
           && d.keys().hasOnly(['fecha', 'pelletsKg', 'salvadoKg', 'calG', 'aguaKg', 'ph', 'metodoPh', 'nota'])
           && fechaTraza(d.fecha))
         || (evento.type == 'carga'
-          && d.keys().hasOnly(['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId'])
+          && d.keys().hasOnly(['fecha', 'presion', 'mantenimientoMin', 'indicador', 'desvio', 'configId', 'codigo'])
+          && (!('codigo' in d) || textoTraza(d.codigo))
           && fechaHoraTraza(d.fecha))
         || (evento.type == 'inoculacion'
           && d.keys().hasOnly(['fecha', 'spawnLotId']) && fechaTraza(d.fecha)
@@ -321,7 +322,8 @@ service cloud.firestore {
         || (evento.type == 'pardeamiento'
           && d.keys().hasOnly(['fecha', 'observacion']) && fechaTraza(d.fecha) && textoTraza(d.observacion))
         || (evento.type == 'correccion'
-          && d.keys().hasOnly(['field', 'targetId', 'reason'])
+          && d.keys().hasOnly(['field', 'targetId', 'reason', 'previousIds'])
+          && (!('previousIds' in d) || textoTraza(d.previousIds))
           && d.field in ['tandaId', 'cargaId']
           && textoTraza(d.targetId) && textoTraza(d.reason));
     }

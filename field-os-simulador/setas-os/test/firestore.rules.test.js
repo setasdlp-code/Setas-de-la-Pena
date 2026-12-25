@@ -498,6 +498,21 @@ describe('firestore.rules · trazabilidad por bolsa', function () {
     await assertFails(append(lot, { ...ciclo, data: { ...ciclo.data, presion: 5 } }));
   });
 
+  // La app añade `codigo` a cada carga y `previousIds` a las correcciones; las
+  // reglas los rechazaron desde 2026-12-10 sin que ninguna prueba lo mostrara.
+  it('acepta el código de la carga y los registros previos de una corrección, solo con texto', async () => {
+    const carga = capture('carga', 'operador_1', { fecha: '2026-12-03T08:00' }, ['B07']);
+    assert.match(carga.data.codigo, /^SDP-/);
+    await assertFails(append(lot, { ...carga, data: { ...carga.data, codigo: '' } }));
+    await assertFails(append(lot, { ...carga, data: { ...carga.data, otro: 'x' } }));
+    await assertSucceeds(append(lot, carga));
+    const correccion = capture('correccion', 'operador_1', {
+      field: 'cargaId', targetId: carga.id, previousIds: 'carga-anterior', reason: 'Revisión de planilla',
+    }, ['B07']);
+    await assertFails(append(lot, { ...correccion, data: { ...correccion.data, previousIds: ['x'] } }));
+    await assertSucceeds(append(lot, correccion));
+  });
+
   it('exige un responsable autorizado y su fecha para una decisión nueva', async () => {
     const fecha = '2026-12-03';
     const ciclo = capture('carga', 'operador_1', { fecha: fecha + 'T08:00' }, ['B07']);
