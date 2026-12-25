@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 status: active
 ---
 
@@ -29,6 +29,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 | Tipo | Descripción |
 |---|---|
+| [KB] | Se incorpora [DOC-0179](09_research/clases_termicas_induccion_shiitake_2026-12-25.md) para reunir las clases térmicas, las comparaciones de inducción y el registro de primordios y BE. Se enlaza desde la ficha de especie, las preguntas abiertas y el registro ARK para facilitar su recuperación. Se actualiza la evidencia de golpeo en la verificación de la guía. Cambio de interpretación de investigación, sin cambios de consignas, SOP ni decisiones. |
 | [ARCH] | `scripts/quality/audit_kb.py` avisa de **cifras atribuidas a un artículo sin registrar dónde se leyeron** (página, tabla, figura o sección). Responde al error que este repositorio cometió tres veces sobre el mismo parámetro: una cifra atribuida a `paper_026` que ese artículo no contiene. No lee el PDF; exige que alguien anote la ubicación. Acotado para no hacer ruido: solo `01_species/` a `07_business/` y `metadata/`, solo cifras con unidad, cifra y cita en la misma frase (salvo cita en encabezado o entradilla, que cubre la línea), y no avisa de las frases que declaran que la cifra no está en el artículo. Un `§` que apunta a un documento del repositorio no cuenta como ubicación. Informativo, no bloquea la CI. 18 avisos sobre el árbol actual; sobre el árbol anterior al 2026-12-24 marca la atribución errónea del delta en los cinco sitios donde estaba. Seis pruebas nuevas, 14 en total. |
 | [KB] | Corrección verificable (DEC-026) que la comprobación anterior detectó: `metadata/species.yaml`, ficha de *P. ostreatus*, seguía diciendo que el techo de núcleo de 28 °C sale del «delta mínimo documentado (4, paper_026)». La corrección del 2026-12-24 cubrió la ficha de *L. edodes* y los documentos en prosa, pero se saltó esta línea. **Ningún valor cambia:** 28, 24 y 4 siguen igual; se corrige la atribución y se anota que para esta especie no hay fuente propia. |
 | [KB] | `06_operations/arranque_lote1_checklist.md` corregido en dos puntos. El spawn figuraba como «0» en Bodega, pero `metadata/consumables.yaml` no registra ninguna entrada de spawn: la ausencia no es un cero medido. Y se añade un hallazgo del barrido de inventario: los pellets, la cascarilla de arroz y el carbonato tenían **conteo verificado el 2026-08-14** y el 2026-11-02 una lista de compra sin verificar los sustituyó dejando vacío el campo de verificación (pellets de 3 paquetes a 1 kg, cascarilla de 15 a 5 kg, carbonato de 1 a 4 kg). El valor vigente es el de menor respaldo, lo que contradice la regla de `AGENTS.md` de no elegir un valor por recencia. El faltante de pellets de la hoja descansa sobre ese registro. |

@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 confidence: high
 primary_sources:
   - Internal records
@@ -11,6 +11,7 @@ primary_sources:
   - facility_adaptation_literature_2026-08-03.md
   - high_altitude_microclimate_shiitake_hericium_2026-08-05.md
 related_documents:
+  - clases_termicas_induccion_shiitake_2026-12-25.md
   - investigacion_consultiva_dr08_dr16_2026-12-01.md
   - jerky_setas_procesamiento_2026-11-05.md
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
@@ -63,6 +64,8 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
 | SH20 | ¿Qué masa fresca por bloque se espera del lote 1, y de dónde sale? | Setas OS fija `KPI.yieldPerBlock` en 800 g por bloque y la KB no documenta cifra equivalente: `../06_operations/production_schedule.md` dice que no se establece todavía una proyección de rendimiento, y el propio código rotula el valor como setpuesto no validado. Con 30 bloques la expectativa implícita es 24 kg. Anclaje localizado: Park et al. 2018 (paper_033) reportan 3–446 g por 2 kg de medio en 26 cepas silvestres sobre aserrín, con las tres mejores entre 421 y 446 g, de modo que 800 g por bloque de 2,0 kg sería casi el doble de la mejor de ellas (cepas silvestres, base de masa sin especificar; ver `limites_termicos_micelio_shiitake_2026-12-24.md`). Se resuelve midiendo el lote 1, no eligiendo un número (ver `intake/app_kb_parameter_discrepancies_2026-09-28.md`) | Media; no bloquea la inoculación |
 | SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % del total de 2 oleadas según sustrato (DOC-0163; en un estudio cuya BE parece calculada sobre masa húmeda) y de 19 % a 69 % del total de 3 según cepa (DOC-0164) | Media |
+
+**SH02, SH04, SH07 y SH08.** La [revisión de clases térmicas e inducción](clases_termicas_induccion_shiitake_2026-12-25.md) documenta la latencia en bloques sometidos a remojo frío, el ensayo de golpe en troncos y un diseño consultivo para medir madurez, primordios, cosecha y BE. SH02, SH04 y SH07 siguen pendientes de medición local. Se conserva la definición de BE de SH08.
 
 ## Evidencia consultiva para SH01–SH04/SH07/SH08 — 2026-11-05
 

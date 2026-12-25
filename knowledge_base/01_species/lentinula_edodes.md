@@ -3,7 +3,7 @@ title: Lentinula edodes — Shiitake
 document_id: DOC-0007
 category: species
 load_priority: selective
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 confidence: medium
 primary_sources:
   - Chang & Miles 2004 (book_007, cap. 13)
@@ -21,6 +21,7 @@ primary_sources:
   - Zhang et al. 2021 (sabor y aroma)
   - Boels et al. 2022 (dermatitis)
 related_documents:
+  - ../09_research/clases_termicas_induccion_shiitake_2026-12-25.md
   - ../CURRENT_OPERATIONS.md
   - ../DECISIONS.md
   - ../09_research/active_research_knowledge.md
@@ -63,7 +64,7 @@ Chang y Miles (2004, cap. 13) describen tres clases según temperatura de fructi
 
 Guo et al. (2023) citan otras cuatro clases con intervalos superpuestos. Su experimento comparó la respuesta al calor de dos micelios en agar. Yoo et al. (2024) sí evaluaron la fructificación en bloques de roble suplementado. Cinco cultivares fructificaron a 10 °C y solo Sanmaru1 y Sanmaru2 lo hicieron por encima de 25 °C. La clase describe una respuesta a la fructificación. Para determinar la tolerancia del micelio en bloque o la conveniencia de un choque frío se necesitan observaciones específicas del proceso. [Guo et al.](https://doi.org/10.3390/jof9020179) · [Yoo et al., §3.1 y figura 1](https://doi.org/10.3390/jof10090628)
 
-La clase térmica de la cepa de arranque es desconocida. El piloto caracteriza el comportamiento del material recibido bajo las condiciones registradas. Una sola combinación de cepa, formulación y manejo permite describir su respuesta conjunta.
+La clase térmica de la cepa de arranque es desconocida. Para perfilarla se requiere observar primordios que progresen a cosecha en bloques maduros bajo temperaturas registradas. Colonización, protuberancias y pardeamiento ayudan a evaluar madurez. La [revisión de clases térmicas e inducción](../09_research/clases_termicas_induccion_shiitake_2026-12-25.md) reúne las cuatro bandas de Guo et al., los ensayos de remojo y golpe, y los contrastes propuestos para SH02 y SH07.
 
 ## Madurez de bloques sintéticos
 
