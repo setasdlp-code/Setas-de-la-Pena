@@ -58,5 +58,10 @@ module.exports = [
   'views/autoclave-modal.jsx',
   'views/co-cultivation-modal.jsx',
   'views/post-harvest-modal.jsx',
+  'views/target-cn-panel.jsx',
+  'views/recipe-generator-panel.jsx',
+  'views/recipe-morph-panel.jsx',
+  'views/schedule-panel.jsx',
+  'views/catalog-panel.jsx',
   'simulador-app.jsx',
 ];
