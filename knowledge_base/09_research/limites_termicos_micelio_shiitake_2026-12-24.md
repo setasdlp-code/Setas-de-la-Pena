@@ -5,11 +5,11 @@ category: research
 load_priority: selective
 status: active
 confidence: medium
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 primary_sources:
-  - paper_031
-  - paper_032
-  - paper_033
+  - paper_041
+  - paper_042
+  - paper_043
 related_documents:
   - verificacion_delta_nucleo_aire_2026-12-24.md
   - ../01_species/lentinula_edodes.md
@@ -29,9 +29,9 @@ El techo de núcleo de 28 °C figuraba en `metadata/species.yaml` como `heuristi
 
 | Fuente | Diseño | Resultado de temperatura |
 |---|---|---|
-| Maki, Teixeira, Paiva & Paccola-Meirelles (2001), *Braz. J. Microbiol.* 32, 170–175 (paper_031) | 34 cepas, 16/25/28/37 °C, 15 días, cultivo líquido sumergido en caldo de papa con peso seco como medida | **Óptimo de 25–28 °C.** 37 °C «extremadamente desfavorable», con menor contenido de agua. A 16 °C solo se desarrollaron dos cepas (K2 y Le3), que los autores proponen como candidatas para climas fríos |
-| Zăgrean, Neață & Stănciulescu (2017), *Bull. UASVM Cluj-Napoca Hort.* 74(1) (paper_032) | 4 cepas en PDA, 18/24/30 °C | **Óptimo de 24–30 °C** en todas; las más rápidas lo fueron a 30 °C (Led-S 3,35 mm/día; LeM-51 3,05 mm/día) |
-| Park, Seo & Ka (2018), *Korean J. Mycol.* 46(2), 177–185 (paper_033) | 26 cepas silvestres, PDA a 10/20/30 °C, y fructificación en aserrín | Cinco cepas por encima del promedio a las tres temperaturas; NIFoS 411 fue la que menos creció a 20 °C y la que más a 30 °C. **La temperatura no mostró correlación significativa con la producción ni con el crecimiento micelial** entre cepas |
+| Maki, Teixeira, Paiva & Paccola-Meirelles (2001), *Braz. J. Microbiol.* 32, 170–175 (paper_041; resumen p. 170, resultados en figuras 3 y 4) | 34 cepas, 16/25/28/37 °C, 15 días, cultivo líquido sumergido en caldo de papa (50 mL, pH 6,8) con peso seco como medida. Los pies de las figuras 3 y 4 dicen «in PDA», que contradice los métodos: el agar solo se usó para mantener las cepas | **Óptimo de 25–28 °C.** 37 °C «extremadamente desfavorable», con menor contenido de agua. A 16 °C solo se desarrollaron dos cepas (K2 y Le3), que los autores proponen como candidatas para climas fríos |
+| Zăgrean, Neață & Stănciulescu (2017), *Bull. UASVM Cluj-Napoca Hort.* 74(1) (paper_042; resumen, única parte consultada) | 4 cepas en PDA, 18/24/30 °C | **Óptimo de 24–30 °C** en todas; las más rápidas lo fueron a 30 °C (Led-S 3,35 mm/día; LeM-51 3,05 mm/día) |
+| Park, Seo & Ka (2018), *Korean J. Mycol.* 46(2), 177–185 (paper_043; resumen en inglés p. 177, única parte legible: el cuerpo está en coreano) | 26 cepas silvestres, PDA a 10/20/30 °C, y fructificación en aserrín | Cinco cepas por encima del promedio a las tres temperaturas; NIFoS 411 fue la que menos creció a 20 °C y la que más a 30 °C. **La temperatura no mostró correlación significativa con la producción ni con el crecimiento micelial** entre cepas |
 | Krishnen (2001), tesis UPM | 7 cepas | Óptimo a 25 °C en seis de las siete |
 | Patente de la cepa GNA01 (US 9565829) | Una cepa, MCM agar, 14 días | Crecimiento entre 5 y 29 °C, con óptimo de 17–23 °C |
 
@@ -47,7 +47,7 @@ De eso se siguen tres cosas para el proyecto:
 
 # Hallazgo colateral: anclaje de rendimiento por bloque
 
-Park et al. 2018 cultivaron en aserrín y reportan, para 24 de 26 cepas silvestres que fructificaron, **3 a 446 g por 2 kg de medio**, con las tres mejores en 446, 435 y 421 g. El registro no especifica si esos 2 kg son base húmeda o seca.
+Park et al. 2018 cultivaron en aserrín y reportan en su resumen, para 24 de 26 cepas silvestres que fructificaron, **3 a 446 g por 2 kg de medio**, con las tres mejores en 446, 435 y 421 g. El registro no especifica si esos 2 kg son base húmeda o seca.
 
 Nuestros bloques del lote 1 son de 2,0 kg, así que la comparación de masa es directa. Los **800 g por bloque** que Setas OS fija en `KPI.yieldPerBlock` (SH20) **equivalen a casi el doble de la mejor de esas 26 cepas** sobre la misma masa de medio. Es un anclaje, no una refutación: son cepas silvestres sin mejorar, el reparto por oleadas no se detalla y la base de masa es ambigua. Pero refuerza que los 800 g no son una expectativa neutra y que SH20 se cierra midiendo.
 
