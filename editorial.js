@@ -25,22 +25,53 @@
     if (hint) hint.hidden = false;
   });
 
-  // Sheet v2: a plate label and its row of uses highlight each other. Nothing is hidden.
-  const linkPlateParts = sheet => {
-    const parts = [...sheet.querySelectorAll('[data-part]')];
-    if (!parts.length) return;
-    // A click or focus pins the part; hovering previews another and leaving returns to the pinned one.
-    let pinned = '';
-    const mark = part => parts.forEach(node => node.classList.toggle('is-active', node.dataset.part === part));
-    const pin = part => { pinned = part; mark(part); };
-    parts.forEach(node => {
-      node.addEventListener('click', () => pin(node.dataset.part));
-      node.addEventListener('focus', () => pin(node.dataset.part));
-      node.addEventListener('mouseenter', () => mark(node.dataset.part));
-      node.addEventListener('mouseleave', () => mark(pinned));
+  // Anatomy plate: a part opens its note and brings the plate closer. One note at a time.
+  let printing = false;
+  page.querySelectorAll('.v2-hero').forEach(hero => {
+    const frame = hero.querySelector('.v2-plate-frame');
+    const list = hero.querySelector('.anatomy');
+    const out = hero.querySelector('.plate-out');
+    const pins = [...hero.querySelectorAll('.plate-pin')];
+    const parts = [...hero.querySelectorAll('.anatomy-part')];
+    if (!frame || !out || !parts.length) return;
+    const render = () => {
+      const open = parts.find(part => part.open);
+      const chosen = open && pins.find(pin => pin.dataset.part === open.dataset.part);
+      pins.forEach(pin => pin.setAttribute('aria-expanded', String(pin === chosen)));
+      frame.classList.toggle('is-zoomed', Boolean(chosen));
+      list.classList.toggle('has-open', Boolean(open));
+      out.hidden = !chosen;
+      for (const [name, source] of [['--zx', '--fx'], ['--zy', '--fy'], ['--zk', '--k']]) {
+        if (chosen) frame.style.setProperty(name, chosen.style.getPropertyValue(source));
+        else frame.style.removeProperty(name);
+      }
+    };
+    parts.forEach(part => part.addEventListener('toggle', () => {
+      if (printing) return;
+      if (part.open) parts.forEach(other => { if (other !== part) other.open = false; });
+      render();
+    }));
+    pins.forEach(pin => {
+      const part = parts.find(item => item.dataset.part === pin.dataset.part);
+      pin.setAttribute('role', 'button');
+      pin.setAttribute('aria-controls', part.id);
+      const choose = event => {
+        // The note is already beside or right below the plate: do not jump to it.
+        event.preventDefault();
+        event.stopPropagation();
+        part.open = !part.open;
+      };
+      pin.addEventListener('click', choose);
+      pin.addEventListener('keydown', event => { if (event.key === ' ') choose(event); });
     });
-  };
-  page.querySelectorAll('.sheet-v2').forEach(linkPlateParts);
+    out.addEventListener('click', () => {
+      const pin = pins.find(item => item.getAttribute('aria-expanded') === 'true');
+      parts.forEach(part => { part.open = false; });
+      render();
+      pin?.focus({ preventScroll: true });
+    });
+    render();
+  });
 
   // Mark the section at the reading edge, including when arriving by a shared link.
   const index = page.querySelector('.editorial-toc');
@@ -122,11 +153,14 @@
   let printState;
   window.addEventListener('beforeprint', () => {
     if (printState) return;
+    printing = true;
     printState = [...page.querySelectorAll('details')].map(details => [details, details.open]);
     printState.forEach(([details]) => { details.open = true; });
   });
   window.addEventListener('afterprint', () => {
     printState?.forEach(([details, open]) => { details.open = open; });
     printState = undefined;
+    // Toggle events arrive after this handler.
+    setTimeout(() => { printing = false; });
   });
 })();
