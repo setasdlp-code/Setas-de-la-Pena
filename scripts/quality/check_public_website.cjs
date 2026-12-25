@@ -106,22 +106,22 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     assert.equal(await page.locator('.recipe-illustration img').count(),6);
     assert.equal(await page.locator('#eryngii-atollado h2').innerText(),'Desmechado en hojas de lechuga');
     await chooseRecipe(page, 'eryngii-chuzos');
-    await page.locator('#eryngii-chuzos details summary').click();
+    assert.equal(await page.locator('#eryngii-chuzos details summary').isVisible(), false);
     await page.locator('.recipe-browse-link').click();
     await page.locator('.recipe-preview[href="#eryngii-chuzos"]').click();
     await page.locator('#eryngii-chuzos .recipe-method').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#eryngii-chuzos details').getAttribute('open'), '');
     await chooseRecipe(page, 'eryngii-chuzos');
-    await page.locator('#eryngii-chuzos details summary').click();
+    assert.equal(await page.locator('#eryngii-chuzos details summary').isVisible(), false);
     await page.locator('.recipe-browse-link').click();
     await page.locator('.recipe-preview[href="#eryngii-chuzos"]').click();
     await page.locator('#eryngii-chuzos .recipe-method').waitFor({ state: 'visible' });
     await chooseRecipe(page, 'eryngii-chuzos');
-    await page.locator('#eryngii-chuzos details summary').click();
+    assert.equal(await page.locator('#eryngii-chuzos details summary').isVisible(), false);
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     assert.equal(await page.locator('.recipe-details[open]').count(), 6);
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    assert.equal(await page.locator('#eryngii-chuzos details').getAttribute('open'), null);
+    assert.equal(await page.locator('#eryngii-chuzos details').getAttribute('open'), '');
     await page.locator('.recipes-end a[href="/especies/eryngii"]').click();
     assert.equal(new URL(page.url()).pathname, '/especies/eryngii');
     const eryngiiNoJs = await contextWith(undefined, { javaScriptEnabled: false, viewport: {width:390,height:900} });
@@ -154,17 +154,17 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
     await page.locator('#melena-encocado input[value="2"]').check();
     assert.equal(await page.locator('#melena-encocado [data-amounts="600|1000|1500"]').textContent(), '1.000 ml');
     await chooseRecipe(page, 'melena-envuelto');
-    await page.locator('#melena-envuelto details summary').click();
+    assert.equal(await page.locator('#melena-envuelto details summary').isVisible(), false);
     await page.locator('.recipe-browse-link').click();
     await page.locator('.recipe-preview[href="#melena-envuelto"]').click();
     await page.locator('#melena-envuelto .recipe-method').waitFor({ state: 'visible' });
     await chooseRecipe(page, 'melena-envuelto');
-    await page.locator('#melena-envuelto details summary').click();
+    assert.equal(await page.locator('#melena-envuelto details summary').isVisible(), false);
     await page.locator('.recipe-browse-link').click();
     await page.locator('.recipe-preview[href="#melena-envuelto"]').click();
     await page.locator('#melena-envuelto .recipe-method').waitFor({ state: 'visible' });
     await chooseRecipe(page, 'melena-envuelto');
-    await page.locator('#melena-envuelto details summary').click();
+    assert.equal(await page.locator('#melena-envuelto details summary').isVisible(), false);
     await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     assert.equal(await page.locator('.recipe-details[open]').count(), 7);
     await page.emulateMedia({media:'print'});
@@ -553,10 +553,9 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       assert.equal(await page.locator(`#${fragment} details`).evaluate(el => el.open), true);
     }
     await visit(page, 'recetas.html#receta-arepa');
-    const recipeSummary = page.locator('#receta-arepa summary');
-    await recipeSummary.focus();
-    await recipeSummary.press('Enter');
-    assert.equal(await page.locator('#receta-arepa details').evaluate(el => el.open), false);
+    // One recipe is always read whole: its disclosure control only exists without JavaScript.
+    assert.equal(await page.locator('#receta-arepa summary').isVisible(), false);
+    assert.equal(await page.locator('#receta-arepa .recipe-method').isVisible(), true);
     await page.locator('.recipe-browse-link').click();
     await page.locator('.recipe-preview[href="#receta-arepa"]').click();
     assert.equal(await page.locator('#receta-arepa details').evaluate(el => el.open), true);
@@ -577,7 +576,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
       await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
       assert.equal(await page.locator('.recipe-guide').evaluate(el => el.open), false, 'print restores guide state');
     }
-    report.checks.push({ type: 'recipe-navigation-keyboard-print', result: 'passed', covers: ['three home recipe links', 'hash opens recipe', 'keyboard toggles instructions', 'shortcut reopens same hash', 'print expands and restores instructions'] });
+    report.checks.push({ type: 'recipe-navigation-keyboard-print', result: 'passed', covers: ['three home recipe links', 'hash opens recipe', 'selected recipe is always open', 'shortcut reopens same hash', 'print expands and restores instructions'] });
 
     const brokenLinks = [];
     for (const file of ['index.html', 'setas.html', 'cocina.html', 'tecnicas.html', 'cultivo.html', 'restaurantes.html', 'mundo-micelar.html', 'mundos.html', 'cuaderno.html', 'shiitake.html', 'recetas.html', 'recetas-eryngii.html', 'recetas-melena.html', 'recetas-encurtidos.html', 'typography.html', 'especies/shiitake.html', 'especies/melena-de-leon.html', 'especies/eryngii.html']) {
