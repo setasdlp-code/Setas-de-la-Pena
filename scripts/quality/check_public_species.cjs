@@ -70,6 +70,9 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
             assert.ok(await page.locator(`#parte-${part} > p`).evaluate(node => getComputedStyle(node).fontSize && node.getBoundingClientRect().height > 40));
             const [plate, note] = await page.evaluate(id => ['.v2-plate-frame', id].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; }), `#parte-${part}`);
             if (width <= 820) assert.ok(note.top - plate.bottom >= 0 && note.top - plate.bottom < 90, `${slug} ${part} note is not directly under the plate at ${width}`);
+            // Picture and explanation must be on screen together after the click.
+            const seen = await page.evaluate(id => ({ toc: document.querySelector('.editorial-toc').getBoundingClientRect().bottom, text: document.querySelector(`${id} > p`).getBoundingClientRect().top, edge: innerHeight }), `#parte-${part}`);
+            assert.ok(seen.text > seen.toc && seen.text < seen.edge - 60 && plate.bottom > seen.toc + 100 && plate.top < seen.edge, `${slug} ${part} note is out of view at ${width}`);
             await page.locator('.plate-out').click();
             await page.waitForFunction(() => !document.querySelector('.is-zoomed') && !document.querySelector('.anatomy-part[open]'));
           }
