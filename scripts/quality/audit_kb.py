@@ -143,6 +143,11 @@ LOCATOR = re.compile(
     r"\s*[A-Z]?\d|\banexo\s+\w|§\s*\d",
     re.IGNORECASE,
 )
+# El resumen es una parte localizable y no lleva número, pero solo cuenta
+# pegado a la cita («(paper_042, resumen)»). Suelto en la frase no vale: una
+# línea puede decir justamente que el resumen NO trae el dato.
+ABSTRACT_LOCATOR = re.compile(
+    r"(?:paper_\d{3}|ARK-\d{3})[^.)]{0,45}?\b(?:resumen|abstract)\b", re.IGNORECASE)
 # «§» que apunta a un documento del repositorio, no al artículo citado.
 INTERNAL_SECTION = re.compile(r"(?:\.md`?\)?|\bCANON|\bAGENTS|\bDEC-\d+),?\s*§\s*\d+")
 NOT_IN_SOURCE = re.compile(
@@ -175,7 +180,8 @@ def unlocated_citations(relative: Path, text: str):
                 continue
             ids = inherited + CITATION.findall(sentence)
             if (ids and FIGURE.search(sentence)
-                    and not LOCATOR.search(INTERNAL_SECTION.sub("", sentence))):
+                    and not LOCATOR.search(INTERNAL_SECTION.sub("", sentence))
+                    and not ABSTRACT_LOCATOR.search(sentence)):
                 cited += ids
         if cited:
             found.append(
@@ -183,6 +189,36 @@ def unlocated_citations(relative: Path, text: str):
                 "sin página, tabla, figura ni sección"
             )
     return found
+
+
+# Un mismo paper_NNN asignado a dos artículos distintos: toda cita a ese
+# identificador queda ambigua. Es un defecto, no un juicio, así que va a
+# `errors` y hace fallar la validación.
+ENTRY_TAG = re.compile(r"\[([^\]]*(?:paper_\d{3}|ARK-\d{3})[^\]]*)\]")
+
+
+def duplicate_citation_ids(bibliography: Path):
+    """Identificadores de la bibliografía asignados a más de una entrada."""
+    if not bibliography.exists():
+        return []
+    assigned = {}
+    repeated = {}
+    # Cada entrada es un párrafo; su etiqueta entre corchetes declara el id.
+    for entry in bibliography.read_text(encoding="utf-8").split("\n\n"):
+        tag = ENTRY_TAG.search(entry)
+        if not tag:
+            continue
+        first_line = entry.strip().splitlines()[0][:60]
+        for identifier in sorted(set(CITATION.findall(tag[1]))):
+            if identifier in assigned:
+                repeated.setdefault(identifier, [assigned[identifier]]).append(first_line)
+            else:
+                assigned[identifier] = first_line
+    return [
+        f"{identifier} está asignado a {len(entries)} entradas: "
+        + " | ".join(entries)
+        for identifier, entries in sorted(repeated.items())
+    ]
 
 
 def audit(root: Path, *, tasks=None, today=None):
@@ -269,6 +305,9 @@ def audit(root: Path, *, tasks=None, today=None):
                     if missing and tasks is not None:
                         tasks.append((1 if len(missing) == 2 else 2, "Inventario", label,
                                       "Documentar " + " y ".join(missing) + " con evidencia física"))
+    for notice in duplicate_citation_ids(root / "references" / "bibliography.md"):
+        errors.append(f"references/bibliography.md: {notice}")
+
     species = {row["id"] for row in registries.get("species", []) if isinstance(row.get("id"), str)}
     for row in registries.get("substrates", []):
         for ref in row.get("compatible_species", []):

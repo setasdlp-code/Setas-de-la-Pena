@@ -5,10 +5,10 @@ category: research
 load_priority: selective
 status: active
 confidence: medium
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 primary_sources:
   - paper_026
-  - paper_030
+  - paper_040
 related_documents:
   - ../04_facility/incubation.md
   - ../01_species/lentinula_edodes.md
@@ -41,7 +41,7 @@ Conclusión: la atribución era incorrecta. Las advertencias de `incubation.md`,
 |---|---|---|---|
 | Cornell Small Farms Program / Cornell Cooperative Extension, *Methods of Commercial Mushroom Cultivation in the Northeastern United States*, §2 | En bolsas de aserrín suplementado de 5 o 10 libras, el interior puede estar **10–15 °F (5,6–8,3 °C)** más caliente que el exterior. Da el ejemplo de 80 °F fuera con 95 °F en el núcleo. Fija el máximo de incubación en **80 °F (26,7 °C)** y el ideal en **70 °F (21,1 °C)**, como condiciones de sala | 2 (extensión universitaria) | **La mejor emparejada.** Especie, formato y suplementación coinciden. Nuestros bloques son de 2,0 kg (4,4 lb), por debajo de su bolsa más pequeña, así que cabe esperar la parte baja del rango o menos |
 | J'Conn Mushroom (fabricante de equipo, guía de manejo) | El interior de la bolsa suele estar **3–5 °C** sobre el ambiente, medido después de perforar para aireación; por encima de 30 °C sostenidos con falta de oxígeno el micelio se debilita y puede morir | 3 (guía comercial) | Formato industrial; la perforación aumenta el metabolismo y no corresponde a nuestra bolsa con filtro sellada |
-| Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M. (2024), Agriculture 14(10), 1841 (paper_030) | Estudio de laboratorio con termometría acústica en bloques de shiitake de etapa de germinación. Los autores afirman que la temperatura del bloque **no suele superar la del aire en más de 2 °C** e incorporan ese límite como penalización del modelo. Instantáneas de prueba: bloque 22,4 °C con aire 23,4 °C, y bloque 22,4 °C con aire 22,2 °C | 1 (revisado por pares) | **Evidencia contraria a la magnitud alta.** Pero es laboratorio con aire forzado entre 18 y 42 °C, no una sala de colonización; bloques de 10,5 cm de diámetro y 20 cm de alto, menores que los nuestros; y etapa de germinación, no pico de colonización |
+| Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M. (2024), Agriculture 14(10), 1841 (paper_040) | Estudio de laboratorio con termometría acústica en bloques de shiitake de etapa de germinación. En §2.4.1 los autores **afirman como observación empírica** que la temperatura del bloque no suele superar la del aire en más de 2 °C, y lo imponen al modelo como penalización en las ecuaciones (9) y (10). **No es un resultado que midan y publiquen: es un supuesto que construyen dentro del modelo**, así que como evidencia contraria pesa menos de lo que parecía. Instantáneas de prueba: bloque 22,4 °C con aire 23,4 °C, y bloque 22,4 °C con aire 22,2 °C | 1 (revisado por pares) | **Evidencia contraria a la magnitud alta.** Pero es laboratorio con aire forzado entre 18 y 42 °C, no una sala de colonización; bloques de 10,5 cm de diámetro y 20 cm de alto, menores que los nuestros; y etapa de germinación, no pico de colonización |
 | Proveedores minoristas (Silver Lake Mushrooms y similares) | 1 °C en bolsa suelta y hasta 3 °C en bloque compacto de 5 lb en el pico | 3 (blog comercial) | Coinciden en la dirección y en que la densidad manda; sin método |
 
 # Lectura
