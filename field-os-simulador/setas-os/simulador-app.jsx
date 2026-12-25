@@ -3480,6 +3480,7 @@ const coberturaBadge = 'warn';
   // Crea la versión siguiente de una receta aprobada, la guarda en borrador y la
   // carga para editar. La aprobada queda intacta para los lotes que ya la usan.
   const [newVersionFor,setNewVersionFor]=useState(null);
+  const [lotMeasurement,setLotMeasurement]=useState(null);
   const confirmNewRecipeVersion=()=>{
     const lifecycle=typeof window!=='undefined'?window.SetasRecipeLifecycle:null;
     if(!lifecycle||!newVersionFor) return;
@@ -7132,7 +7133,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const enPie=bitBolsas.filter(b=>b.loteId===lote.id&&b.estado==='sana').length;
       setConfirmDlg({
         title:'Finalizar lote',
-        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` Quedan ${enPie} bolsa${enPie===1?'':'s'} sana${enPie===1?'':'s'} sin cosechar.`:''),
+        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` Quedan ${enPie} bolsa${enPie===1?'':'s'} sana${enPie===1?'':'s'} sin cosechar.`:'')+(bitCosechas.some(c=>c.loteId===lote.id)?'':' No hay cosechas registradas. Si falta alguna, regístrala antes; si el lote no produjo, confírmalo después en «Medición del Perito».'),
         danger:enPie>0,
         confirmLabel:'Finalizar',
         onConfirm:()=>{ if(activeSheet) commitSheetAction(activeSheet,lote,'close_batch'); },
@@ -7403,6 +7404,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // app de verdad lo confirmó: se elimina en vez de dejarlo como código muerto.
   const BatchDetailV2=({lote})=><BatchDetailDesktopView
     lote={lote}
+    openLotMeasurement={(id,mode)=>setLotMeasurement({id,mode})}
+    clearZeroYield={id=>updateBitLote(id,{outcome:null})}
     props={props}
     setQrSelectedLoteId={setQrSelectedLoteId}
     setShowFieldActionModal={setShowFieldActionModal}
@@ -7447,6 +7450,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
   const BatchDetailMobile=useRef(props=>batchDetailMobileRenderRef.current(props)).current;
   batchDetailMobileRenderRef.current = ({ lote, isModal = false })=><BatchDetailMobileView
     lote={lote}
+    openLotMeasurement={(id,mode)=>setLotMeasurement({id,mode})}
+    clearZeroYield={id=>updateBitLote(id,{outcome:null})}
     isModal={isModal}
     setQrSelectedLoteId={setQrSelectedLoteId}
     setShowFieldActionModal={setShowFieldActionModal}
@@ -9194,6 +9199,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {tab==='labExtraction'&&<LabExtraction/>}
 
+        {lotMeasurement&&bitLotes.some(l=>l.id===lotMeasurement.id)&&<LotMeasurementModal lote={bitLotes.find(l=>l.id===lotMeasurement.id)} mode={lotMeasurement.mode} hasHarvests={bitCosechas.some(c=>c.loteId===lotMeasurement.id)} onClose={()=>setLotMeasurement(null)} onSave={updateBitLote}/>}
         {confirmDlg&&<ConfirmModal dlg={confirmDlg} onClose={()=>setConfirmDlg(null)}/>}
         {moveDlg&&<MoveRoomModal dlg={moveDlg} onClose={()=>setMoveDlg(null)}/>}
         {newVersionFor&&<NewRecipeVersionModal recipe={newVersionFor} warning={replaceWarning(newVersionFor.recipe,{sKey:newVersionFor.sKey})} onClose={()=>setNewVersionFor(null)} onConfirm={confirmNewRecipeVersion}/>}

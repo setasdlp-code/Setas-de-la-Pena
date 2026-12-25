@@ -2,7 +2,7 @@
 // El estado compartido vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const BatchDetailDesktopView=({lote,props,setQrSelectedLoteId,setShowFieldActionModal,setShowThermalModal,setThermalLote,setThermalScope,setThermalBagEnd,ROOMS_CONFIG,bitBolsas,bitCosechas,syncQueue,setSyncQueue,goBitTab,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,openThermalForLote,exportarSyncPendientes,calcLoteStats,workflow,loteLifecycleState,lifecycleLabel,lifecycleColor,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,runBatchAction,renderProcessData,renderProductionCalendar})=>{
+const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQrSelectedLoteId,setShowFieldActionModal,setShowThermalModal,setThermalLote,setThermalScope,setThermalBagEnd,ROOMS_CONFIG,bitBolsas,bitCosechas,syncQueue,setSyncQueue,goBitTab,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,openThermalForLote,exportarSyncPendientes,calcLoteStats,workflow,loteLifecycleState,lifecycleLabel,lifecycleColor,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,runBatchAction,renderProcessData,renderProductionCalendar})=>{
   const stats=calcLoteStats(lote.id);
   const sheet=buildSheetFor(lote);
   const state=sheet?sheet.state:loteLifecycleState(lote);
@@ -232,6 +232,7 @@ const BatchDetailDesktopView=({lote,props,setQrSelectedLoteId,setShowFieldAction
         </section>
       );
     })()}
+    <LotMeasurementPanel lote={lote} cosechas={cosechas} onOpen={openLotMeasurement} onClearZero={clearZeroYield}/>
     <HarvestQualityPanel summary={lotHarvestQuality(lote, cosechas)}/>
     <LotOutOfBandPanel roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id,r])=>[id,r.name]))} result={lotOutOfBand({lote,cycles:roomCycles,now:cycleClock})}/>
     <div className="os-detail-grid"><section className="os-detail-panel"><h2>Actividad</h2>{events.length===0?<div className="os-v2-empty">Todavía no hay eventos medidos o manuales para este lote.</div>:events.map(e=><div className="os-event-row" key={e.id}><span className="os-task-marker"></span><div><div className="os-event-row__title">{e.title}</div><div className="os-event-row__meta">{e.meta}</div></div><span className="sdp-provenance" data-provenance={e.kind}>{e.kind==='measured'?'Medido':'Manual'}</span></div>)}</section>

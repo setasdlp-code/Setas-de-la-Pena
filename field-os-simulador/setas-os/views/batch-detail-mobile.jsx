@@ -2,7 +2,7 @@
 // El estado compartido vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const BatchDetailMobileView=({lote,isModal = false,setQrSelectedLoteId,setShowFieldActionModal,ROOMS_CONFIG,autoclaveQual,liveTelemetry,bitBolsas,bitCosechas,syncQueue,setSyncQueue,traceInoculationRequest,setTraceInoculationRequest,goBitTab,setShowBitCosecha,openHarvestCapture,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,cycleTargetsApi,effectiveRoomBands,encolarSync,exportarSyncPendientes,workflow,loteLifecycleState,lifecycleLabel,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,maybeCloseInoculation,saveLotTraceEvent,traceActor,openRegistrarBolsas,runBatchAction,renderProcessData,renderProductionCalendar})=>{
+const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroYield,setQrSelectedLoteId,setShowFieldActionModal,ROOMS_CONFIG,autoclaveQual,liveTelemetry,bitBolsas,bitCosechas,syncQueue,setSyncQueue,traceInoculationRequest,setTraceInoculationRequest,goBitTab,setShowBitCosecha,openHarvestCapture,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,cycleTargetsApi,effectiveRoomBands,encolarSync,exportarSyncPendientes,workflow,loteLifecycleState,lifecycleLabel,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,maybeCloseInoculation,saveLotTraceEvent,traceActor,openRegistrarBolsas,runBatchAction,renderProcessData,renderProductionCalendar})=>{
   const sheet = buildSheetFor(lote);
   const state = sheet ? sheet.state : loteLifecycleState(lote);
   const stateLabel = sheet ? sheet.stateLabel : (lifecycleLabel[state] || state);
@@ -235,6 +235,8 @@ const BatchDetailMobileView=({lote,isModal = false,setQrSelectedLoteId,setShowFi
           if(type==='inoculacion'){if(updated)maybeCloseInoculation({...updated,spawnLotId:updated.spawnLotId||data.spawnLotId},{force:true}).catch(()=>{});if(traceInoculationRequest?.loteId===lote.id)setTraceInoculationRequest(null);}
         }
       }}/>
+
+      <LotMeasurementPanel mobile lote={lote} cosechas={(bitCosechas || []).filter(c => c.loteId === lote.id)} onOpen={openLotMeasurement} onClearZero={clearZeroYield} />
 
       <HarvestQualityPanel mobile summary={lotHarvestQuality(lote, (bitCosechas || []).filter(c => c.loteId === lote.id))} />
 
