@@ -60,6 +60,7 @@
   const print = create('button', 'recipe-print-current', 'Imprimir esta receta');
   print.type = 'button';
   bar.append(browse, selectLabel, print);
+  const development = document.querySelector('.recipes-intro .recipe-status');
   const entries = recipes.map(recipe => {
     const name = recipe.querySelector('h2').textContent.replace(/\s+/g, ' ').trim().replace(/\.$/, '');
     const link = create('a', 'recipe-preview');
@@ -89,6 +90,8 @@
       note.classList.add('recipe-focus-safety');
       recipe.querySelector('.recipe-details > summary').after(note);
     }
+    // The page introduction steps aside for one recipe; its development note does not.
+    if (development) recipe.querySelector('.recipe-details').append(create('p', 'recipe-development t-small', development.textContent));
     return { recipe, link, terms: normalize(`${name} ${recipe.querySelector('.recipe-heading > p:not(.t-label)')?.textContent || ''} ${recipe.querySelector('.recipe-ingredients')?.textContent || ''}`) };
   });
   gallery.append(heading, status, previews, noResults);

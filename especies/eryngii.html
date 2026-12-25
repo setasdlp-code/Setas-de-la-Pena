@@ -46,16 +46,16 @@
 
  <nav class="reading-index editorial-toc" id="secciones" tabindex="-1" aria-label="Secciones de eryngii"><a href="#historia">Historia</a><a href="#curiosidades">Curiosidades</a><a href="#cocina">Cómo prepararla</a><a href="#recetas">Recetas</a><a href="#conservacion">Guardar</a><a href="#fuentes">Fuentes</a></nav>
 
- <div class="v2-hero">
+ <div class="v2-hero" id="anatomia">
   <figure class="v2-plate">
-   <div class="v2-plate-frame" style="--ratio:1">
-    <img src="/assets/species-plates/eryngii.webp" alt="Lámina de eryngii (Pleurotus eryngii): una seta con sombrero de borde enrollado, láminas que bajan por el pie y pie grueso" width="1254" height="1254" fetchpriority="high" decoding="async">
-    <a class="plate-call is-right" data-part="largo" href="#uso-largo" style="--x:48%;--y:28%"><span>Seta entera → <b>a lo largo</b></span></a>
-    <a class="plate-call is-right" data-part="medallones" href="#uso-medallones" style="--x:38%;--y:60%"><span>Pie → <b>medallones</b></span></a>
-    <a class="plate-call is-right" data-part="cuartos" href="#uso-cuartos" style="--x:34%;--y:74%"><span>Pie → <b>cuartos</b></span></a>
-    <a class="plate-tag" data-part="laminas" href="#curiosidades" style="--x:52%;--y:42%" aria-label="1. Láminas: ver el nombre"><span aria-hidden="true">1</span></a>
-    <a class="plate-tag" data-part="borde" href="#curiosidades" style="--x:90%;--y:50%" aria-label="2. Borde del sombrero: ver el nombre"><span aria-hidden="true">2</span></a>
-    <a class="plate-tag" data-part="base" href="#vida" style="--x:22%;--y:85%" aria-label="3. Base del pie: ver dónde crece"><span aria-hidden="true">3</span></a>
+   <div class="v2-plate-frame" style="--ratio:1254/1254">
+    <div class="plate-zoom"><img src="/assets/species-plates/eryngii.webp" alt="Lámina de eryngii (Pleurotus eryngii): una seta con sombrero de borde enrollado, láminas que bajan por el pie y pie grueso" width="1254" height="1254" fetchpriority="high" decoding="async" sizes="(max-width: 820px) 200vw, 1254px"></div>
+    <a class="plate-pin" data-part="sombrero" href="#parte-sombrero" style="--x:55;--y:17;--fx:56;--fy:24;--k:1.9"><span>Sombrero</span></a>
+    <a class="plate-pin" data-part="laminas" href="#parte-laminas" style="--x:66;--y:45;--fx:64;--fy:44;--k:2.2"><span>Láminas</span></a>
+    <a class="plate-pin" data-part="union" href="#parte-union" style="--x:34;--y:42;--fx:36;--fy:48;--k:2.3"><span>Unión</span></a>
+    <a class="plate-pin" data-part="pie" href="#parte-pie" style="--x:34;--y:69;--fx:34;--fy:69;--k:2.3"><span>Pie</span></a>
+    <a class="plate-pin" data-part="base" href="#parte-base" style="--x:25;--y:85;--fx:24;--fy:82;--k:2.8"><span>Base</span></a>
+    <button class="plate-out" type="button" hidden>Ver la lámina entera</button>
    </div>
    <figcaption>Ilustración de especie. No es una guía de recolección.</figcaption>
   </figure>
@@ -64,16 +64,16 @@
    <span class="label">Conocer la seta</span>
    <h1 id="editorial-title">Eryngii</h1>
    <p class="latin editorial-latin">Pleurotus eryngii</p>
-   <p class="hero-lead editorial-lede">El pie grueso concentra buena parte de su interés en cocina. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a><a href="#fuente-3" aria-label="Ver fuente 3">[3]</a></sup> El recetario lo trabaja a lo largo, en medallones o en cuartos.</p>
-   <dl class="quick-facts"><div><dt>Sabor de referencia</dt><dd>Suave, con notas dulces.</dd></div><div><dt>Textura</dt><dd>Pie carnoso y firme.</dd></div><div><dt>Mejor uso</dt><dd>En medallones, dorados.</dd></div></dl>
-   <dl class="plate-uses" id="cortes">
-    <div class="plate-use" id="uso-largo" data-part="largo"><dt>A lo largo</dt><dd>Conservar el perfil del pie y el sombrero, como en la receta <a href="/recetas-eryngii#eryngii-laminas">a la plancha con papas chorreadas</a>.</dd></div>
-    <div class="plate-use" id="uso-medallones" data-part="medallones"><dt>Medallones</dt><dd>Rodajas del pie, como en la receta <a href="/recetas-eryngii#eryngii-medallones">con limón y puré de arracacha</a>. Su forma puede recordar a una vieira. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a></sup></dd></div>
-    <div class="plate-use" id="uso-cuartos" data-part="cuartos"><dt>Cuartos</dt><dd>Piezas longitudinales, como la propuesta <a href="/recetas-eryngii#eryngii-sudado">asada con garbanzos y pimentón</a>.</dd></div>
-   </dl>
-   <p class="plate-key">En la lámina: <span data-part="laminas">1 Láminas</span> · <span data-part="borde">2 Borde del sombrero</span> · <span data-part="base">3 Base del pie</span></p>
-   <p class="profile-note">Perfil general de referencia; no es una cata de nuestra cosecha. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a></sup></p>
-   <p class="v2-hero-links"><a class="primary-link" href="#cocina">Imaginar el plato <span aria-hidden="true">↓</span></a></p>
+   <p class="hero-lead editorial-lede">Una seta de pie grueso, con láminas que bajan del sombrero al pie. La luz y el aire cambian sus proporciones. <sup><a href="#fuente-14" aria-label="Ver fuente 14">[14]</a><a href="#fuente-15" aria-label="Ver fuente 15">[15]</a></sup></p>
+   <dl class="quick-facts"><div><dt>Crece junto a</dt><dd>Raíces de cardos y afines</dd></div><div><dt>Hace esporas en</dt><dd>Láminas</dd></div><div><dt>Familia</dt><dd>Pleurotaceae</dd></div></dl>
+   <div class="anatomy" role="group" aria-label="Partes de la seta">
+    <details class="anatomy-part" id="parte-sombrero" data-part="sombrero" open><summary><b>Sombrero</b><span>Su tamaño responde a la luz</span></summary><p>En la lámina, el borde se enrolla hacia dentro. Los hongos no hacen fotosíntesis, pero la luz les sirve de señal: en un ensayo con eryngii, la luz azul dio sombreros más anchos en relación con el pie que la luz blanca. <sup><a href="#fuente-14" aria-label="Ver fuente 14">[14]</a></sup></p></details>
+    <details class="anatomy-part" id="parte-laminas" data-part="laminas" open><summary><b>Láminas</b><span>Donde se forman las esporas</span></summary><p>Las esporas maduran sobre las láminas. Una gota de agua que se condensa en cada una la lanza al aire que queda entre dos láminas; de ahí cae y sale con la corriente. <sup><a href="#fuente-16" aria-label="Ver fuente 16">[16]</a></sup> Las esporas de <i>Pleurotus</i> son siempre claras. <sup><a href="#fuente-13" aria-label="Ver fuente 13">[13]</a></sup></p></details>
+    <details class="anatomy-part" id="parte-union" data-part="union" open><summary><b>Unión</b><span>Las láminas bajan por el pie</span></summary><p>En muchas setas las láminas terminan junto al pie. En <i>Pleurotus</i> suelen continuar hacia abajo: se llaman decurrentes. El pie suele salir de un lado del sombrero, y de ahí viene el nombre del género, «oreja lateral». <sup><a href="#fuente-13" aria-label="Ver fuente 13">[13]</a></sup></p></details>
+    <details class="anatomy-part" id="parte-pie" data-part="pie" open><summary><b>Pie</b><span>Su forma depende del aire</span></summary><p>La seta respira oxígeno y libera dióxido de carbono. Con más de 0,4 % de ese gas en el aire, el eryngii se desarrolla de forma anormal. <sup><a href="#fuente-15" aria-label="Ver fuente 15">[15]</a></sup> La luz también influye: en un ensayo, la roja alargó el pie y la azul lo acortó. <sup><a href="#fuente-14" aria-label="Ver fuente 14">[14]</a></sup></p></details>
+    <details class="anatomy-part" id="parte-base" data-part="base" open><summary><b>Base</b><span>El punto de unión con el micelio</span></summary><p>Aquí la seta se une al micelio, la red de filamentos que la alimenta. <sup><a href="#fuente-17" aria-label="Ver fuente 17">[17]</a></sup> En la naturaleza, ese micelio vive en raíces y restos de plantas como <i>Eryngium</i> y <i>Ferula</i>. <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a></sup> Sin luz, las cepas de un estudio no formaron primordios normales. <sup><a href="#fuente-14" aria-label="Ver fuente 14">[14]</a></sup></p></details>
+   </div>
+   <p class="v2-hero-links"><a class="primary-link" href="#cocina">Cómo prepararla <span aria-hidden="true">↓</span></a></p>
   </div>
  </div>
 
@@ -91,7 +91,7 @@
     </div>
    </article>
    <article id="curiosidades" aria-labelledby="curiosidades-title"><span class="label">El nombre</span><h3 id="curiosidades-title">Su nombre dice «oreja» y «cardo»</h3><p><i>Pleurotus</i> viene del griego y significa «oreja lateral»; <i>eryngii</i> remite a <i>Eryngium</i>. En el repertorio micológico italiano también aparece como <i>cardoncello</i>. <sup><a href="#fuente-7" aria-label="Ver fuente 7">[7]</a></sup></p></article>
-   <article id="vida" aria-labelledby="vida-title"><span class="label">La vida · lámina n.º 3</span><h3 id="vida-title">Crece junto a raíces de plantas</h3><p>En la naturaleza se asocia a raíces y restos subterráneos de plantas de la familia Apiaceae, como <i>Eryngium</i> y <i>Ferula</i>, <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a><a href="#fuente-3" aria-label="Ver fuente 3">[3]</a></sup> Se encuentra en ambientes abiertos de Europa, Asia y África, y el cultivo comercial puede realizarse sobre sustratos preparados, sin un cardo vivo. <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a></sup> La distribución natural y el lugar donde se cultiva una cosecha son datos distintos.</p></article>
+   <article id="vida" aria-labelledby="vida-title"><span class="label">La vida</span><h3 id="vida-title">Crece junto a raíces de plantas</h3><p>En la naturaleza se asocia a raíces y restos subterráneos de plantas de la familia Apiaceae, como <i>Eryngium</i> y <i>Ferula</i>, <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a><a href="#fuente-3" aria-label="Ver fuente 3">[3]</a></sup> Se encuentra en ambientes abiertos de Europa, Asia y África, y el cultivo comercial puede realizarse sobre sustratos preparados, sin un cardo vivo. <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a></sup> La distribución natural y el lugar donde se cultiva una cosecha son datos distintos.</p></article>
    <article id="gobi" aria-labelledby="gobi-title"><span class="label">La variedad</span><h3 id="gobi-title">Una variedad en el entorno del Gobi</h3><p>En 2019, Dai y colaboradores compararon genomas de cepas de Europa y China e identificaron genes que podrían estar relacionados con la adaptación de la variedad <i>ferulae</i>. El hallazgo se limita a las cepas estudiadas. <sup><a href="#fuente-1" aria-label="Ver fuente 1">[1]</a></sup></p></article>
   </div>
   <p class="v2-more-link"><a class="text-link" href="/mundo-micelar">Seguir explorando en El mundo micelar <span aria-hidden="true">↗</span></a></p>
@@ -101,6 +101,15 @@
   <div class="v2-heading"><div><span class="label">En la sartén</span><h2 id="cocina-title">En medallones, dorados</h2></div>
    <p id="cambios">El contacto con la sartén dora las caras del corte. <sup><a href="#fuente-11" aria-label="Ver fuente 11">[11]</a></sup> El perfil culinario de referencia describe una textura firme y masticable al cocinarlo. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a></sup></p></div>
 
+  <div class="v2-cuts">
+   <dl class="quick-facts"><div><dt>Sabor de referencia</dt><dd>Suave, con notas dulces.</dd></div><div><dt>Textura</dt><dd>Pie carnoso y firme.</dd></div></dl>
+   <dl class="plate-uses" id="cortes">
+    <div class="plate-use" id="uso-largo"><dt>A lo largo</dt><dd>Conservar el perfil del pie y el sombrero, como en la receta <a href="/recetas-eryngii#eryngii-laminas">a la plancha con papas chorreadas</a>.</dd></div>
+    <div class="plate-use" id="uso-medallones"><dt>Medallones</dt><dd>Rodajas del pie, como en la receta <a href="/recetas-eryngii#eryngii-medallones">con limón y puré de arracacha</a>. Su forma puede recordar a una vieira. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a></sup></dd></div>
+    <div class="plate-use" id="uso-cuartos"><dt>Cuartos</dt><dd>Piezas longitudinales, como la propuesta <a href="/recetas-eryngii#eryngii-sudado">asada con garbanzos y pimentón</a>.</dd></div>
+   </dl>
+   <p class="profile-note">Perfil general de referencia; no es una cata de nuestra cosecha. <sup><a href="#fuente-2" aria-label="Ver fuente 2">[2]</a></sup></p>
+  </div>
   <div class="v2-technique">
    <div>
     <h3>La técnica, paso a paso</h3>
@@ -152,8 +161,8 @@
    <p>La base es 100 g de parte comestible, no una ración recomendada. La energía usa los factores Atwater específicos de USDA; los carbohidratos por diferencia incluyen la fibra. La preparación no se explicita en la descripción del registro, por lo que aquí no se etiqueta como crudo o cocido. Los valores se han redondeado para la lectura. <sup><a href="#fuente-10" aria-label="Ver fuente 10">[10]</a></sup></p>
   </details>
 
-  <section class="sources-section editorial-sources" aria-label="Fuentes de eryngii"><details id="fuentes" open><summary><span id="fuentes-title">Fuentes y notas de lectura <span class="source-count">12 referencias</span></span><span aria-hidden="true">+</span></summary>
-<p>Referencias sobre la especie, sus nombres, cocina, nutrición y conservación.</p>
+  <section class="sources-section editorial-sources" aria-label="Fuentes de eryngii"><details id="fuentes" open><summary><span id="fuentes-title">Fuentes y notas de lectura <span class="source-count">17 referencias</span></span><span aria-hidden="true">+</span></summary>
+<p>Referencias sobre la especie, su anatomía, sus nombres, cocina, nutrición y conservación.</p>
 <ol><li id="fuente-1"><a href="https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2019.02024/full" target="_blank" rel="noopener noreferrer">Dai y colaboradores · Genomas de Pleurotus eryngii (2019) ↗</a><p>Distribución, asociación con Apiaceae y diversidad de variedades.</p>
 </li>
 <li id="fuente-2"><a href="https://smallhold.com/pages/our-mushrooms" target="_blank" rel="noopener noreferrer">Smallhold · Our Mushrooms ↗</a><p>Perfil y cortes de referencia de trumpet mushrooms.</p>
@@ -172,6 +181,11 @@
 <li id="fuente-10"><a href="https://fdc.nal.usda.gov/food-search/?type=Foundation&amp;query=Mushroom%2C+king+oyster" target="_blank" rel="noopener noreferrer">USDA FoodData Central · Foundation 2003599 (2021) ↗</a><p>Composición por 100 g de parte comestible. Energía con factores Atwater específicos; carbohidratos por diferencia, incluida la fibra.</p></li>
 <li id="fuente-11"><a href="https://content.govdelivery.com/attachments/USDAAMS/2020/10/13/file_attachments/1569393/vegu-recipe-october-15-simple-sauteed-mushrooms.pdf" target="_blank" rel="noopener noreferrer">USDA / Mushroom Council · Saltear setas (2020) ↗</a><p>Referencia de técnica culinaria; no define un tiempo universal de cocción.</p></li>
 <li id="fuente-12"><a href="https://www.affrc.maff.go.jp/docs/project/pdf/seika/before2015/led-kinoko1.pdf" target="_blank" rel="noopener noreferrer">MAFF / FFPRI · El eryngii en Japón (2014), p. 26 ↗</a><p>Introducción alrededor de 1993, textura y popularización culinaria. No se trasladan parámetros de cultivo a la finca.</p></li>
+<li id="fuente-13"><a href="https://ask.ifas.ufl.edu/publication/PP384" target="_blank" rel="noopener noreferrer">Universidad de Florida · Setas del género Pleurotus ↗</a><p>Láminas decurrentes, inserción del pie y esporas del género.</p></li>
+<li id="fuente-14"><a href="https://www.mdpi.com/2309-608X/8/12/1244/htm" target="_blank" rel="noopener noreferrer">Yue et al. · Luz y desarrollo de Pleurotus eryngii, Journal of Fungi (2022) ↗</a><p>Comparación de colores de luz en cultivo; sus resultados son de las cepas estudiadas.</p></li>
+<li id="fuente-15"><a href="https://www.indexfungorum.org/Publications/TBMS/75/75(2)255-270.pdf" target="_blank" rel="noopener noreferrer">Manachère · Condiciones para la fructificación (1980) ↗</a><p>Revisión sobre luz y dióxido de carbono en hongos cultivados.</p></li>
+<li id="fuente-16"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4624964" target="_blank" rel="noopener noreferrer">Hassett, Fischer y Money · Cómo se lanzan las esporas, PLOS ONE (2015) ↗</a><p>Mecanismo general de descarga, en setas con láminas y con espinas.</p></li>
+<li id="fuente-17"><a href="https://www.kew.org/read-and-watch/what-is-fungi" target="_blank" rel="noopener noreferrer">Royal Botanic Gardens, Kew · Qué son los hongos ↗</a><p>Hifas, micelio, paredes de quitina y digestión fuera del cuerpo.</p></li>
 </ol>
 <p class="source-review-date">Los estudios sobre esta especie se leen, con sus límites, en <a href="/mundo-micelar#investigacion">El mundo micelar ↗</a>.</p>
 <p class="source-review-date">Fuentes consultadas entre el 18 de octubre y el 18 de noviembre de 2026. Contenido consolidado el 19 de noviembre de 2026.</p></details>

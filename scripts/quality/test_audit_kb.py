@@ -59,6 +59,37 @@ inventory:
     def band_notices(self):
         return [note for note in audit(self.root)[2] if "banda canónica" in note]
 
+    def write_bibliography(self, text):
+        (self.root / "references").mkdir(exist_ok=True)
+        (self.root / "references/bibliography.md").write_text(text)
+
+    def test_the_abstract_counts_as_a_location(self):
+        self.write_species()
+        species = self.root / "01_species"
+        species.mkdir()
+        (species / "ficha.md").write_text(
+            "Los autores dan 24-30 °C (paper_042, resumen).\n"
+            "Otros dan 25-28 °C (paper_041) sin decir dónde.\n")
+        notices = [n for n in audit(self.root)[2] if "cifra atribuida" in n]
+        self.assertEqual(len(notices), 1)
+        self.assertIn("paper_041", notices[0])
+
+    def test_an_id_assigned_to_two_entries_is_an_error(self):
+        self.write_bibliography(
+            "Autora, A. (2001). Un título. *Revista, 1*, 1-9. [paper_031; tema]\n\n"
+            "Otro, B. (2024). Otro título. *Revista, 2*, 10-20. [paper_031; otro tema]\n")
+        errors = audit(self.root)[1]
+        self.assertEqual(len(errors), 1)
+        self.assertIn("paper_031", errors[0])
+        self.assertIn("2 entradas", errors[0])
+
+    def test_distinct_ids_and_a_repeat_inside_one_entry_are_not_errors(self):
+        self.write_bibliography(
+            "Autora, A. (2001). Un título. *Revista, 1*, 1-9. [paper_031; tema]\n\n"
+            "Otro, B. (2024). Otro título. *Revista, 2*, 10-20. [paper_032; otro tema]\n\n"
+            "Tercero, C. (2005). Un libro. [paper_006 / paper_006]\n")
+        self.assertEqual(audit(self.root)[1], [])
+
     def test_execution_sheet_citing_a_band_above_the_canonical_one_is_flagged(self):
         self.write_species()
         ops = self.root / "06_operations"
