@@ -15,7 +15,7 @@
 # metabólico de su modelo (verificado el 2026-12-24 sobre el texto completo:
 # 09_research/verificacion_delta_nucleo_aire_2026-12-24.md). La magnitud la
 # respalda Cornell Small Farms para bolsas de aserrín suplementado de 5–10 lb
-# (5,6–8,3 °C); en contra, Zhang et al. 2024 (paper_030) acotan la diferencia a
+# (5,6–8,3 °C); en contra, Zhang et al. 2024 (paper_040, §2.4.1 y ec. 9-10) dan
 # ~2 °C en bloques pequeños de laboratorio. Sin medición local: hipótesis de
 # diseño (DEC-026, SH06). De ahí se sigue que el setpoint de aire tiene que ir
 # POR DEBAJO del objetivo de núcleo, nunca por encima. Confundir las dos medidas
@@ -97,8 +97,9 @@ species:
     incubation_core_over_air_delta_literature_c: [4, 8]
     # 2026-12-24: valor sin cambio; se corrige su procedencia. No viene de
     # paper_026 (no la contiene). Respaldo: Cornell Small Farms, 5,6-8,3 C en
-    # bolsas de 5-10 lb, mayores que las nuestras; contraria: paper_030, ~2 C
-    # en bloques pequenos de laboratorio. Sin medir en Tenjo (SH06).
+    # bolsas de 5-10 lb, mayores que las nuestras; contraria: paper_040, ~2 C
+    # en bloques pequenos de lab, y como supuesto del modelo, no medicion.
+    # Sin medir en Tenjo (SH06).
     incubation_core_over_air_delta_provenance: extension_guide_larger_bags_contradicted_by_lab_study
     incubation_core_measurement: required_witness_block_per_lot
     literature_humidity_percent: [80, 95]

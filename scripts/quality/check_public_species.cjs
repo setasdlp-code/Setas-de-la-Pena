@@ -42,40 +42,44 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         if (redesigned.has(slug)) {
           assert.equal(await page.locator('.sheet-v2').count(), 1);
           assert.equal(await page.locator('[data-point], .sheet-guide, .cuts').count(), 0, 'old plate, index and cut diagrams removed');
-          assert.equal(await page.locator('.plate-call').count(), 3);
-          assert.equal(await page.locator('.plate-tag').count(), 3);
-          assert.equal(await page.locator('#cortes .plate-use').count(), 3);
-          for (const target of await page.locator('.plate-call, .plate-tag').all()) {
+          const partCount = slug === 'eryngii' ? 5 : 6;
+          assert.equal(await page.locator('.plate-pin').count(), partCount);
+          assert.equal(await page.locator('.anatomy-part').count(), partCount);
+          assert.equal(await page.locator('.v2-hero a[href^="/recetas"], .v2-hero #cortes').count(), 0, 'the plate explains biology, not cooking');
+          assert.equal(await page.locator('#cocina #cortes .plate-use').count(), 3);
+          for (const target of await page.locator('.plate-pin').all()) {
             const box = await target.boundingBox();
             assert.ok(box.width >= 44 && box.height >= 44, `${slug} plate target under 44px at ${width}`);
           }
-          // At 390 px, preserve the existing 7,100 px content budget and measure Shiitake's new guide separately.
+          // At 390 px, keep a 7,500 px content budget (7,100 before the anatomy notes and the cuts in the kitchen) and measure Shiitake's new guide separately.
           if (width === 390) {
             const height = await page.evaluate(() => document.body.scrollHeight);
             const guideHeight = await page.locator('#rehidratacion').count()
               ? await page.locator('#rehidratacion').evaluate(node => node.offsetHeight)
               : 0;
-            assert.ok(height - guideHeight <= 7100, `${slug} content outside rehydration is ${height - guideHeight}px tall at 390px`);
+            assert.ok(height - guideHeight <= 7500, `${slug} content outside rehydration is ${height - guideHeight}px tall at 390px`);
             if (guideHeight) assert.ok(guideHeight <= 900, `${slug} rehydration guide is ${guideHeight}px tall at 390px`);
           }
-          const call = page.locator('.plate-call').nth(1);
-          const part = await call.getAttribute('data-part');
-          await call.click();
-          assert.equal(await page.locator(`#uso-${part}`).evaluate(n => n.classList.contains('is-active')), true, 'callout highlights its row');
-          assert.equal(await call.evaluate(n => n.classList.contains('is-active')), true);
-          // The row the label points to must be on screen and below the fixed chapter bar, not hidden under it.
-          const row = await page.locator(`#uso-${part}`).evaluate(node => {
-            const toc = document.querySelector('.editorial-toc').getBoundingClientRect();
-            const box = node.getBoundingClientRect();
-            return { top: box.top, bottom: box.bottom, tocBottom: toc.bottom, visible: box.bottom > 0 && box.top < innerHeight };
-          });
-          assert.ok(row.visible && row.top >= row.tocBottom - 1, `${slug} #uso-${part} hidden by the bar at ${width}: ${JSON.stringify(row)}`);
-          // Grey numbers lead to the story card about that part (or the closest topic), never to a section heading.
-          const tagTargets = await page.locator('.plate-tag').evaluateAll(tags => tags.map(tag => {
-            const target = document.getElementById(decodeURIComponent(tag.getAttribute('href').slice(1)));
-            return { href: tag.getAttribute('href'), inCards: !!target && target.matches('article') && !!target.closest('.micelar-cards') };
-          }));
-          tagTargets.forEach(tag => assert.ok(tag.inCards, `${slug} plate-tag ${tag.href} must point to an article inside .micelar-cards`));
+          // A pin opens its note, closes the others and brings the plate closer without moving the page away.
+          for (const pin of await page.locator('.plate-pin').all()) {
+            const part = await pin.getAttribute('data-part');
+            await pin.click();
+            await page.waitForFunction(id => document.querySelector('.v2-plate-frame').classList.contains('is-zoomed')
+              && [...document.querySelectorAll('.anatomy-part[open]')].map(n => n.id).join() === id, `parte-${part}`);
+            assert.equal(await pin.getAttribute('aria-expanded'), 'true');
+            assert.equal(await page.locator(`#parte-${part} sup a[href^="#fuente-"]`).count() > 0, true, `${slug} ${part} cites a source`);
+            assert.ok(await page.locator(`#parte-${part} > p`).evaluate(node => getComputedStyle(node).fontSize && node.getBoundingClientRect().height > 40));
+            const [plate, note] = await page.evaluate(id => ['.v2-plate-frame', id].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return { top: b.top, bottom: b.bottom }; }), `#parte-${part}`);
+            if (width <= 820) assert.ok(note.top - plate.bottom >= 0 && note.top - plate.bottom < 90, `${slug} ${part} note is not directly under the plate at ${width}`);
+            await page.locator('.plate-out').click();
+            await page.waitForFunction(() => !document.querySelector('.is-zoomed') && !document.querySelector('.anatomy-part[open]'));
+          }
+          const firstNote = page.locator('.anatomy-part').first();
+          await firstNote.locator('summary').focus();
+          await page.keyboard.press('Enter');
+          await page.waitForFunction(() => document.querySelector('.is-zoomed'));
+          await page.keyboard.press('Enter');
+          await page.waitForFunction(() => !document.querySelector('.is-zoomed'));
           assert.ok(await page.locator('.micelar-cards > article').count() >= 3);
           assert.equal(await page.locator('#identidad details').count(), 0, 'species stories are not folded');
           const extraChapters = slug === 'shiitake' ? ['#rehidratacion'] : [];
@@ -118,7 +122,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         assert.equal(await page.locator('details:not([open])').count(), 0);
         await page.emulateMedia({ media: 'print' });
         if (redesigned.has(slug)) assert.ok(await page.locator('#cortes .plate-use').first().isVisible(), 'paper contains the plate uses');
-        if (redesigned.has(slug)) assert.equal(await page.locator('.plate-tag:visible').count(), await page.locator('.plate-key:visible').count() ? 3 : 0, 'printed legend numbers exist on the printed plate');
+        if (redesigned.has(slug)) assert.equal(await page.locator('.anatomy-part > p:visible').count(), await page.locator('.anatomy-part').count(), 'paper contains every anatomy note');
         else assert.equal(await page.locator('.editorial-plate [data-plate-note]:visible').count(), 3, 'paper contains every plate note');
         assert.ok(await page.locator('#fuentes ol').isVisible());
         assert.equal(await page.locator('.editorial-utility').isVisible(), false);
@@ -128,7 +132,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
         assert.deepEqual(await page.locator('[data-plate-note]').evaluateAll(nodes => nodes.map(node => node.hidden)), previousPlate);
         report.layouts.push({ slug, width, result: 'passed' });
       }
-      for (const fragment of ['identidad', 'vida', 'curiosidades', 'fuente-1', 'fuentes-title', 'explore-title', ...(redesigned.has(slug) ? ['historia', 'cortes'] : [])]) {
+      for (const fragment of ['identidad', 'vida', 'curiosidades', 'fuente-1', 'fuentes-title', 'explore-title', ...(redesigned.has(slug) ? ['historia', 'cortes', 'anatomia', slug === 'melena-de-leon' ? 'parte-dientes' : 'parte-laminas'] : [])]) {
         await page.goto(base + `especies/${slug}#${fragment}`, { waitUntil: 'networkidle' });
         assert.ok(await page.locator(`#${fragment}`).isVisible(), `${slug} old #${fragment}`);
         await page.waitForFunction(id => document.getElementById(id).getBoundingClientRect().top >= document.querySelector('.editorial-toc').getBoundingClientRect().bottom - 1, fragment);
@@ -146,7 +150,11 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
     const staticPage = await staticContext.newPage();
     for (const slug of species) {
       await staticPage.goto(base + `especies/${slug}`, { waitUntil: 'networkidle' });
-      if (redesigned.has(slug)) assert.equal(await staticPage.locator('#cortes .plate-use:visible').count(), 3);
+      if (redesigned.has(slug)) {
+        assert.equal(await staticPage.locator('#cortes .plate-use:visible').count(), 3);
+        assert.equal(await staticPage.locator('.anatomy-part > p:visible').count(), slug === 'eryngii' ? 5 : 6);
+        assert.equal(await staticPage.locator('.plate-out').isVisible(), false);
+      }
       else {
         assert.equal(await staticPage.locator('.editorial-plate [data-plate-note]:visible').count(), 3);
         assert.equal(await staticPage.locator('[data-point]:visible').count(), 0);

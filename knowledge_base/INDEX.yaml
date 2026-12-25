@@ -2993,7 +2993,7 @@ documents:
     category: research
     canonical: false
     topics: [shiitake, incubation, instrumentation, evidence]
-    keywords: ["delta núcleo-aire", "calor metabólico", "paper_026", "paper_030", "Cornell Small Farms", "DOC-0179", "SH06"]
+    keywords: ["delta núcleo-aire", "calor metabólico", "paper_026", "paper_040", "Cornell Small Farms", "DOC-0176", "SH06"]
     related_documents: [incubation, lentinula-edodes, pleurotus-ostreatus, lote1-shiitake-especificacion-ambiental, app-kb-parameter-discrepancies-2026-09-28, unresolved-questions]
     supersedes: null
     confidence: medium
@@ -3008,7 +3008,7 @@ documents:
     category: research
     canonical: false
     topics: [shiitake, incubation, strain, evidence]
-    keywords: ["límites térmicos", "techo de núcleo 28 °C", "temperaturas cardinales", "paper_031", "paper_032", "paper_033", "DOC-0177", "SH20"]
+    keywords: ["límites térmicos", "techo de núcleo 28 °C", "temperaturas cardinales", "paper_041", "paper_042", "paper_043", "DOC-0177", "SH20"]
     related_documents: [verificacion-delta-nucleo-aire-2026-12-24, lentinula-edodes, lote1-shiitake-especificacion-ambiental, shiitake-verificacion-web-2026-10-25, unresolved-questions]
     supersedes: null
     confidence: medium
