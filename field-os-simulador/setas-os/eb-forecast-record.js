@@ -156,7 +156,43 @@
     };
   };
 
-  const api = { SCHEMA, validShown, FIELD, recipeFingerprint, assumptionsFor, captureForecast, protectForecast, evaluateForecast };
+  // Conciliación de PERITO-VALIDACION.md: cada lote en la primera categoría
+  // aplicable. A sin pronóstico · B sin cierre · C cierre sin resultado válido ·
+  // D cronología sin verificar · E par prospectivo válido.
+  const DISCARDED = ['discarded', 'failed', 'descartado', 'fallido'];
+  const CLOSED = ['closed', 'completado', 'cerrado'];
+  const WEIGHED = ['weighed-moisture-measured', 'weighed-moisture-assumed'];
+  const measurementStatus = (lote, cosechas = [], options = {}) => {
+    const rows = cosechas || [];
+    const state = lote?.lifecycleState || lote?.estado;
+    const closed = CLOSED.includes(state), discarded = DISCARDED.includes(state);
+    const ev = evaluateForecast(lote, rows, options);
+    const zero = lote?.outcome?.status === 'completed-zero-yield' && lote.outcome.verified === true;
+    const f = ev.forecast, provenance = lote?.dryWeightProvenance || null, dry = num(lote?.peseSeco), dryText = String(Math.round(dry * 100) / 100).replace('.', ',');
+    const outcome = calibration().batchOutcome(lote, rows);
+    const category = !f ? 'A' : !closed ? 'B' : ev.status !== 'evaluado' ? 'C' : !ev.prospectiveEligible ? 'D' : 'E';
+    const reason = category === 'A' ? ev.reason || 'sin-pronostico' : category === 'B' ? (discarded ? 'descartado' : 'abierto')
+      : category === 'C' ? ev.reason : category === 'D' ? ev.chronologyReason : null;
+    const weighed = WEIGHED.includes(provenance);
+    const steps = [
+      { code: 'forecast', label: 'Pronóstico guardado', done: !!f,
+        detail: f ? `${f.shown.central} % (rango ${f.shown.low}–${f.shown.high} %).` : 'Se guarda al crear el lote desde el Formulador; no se puede añadir después.' },
+      { code: 'dry-mass', label: 'Masa seca pesada', done: weighed,
+        detail: weighed ? `${dryText} kg, ${provenance === 'weighed-moisture-measured' ? 'con humedad medida' : 'con humedad supuesta'}.`
+          : dry > 0 ? `Se está usando ${dryText} kg, sin pesos de báscula.` : 'Sin dato: no se puede calcular la eficiencia.' },
+      { code: 'harvests', label: 'Cosechas o rendimiento cero', done: !outcome.exclusionReason && (rows.length > 0) !== zero,
+        detail: rows.length && zero ? 'Hay cosechas y también está marcado «no produjo».'
+          : outcome.exclusionReason === 'invalid-harvest' ? 'Hay una cosecha sin peso válido.'
+          : rows.length ? `${rows.length} registro(s).` : zero ? `No produjo: ${lote.outcome.reason || 'sin motivo'}.` : 'Sin cosechas registradas.' },
+      { code: 'closure', label: 'Lote finalizado', done: closed,
+        detail: closed ? 'Cerrado.' : discarded ? 'Descartado: se cuenta aparte, no como eficiencia de 0 %.' : 'Abierto.' },
+    ];
+    return { category, reason, steps, evaluation: ev, actualEB: outcome.be, closed, discarded,
+      canConfirmZero: closed && !rows.length && !zero, zeroConflict: zero && rows.length > 0,
+      signedError: ev.status === 'evaluado' ? f.shown.central - ev.actualEB : null, dryProvenance: provenance };
+  };
+
+  const api = { measurementStatus, SCHEMA, validShown, FIELD, recipeFingerprint, assumptionsFor, captureForecast, protectForecast, evaluateForecast };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasEbForecast = api;
 })();
