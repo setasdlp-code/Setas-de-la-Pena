@@ -2291,7 +2291,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .pi-delta{font-family:var(--font-mono);font-size:var(--text-xs);color:var(--ink-700);background:var(--paper-300);padding:2px 7px;border-radius:3px;font-weight:600;}
 .sim-root .pi-action{font-size:var(--text-sm);color:var(--ink-900);margin-bottom:2px;line-height:1.5;}
 .sim-root .pi-effect{font-size:var(--text-xs);color:var(--ink-700);font-family:var(--font-mono);line-height:1.5;}
-.sim-root .pi-actions{padding:10px 10px 10px 0;display:flex;align-items:center;}
+.sim-root .pi-actions{gap:6px;flex-direction:column;padding:10px 10px 10px 0;display:flex;align-items:center;}
 .sim-root .pi-apply{font-family:var(--font-body);font-size:var(--text-xs);font-weight:700;padding:5px 10px;background:var(--pi-color);color:var(--text-on-dark);border:none;border-radius:var(--sim-radius-sm);cursor:pointer;white-space:nowrap;letter-spacing:.04em;transition:opacity var(--duration-standard) var(--ease),transform var(--duration-standard) var(--ease);}
 .sim-root .pi-apply:hover{opacity:var(--opacity-strong);transform:translateY(-1px);}
 .sim-root .pi-apply:active{transform:translateY(0);}
@@ -7555,3 +7555,19 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .adv-adj{ font-size:var(--text-xs); color:var(--ink-500); }
 .sim-root .adv-sum{ font-size:var(--text-sm); margin:6px 0; }
 .sim-root .adv-note{ font-size:var(--text-xs); color:var(--ink-500); font-style:italic; margin-top:6px; }
+
+.sim-root .pi-first-step{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;
+  margin:6px 0 8px;padding:9px 12px;border-inline-start:3px solid var(--accent-olive);
+  background:var(--moss-tint);color:var(--ink-800);font-size:var(--text-sm);
+  line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.sim-root .pi-first-step strong{flex-basis:100%;color:var(--moss-800)}
+.sim-root .pi-first-step .pi-check-stock{flex-basis:100%;color:var(--status-warn-text)}
+@media(max-width:700px){
+  .sim-root .perito-item{grid-template-columns:36px minmax(0,1fr)}
+  .sim-root .pi-body{overflow-wrap:anywhere;padding-inline:10px 0}
+  .sim-root .pi-actions{grid-column:2;padding:0 0 12px 10px;flex-wrap:wrap;flex-direction:row}
+  .sim-root .pi-actions:has(.pi-spacer){display:none}
+  .sim-root .pi-actions button,.sim-root .pi-apply{min-height:44px;max-width:100%;white-space:normal}
+}

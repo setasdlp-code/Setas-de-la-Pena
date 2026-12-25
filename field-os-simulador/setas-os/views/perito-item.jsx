@@ -16,11 +16,6 @@ const peritoMainLimiter=(opt,an)=>{
   const MAP={'↓C:N':'C:N demasiado alto — exceso de carbono sin aprovechar','↑C:N':'C:N demasiado bajo — exceso de nitrógeno, riesgo contaminación','↑N':'Nitrógeno insuficiente — colonización lenta y EB reducida','↓N':'Exceso de nitrógeno — riesgo Trichoderma','!':'Carga sanitaria crítica — Trichoderma probable sin autoclave','↑pH':'pH demasiado ácido — enzimas del micelio trabajan a rendimiento parcial','↓pH':'pH demasiado alcalino — inhibe el crecimiento y favorece bacterias','↑EB':'Potencial de EB sin explotar','Ca':'Calcio mineral bajo el mínimo funcional (≥0,6 % CaCO₃/CaSO₄)','Dig':'Sustrato de baja digestibilidad — colonización lenta'};
   return MAP[first.icon]||first.label;
 };
-const peritoCorreccionMinima=(opt)=>{
-  const first=opt&&opt.items.find(i=>i.priority==='critical'&&i.apply);
-  if(!first) return null;
-  return first.action.replace(/<[^>]+>/g,'');
-};
 // Preview uses the same transformation and live inputs as applyOptStep.
 const peritoAdjustment=(recipe,apply,lockedIds,ingredients)=>{
   if(!apply) return {next:null,balanced:false};
@@ -36,6 +31,42 @@ const describePeritoChanges=(recipe,next,ingredients)=>{
     id,name:ingredients.find(g=>g.id===id)?.name||id,
     before:before.get(id)||0,after:after.get(id)||0,
   })).filter(row=>Math.abs(row.after-row.before)>0.000001);
+};
+// Rank only edits the operator can actually preview and apply. A higher
+// score cannot compensate for moving a critical flag to another parameter.
+const peritoFirstStep=({items,recipe,lockedIds,ingredients,evaluate,stockIds,useStock})=>{
+  const snapshot=rows=>{
+    const result=evaluate(rows);
+    const flags=SetasScoring.detectSeverity(result?.an);
+    if(!flags||!Number.isFinite(result.score)) return null;
+    const keys=['cnHigh','cnLow','nLow','nHigh','trichoderma'];
+    if(!flags.phEstimated) keys.push('phLow','phHigh');
+    return {score:result.score,issues:keys.filter(key=>flags[key])};
+  };
+  const before=snapshot(recipe);
+  if(!before) return null;
+  const priority=items.some(it=>it.priority==='critical')?'critical':'warning';
+  const candidates=[];
+  for(const item of items){
+    if(item.priority!==priority||item.repeatedApply) continue;
+    for(const kind of ['apply','comboApply']){
+      const {next,balanced}=peritoAdjustment(recipe,item[kind],lockedIds,ingredients);
+      if(!balanced) continue;
+      const changes=describePeritoChanges(recipe,next,ingredients);
+      if(!changes.length) continue;
+      const missing=changes.filter(c=>c.after>c.before&&!stockIds.has(c.id));
+      if(useStock&&missing.length) continue;
+      const after=snapshot(next);
+      if(!after||after.score<before.score||after.issues.some(key=>!before.issues.includes(key))) continue;
+      const resolved=before.issues.length-after.issues.length;
+      if(!resolved&&after.score===before.score) continue;
+      candidates.push({item,kind,before,after,resolved,changes,missing});
+    }
+  }
+  return candidates.sort((a,b)=>b.resolved-a.resolved||
+    (stockIds.size? a.missing.length-b.missing.length:0)||
+    b.after.score-a.after.score||a.changes.length-b.changes.length||
+    Number(a.kind==='comboApply')-Number(b.kind==='comboApply'))[0]||null;
 };
 const PeritoChangePreview=({changes})=>(
   <details style={{marginTop:6,fontSize:'var(--text-sm)'}}>
@@ -118,7 +149,15 @@ const PeritoBalanceWarning=({adjustment,lockedIds,testId})=>adjustment.next&&!ad
     {SetasMassBalanceApi.describeBalance(adjustment.total)} {peritoUnbalancedAdvice(lockedIds.length>0)}
   </p>
 ):null;
-const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredients,evaluate,onMorph})=>{
+const PeritoStepSummary=({step})=>(
+  <div className="pi-first-step" data-testid="perito-first-step">
+    <strong>{step.kind==='comboApply'?'Primero, revisa la corrección combinada':'Primer ajuste sugerido'}</strong>
+    <span>Críticos del modelo {step.before.issues.length} → {step.after.issues.length}</span>
+    <span>Índice estimado {step.before.score} → {step.after.score} / 100</span>
+    {step.missing.length>0&&<span className="pi-check-stock">Verifica existencias de {step.missing.map(c=>c.name).join(', ')}</span>}
+  </div>
+);
+const PeritoItem=React.memo(({item,step,onApply,baseScore,recipe,lockedIds,ingredients,evaluate,onMorph})=>{
   const adjustment=peritoAdjustment(recipe,item.apply,lockedIds,ingredients);
   const combo=peritoAdjustment(recipe,item.comboApply,lockedIds,ingredients);
   const changes=describePeritoChanges(recipe,adjustment.next,ingredients);
@@ -212,6 +251,7 @@ const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredient
   </>;
   const bCombo=<>
       {item.comboApply&&<div style={{marginTop:4,padding:'6px 8px',background:'rgba(74,107,74,.08)',border:'1px solid rgba(74,107,74,.2)',borderRadius:4}}>
+        {step?.kind==='comboApply'&&<PeritoStepSummary step={step}/>}
         <div style={{fontSize:"var(--text-sm)",color:'var(--accent-olive)',fontFamily:'var(--font-mono)',fontWeight:700}}>{item.comboLabel}</div>
         <div style={{fontSize:"var(--text-sm)",color:'var(--accent-olive)',fontFamily:'var(--font-mono)'}}>Índice estimado con ambos cambios: {Math.round(item.comboPredictedScore)}/100</div>
         <ClassChangeNote change={comboClassChange} testId="perito-combo-class-change"/>
@@ -233,12 +273,15 @@ const PeritoItem=React.memo(({item,onApply,baseScore,recipe,lockedIds,ingredient
         {item.delta&&<span className="pi-delta">{item.delta}</span>}
       </div>
       {item.repeatedApply&&<div style={{fontSize:"var(--text-sm)",color:'var(--status-warn-text)',fontFamily:'var(--font-mono)',marginBottom:2}}>↻ Aplicado {item.repeatedApply}x en esta sesión y el problema sigue — considerar un ingrediente distinto o cambiar a “Paleta completa”.</div>}
+      {step?.kind==='apply'&&<PeritoStepSummary step={step}/>}
       <div className="pi-action" dangerouslySetInnerHTML={{__html:item.action}}/>
       <div className="pi-effect">{item.effect}</div>
       <PeritoBalanceWarning adjustment={adjustment} lockedIds={lockedIds} testId="adjustment-unbalanced"/>
-      {compact?<>{bRisk}{bSide}<details className="pi-more" data-testid="pi-more"><summary className="summary-tap">Detalle del ajuste</summary>{bDeltas}{bEvidence}{bWhy}{bIndice}{bDisclaimer}{bClassNote}{bPreview}{bCombo}</details></>:<>{bDeltas}{bIndice}{bDisclaimer}{bRisk}{bSide}{bPreview}{bCombo}{(item.evidence||item.why||classChange)&&<details className="pi-more" data-testid="pi-evidence"><summary className="summary-tap">Ver evidencia</summary>{bEvidence}{bWhy}{bClassNote}</details>}</>}
+      {compact?<>{bRisk}{bSide}
+        {step?.kind==='apply'&&bPreview}{bCombo}
+        <details className="pi-more" data-testid="pi-more"><summary className="summary-tap">Detalle del ajuste</summary>{bDeltas}{bEvidence}{bWhy}{bIndice}{bDisclaimer}{bClassNote}{step?.kind!=='apply'&&bPreview}</details></>:<>{bDeltas}{bIndice}{bDisclaimer}{bRisk}{bSide}{bPreview}{bCombo}{(item.evidence||item.why||classChange)&&<details className="pi-more" data-testid="pi-evidence"><summary className="summary-tap">Ver evidencia</summary>{bEvidence}{bWhy}{bClassNote}</details>}</>}
     </div>
-    <div className="pi-actions" style={{display:'flex',gap:6,alignItems:'center',flexDirection:'column'}}>
+    <div className="pi-actions">
       {item.apply
         ?<button disabled={!adjustment.balanced||!changes.length} aria-label={`Aplicar ajuste: ${item.label}`} onClick={()=>onApply(item.apply,item.icon)} className="pi-apply">Aplicar ajuste</button>
         :<div className="pi-spacer"/>}

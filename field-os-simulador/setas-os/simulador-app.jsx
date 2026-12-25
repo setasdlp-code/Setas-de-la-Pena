@@ -3772,6 +3772,9 @@ const coberturaBadge = 'warn';
   const peritoEvaluate=useMemo(()=>createRecipeEvaluator({sKey,ings:effectiveINGS,resolveSpp:resolvePeritoSpp,stockIds,blendEB:a=>blendEBWithHistory(a,histStats),analyzeFn:analyze}),[sKey,effectiveINGS,resolvePeritoSpp,stockIds,histStats]);
   const substrateClassInfo=useMemo(()=>SetasSpeciesTargetsApi.describeSubstrateClass?SetasSpeciesTargetsApi.describeSubstrateClass({speciesId:sKey,recipe,ings:effectiveINGS,legacySpp:SPP}):null,[sKey,recipe,effectiveINGS]);
   const opt=useMemo(()=>generateOptimizer(an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate),[an,sKey,stockIds,recipe,optimizerINGS,lockedIds,blendedEB,optUseStock,appliedIcons,effectiveSPP,usageCounts,peritoEvaluate]);
+  const firstStep=useMemo(()=>!hasCompositionEstimate&&isMassBalanced(an)&&recipe.length
+    ?peritoFirstStep({items:opt.items,recipe,lockedIds,ingredients:optimizerINGS,evaluate:peritoEvaluate,stockIds,useStock:optUseStock})
+    :null,[hasCompositionEstimate,an,recipe,opt,lockedIds,optimizerINGS,peritoEvaluate,stockIds,optUseStock]);
   // Códigos de lotes borrados (DEC-030): no se reutilizan porque sus
   // etiquetas impresas siguen en circulación. Ver sugerirCodigoLote.
   const LOT_CODES_RETIRED_KEY='sdp_bit_codigos_retirados';
@@ -8802,7 +8805,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               recompareReview={recompareReview}
               reviewStale={reviewStale}
               autoImproveSummary={autoImproveSummary}
-              peritoItemKeys={peritoItemKeys}
+              firstStep={firstStep} peritoItemKeys={peritoItemKeys}
               openProdLauncher={openProdLauncher}
               formNextLabel={formNextLabel}
               runFormNextAction={runFormNextAction}

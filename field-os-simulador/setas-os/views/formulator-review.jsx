@@ -2,7 +2,7 @@
 // El estado compartido vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const FormulatorReview=({hasPickedSpecies,sKey,recipe,numBags,setNumBags,kgBag,setKgBag,spawnCost,setSpawnCost,hObj,setHObj,showGuide,setShowGuide,showBatch,setShowBatch,saved,setSaved,saveName,setSaveName,flash,saveSyncErr,tab,goTab,vegPrice,setVegPrice,lockedIds,setShowAIFormModal,setAiFormResult,setAiFormError,globalMode,phoneCompact,setPromptDlg,setNoticeDlg,showFlush,setShowFlush,showCompChart,setShowCompChart,showSpeciesRec,setShowSpeciesRec,peritoInventoryLoaded,setMorphTargetRecipe,focusActiveRecipe,openBuilderSubTab,saveR,effectiveINGS,optimizerINGS,histStats,effectiveSPP,sp,an,moistureTouched,compositionComparison,hasCompositionEstimate,captureCompositionPrediction,balanced,balMsg,optimalAn,dg,tr,readyForProduction,productionBlockMsg,bd,stockMap,ebForecast,peritoEvaluate,substrateClassInfo,opt,productionReadiness,openProductionReadiness,realCostPerKg,modelAccuracy,similarTrial,recipeHistory,review,commitDraftEdit,replaceDraft,confirmReplaceDraft,applyOptStep,canUndoDraft,undoLastRec,autoImprove,applyReview,cancelReview,recompareReview,reviewStale,autoImproveSummary,peritoItemKeys,openProdLauncher,formNextLabel,runFormNextAction,exportR})=>(
+const FormulatorReview=({hasPickedSpecies,sKey,recipe,numBags,setNumBags,kgBag,setKgBag,spawnCost,setSpawnCost,hObj,setHObj,showGuide,setShowGuide,showBatch,setShowBatch,saved,setSaved,saveName,setSaveName,flash,saveSyncErr,tab,goTab,vegPrice,setVegPrice,lockedIds,setShowAIFormModal,setAiFormResult,setAiFormError,globalMode,phoneCompact,setPromptDlg,setNoticeDlg,showFlush,setShowFlush,showCompChart,setShowCompChart,showSpeciesRec,setShowSpeciesRec,peritoInventoryLoaded,setMorphTargetRecipe,focusActiveRecipe,openBuilderSubTab,saveR,effectiveINGS,optimizerINGS,histStats,effectiveSPP,sp,an,moistureTouched,compositionComparison,hasCompositionEstimate,captureCompositionPrediction,balanced,balMsg,optimalAn,dg,tr,readyForProduction,productionBlockMsg,bd,stockMap,ebForecast,peritoEvaluate,substrateClassInfo,opt,productionReadiness,openProductionReadiness,realCostPerKg,modelAccuracy,similarTrial,recipeHistory,review,commitDraftEdit,replaceDraft,confirmReplaceDraft,applyOptStep,canUndoDraft,undoLastRec,autoImprove,applyReview,cancelReview,recompareReview,reviewStale,autoImproveSummary,firstStep,peritoItemKeys,openProdLauncher,formNextLabel,runFormNextAction,exportR})=>(
   <div className="builder-right">
   <section className="form-unified-review" id="formulator-review" aria-labelledby="formulator-review-title">
     <header className="form-review-header">
@@ -94,7 +94,7 @@ const FormulatorReview=({hasPickedSpecies,sKey,recipe,numBags,setNumBags,kgBag,s
       recompareReview={recompareReview}
       reviewStale={reviewStale}
       autoImproveSummary={autoImproveSummary}
-      peritoItemKeys={peritoItemKeys}
+      firstStep={firstStep} peritoItemKeys={peritoItemKeys}
       formNextLabel={formNextLabel}
       runFormNextAction={runFormNextAction}
     />}

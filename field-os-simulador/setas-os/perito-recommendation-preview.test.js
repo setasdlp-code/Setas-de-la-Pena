@@ -7,9 +7,9 @@ const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const start = jsx.indexOf('const peritoAdjustment=');
 const end = jsx.indexOf('const PeritoChangePreview=', start);
 assert.ok(start >= 0 && end > start, 'preview helper must exist');
-const {peritoAdjustment,describePeritoChanges} = vm.runInNewContext(
-  `${jsx.slice(start, end)};({peritoAdjustment,describePeritoChanges})`,
-  { applyOptToRecipe, SetasMassBalanceApi:require('./mass-balance.js') });
+const {peritoAdjustment,describePeritoChanges,peritoFirstStep} = vm.runInNewContext(
+  `${jsx.slice(start, end)};({peritoAdjustment,describePeritoChanges,peritoFirstStep})`,
+  { SetasScoring:require('./scoring.js'), applyOptToRecipe, SetasMassBalanceApi:require('./mass-balance.js') });
 const describe = (recipe,apply,locks,ings) =>
   describePeritoChanges(recipe,peritoAdjustment(recipe,apply,locks,ings).next,ings);
 const ingredients = [{ id: 'base', name: 'Base' }, { id: 'supp', name: 'Suplemento' }, { id: 'mineral', name: 'Mineral' }];
@@ -49,4 +49,34 @@ test('los ajustes con una fila fijada respetan los dos límites de balance', () 
     }
   }
   assert.equal(recipe[1].p,20);
+});
+
+const setSupp=value=>({mode:'set',id:'supp',value});
+const pick=(items,options={})=>peritoFirstStep({
+  items,recipe,ingredients,lockedIds:[],stockIds:new Set(['base','supp']),
+  evaluate:rows=>{
+    const pct=rows.find(r=>r.id==='supp').p;
+    const range={min:10,ideal:15,max:18};
+    return {score:100-pct,an:{cn:pct,avgN:15,sp:{cn_optimal:range,n_optimal:range}}};
+  },...options,
+});
+test('first step favors a combined fix but checks stock for both edits',()=>{
+  const item={priority:'critical',apply:setSupp(19),comboApply:[setSupp(15),{mode:'add',id:'mineral',delta:2}]};
+  const step=pick([item]);
+  assert.equal(step.kind,'comboApply');
+  assert.equal(step.resolved,1);
+  assert.equal(step.missing[0].id,'mineral');
+  assert.equal(pick([item],{useStock:true}).kind,'apply');
+});
+test('first step rejects a new critical, repeats, locked no-ops and score regressions',()=>{
+  const item={priority:'critical',apply:setSupp(15)};
+  assert.equal(pick([{...item,apply:setSupp(5)}]),null);
+  assert.equal(pick([{...item,repeatedApply:1}]),null);
+  assert.equal(pick([item],{lockedIds:['supp']}),null);
+  assert.equal(pick([{...item,apply:setSupp(22)}]),null);
+  assert.equal(pick([item],{evaluate:()=>null}),null);
+});
+test('critical items stay ahead of warnings and better fixes lead their group',()=>{
+  const best={priority:'critical',apply:setSupp(15)};
+  assert.equal(pick([{...best,apply:setSupp(19)},best,{priority:'warning',apply:setSupp(12)}]).item,best);
 });
