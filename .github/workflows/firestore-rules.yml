@@ -73,13 +73,16 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo "::warning title=Reglas de Firestore sin desplegar::Las reglas cambiaron en main y NO se desplegaron. Despliega a mano: Actions → Firestore rules → Run workflow (main, confirmar = desplegar)."
+      # Este job no descarga el repositorio, así que la carpeta por defecto del
+      # flujo no existe aquí y el paso fallaba antes de escribir el aviso.
+      - working-directory: ${{ github.workspace }}
+        run: |
+          echo "::warning title=Reglas de Firestore sin desplegar::Este flujo no despliega al fusionar. Si firestore.rules cambió, despliega a mano: Actions → Firestore rules → Run workflow (main, confirmar = desplegar)."
           {
             echo "### Reglas de Firestore pendientes de desplegar"
             echo ""
-            echo "Este commit cambió las reglas en \`main\`. Producción sigue con las anteriores"
-            echo "hasta que alguien las despliegue a mano:"
+            echo "Este push tocó las reglas, sus pruebas o este flujo. Si cambió \`firestore.rules\`,"
+            echo "producción sigue con las anteriores hasta que alguien las despliegue a mano:"
             echo ""
             echo "1. Si el cambio necesita datos previos (por ejemplo, documentos \`usuarios/{uid}\`), créalos primero."
             echo "2. Actions → **Firestore rules** → **Run workflow**, rama \`main\`, confirmación \`desplegar\`."
