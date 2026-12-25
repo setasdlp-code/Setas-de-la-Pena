@@ -25,6 +25,15 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-25
+
+| Tipo | Descripción |
+|---|---|
+| [ARCH] | `scripts/quality/audit_kb.py` avisa de **cifras atribuidas a un artículo sin registrar dónde se leyeron** (página, tabla, figura o sección). Responde al error que este repositorio cometió tres veces sobre el mismo parámetro: una cifra atribuida a `paper_026` que ese artículo no contiene. No lee el PDF; exige que alguien anote la ubicación. Acotado para no hacer ruido: solo `01_species/` a `07_business/` y `metadata/`, solo cifras con unidad, cifra y cita en la misma frase (salvo cita en encabezado o entradilla, que cubre la línea), y no avisa de las frases que declaran que la cifra no está en el artículo. Un `§` que apunta a un documento del repositorio no cuenta como ubicación. Informativo, no bloquea la CI. 18 avisos sobre el árbol actual; sobre el árbol anterior al 2026-12-24 marca la atribución errónea del delta en los cinco sitios donde estaba. Seis pruebas nuevas, 14 en total. |
+| [KB] | Corrección verificable (DEC-026) que la comprobación anterior detectó: `metadata/species.yaml`, ficha de *P. ostreatus*, seguía diciendo que el techo de núcleo de 28 °C sale del «delta mínimo documentado (4, paper_026)». La corrección del 2026-12-24 cubrió la ficha de *L. edodes* y los documentos en prosa, pero se saltó esta línea. **Ningún valor cambia:** 28, 24 y 4 siguen igual; se corrige la atribución y se anota que para esta especie no hay fuente propia. |
+| [KB] | `06_operations/arranque_lote1_checklist.md` corregido en dos puntos. El spawn figuraba como «0» en Bodega, pero `metadata/consumables.yaml` no registra ninguna entrada de spawn: la ausencia no es un cero medido. Y se añade un hallazgo del barrido de inventario: los pellets, la cascarilla de arroz y el carbonato tenían **conteo verificado el 2026-08-14** y el 2026-11-02 una lista de compra sin verificar los sustituyó dejando vacío el campo de verificación (pellets de 3 paquetes a 1 kg, cascarilla de 15 a 5 kg, carbonato de 1 a 4 kg). El valor vigente es el de menor respaldo, lo que contradice la regla de `AGENTS.md` de no elegir un valor por recencia. El faltante de pellets de la hoja descansa sobre ese registro. |
+| [ARCH] | `audit_kb.py`: un `.yaml` de `metadata/` con solo comentarios rompía la auditoría con `TypeError`. Corregido con un valor por defecto. Fallo anterior a este cambio. |
+
 ### 2026-12-24
 
 | Tipo | Descripción |
