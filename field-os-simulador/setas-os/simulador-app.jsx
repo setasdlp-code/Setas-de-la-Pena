@@ -12036,269 +12036,26 @@ body{margin:0;padding:20px 24px;background:#fff;}
             </section>}
 
             {/* LA HOJA IMPRIMIBLE — bloqueada si la receta no cierra en 100% (balance de masa) */}
-            {recipe.length>0&&an&&balanced&&prepValid&&(()=>{
-              const ptr=tr;
-              const pb=preparedBatch;
-              const psch=calcSchedule(sKey,prodDate,an?.eb);
-              const spn=preparation.spawn.pct;
-              if(!pb)return null;
-              const resG=preparation.weighing.resolutionG;
-              const rows=prodRows;
-              const dryR=preparation.totals.dryKg;
-              const kgComR=preparation.totals.asReceivedKg;
-              const recipeR=rows.filter(x=>x.g).map(x=>({id:x.g.id,p:dryR>0?(x.masaSecaR/dryR*100):0}));
-              const anR=analyze(recipeR,sKey,effectiveINGS)||an;
-              const aguaInhR=preparation.totals.intrinsicWaterKg;
-              const aguaTotR=aguaInhR+preparation.totals.waterToAddKg;
-              const aguaR=preparation.totals.waterToAddKg;
-              const cnDrift=Math.abs(anR.cn-an.cn);
-              const trSteps={
-                autoclave:`Esterilizar en autoclave a ${ptr?.temp||'121°C/18.5–19 PSI'} durante ${ptr?.time||'90–120 min'}. Purgar aire al inicio. A 2.600 msnm, 15 PSI no alcanza 121°C real — usar 18.5–19 PSI manométricos o sensor de núcleo.`,
-                thermal:`Pasteurizar sosteniendo el núcleo del sustrato a 65–75°C por ${ptr?.time||'6–8 h'} (factor +25% por altitud, agua ~91°C a 2.580 msnm). Medir el centro de la masa con termómetro de pincho, no solo el agua.`,
-                cwlp:`Inmersión en cal hidratada (150–200 g/100 L, pH≥12) por ${ptr?.time||'18–24 h'}. No requiere calor.`,
-              };
-              const steps=[
-                `Pesar los ingredientes según la tabla (báscula ${resG} g · total seco ${dryR.toFixed(2)} kg). Verificar cada peso.`,
-                `Mezclar en seco hasta color y textura homogéneos.`,
-                `Hidratar: añadir ${aguaR.toFixed(2)} L de agua limpia. Humedad objetivo ${prodH}%. Prueba de puño: al apretar caen 1–2 gotas.`,
-                trSteps[ptr?.col]||'Aplicar tratamiento térmico/químico recomendado.',
-                `Escurrir y enfriar a <25°C (mín. 4–6 h) en superficie limpia tapada.`,
-                `Inocular spawn ${spn}% (${pb.spawn.toFixed(2)} kg) con manos/superficies desinfectadas (alcohol 70%). ${ptr?.col==='autoclave'?'Usar flujo laminar o caja SAB.':''}`,
-                `Embolsar ${prodBags} bolsas × ${prodKg} kg. Cerrar con filtro. Rotular lote y fecha (${prodDate}).`,
-                `Incubar en oscuridad${an.sp?.temp_fruit?` · fructificación ${an.sp.temp_fruit}`:''}. Seguir cronograma de abajo.`,
-              ];
-              const fechas=psch?psch.evts.filter(e=>['in','c1','pr','f1'].includes(e.key)).map(e=>[e.title,`${e.ds} · día ${e.day}`]):[];
-              // Progreso del checklist en pantalla — la hoja sigue siendo un documento imprimible
-              // de una sola página (uso en campo/papel), así que esto se agrega como ayuda de
-              // navegación no impresa en vez de partirla en pasos/wizard.
-              const totalChecks=rows.length+steps.length;
-              const doneChecks=rows.reduce((s,_,i)=>s+(checkedSteps['ing_'+i]?1:0),0)+steps.reduce((s,_,i)=>s+(checkedSteps['step_'+i]?1:0),0);
-              const psSections=[
-                {id:'ps-sec-1',l:'1 · Pesado'},
-                ...(ptr?[{id:'ps-sec-2',l:'2 · Tratamiento'}]:[]),
-                {id:'ps-sec-3',l:'3 · Procedimiento'},
-                ...(fechas.length>0?[{id:'ps-sec-4',l:'4 · Fechas'}]:[]),
-              ];
-              return(
-              <div>
-                <div className="no-print" style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap',padding:'8px 12px',background:'var(--paper-100)',border:'1px solid var(--border-soft)',borderBottom:'none',position:'sticky',top:0,zIndex:'var(--z-sticky-sub)'}}>
-                  <div style={{display:'flex',gap:6,flexWrap:'wrap',flex:1}}>
-                    {psSections.map(s=>(
-                      <button key={s.id} onClick={()=>{const target=document.getElementById(s.id);if(target?.tagName==='DETAILS')target.open=true;target?.scrollIntoView({behavior:'smooth',block:'start'});}} style={{fontFamily:'var(--font-body)',fontSize:11,fontWeight:700,letterSpacing:'.06em',textTransform:'uppercase',padding:'6px 10px',background:'var(--paper-50)',color:'var(--ink-700)',border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',cursor:'pointer',whiteSpace:'nowrap'}}>{s.l}</button>
-                    ))}
-                  </div>
-                  <div style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}>
-                    <div style={{width:70,height:6,background:'var(--paper-300)',borderRadius:3,overflow:'hidden'}}>
-                      <div style={{width:`${totalChecks>0?Math.round(doneChecks/totalChecks*100):0}%`,height:'100%',background:doneChecks===totalChecks&&totalChecks>0?'var(--moss-600,var(--accent-olive))':'var(--coral-500)',transition:'width .2s'}}></div>
-                    </div>
-                    <span style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,color:'var(--ink-700)',whiteSpace:'nowrap'}}>{doneChecks}/{totalChecks} pasos</span>
-                  </div>
-                </div>
-              <div className="panel prod-sheet" data-preparation-revision={preparation.revision} style={{padding:'26px 28px'}}>
-                {/* Encabezado */}
-                <div className="ps-head" style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',borderBottom:'2px solid var(--ink-900)',paddingBottom:12,marginBottom:16}}>
-                  <div>
-                    <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--ink-500)'}}>Setas de la Peña · Tenjo 2.600 msnm</div>
-                    <div style={{fontFamily:'var(--font-serif)',fontSize:28,fontWeight:700,color:'var(--ink-900)',lineHeight:1.1,marginTop:2}}>Hoja de Producción</div>
-                    <div style={{fontFamily:'var(--font-serif)',fontSize:"var(--sim-text-lg)",color:'var(--ink-900)',marginTop:2}}>{an.sp?.name} · <i style={{fontFamily:'var(--font-serif)'}}>{an.sp?.scientific}</i></div>
-                  </div>
-                  <div className="ps-head-right" style={{textAlign:'right',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>
-                    <div>Fecha lote: <b style={{color:'var(--ink-900)'}}>{prodDate}</b></div>
-                    <div>{prodBags} bolsas × {prodKg} kg = {pb.wet.toFixed(1)} kg húmedo objetivo</div>
-                    <div data-preparation-revision={preparation.revision}>Preparación v1 · {preparation.revision}</div>
-                    <div>Receta en base seca · pesos de insumos tal como se reciben · báscula {resG} g · Bodega redondea a 1 g.</div>
-                    <div>Spawn: {preparation.spawn.pct}% del sustrato húmedo objetivo, adicional al sustrato.</div>
-                    <div>Mezcla calculada tras redondeo: {preparation.totals.preparedWetKg.toFixed(4)} kg · agua a añadir {aguaR.toFixed(4)} L. Cantidades planificadas, no mediciones de ejecución.</div>
-                    <div>{(()=>{const bt=BAG_TYPES.find(b=>b.id===prodBagType);return bt?<span>{bt.icon} {bt.name.split('·')[0].trim()} · {bt.dim}</span>:null;})()}</div>
-                    <div style={{fontWeight:700,color:'var(--ink-900)'}}>{'N.\u00ba '+(prodLoteNum||'___________')}</div>
-                  </div>
-                </div>
-                {/* KPIs */}
-                <div className="ps-kpi" style={{display:'grid',gridTemplateColumns:'repeat(5,1fr)',gap:1,background:'var(--border-soft)',border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',overflow:'hidden',marginBottom:14}}>
-                  {[
-                    ['C:N',an.cn.toFixed(1)+':1','relaci\u00f3n'],
-                    ['Nitr\u00f3geno',an.avgN.toFixed(2)+'%','total'],
-                    ['Ef. biol\u00f3gica',ebBandFor(an,ebForecast).low+'\u2013'+ebBandFor(an,ebForecast).high+'%','estimada'],
-                    ['Score',(opt?.score!=null?opt.score:'0')+'/100','perito'],
-                    ['Costo/kg','$'+Math.round(an.cost).toLocaleString('es-CO'),'estimado'],
-                  ].map(([l,v,s])=>(
-                    <div key={l} style={{background:'var(--paper-50)',padding:'10px 6px',textAlign:'center'}}>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:3}}>{l}</div>
-                      <div style={{fontFamily:'var(--font-num)',fontSize:20,color:'var(--ink-900)',lineHeight:1,marginBottom:2}}>{v}</div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-2xs)",color:'var(--ink-400)'}}>{s}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Costeo Unitario y Margen Real */}
-                <div className="economic-summary-card" style={{marginBottom: 20}}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',flexWrap:'wrap',gap:8}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,letterSpacing:'.08em',textTransform:'uppercase',color:'var(--ink-2)'}}>
-                        <AppIcon name="scale" size={14} style={{marginRight:6}} /> Análisis Económico & Rentabilidad por Bolsa
-                      </div>
-                      <div style={{fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-1)',marginTop:2}}>
-                        Costeo unitario real en Tenjo para bolsa de {prodKg} kg húmedo al {prodH}% H₂O
-                      </div>
-                    </div>
-                    <div style={{display:'flex',alignItems:'center',gap:6}}>
-                      <span style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-2)'}}>Precio venta fresco:</span>
-                      <span style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,color:'var(--ink-0)'}}>${Math.round(pb.freshPriceKg).toLocaleString('es-CO')} COP/kg</span>
-                    </div>
-                  </div>
-
-                  <div className="economics-metric-grid">
-                    <div className="econ-metric-box">
-                      <span className="econ-metric-label">Costo por Bolsa</span>
-                      <span className="econ-metric-value">${Math.round(pb.costPerBag).toLocaleString('es-CO')}</span>
-                      <span className="econ-metric-sub">Sustrato + Spawn + Autoclave + Bolsa</span>
-                    </div>
-                    <div className="econ-metric-box">
-                      <span className="econ-metric-label">Cosecha Estimada</span>
-                      <span className="econ-metric-value">{pb.projectedFreshKgPerBag.toFixed(2)} kg</span>
-                      <span className="econ-metric-sub">Hongo fresco (EB {Math.round(pb.ebRate*100)}%)</span>
-                    </div>
-                    <div className="econ-metric-box">
-                      <span className="econ-metric-label">Costo / kg Fresco</span>
-                      <span className="econ-metric-value">${Math.round(pb.productionCostPerKgFresh).toLocaleString('es-CO')}</span>
-                      <span className="econ-metric-sub">Costo unitario de cosecha</span>
-                    </div>
-                    <div className="econ-metric-box" style={{background:'var(--accent-olive-dim)',borderColor:'var(--accent-olive)'}}>
-                      <span className="econ-metric-label" style={{color:'var(--accent-olive)'}}>Margen Bruto / Bolsa</span>
-                      <span className="econ-metric-value" style={{color:'var(--accent-olive)'}}>+${Math.round(pb.projectedGrossMarginPerBag).toLocaleString('es-CO')}</span>
-                      <span className="econ-metric-sub" style={{fontWeight:700,color:'var(--accent-olive)'}}>{pb.projectedMarginPct.toFixed(1)}% margen</span>
-                    </div>
-                  </div>
-
-                  <div className="econ-pills-row">
-                    <span className="econ-pill"><span className="econ-dot" style={{background:'var(--accent-blue-grey)'}}></span>Sustrato: ${Math.round(pb.costBreakdownPerBag.sustrato).toLocaleString('es-CO')}/bolsa</span>
-                    <span className="econ-pill"><span className="econ-dot" style={{background:'var(--accent-olive)'}}></span>Micelio: ${Math.round(pb.costBreakdownPerBag.spawn).toLocaleString('es-CO')}/bolsa</span>
-                    <span className="econ-pill"><span className="econ-dot" style={{background:'var(--accent-terracotta)'}}></span>Tratamiento Térmico: ${Math.round(pb.costBreakdownPerBag.energia).toLocaleString('es-CO')}/bolsa</span>
-                    <span className="econ-pill"><span className="econ-dot" style={{background:'var(--accent-mushroom)'}}></span>Bolsa PP: ${Math.round(pb.costBreakdownPerBag.consumibles).toLocaleString('es-CO')}/bolsa</span>
-                  </div>
-                </div>
-
-                {/* Tabla de pesado — kg comerciales reales (báscula) por balance de masas */}
-                <div id="ps-sec-1" style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:8,scrollMarginTop:52}}>
-                  <span style={{fontFamily:'var(--font-num)',fontSize:22,color:'var(--coral-500)',lineHeight:1,flexShrink:0}}>1</span>
-                  <div>
-                    <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)'}}>Pesado de ingredientes</div>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginTop:1}}>báscula · res. {resG} g</div>
-                  </div>
-                </div>
-                <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginBottom:8}}>Masa seca tras redondeo: <b style={{color:'var(--ink-900)'}}>{dryR.toFixed(2)} kg</b> · objetivo seco: {preparation.target.dryKg.toFixed(3)} kg. Gramos redondeados a la báscula ({resG} g). La humedad del insumo del día se edita en los controles de preparación. Vacío: usa referencia del catálogo para el cálculo, no registra una medición.</div>
-                <div className="ps-tbl-wrap">
-                <table className="prod-tbl" style={{marginBottom:8}}>
-                  <thead><tr><th>Ingrediente</th><th style={{textAlign:'right'}}>%</th><th style={{textAlign:'center',width:62}}>H₂O%</th><th style={{textAlign:'right'}}>Gramos</th><th style={{textAlign:'right'}}>Kg</th><th style={{textAlign:'right'}}>Seco kg</th><th style={{textAlign:'center',width:46}}>Hecho</th></tr></thead>
-                  <tbody>
-                    {/* La procedencia sale de preparation.items[i].moisture.source,
-                        que es el campo canónico, y no de releer el control de
-                        entrada: dos formas de deducir el mismo hecho acaban
-                        discrepando y aquí se imprime para pesar en la mesa. */}
-                    {rows.map((x,i)=>{const id=x.r.id;
-                      const provApi=typeof window!=='undefined'?window.SetasProvenance:null;
-                      const src=preparation.items[i]&&preparation.items[i].moisture&&preparation.items[i].moisture.source;
-                      const dProv=provApi?provApi.describe({vocabulary:'moisture',value:src}):null;
-                      const ov=dProv?dProv.kind===provApi.KINDS.measured:(prodMoist[id]!=null&&prodMoist[id]!=='');return(
-                      <tr key={i}>
-                        <td>{x.g?x.g.name:id}{ov?<span style={{color:'var(--coral-500)',fontSize:"var(--text-xs)"}}> · medido</span>:null}</td>
-                        <td className="num">{parseFloat(x.r.p).toFixed(1)}</td>
-                        <td style={{textAlign:'center'}}>
-                          {preparation.items[i].moisture.pct}% · {ov?'medido':'estimación catálogo'}
-                        </td>
-                        <td className="num">{x.grR.toLocaleString('es-CO',{maximumFractionDigits:3})}</td>
-                        <td className="num">{x.grR>=500?(x.grR/1000).toFixed(2):'—'}</td>
-                        <td className="num" style={{color:'var(--ink-500)'}}>{x.masaSecaR.toFixed(2)}</td>
-                        <td style={{textAlign:'center'}}><input name={`ingredientDone-${id}`} type="checkbox" aria-label={`${x.g?x.g.name:id} pesado`} checked={!!checkedSteps['ing_'+i]} onChange={e=>setCheckedSteps(prev=>({...prev,['ing_'+i]:e.target.checked}))} style={{accentColor:'var(--coral-500)',width:14,height:14,cursor:'pointer'}}/></td>
-                      </tr>
-                    );})}
-                    <tr className="tot"><td>Total a pesar (húmedo comercial)</td><td className="num">100</td><td></td><td className="num">{Math.round(kgComR*1000).toLocaleString()}</td><td className="num">{kgComR.toFixed(2)}</td><td className="num">{dryR.toFixed(2)}</td><td></td></tr>
-                  </tbody>
-                </table>
-                </div>
-                {/* C:N efectivo tras redondeo / humedad real */}
-                <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:cnDrift>0.5?'var(--coral-600)':'var(--ink-500)',marginBottom:16,padding:'5px 9px',background:cnDrift>0.5?'var(--coral-tint)':'var(--paper-50)',border:`1px solid ${cnDrift>0.5?'var(--coral-300)':'var(--paper-300)'}`}}>
-                  C:N teórico {an.cn.toFixed(1)} → <b style={{color:'var(--ink-900)'}}>efectivo {anR.cn.toFixed(1)}</b> · N {anR.avgN.toFixed(2)}% · EB ~{anR.eb.toFixed(0)}%{cnDrift>0.5?' · el redondeo desvía el C:N: considera un lote más grande':' · desvío despreciable a esta resolución'}
-                </div>
-                {/* Agua / spawn / húmedo */}
-                <div className="ps-3col" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10,marginBottom:18}}>
-                  {[
-                    ['Agua neta a inyectar',`${aguaR.toFixed(2)} L`,`req. ${aguaTotR.toFixed(1)} L − ${aguaInhR.toFixed(1)} L ya en insumos`],
-                    [`Spawn (${spn}%)`,`${pb.spawn.toFixed(2)} kg`,`micelio en grano · ${spn}% del húmedo objetivo`],
-                    ['Sustrato húmedo objetivo',`${pb.wet.toFixed(1)} kg`,`${prodBags} bolsas × ${prodKg} kg · ${prodH}% H₂O`],
-                  ].map(([l,v,s])=>(
-                    <div key={l} style={{border:'1px solid var(--paper-300)',padding:'10px 12px',background:'var(--paper-50)'}}>
-                      <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-label)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:3,fontWeight:700}}>{l}</div>
-                      <div style={{fontFamily:'var(--font-num)',fontSize:20,fontWeight:600,color:'var(--ink-900)'}}>{v}</div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-600)',marginTop:1,fontWeight:500}}>{s}</div>
-                    </div>
-                  ))}
-                </div>
-                {/* Tratamiento */}
-                {ptr&&(
-                  <div id="ps-sec-2" style={{border:'1px solid var(--paper-300)',padding:'10px 14px',marginBottom:18,background:'var(--paper-50)',scrollMarginTop:52}}>
-                    <div style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:6}}>
-                      <span style={{fontFamily:'var(--font-num)',fontSize:20,color:'var(--coral-500)',lineHeight:1,flexShrink:0}}>2</span>
-                      <span style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)'}}>Tratamiento — {ptr.name}</span>
-                    </div>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{ptr.temp} · {ptr.time} · Spawn {ptr.spawn}%</div>
-                    {ptr.reasons?.length>0&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginTop:4}}>{ptr.reasons.join(' · ')}</div>}
-                  </div>
-                )}
-                {/* Pasos */}
-                <div id="ps-sec-3" style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:8,scrollMarginTop:52}}>
-                  <span style={{fontFamily:'var(--font-num)',fontSize:22,color:'var(--coral-500)',lineHeight:1,flexShrink:0}}>3</span>
-                  <span style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)'}}>Procedimiento</span>
-                </div>
-                <div style={{marginBottom:18}}>
-                  {steps.map((t,i)=>(
-                    <div key={i} className="prod-step" style={{opacity:checkedSteps['step_'+i]?0.4:1,transition:'opacity .2s'}}>
-                      <input name={`procedureStep-${i}`} type="checkbox" aria-label={`Paso ${i+1} completado: ${t}`} checked={!!checkedSteps['step_'+i]} onChange={e=>setCheckedSteps(prev=>({...prev,['step_'+i]:e.target.checked}))} style={{accentColor:'var(--coral-500)',width:14,height:14,cursor:'pointer',flexShrink:0,marginTop:3}}/>
-                      <div className="prod-step-n">{i+1}</div>
-                      <div className="prod-step-t" style={{textDecoration:checkedSteps['step_'+i]?'line-through':'none'}}>{t}</div>
-                    </div>
-                  ))}
-                </div>
-                {/* Fechas */}
-                {fechas.length>0&&(
-                  <div id="ps-sec-4" style={{scrollMarginTop:52}}>
-                    <div style={{display:'flex',alignItems:'baseline',gap:10,marginBottom:8}}>
-                      <span style={{fontFamily:'var(--font-num)',fontSize:22,color:'var(--coral-500)',lineHeight:1,flexShrink:0}}>4</span>
-                      <div>
-                        <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-900)'}}>Fechas clave</div>
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginTop:1}}>estimadas · EB {an.eb.toFixed(0)}%</div>
-                      </div>
-                    </div>
-                    <div className="ps-fechas-wrap"><div className="ps-fechas" style={{display:'grid',gridTemplateColumns:`repeat(${fechas.length},1fr)`,gap:1,background:'var(--paper-300)',border:'1px solid var(--paper-300)'}}>
-                      {fechas.map(([l,v])=>(
-                        <div key={l} style={{background:'var(--paper-0)',padding:'8px 6px',textAlign:'center'}}>
-                          <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-label)',textTransform:'uppercase',color:'var(--ink-500)',marginBottom:2}}>{l}</div>
-                          <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-900)'}}>{v}</div>
-                        </div>
-                      ))}
-                    </div></div>
-                  </div>
-                )}
-                <div style={{marginTop:20,paddingTop:14,borderTop:'2px solid var(--ink-900)'}}>
-                  <div className="ps-sig" style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:20,marginBottom:18}}>
-                    {[['Operario'],['Hora inicio'],['Verificado por']].map(([l])=>(
-                      <div key={l}>
-                        <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:6}}>{l}</div>
-                        <div style={{borderBottom:'1px solid var(--ink-600)',height:26}}></div>
-                      </div>
-                    ))}
-                  </div>
-                  <div>
-                    <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:6}}>Observaciones del lote</div>
-                    <div style={{borderBottom:'1px solid var(--paper-400)',height:22,marginBottom:10}}></div>
-                    <div style={{borderBottom:'1px solid var(--paper-400)',height:22}}></div>
-                  </div>
-                  <div style={{marginTop:14,fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-400)',textAlign:'right',letterSpacing:'var(--sim-tracking-label)'}}>Setas de la Pe\u00f1a · Tenjo 2.600 msnm · simulador v9.1</div>
-                </div>
-              </div>
-              </div>
-              );
-            })()}
+            {recipe.length>0&&an&&balanced&&prepValid&&<ProductionSheet
+              sKey={sKey}
+              prodBags={prodBags}
+              prodKg={prodKg}
+              prodH={prodH}
+              prodDate={prodDate}
+              prodMoist={prodMoist}
+              prodLoteNum={prodLoteNum}
+              checkedSteps={checkedSteps}
+              setCheckedSteps={setCheckedSteps}
+              prodBagType={prodBagType}
+              effectiveINGS={effectiveINGS}
+              an={an}
+              tr={tr}
+              preparation={preparation}
+              preparedBatch={preparedBatch}
+              prodRows={prodRows}
+              ebForecast={ebForecast}
+              opt={opt}
+            />}
           </div>
         )}
 
@@ -12428,183 +12185,25 @@ body{margin:0;padding:20px 24px;background:#fff;}
         )}
         {/* MODAL NUEVA COSECHA */}
         {showBitCosecha&&(
-          <AccessibleModal onClose={()=>setShowBitCosecha(false)} label="Registrar cosecha" backdropClassName="inv-modal-bg harvest-capture-backdrop" dialogClassName="inv-modal harvest-capture-dialog" dialogStyle={{width:'min(500px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 32px)',overflowY:'auto'}}>
-              <header className="harvest-capture-header">
-                <h2 className="harvest-capture-title">Registrar cosecha</h2>
-                <p className="harvest-capture-context">Lote <span>{bitLotes.find(l=>l.id===(bitCosechaForm.loteId||bitActiveLoteId))?.codigo||bitCosechaForm.loteId||bitActiveLoteId}</span></p>
-              </header>
-              {captureSaveError&&<p role="alert">{captureSaveError}</p>}
-              <p id="harvest-weight-help" className="harvest-capture-help">Peso en gramos (1000 g = 1 kg). Peso fresco es el total cosechado, descarte incluido. Cero registra una medición de 0 g; vacío no registra una medición.</p>
-              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
-                <div><label className="inv-label" htmlFor="harvest-bag">Bolsa</label><select id="harvest-bag" aria-invalid={!!captureErrors["harvest-bag"]} aria-describedby={captureErrors["harvest-bag"]?"harvest-bag-error":undefined} onBlur={()=>validateCaptureField("harvest-bag")} name="harvestBag" className="inv-input" value={bitCosechaForm.bolsaId||''} onChange={e=>{const b=bitBolsas.find(x=>x.id===e.target.value);setBitCosechaForm(p=>({...p,bolsaId:e.target.value,codigo:b?.codigo||'',loteId:b?.loteId||p.loteId}));}}><option value="">— seleccionar —</option>{bitBolsas.filter(b=>b.loteId===(bitCosechaForm.loteId||bitActiveLoteId)).map(b=><option key={b.id} value={b.id}>{b.codigo}</option>)}</select>{captureErrorNode("harvest-bag")}</div>
-                <div><label className="inv-label" htmlFor="harvest-flush">Flush #</label><input id="harvest-flush" aria-invalid={!!captureErrors["harvest-flush"]} aria-describedby={captureErrors["harvest-flush"]?"harvest-flush-error":undefined} onBlur={()=>validateCaptureField("harvest-flush")} name="harvestFlush" type="number" inputMode="numeric" className="inv-input" min={1} value={bitCosechaForm.flush??''} onChange={e=>setBitCosechaForm(p=>({...p,flush:e.target.value}))}/>{captureErrorNode("harvest-flush")}</div>
-              </div>
-              <div className="inv-row inv-row-2" style={{marginBottom:12}}>
-                <div><label className="inv-label" htmlFor="harvest-date">Fecha</label><input id="harvest-date" aria-invalid={!!captureErrors["harvest-date"]} aria-describedby={captureErrors["harvest-date"]?"harvest-date-error":undefined} onBlur={()=>validateCaptureField("harvest-date")} name="harvestDate" type="date" className="inv-input" value={bitCosechaForm.fecha||''} onChange={e=>setBitCosechaForm(p=>({...p,fecha:e.target.value}))}/>{captureErrorNode("harvest-date")}</div>
-                <div><label className="inv-label" htmlFor="harvest-weight">Peso fresco (g)</label><input id="harvest-weight" aria-invalid={!!captureErrors["harvest-weight"]} aria-describedby={captureErrors["harvest-weight"]?"harvest-weight-help harvest-weight-error":"harvest-weight-help"} onBlur={()=>validateCaptureField("harvest-weight")} name="harvestWeight" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 430…" value={bitCosechaForm.pesoFresco??''} onChange={e=>setBitCosechaForm(p=>({...p,pesoFresco:e.target.value}))}/>{captureErrorNode("harvest-weight")}</div>
-              </div>
-              <details data-testid="harvest-immersion" style={{marginBottom:12}}>
-                <summary className="inv-label">Inmersión previa a esta oleada · opcional</summary>
-                <p className="harvest-capture-help">Shiitake desde la 2ª oleada: 2–24 h en agua limpia a 7–15 °C (referencia de literatura, sin validar en finca). Pesar la bolsa antes y después.</p>
-                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
-                  <div><label className="inv-label" htmlFor="harvest-imm-h">Horas en agua</label><input id="harvest-imm-h" aria-invalid={!!captureErrors["harvest-imm-h"]} aria-describedby={captureErrors["harvest-imm-h"]?"harvest-imm-h-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-h")} type="number" step="0.5" className="inv-input" min={0} max={72} value={bitCosechaForm.inmersionHoras??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionHoras:e.target.value}))}/>{captureErrorNode("harvest-imm-h")}</div>
-                  <div><label className="inv-label" htmlFor="harvest-imm-water">Agua °C</label><input id="harvest-imm-water" aria-invalid={!!captureErrors["harvest-imm-water"]} aria-describedby={captureErrors["harvest-imm-water"]?"harvest-imm-water-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-water")} type="number" step="0.5" className="inv-input" min={0} max={40} value={bitCosechaForm.inmersionAguaC??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionAguaC:e.target.value}))}/>{captureErrorNode("harvest-imm-water")}</div>
-                </div>
-                <div className="inv-row inv-row-2" style={{marginBottom:8}}>
-                  <div><label className="inv-label" htmlFor="harvest-imm-before">Masa bolsa antes (g)</label><input id="harvest-imm-before" aria-invalid={!!captureErrors["harvest-imm-before"]} aria-describedby={captureErrors["harvest-imm-before"]?"harvest-imm-before-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-before")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaAntesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaAntesG:e.target.value}))}/>{captureErrorNode("harvest-imm-before")}</div>
-                  <div><label className="inv-label" htmlFor="harvest-imm-after">Masa bolsa después (g)</label><input id="harvest-imm-after" aria-invalid={!!captureErrors["harvest-imm-after"]} aria-describedby={captureErrors["harvest-imm-after"]?"harvest-imm-after-error":undefined} onBlur={()=>validateCaptureField("harvest-imm-after")} type="number" step="1" className="inv-input" min={0} value={bitCosechaForm.inmersionMasaDespuesG??''} onChange={e=>setBitCosechaForm(p=>({...p,inmersionMasaDespuesG:e.target.value}))}/>{captureErrorNode("harvest-imm-after")}</div>
-                </div>
-                {Number(bitCosechaForm.inmersionMasaAntesG)>0&&Number(bitCosechaForm.inmersionMasaDespuesG)>0&&<p className="harvest-capture-help" data-testid="harvest-immersion-gain">Agua absorbida: {Math.round(Number(bitCosechaForm.inmersionMasaDespuesG)-Number(bitCosechaForm.inmersionMasaAntesG))} g ({(100*(Number(bitCosechaForm.inmersionMasaDespuesG)/Number(bitCosechaForm.inmersionMasaAntesG)-1)).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})} %)</p>}
-              </details>
-              <div style={{marginBottom:12}}><HarvestQualityFields idPrefix="harvest" defaultOpen={true} value={bitCosechaForm} onChange={patch=>setBitCosechaForm(p=>({...p,...patch}))} speciesKey={harvestSpeciesKeyOf(bitLotes.find(l=>l.id===(bitCosechaForm.loteId||bitActiveLoteId)))} netGrams={parseFloat(bitCosechaForm.pesoFresco)}/></div>
-              <div style={{marginBottom:12}}><span className="inv-label">Puntaje global (heredado) · opcional, sin evaluar hasta seleccionar</span><div role="group" aria-label="Calidad de la cosecha" className="harvest-quality-options">{[1,2,3,4,5].map(n=>(<button key={n} aria-label={`${n} de 5 estrellas`} aria-pressed={(bitCosechaForm.calidad||0)===n} onClick={()=>setBitCosechaForm(p=>({...p,calidad:p.calidad===n?'':n}))} type="button" className="harvest-quality-choice" data-filled={(bitCosechaForm.calidad||0)>=n}>{n}</button>))}</div></div>
-              {/* Fenotipo · phenotype_dictionary_v0.1. Todo opcional: es la
-                  variable de respuesta que falta para relacionar la exposición a
-                  CO₂ con la morfología, y ninguna fuente publicada trae la curva
-                  dosis-respuesta. Un campo obligatorio aquí se llenaría con
-                  cualquier cosa, y un dato inventado es peor que un hueco. */}
-              <details style={{marginBottom:12,border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',padding:'8px 10px'}}>
-                <summary style={{fontFamily:'var(--font-body)',fontWeight:700,fontSize:'var(--text-sm)',color:'var(--ink-700)',cursor:'pointer'}}>Fenotipo · opcional (medición experimental)</summary>
-                <p style={{fontFamily:'var(--font-body)',fontSize:'var(--text-xs)',color:'var(--ink-500)',margin:'6px 0 10px'}}>
-                  Vocabulario <code>phenotype_dictionary_v0.1</code>. Aún no canónico: estas medidas se usan para construir evidencia propia, no como objetivo de cultivo.
-                </p>
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
-                  <div><label className="inv-label" htmlFor="harvest-cap-diameter">Diámetro de píleo (mm)</label><input id="harvest-cap-diameter" name="harvestCapDiameter" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 60…" value={bitCosechaForm.capDiameterMm??''} onChange={e=>setBitCosechaForm(p=>({...p,capDiameterMm:e.target.value}))}/></div>
-                  <div><label className="inv-label" htmlFor="harvest-stipe-length">Largo de estípite (mm)</label><input id="harvest-stipe-length" name="harvestStipeLength" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 30…" value={bitCosechaForm.stipeLengthMm??''} onChange={e=>setBitCosechaForm(p=>({...p,stipeLengthMm:e.target.value}))}/></div>
-                </div>
-                <div style={{marginBottom:10}}>
-                  <span className="inv-label">Códigos de defecto</span>
-                  <div role="group" aria-label="Códigos de defecto del fenotipo" style={{display:'flex',flexWrap:'wrap',gap:6,paddingTop:4}}>
-                    {['abort','surface_dryness','cracking_excess','yellowing','deformation','mechanical_damage','water_damage','bacterial_suspect','mold_suspect','overmature','undersized','other_declared'].map(code=>{
-                      const on=(bitCosechaForm.defectCodes||[]).includes(code);
-                      return (<button key={code} type="button" aria-pressed={on} onClick={()=>setBitCosechaForm(p=>{const cur=p.defectCodes||[];return {...p,defectCodes:on?cur.filter(c=>c!==code):[...cur,code]};})} style={{padding:'4px 9px',border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',cursor:'pointer',background:on?'var(--ochre-500)':'var(--paper-50)',color:on?'var(--paper-0)':'var(--ink-500)',transition:'background-color .1s,color .1s'}}>{code}</button>);
-                    })}
-                  </div>
-                </div>
-                <div>
-                  <label className="inv-label" htmlFor="harvest-phenotype-stage">Etapa de la observación</label>
-                  {/* Enum del diccionario de fenotipo, que NO es el de etapas de
-                      sala: uno describe el desarrollo del carpóforo, el otro el
-                      estado de la cámara. Se mantienen separados a propósito. */}
-                  <select id="harvest-phenotype-stage" name="harvestPhenotypeStage" className="inv-input" value={bitCosechaForm.phenotypeStage||''} onChange={e=>setBitCosechaForm(p=>({...p,phenotypeStage:e.target.value}))}>
-                    <option value="">— sin declarar —</option>
-                    {['initiation','early_development','maturation','harvest'].map(s=><option key={s} value={s}>{s}</option>)}
-                  </select>
-                </div>
-              </details>
-              <div style={{marginBottom:16}}><label className="inv-label" htmlFor="harvest-observations">Observaciones</label><input id="harvest-observations" aria-invalid={!!captureErrors["harvest-observations"]} aria-describedby={captureErrors["harvest-observations"]?"harvest-observations-error":undefined} onBlur={()=>validateCaptureField("harvest-observations")} name="harvestObservations" autoComplete="off" className="inv-input" placeholder="Ej. buen racimo, amarillamiento leve…" value={bitCosechaForm.observaciones||''} onChange={e=>setBitCosechaForm(p=>({...p,observaciones:e.target.value}))}/>{captureErrorNode("harvest-observations")}</div>
-
-              {/* Asesor de Poscosecha y Advertencia de Cadena de Frío */}
-              {(() => {
-                const harvestLote = bitLotes.find(l => l.id === (bitCosechaForm.loteId || bitActiveLoteId));
-                const harvestSpecies = harvestLote ? (harvestLote.especie || harvestLote.speciesKey) : 'p_ostreatus_gris';
-                const postHarvestShelfLife = typeof enginePredictShelfLife === 'function'
-                  ? enginePredictShelfLife(harvestSpecies, 4.0, 90.0)
-                  : (typeof SetasPostHarvest !== 'undefined' && typeof SetasPostHarvest.predictShelfLife === 'function'
-                      ? SetasPostHarvest.predictShelfLife(harvestSpecies, 4.0, 90.0)
-                      : null);
-                const postHarvestCondensation = typeof engineAssessCondensationRiskOnUnpack === 'function'
-                  ? engineAssessCondensationRiskOnUnpack(4.0, 18.0, 75.0)
-                  : (typeof SetasPostHarvest !== 'undefined' && typeof SetasPostHarvest.assessCondensationRiskOnUnpack === 'function'
-                      ? SetasPostHarvest.assessCondensationRiskOnUnpack(4.0, 18.0, 75.0)
-                      : null);
-
-                if (!postHarvestShelfLife && !postHarvestCondensation) return null;
-
-                return (
-                  <div
-                    data-testid="harvest-postharvest-advisor"
-                    style={{
-                      padding: '10px 12px',
-                      borderRadius: 'var(--sim-radius-sm, 3px)',
-                      background: 'var(--paper-1)',
-                      border: '1px solid var(--border-hairline)',
-                      marginBottom: 14,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-1)', letterSpacing: '0.05em' }}>
-                        <AppIcon name="snowflake" size={14} style={{marginRight:6}} /> Poscosecha & Cadena de Frío ({postHarvestShelfLife?.speciesName || harvestSpecies})
-                      </span>
-                      {postHarvestShelfLife && (
-                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--moss-700)' }}>
-                          Vida útil: ~{postHarvestShelfLife.marketableShelfLifeDays || postHarvestShelfLife.marketableDays} días a 4°C
-                        </span>
-                      )}
-                    </div>
-
-                    {postHarvestShelfLife && (
-                      <div style={{ fontFamily: 'var(--font-sans)', fontSize: 11.5, color: 'var(--ink-0)', marginBottom: 6, lineHeight: 1.35 }}>
-                        <b>Factor limitante:</b> {postHarvestShelfLife.limitingFactor.replace(/_/g, ' ')} · Transpiración: {postHarvestShelfLife.transpiration.weightLossPctPerDay}%/día · VPD: {postHarvestShelfLife.transpiration.storageVpdKpa} kPa.
-                      </div>
-                    )}
-
-                    {postHarvestCondensation && (
-                      <div
-                        style={{
-                          padding: '6px 8px',
-                          borderRadius: 2,
-                          background: postHarvestCondensation.condensationRisk ? 'var(--coral-100)' : 'var(--moss-tint)',
-                          border: `1px solid ${postHarvestCondensation.condensationRisk ? 'var(--coral-500)' : 'var(--moss-600)'}`,
-                          fontFamily: 'var(--font-mono)',
-                          fontSize: 11,
-                          color: postHarvestCondensation.condensationRisk ? 'var(--coral-700)' : 'var(--moss-700)',
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4, marginBottom: 2 }}>
-                          <span>{postHarvestCondensation.badge}</span>
-                          <span>{postHarvestCondensation.verdict}</span>
-                        </div>
-                        <div style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'inherit', lineHeight: 1.3 }}>
-                          {postHarvestCondensation.recommendation} (Pto. Rocío: {postHarvestCondensation.ambientDewPoint}°C · ΔT: {postHarvestCondensation.deltaT}°C)
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-              <div className="harvest-capture-save-note" id="harvest-save-note" role="status" aria-live="polite" aria-atomic="true">
-                <p>{isOnline?'Con conexión':'Sin conexión'} · al guardar, la cosecha se conserva en este dispositivo y se encola para sincronizar.</p>
-                {(()=>{
-                  const api=window.SetasSyncQueue;
-                  if(!api)return null;
-                  const stats=api.stats(syncQueue,Date.now());
-                  return <p>Cola de Bitácora: {stats.pending||stats.stuck?api.describeForOperator(stats):'sin envíos pendientes'}.</p>;
-                })()}
-                {remoteSyncNote()}
-                <p>Borrador conservado en esta pestaña hasta guardar.</p>
-              </div>
-              <div className="inv-modal-actions harvest-capture-actions">
-                <button
-                  type="button"
-                  onClick={()=>{
-                    if(!validateCapture('harvest'))return;
-                    if(!addBitCosecha(SetasBitacora.normalizeHarvestCapture(bitCosechaForm)))return;clearHarvestCapture();
-                    setShowBitCosecha(false);
-                  }}
-                  aria-describedby="harvest-save-note"
-                  className="inv-btn inv-btn-pri"
-                >
-                  Guardar cosecha
-                </button>
-                <button type="button" onClick={()=>setShowBitCosecha(false)} className="inv-btn inv-btn-sec">Cancelar</button>
-                <button
-                  type="button"
-                  onClick={()=>{
-                    if(!validateCapture('harvest'))return;
-                    const cData = SetasBitacora.normalizeHarvestCapture(bitCosechaForm);
-                    if(!addBitCosecha(cData))return;clearHarvestCapture();
-                    setShowBitCosecha(false);
-                    openThermalForCosecha(cData.loteId, cData);
-                  }}
-                  className="inv-btn inv-btn-sec"
-                  title="Guardar cosecha e imprimir inmediatamente la etiqueta de canastilla térmica"
-                >
-                  Guardar y <AppIcon name="print" size={13} /> Canastilla
-                </button>
-
-              </div>
-          </AccessibleModal>
+          <HarvestCaptureModal
+            isOnline={isOnline}
+            bitLotes={bitLotes}
+            bitBolsas={bitBolsas}
+            syncQueue={syncQueue}
+            bitActiveLoteId={bitActiveLoteId}
+            setShowBitCosecha={setShowBitCosecha}
+            bitCosechaForm={bitCosechaForm}
+            setBitCosechaForm={setBitCosechaForm}
+            captureErrors={captureErrors}
+            captureSaveError={captureSaveError}
+            validateCaptureField={validateCaptureField}
+            captureErrorNode={captureErrorNode}
+            validateCapture={validateCapture}
+            clearHarvestCapture={clearHarvestCapture}
+            remoteSyncNote={remoteSyncNote}
+            openThermalForCosecha={openThermalForCosecha}
+            addBitCosecha={addBitCosecha}
+          />
         )}
         {/* MODAL DE CIERRE DE JORNADA — vive en el árbol principal, junto a los
             demás modales, para que se renderice desde cualquier pantalla. */}
@@ -13421,388 +13020,37 @@ body{margin:0;padding:20px 24px;background:#fff;}
           setPostHarvestPackaged={setPostHarvestPackaged}
         />}
 
-        {showTriageModal && (() => {
-          const currentLote = bitLotes.find(l => l.id === triageLoteId) || bitLotes[0];
-          const cw = typeof window !== 'undefined' ? window.SetasContaminationWorkflow : null;
-          const pathogens = cw?.PATHOGENS_CATALOG || {
-            trichoderma: { id: 'trichoderma', commonName: 'Moho Verde', scientific: 'Trichoderma spp.', dangerLevel: 'critical', biosecurityProtocol: ['Apagar ventilación forzada FAE inmediatamente.', 'Pulverizar alcohol al 70% o solución clorada suavemente.', 'Embolsar herméticamente antes de mover.'] },
-            neurospora: { id: 'neurospora', commonName: 'Moho Naranja del Pan', scientific: 'Neurospora sitophila', dangerLevel: 'critical', biosecurityProtocol: ['Aislamiento inmediato. No abrir ni apretar la bolsa.', 'Esterilizar o incinerar el material descartado.'] },
-            cobweb: { id: 'cobweb', commonName: 'Moho Telaraña', scientific: 'Dactylium dendroides', dangerLevel: 'high', biosecurityProtocol: ['Cubrir con sal marina fina (salting) antes de retirar.', 'Reducir HR a 82-84% y ventilar suavemente.'] },
-            bacillus: { id: 'bacillus', commonName: 'Grano Húmedo / Bacteriosis', scientific: 'Bacillus subtilis', dangerLevel: 'medium', biosecurityProtocol: ['Descartar bolsas afectadas.', 'Revisar F₀ de esterilización y remojo previo de 12 horas.'] },
-            mycogone: { id: 'mycogone', commonName: 'Burbuja Húmeda', scientific: 'Mycogone perniciosa', dangerLevel: 'high', biosecurityProtocol: ['Cubrir con alcohol al 70% o yodo al 1%.', 'Retirar en bolsa sellada.'] }
-          };
-
-          const selectedPathogen = pathogens[triagePathogenKey] || pathogens.trichoderma;
-          const totalBags = currentLote ? (Number(currentLote.numBolsas) || 12) : 12;
-          const lossCalc = cw
-            ? cw.calculateContaminationLoss({ batch: currentLote, affectedBags: triageAffectedBags, totalBags })
-            : {
-                totalBags,
-                affectedBags: triageAffectedBags,
-                healthyBags: Math.max(0, totalBags - triageAffectedBags),
-                lossPct: Math.round((triageAffectedBags / totalBags) * 100),
-                lossCostCop: triageAffectedBags * (currentLote?.costoBolsa || (currentLote?.costoIngKg ? Math.round(currentLote.costoIngKg * (currentLote.pesoHumedo || 2)) : 3500)),
-                suggestedAction: triageAffectedBags / totalBags >= 0.5 ? 'discard' : triageAffectedBags / totalBags >= 0.2 ? 'quarantine' : 'isolate_bags',
-                severity: triageAffectedBags / totalBags >= 0.2 ? 'critical' : 'warning'
-              };
-
-          const handleConfirmTriage = () => {
-            if (!currentLote) return;
-            const currentLifecycle = loteLifecycleState(currentLote);
-            const targetState = cw
-              ? cw.determineTargetLifecycleState(currentLifecycle, triageDecision, lossCalc.lossPct)
-              : (triageDecision === 'discard' ? 'discarded' : triageDecision === 'quarantine' ? 'quarantine' : currentLifecycle);
-
-            // Si la máquina de estados no permite el salto (p. ej. incubación →
-            // descartado), no se escribe nada: marcar el lote en el teléfono y
-            // encolar una transición que el servidor rechaza deja el lote
-            // descartado aquí y activo allá.
-            const changesState = targetState !== currentLifecycle;
-            if (changesState && !(workflow && workflow.canTransition(currentLifecycle, targetState))) {
-              setNoticeDlg({
-                title: 'Transición no permitida',
-                msg: `Un lote en ${lifecycleLabel[currentLifecycle] || currentLifecycle} no puede pasar directamente a ${lifecycleLabel[targetState] || targetState}. ${targetState === 'discarded' ? 'Trasladarlo primero a cuarentena y descartarlo desde allí.' : 'Revisar el estado del lote.'}`
-              });
-              return;
-            }
-
-            const contamEvent = cw
-              ? cw.buildContaminationEvent({
-                  batchId: currentLote.id,
-                  pathogenKey: triagePathogenKey,
-                  affectedBags: triageAffectedBags,
-                  totalBags,
-                  location: triageLocation || currentLote.sala || 'Sala 1',
-                  decision: triageDecision,
-                  operatorId: currentLote.operador || 'operador-local',
-                  notes: triageNotes,
-                  lossCostCop: lossCalc.lossCostCop
-                })
-              : {
-                  type: 'contamination_incident',
-                  batchId: currentLote.id,
-                  pathogenId: triagePathogenKey,
-                  pathogenName: selectedPathogen.commonName,
-                  affectedBags: triageAffectedBags,
-                  totalBags,
-                  lossPct: lossCalc.lossPct,
-                  lossCostCop: lossCalc.lossCostCop,
-                  location: triageLocation,
-                  decision: triageDecision,
-                  operatorId: currentLote.operador || 'operador-local',
-                  at: new Date().toISOString()
-                };
-
-            let transitionEvt = null;
-            if (changesState) {
-              transitionEvt = workflow.transitionEvent({
-                batchId: currentLote.id,
-                from: currentLifecycle,
-                to: targetState,
-                operatorId: currentLote.operador || 'operador-local',
-                reason: `Contaminación por ${selectedPathogen.commonName} (${lossCalc.lossPct}% afectación, decisión: ${triageDecision})`
-              });
-            }
-
-            // Sólo bolsas aún sanas: las ya contaminadas de un reporte anterior no
-            // cuentan como nuevas, o un segundo reporte re-marcaría las mismas.
-            const loteBags = bitBolsas.filter(b => b.loteId === currentLote.id && b.estado !== 'descartada' && b.estado !== 'contaminada');
-            const bagsToMark = loteBags.slice(0, triageAffectedBags);
-            // Las bolsas afectadas quedan contaminadas aunque la decisión sea
-            // descartar: el descarte lo registra la transición del lote. Marcarlas
-            // 'descartada' sacaba justo estas bolsas del % de contaminación.
-            bagsToMark.forEach(b => {
-              updateBitBolsa(b.id, {
-                estado: 'contaminada',
-                obs: `[Bioseguridad] ${selectedPathogen.commonName}: ${triageDecision}. ${triageNotes}`
-              });
-            });
-
-            const updatedEvents = [
-              ...(currentLote.lifecycleEvents || []),
-              contamEvent,
-              ...(transitionEvt ? [transitionEvt] : [])
-            ];
-
-            // La etapa (cuarentena o descarte) pasa por requestLotTransition: con
-            // sesión la acepta el servidor; escribir `estado` aquí dejaba el lote
-            // en cuarentena en el teléfono y activo en el servidor.
-            const loteConEventos = { ...currentLote, lifecycleEvents: updatedEvents };
-            updateBitLote(currentLote.id, {
-              numBolsas: lossCalc.healthyBags,
-              lifecycleEvents: updatedEvents
-            });
-            if (changesState) {
-              requestLotTransition(loteConEventos, targetState, { from: currentLifecycle, logged: true });
-            }
-
-            setShowTriageModal(false);
-            setNoticeDlg({
-              title: 'Bioseguridad Aplicada',
-              msg: `Lote ${currentLote.codigo}: ${triageAffectedBags} bolsas retiradas. Merma: ${lossCalc.lossPct}%. Pérdida estimada: $${lossCalc.lossCostCop.toLocaleString('es-CO')} COP. Nuevo estado: ${targetState.toUpperCase()}.`
-            });
-          };
-
-          return (
-            <AccessibleModal
-              label="Triaje de Bioseguridad y Contaminación"
-              onClose={() => setShowTriageModal(false)}
-            >
-              <div className="biosecurity-triage-modal" data-testid="biosecurity-triage-modal" onClick={e => e.stopPropagation()}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--accent-terracotta)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      Gestión Fitosanitaria · Tenjo 2.587 msnm
-                    </div>
-                    <h2 style={{ margin: '2px 0 0', fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--ink-0)' }}>
-                      <AppIcon name="trace" size={14} style={{marginRight:6}} /> Triaje de Bioseguridad & Cuarentena
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    style={{ background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: 'var(--ink-2)' }}
-                    onClick={() => setShowTriageModal(false)}
-                    aria-label="Cerrar triaje de bioseguridad"
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  <div>
-                    <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-1)', marginBottom: 3 }}>
-                      Lote Afectado
-                    </label>
-                    <select
-                      style={{ width: '100%', padding: '7px 8px', fontFamily: 'var(--font-sans)', fontSize: 12, border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)' }}
-                      value={currentLote?.id || ''}
-                      onChange={e => {
-                        setTriageLoteId(e.target.value);
-                        setTriageAffectedBags(1);
-                      }}
-                    >
-                      {bitLotes.filter(l => !['completado', 'descartado'].includes(l.estado)).map(l => (
-                        <option key={l.id} value={l.id}>{l.codigo} — {l.especie} ({l.numBolsas} bolsas)</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-1)', marginBottom: 3 }}>
-                      Ubicación / Sala
-                    </label>
-                    <input
-                      type="text"
-                      style={{ width: '100%', padding: '6px 8px', fontFamily: 'var(--font-sans)', fontSize: 12, border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)' }}
-                      value={triageLocation}
-                      onChange={e => setTriageLocation(e.target.value)}
-                      placeholder="Ej: Estantería B · Nivel 2"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-1)', marginBottom: 6 }}>
-                    Patógeno Sospechoso / Diagnóstico
-                  </label>
-                  <div className="triage-pathogen-grid">
-                    {Object.values(pathogens).map(p => {
-                      const isSelected = triagePathogenKey === p.id;
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`triage-pathogen-card ${isSelected ? 'is-selected' : ''}`}
-                          onClick={() => setTriagePathogenKey(p.id)}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fontWeight: 700, color: 'var(--ink-0)' }}>
-                              {p.commonName}
-                            </span>
-                            <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', padding: '1px 4px', borderRadius: 2, background: p.dangerLevel === 'critical' ? 'var(--accent-terracotta-dim)' : 'var(--status-warn-bg)', color: p.dangerLevel === 'critical' ? 'var(--accent-terracotta)' : 'var(--status-warn-text)' }}>
-                              {p.dangerLevel === 'critical' ? 'Crítico' : p.dangerLevel === 'high' ? 'Alto' : 'Medio'}
-                            </span>
-                          </div>
-                          <div style={{ fontStyle: 'italic', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-2)' }}>
-                            {p.scientific}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)', padding: '10px 14px' }}>
-                  <div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--ink-0)' }}>
-                      Bolsas con Síntomas Visibles
-                    </div>
-                    <div style={{ fontSize: 11, color: 'var(--ink-2)' }}>
-                      Total de bolsas en el lote: {totalBags}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <button
-                      type="button"
-                      className="inv-btn inv-btn-sec"
-                      style={{ minWidth: 32, minHeight: 32, padding: 0 }}
-                      onClick={() => setTriageAffectedBags(prev => Math.max(1, prev - 1))}
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="1"
-                      max={totalBags}
-                      style={{ width: 44, textAlign: 'center', padding: '5px 2px', fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 700, border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)' }}
-                      value={triageAffectedBags}
-                      onChange={e => {
-                        const val = parseInt(e.target.value, 10);
-                        if (!isNaN(val)) setTriageAffectedBags(Math.max(1, Math.min(totalBags, val)));
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="inv-btn inv-btn-sec"
-                      style={{ minWidth: 32, minHeight: 32, padding: 0 }}
-                      onClick={() => setTriageAffectedBags(prev => Math.min(totalBags, prev + 1))}
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div className="triage-impact-grid">
-                  <div className="triage-impact-item">
-                    <span className="triage-impact-label">Merma Lote</span>
-                    <span className="triage-impact-val" style={{ color: lossCalc.lossPct >= 20 ? 'var(--accent-terracotta)' : 'inherit' }}>
-                      {lossCalc.lossPct}%
-                    </span>
-                  </div>
-                  <div className="triage-impact-item">
-                    <span className="triage-impact-label">Pérdida ($ COP)</span>
-                    <span className="triage-impact-val" style={{ color: 'var(--accent-terracotta)' }}>
-                      ${lossCalc.lossCostCop.toLocaleString('es-CO')}
-                    </span>
-                  </div>
-                  <div className="triage-impact-item">
-                    <span className="triage-impact-label">Bolsas Sanas</span>
-                    <span className="triage-impact-val" style={{ color: 'var(--moss-800)' }}>
-                      {lossCalc.healthyBags} / {totalBags}
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-1)', marginBottom: 6 }}>
-                    Decisión Operativa & Destino del Lote
-                  </label>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <label className={`triage-decision-option ${triageDecision === 'isolate_bags' ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="triageDecision"
-                        value="isolate_bags"
-                        checked={triageDecision === 'isolate_bags'}
-                        onChange={() => setTriageDecision('isolate_bags')}
-                      />
-                      <span>
-                        <strong>Extracción Quirúrgica:</strong> Descartar las {triageAffectedBags} bolsas y mantener el resto del lote en {currentLote?.estado || 'producción'}.
-                      </span>
-                    </label>
-                    <label className={`triage-decision-option ${triageDecision === 'quarantine' ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="triageDecision"
-                        value="quarantine"
-                        checked={triageDecision === 'quarantine'}
-                        onChange={() => setTriageDecision('quarantine')}
-                      />
-                      <span>
-                        <strong>Traslado a Cuarentena:</strong> Mover el lote completo a Sala de Cuarentena (cambio formal a <code>quarantine</code>).
-                      </span>
-                    </label>
-                    <label className={`triage-decision-option ${triageDecision === 'discard' ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="triageDecision"
-                        value="discard"
-                        checked={triageDecision === 'discard'}
-                        onChange={() => setTriageDecision('discard')}
-                      />
-                      <span>
-                        <strong>Descarte Total:</strong> Pérdida irreparable del lote (cambio formal a <code>discarded</code>).
-                      </span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="triage-protocol-banner">
-                  <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <AppIcon name="alert" size={14} color="var(--status-error)" style={{marginRight:6}} /> Protocolo Inmediato de Bioseguridad: {selectedPathogen.commonName}
-                  </div>
-                  <ul className="triage-protocol-list">
-                    {selectedPathogen.biosecurityProtocol.map((step, idx) => (
-                      <li key={idx}>{step}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-1)', marginBottom: 3 }}>
-                    Observaciones de Campo
-                  </label>
-                  <input
-                    type="text"
-                    style={{ width: '100%', padding: '6px 8px', fontFamily: 'var(--font-sans)', fontSize: 12, border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)' }}
-                    value={triageNotes}
-                    onChange={e => setTriageNotes(e.target.value)}
-                    placeholder="Detalles sobre olor, avance de la mancha o causa probable..."
-                  />
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-hairline)', paddingTop: 12, flexWrap: 'wrap', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="inv-btn inv-btn-sec"
-                    style={{ fontSize: 11, display: 'flex', alignItems: 'center', gap: 6 }}
-                    onClick={() => {
-                      if (currentLote) {
-                        setDiagLoteId(currentLote.id);
-                        const b = bitBolsas.find(x => x.loteId === currentLote.id && x.estado !== 'descartada');
-                        setDiagBolsaId(b?.id || '');
-                        setDiagImageBase64('');
-                        setDiagResult(null);
-                        setDiagError('');
-                        setDiagNotes('');
-                        setShowTriageModal(false);
-                        setShowDiagModal(true);
-                      }
-                    }}
-                  >
-                    <AppIcon name="camera" size={14} style={{marginRight:6}} /> Diagnosticar con Cámara IA Gemini
-                  </button>
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <button
-                      type="button"
-                      className="inv-btn inv-btn-sec"
-                      onClick={() => setShowTriageModal(false)}
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="button"
-                      className="inv-btn inv-btn-pri"
-                      style={{ background: 'var(--accent-terracotta)', borderColor: 'var(--accent-terracotta)' }}
-                      onClick={handleConfirmTriage}
-                    >
-                      <AppIcon name="trace" size={14} style={{marginRight:6}} /> Confirmar & Aplicar Bioseguridad
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </AccessibleModal>
-          );
-        })()}
+        {showTriageModal && <BiosecurityTriageModal
+          setShowDiagModal={setShowDiagModal}
+          setDiagLoteId={setDiagLoteId}
+          setDiagBolsaId={setDiagBolsaId}
+          setDiagImageBase64={setDiagImageBase64}
+          setDiagResult={setDiagResult}
+          setDiagNotes={setDiagNotes}
+          setDiagError={setDiagError}
+          setShowTriageModal={setShowTriageModal}
+          triageLoteId={triageLoteId}
+          setTriageLoteId={setTriageLoteId}
+          triagePathogenKey={triagePathogenKey}
+          setTriagePathogenKey={setTriagePathogenKey}
+          triageAffectedBags={triageAffectedBags}
+          setTriageAffectedBags={setTriageAffectedBags}
+          triageLocation={triageLocation}
+          setTriageLocation={setTriageLocation}
+          triageDecision={triageDecision}
+          setTriageDecision={setTriageDecision}
+          triageNotes={triageNotes}
+          setTriageNotes={setTriageNotes}
+          setNoticeDlg={setNoticeDlg}
+          bitLotes={bitLotes}
+          bitBolsas={bitBolsas}
+          updateBitLote={updateBitLote}
+          updateBitBolsa={updateBitBolsa}
+          workflow={workflow}
+          loteLifecycleState={loteLifecycleState}
+          lifecycleLabel={lifecycleLabel}
+          requestLotTransition={requestLotTransition}
+        />}
 
         {showBatchSheetModal && batchSheetModalLote && (
           <BatchSheetModal
@@ -13812,459 +13060,57 @@ body{margin:0;padding:20px 24px;background:#fff;}
           />
         )}
 
-        {showDiagModal && (() => {
-          const currentLote = bitLotes.find(l => l.id === diagLoteId) || bitLotes[0];
-          const bolsasDelLote = currentLote ? bitBolsas.filter(b => b.loteId === currentLote.id) : [];
-          const currentBolsa = bolsasDelLote.find(b => b.id === diagBolsaId) || bolsasDelLote[0];
+        {showDiagModal && <ContaminationDiagnosisModal
+          setShowDiagModal={setShowDiagModal}
+          diagLoteId={diagLoteId}
+          setDiagLoteId={setDiagLoteId}
+          diagBolsaId={diagBolsaId}
+          setDiagBolsaId={setDiagBolsaId}
+          diagImageBase64={diagImageBase64}
+          setDiagImageBase64={setDiagImageBase64}
+          diagImageMime={diagImageMime}
+          setDiagImageMime={setDiagImageMime}
+          diagRunning={diagRunning}
+          setDiagRunning={setDiagRunning}
+          diagResult={diagResult}
+          setDiagResult={setDiagResult}
+          diagNotes={diagNotes}
+          setDiagNotes={setDiagNotes}
+          diagError={diagError}
+          setDiagError={setDiagError}
+          setNoticeDlg={setNoticeDlg}
+          bitLotes={bitLotes}
+          bitBolsas={bitBolsas}
+          updateBitLote={updateBitLote}
+          updateBitBolsa={updateBitBolsa}
+          fileToBase64={fileToBase64}
+          extraerJSON={extraerJSON}
+          workflow={workflow}
+          loteLifecycleState={loteLifecycleState}
+          requestLotTransition={requestLotTransition}
+        />}
 
-          const handleFileSelect = async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            if (file.size > 10 * 1024 * 1024) {
-              setDiagError('La imagen supera los 10 MB. Comprimirla o tomar una foto de menor resolución.');
-              return;
-            }
-            try {
-              const b64 = await fileToBase64(file);
-              setDiagImageBase64(b64);
-              setDiagImageMime(file.type || 'image/jpeg');
-              setDiagError('');
-              setDiagResult(null);
-            } catch (err) {
-              setDiagError('Error al cargar la fotografía.');
-            }
-          };
-
-          const handleRunDiagnosis = async () => {
-            if (!diagImageBase64) {
-              setDiagError('Seleccionar o tomar una fotografía primero.');
-              return;
-            }
-            setDiagRunning(true);
-            setDiagError('');
-            try {
-              if (window.SetasAI && typeof window.SetasAI.diagnoseContaminationImage === 'function') {
-                const diag = await window.SetasAI.diagnoseContaminationImage({
-                  base64Data: diagImageBase64,
-                  mimeType: diagImageMime,
-                  speciesName: currentLote?.especie || '',
-                  stage: currentLote?.estado || '',
-                  roomName: currentLote?.sala || '',
-                  notes: diagNotes
-                });
-                setDiagResult(diag);
-                setDiagRunning(false);
-                return;
-              }
-              if (window.claude && typeof window.claude.complete === 'function') {
-                const prompt = `Eres el experto micólogo de Setas de la Peña en Tenjo. Analiza esta foto de una bolsa de cultivo de ${currentLote?.especie || 'hongos'}. Emite un JSON estricto: {"patogeno":"nombre","tipo":"hongo_competidor|moho_parasito|bacteria|micelio_sano|estres_ambiental","urgencia":"critica|alta|media|baja|ninguna","confianza":"alta|media|bajo","descripcion_visual":"...","accion_recomendada":"...","posible_causa":"...","estado_bolsa_sugerido":"contaminada|dudosa|descartada|sana"}`;
-                const fileBlock = { type: 'image', source: { type: 'base64', media_type: diagImageMime, data: diagImageBase64 } };
-                const resp = await window.claude.complete({
-                  messages: [{ role: 'user', content: [fileBlock, { type: 'text', text: prompt }] }]
-                });
-                setDiagResult(extraerJSON(resp));
-                setDiagRunning(false);
-                return;
-              }
-              throw new Error('Servicio de IA no configurado en este navegador.');
-            } catch (err) {
-              setDiagError(err.message || 'No se pudo completar el diagnóstico.');
-              setDiagRunning(false);
-            }
-          };
-
-          const handleApplyVerdict = () => {
-            if (!currentBolsa || !diagResult) return;
-            const nuevoEstado = diagResult.estado_bolsa_sugerido || 'contaminada';
-            const anotacion = `[IA Gemini] ${diagResult.patogeno} (${diagResult.urgencia}): ${diagResult.accion_recomendada}`;
-            const obsFinal = currentBolsa.obs ? `${currentBolsa.obs} · ${anotacion}` : anotacion;
-
-            updateBitBolsa(currentBolsa.id, {
-              estado: nuevoEstado,
-              obs: obsFinal
-            });
-
-            if (workflow && currentLote) {
-              const fromState = loteLifecycleState(currentLote);
-              const contBags = bolsasDelLote.filter(b => b.id !== currentBolsa.id && b.estado === 'contaminada').length + (nuevoEstado === 'contaminada' ? 1 : 0);
-              const contPct = bolsasDelLote.length ? Math.round((contBags / bolsasDelLote.length) * 100) : 0;
-              
-              // Sólo cuarentena puede ir a descartado; desde las demás etapas la
-              // contaminación masiva lleva a cuarentena. Sin esta elección,
-              // transitionEvent lanzaba y el modal quedaba abierto.
-              const massTarget = contPct < 50 ? null
-                : workflow.canTransition(fromState, 'discarded') ? 'discarded'
-                : workflow.canTransition(fromState, 'quarantine') ? 'quarantine'
-                : null;
-              if (massTarget) {
-                const evt = workflow.transitionEvent({
-                  batchId: currentLote.id,
-                  from: fromState,
-                  to: massTarget,
-                  operatorId: currentLote.operador || 'operador-local',
-                  reason: `Contaminación masiva detectada por IA: ${diagResult.patogeno} (${contPct}%)`
-                });
-                // El descarte se encola como cualquier otra transición. Escribir
-                // lifecycleState aquí lo rechazaban las reglas, y como
-                // updateBitLote guarda primero en local y sincroniza después, el
-                // fallo aterrizaba en un aviso lateral: el lote se veía
-                // descartado en el teléfono y seguía activo en el servidor, donde
-                // otro operario lo encontraba disponible.
-                const conEvento = { ...currentLote, lifecycleEvents: [...(currentLote.lifecycleEvents || []), evt] };
-                updateBitLote(currentLote.id, { lifecycleEvents: conEvento.lifecycleEvents });
-                requestLotTransition(conEvento, massTarget, { from: fromState, logged: true });
-              }
-            }
-
-            setShowDiagModal(false);
-            setNoticeDlg({
-              title: 'Dictamen Aplicado',
-              msg: `Bolsa ${currentBolsa.codigo} actualizada a estado: ${nuevoEstado.toUpperCase()}. ${diagResult.accion_recomendada}`
-            });
-          };
-
-          return (
-            <div className="inv-modal-bg" style={{zIndex:'var(--z-modal-system)'}} onClick={()=>setShowDiagModal(false)}>
-              <div className="os-diag-modal" data-testid="ai-contamination-diagnosis-modal" onClick={e=>e.stopPropagation()}>
-                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
-                  <div>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--accent-terracotta)',textTransform:'uppercase',letterSpacing:'0.06em'}}>
-                      Microbiología & Sanidad · Setas OS
-                    </div>
-                    <h2 style={{margin:'2px 0 0',fontFamily:'var(--font-display)',fontSize:18,color:'var(--ink-0)'}}>
-                      <AppIcon name="scan" size={14} style={{marginRight:6}} /> Diagnóstico Visual de Contaminaciones
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    style={{background:'none',border:'none',fontSize:20,cursor:'pointer',color:'var(--ink-2)'}}
-                    onClick={()=>setShowDiagModal(false)}
-                    aria-label="Cerrar diagnóstico"
-                  >
-                    ×
-                  </button>
-                </div>
-
-                <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:12}}>
-                  <div>
-                    <label style={{display:'block',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:2}}>Lote</label>
-                    <select
-                      style={{width:'100%',padding:'6px 8px',fontFamily:'var(--font-sans)',fontSize:12,border:'1px solid var(--border-hairline)',borderRadius:'var(--sim-radius-sm)'}}
-                      value={currentLote?.id||''}
-                      onChange={e=>{
-                        setDiagLoteId(e.target.value);
-                        const b=bitBolsas.find(x=>x.loteId===e.target.value);
-                        setDiagBolsaId(b?.id||'');
-                        setDiagResult(null);
-                      }}
-                    >
-                      {bitLotes.map(l=><option key={l.id} value={l.id}>{l.codigo} — {l.especie}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{display:'block',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:2}}>Bolsa Específica</label>
-                    <select
-                      style={{width:'100%',padding:'6px 8px',fontFamily:'var(--font-sans)',fontSize:12,border:'1px solid var(--border-hairline)',borderRadius:'var(--sim-radius-sm)'}}
-                      value={currentBolsa?.id||''}
-                      onChange={e=>setDiagBolsaId(e.target.value)}
-                    >
-                      {bolsasDelLote.map(b=><option key={b.id} value={b.id}>{b.codigo} ({b.estado})</option>)}
-                    </select>
-                  </div>
-                </div>
-
-                <div style={{marginBottom:12}}>
-                  <label style={{display:'block',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>Fotografía de la Bolsa / Síntoma</label>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    style={{fontFamily:'var(--font-sans)',fontSize:12,width:'100%'}}
-                    onChange={handleFileSelect}
-                  />
-                  {diagImageBase64 && (
-                    <img
-                      src={`data:${diagImageMime};base64,${diagImageBase64}`}
-                      alt="Muestra de bolsa"
-                      className="os-diag-preview"
-                    />
-                  )}
-                </div>
-
-                <div style={{marginBottom:12}}>
-                  <label style={{display:'block',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:2}}>Observaciones del Operario (opcional)</label>
-                  <input
-                    type="text"
-                    placeholder="Ej. Olor agrio, manchas circulares, 3 días de incubación..."
-                    style={{width:'100%',boxSizing:'border-box',padding:'6px 8px',fontFamily:'var(--font-sans)',fontSize:12,border:'1px solid var(--border-hairline)',borderRadius:'var(--sim-radius-sm)'}}
-                    value={diagNotes}
-                    onChange={e=>setDiagNotes(e.target.value)}
-                  />
-                </div>
-
-                {diagError && (
-                  <div style={{padding:'8px 12px',background:'var(--status-error-bg)',color:'var(--status-error)',borderRadius:'var(--sim-radius-sm)',fontSize:12,marginBottom:12}}>
-                    <AppIcon name="alert" size={12} color="var(--status-error)" style={{marginRight:4}} /> {diagError}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  style={{
-                    width:'100%',
-                    minHeight:44,
-                    cursor:(!diagImageBase64||diagRunning)?'not-allowed':'pointer',
-                    background:(!diagImageBase64||diagRunning)?'var(--paper-2)':'var(--accent-terracotta)',
-                    color:(!diagImageBase64||diagRunning)?'var(--ink-2)':'var(--paper-50)',
-                    border:'none',
-                    borderRadius:'var(--radius-md)',
-                    fontFamily:'var(--font-sans)',
-                    fontSize:13,
-                    fontWeight:700,
-                    display:'flex',
-                    alignItems:'center',
-                    justifyContent:'center',
-                    gap:8
-                  }}
-                  disabled={!diagImageBase64||diagRunning}
-                  onClick={handleRunDiagnosis}
-                >
-                  {diagRunning ? <><AppIcon name="clock" size={13} style={{marginRight:4}} /> Analizando imagen con Gemini 2.5 Flash...</> : <><AppIcon name="search" size={13} style={{marginRight:4}} /> Diagnosticar con Gemini AI</>}
-                </button>
-
-                {diagResult && (
-                  <div className="os-diag-result-card">
-                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                      <span style={{fontFamily:'var(--font-display)',fontSize:15,fontWeight:700,color:'var(--ink-0)'}}>
-                        {diagResult.patogeno}
-                      </span>
-                      <span className={`os-diag-urgency-${diagResult.urgencia}`} style={{padding:'3px 8px',borderRadius:2,fontSize:11,fontWeight:700,textTransform:'uppercase',fontFamily:'var(--font-mono)'}}>
-                        Urgencia: {diagResult.urgencia}
-                      </span>
-                    </div>
-
-                    <div style={{fontSize:12,color:'var(--ink-1)',lineHeight:1.4}}>
-                      <strong>Signos visibles:</strong> {diagResult.descripcion_visual}
-                    </div>
-
-                    {diagResult.posible_causa && (
-                      <div style={{fontSize:11,color:'var(--ink-2)'}}>
-                        <strong>Posible causa:</strong> {diagResult.posible_causa}
-                      </div>
-                    )}
-
-                    <div className="os-diag-protocol-box">
-                      <strong>Protocolo Inmediato:</strong>
-                      <div style={{marginTop:2}}>{diagResult.accion_recomendada}</div>
-                    </div>
-
-                    <div style={{display:'flex',gap:8,marginTop:6}}>
-                      <button
-                        type="button"
-                        style={{
-                          flex:1,
-                          minHeight:42,
-                          cursor:'pointer',
-                          background:'var(--moss-700)',
-                          color:'var(--paper-50)',
-                          border:'none',
-                          borderRadius:'var(--sim-radius-sm)',
-                          fontFamily:'var(--font-sans)',
-                          fontSize:12,
-                          fontWeight:700
-                        }}
-                        onClick={handleApplyVerdict}
-                      >
-                        <AppIcon name="trace" size={14} style={{marginRight:6}} /> Aplicar Dictamen & Actualizar Bolsa
-                      </button>
-                      <button
-                        type="button"
-                        style={{
-                          minHeight:42,
-                          padding:'0 14px',
-                          cursor:'pointer',
-                          background:'var(--paper-1)',
-                          color:'var(--ink-0)',
-                          border:'1px solid var(--border-hairline)',
-                          borderRadius:'var(--sim-radius-sm)',
-                          fontFamily:'var(--font-sans)',
-                          fontSize:12,
-                          fontWeight:600
-                        }}
-                        onClick={()=>setShowDiagModal(false)}
-                      >
-                        Cerrar
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })()}
-
-        {showAIFormModal && (() => {
-          const handleRunAISuggestions = async () => {
-            const request=++aiRequest.current;
-            setAiFormLoading(true);
-            setAiFormError('');
-            setAiFormResult(null);
-            try {
-              if (window.SetasAI && typeof window.SetasAI.suggestFormulationAdjustments === 'function') {
-                const res = await window.SetasAI.suggestFormulationAdjustments({
-                  currentRecipe: recipe,
-                  analysis: { cn: an?.cn, n: an?.avgN, be: blendedEB || an?.eb, cost: realCostPerKg || an?.cost, risk: an?.trichoderma ? 'critico' : 'normal' },
-                  targetKey: sKey,
-                  anomalyOrGoal: aiFormGoal,
-                  speciesName: sp?.name || sKey,
-                  knownIngredients: effectiveINGS
-                });
-                if(request===aiRequest.current)setAiFormResult(res);
-              } else {
-                throw new Error('Servicio de IA no activo en este navegador.');
-              }
-            } catch (err) {
-              if(request===aiRequest.current)setAiFormError(err?.message || 'Error al comunicarse con la IA de Perito.');
-            } finally {
-              if(request===aiRequest.current)setAiFormLoading(false);
-            }
-          };
-
-          const handleApplyAISuggestions = () => {
-            setShowAIFormModal(false);
-            openBuilderSubTab('generador');
-            if (aiFormResult?.meta_cn_sugerida) {
-              setNoticeDlg({
-                title: 'Recomendación IA de Perito Registrada',
-                msg: `Meta sugerida de C:N: ${aiFormResult.meta_cn_sugerida}. ${aiFormResult.ajuste_suplementacion || ''}`
-              });
-            }
-          };
-
-          return (
-            <div className="inv-modal-bg" style={{zIndex:'var(--z-modal-system)'}} onClick={()=>setShowAIFormModal(false)}>
-              <div className="os-diag-modal" data-testid="ai-formulation-advisor-modal" style={{maxWidth:620}} onClick={e=>e.stopPropagation()}>
-                <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
-                  <div>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--moss-700)',textTransform:'uppercase',letterSpacing:'0.06em'}}>
-                      Perito Asistente Gemini · Setas OS
-                    </div>
-                    <h2 style={{margin:'2px 0 0',fontFamily:'var(--font-display)',fontSize:18,color:'var(--ink-0)'}}>
-                      <AppIcon name="wand" size={13} style={{marginRight:4}} /> Asistente IA de Formulaciones y Diagnóstico Agronómico
-                    </h2>
-                  </div>
-                  <button type="button" style={{background:'none',border:'none',fontSize:20,cursor:'pointer',color:'var(--ink-2)'}} onClick={()=>setShowAIFormModal(false)} aria-label="Cerrar modal"><AppIcon name="close" size={12} /></button>
-                </div>
-
-                <div style={{padding:'10px 12px',background:'var(--paper-1)',borderRadius:'var(--sim-radius-sm)',border:'1px solid var(--border-hairline)',marginBottom:12}}>
-                  <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                    <b>Estado actual:</b> {sp?.name || sKey} · C:N {an?.cn?.toFixed(1) || '--'} · N {an?.avgN?.toFixed(2) || '--'}% · EB {((blendedEB || an?.eb) || 0).toFixed(0)}%
-                  </div>
-                  <label style={{display:'block',fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-0)',fontWeight:600,marginTop:8,marginBottom:4}}>
-                    ¿Cuál es el objetivo o problema observacional en la granja? (opcional)
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="ej. Elevar C:N a 28, reducir costo por kg, o evitar Trichoderma en Orellana"
-                    value={aiFormGoal}
-                    onChange={e=>setAiFormGoal(e.target.value)}
-                    style={{width:'100%',padding:'8px 10px',fontFamily:'var(--font-sans)',fontSize:12,border:'1px solid var(--border-hairline)',borderRadius:'var(--sim-radius-sm)'}}
-                  />
-                </div>
-
-                {!aiFormResult && (
-                  <button
-                    type="button"
-                    disabled={aiFormLoading}
-                    onClick={handleRunAISuggestions}
-                    style={{
-                      width:'100%',
-                      minHeight:42,
-                      background:aiFormLoading?'var(--ink-500)':'var(--moss-700)',
-                      color:'var(--paper-50)',
-                      border:'none',
-                      borderRadius:'var(--sim-radius-sm)',
-                      fontFamily:'var(--font-sans)',
-                      fontSize:13,
-                      fontWeight:700,
-                      cursor:aiFormLoading?'not-allowed':'pointer'
-                    }}
-                  >
-                    {aiFormLoading ? <><AppIcon name="clock" size={14} style={{marginRight:6}} /> Generando dictamen con Gemini...</> : <><AppIcon name="wand" size={14} style={{marginRight:6}} /> Analizar Fórmula & Proponer Ajustes</>}
-                  </button>
-                )}
-
-                {aiFormError && (
-                  <div style={{marginTop:10,padding:'8px 12px',background:'color-mix(in srgb, var(--status-error) 10%, transparent)',border:'1px solid var(--status-error)',borderRadius:'var(--sim-radius-sm)',fontSize:12,color:'var(--status-error)'}}>
-                    <AppIcon name="alert" size={12} color="var(--status-error)" style={{marginRight:4}} /> {aiFormError}
-                  </div>
-                )}
-
-                {aiFormResult && (
-                  <div style={{marginTop:12}}>
-                    <div style={{padding:'12px',background:'rgba(56,89,51,.06)',border:'1px solid rgba(56,89,51,.2)',borderRadius:'var(--sim-radius-sm)',marginBottom:12}}>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:11,textTransform:'uppercase',color:'var(--moss-700)',fontWeight:700,marginBottom:4}}>
-                        Opinión de IA · {['alta','media','baja'].includes(aiFormResult.confianza)?'Confianza declarada por la IA: '+aiFormResult.confianza:'Confianza no informada'}
-                      </div>
-                      <div style={{fontFamily:'var(--font-sans)',fontSize:13,color:'var(--ink-0)',lineHeight:1.4,marginBottom:8}}>
-                        {aiFormResult.diagnostico_agronomico}
-                      </div>
-                      {aiFormResult.meta_cn_sugerida && (
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--moss-700)',fontWeight:700}}>
-                          <AppIcon name="target" size={14} style={{marginRight:6}} /> Meta C:N Sugerida: {aiFormResult.meta_cn_sugerida}
-                        </div>
-                      )}
-                      {aiFormResult.ajuste_suplementacion && (
-                        <div style={{fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-1)',marginTop:4}}>
-                          <AppIcon name="wand" size={14} style={{marginRight:6}} /> <b>Suplementación:</b> {aiFormResult.ajuste_suplementacion}
-                        </div>
-                      )}
-                    </div>
-
-                    <div style={{display:'flex',gap:8}}>
-                      <button
-                        type="button"
-                        onClick={handleApplyAISuggestions}
-                        style={{
-                          flex:1,
-                          minHeight:42,
-                          background:'var(--moss-700)',
-                          color:'var(--paper-50)',
-                          border:'none',
-                          borderRadius:'var(--sim-radius-sm)',
-                          fontFamily:'var(--font-sans)',
-                          fontSize:12,
-                          fontWeight:700,
-                          cursor:'pointer'
-                        }}
-                      >
-                        <AppIcon name="sparkles" size={14} style={{marginRight:6}} /> Abrir Generador de Escenarios Perito con este Dictamen
-                      </button>
-                      <button
-                        type="button"
-                        onClick={()=>setShowAIFormModal(false)}
-                        style={{
-                          minHeight:42,
-                          padding:'0 14px',
-                          background:'var(--paper-1)',
-                          color:'var(--ink-0)',
-                          border:'1px solid var(--border-hairline)',
-                          borderRadius:'var(--sim-radius-sm)',
-                          fontFamily:'var(--font-sans)',
-                          fontSize:12,
-                          fontWeight:600,
-                          cursor:'pointer'
-                        }}
-                      >
-                        Cerrar
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })()}
+        {showAIFormModal && <FormulationAdvisorModal
+          sKey={sKey}
+          recipe={recipe}
+          setShowAIFormModal={setShowAIFormModal}
+          aiFormGoal={aiFormGoal}
+          setAiFormGoal={setAiFormGoal}
+          aiFormLoading={aiFormLoading}
+          setAiFormLoading={setAiFormLoading}
+          aiFormResult={aiFormResult}
+          setAiFormResult={setAiFormResult}
+          aiFormError={aiFormError}
+          setAiFormError={setAiFormError}
+          setNoticeDlg={setNoticeDlg}
+          openBuilderSubTab={openBuilderSubTab}
+          effectiveINGS={effectiveINGS}
+          sp={sp}
+          an={an}
+          blendedEB={blendedEB}
+          aiRequest={aiRequest}
+          realCostPerKg={realCostPerKg}
+        />}
 
         {/* MODAL FICHA PÚBLICA DE TRAZABILIDAD B2B */}
         {publicTraceModalLoteId && (

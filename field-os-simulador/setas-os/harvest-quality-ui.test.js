@@ -8,6 +8,7 @@ const path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const sources = require('./jsx-sources.cjs');
 const app = read('simulador-app.jsx');
+const modal = read('views/harvest-capture-modal.jsx');
 const component = read('views/harvest-quality-fields.jsx');
 
 test('jsx-sources incluye el componente antes de simulador-app.jsx', () => {
@@ -17,7 +18,7 @@ test('jsx-sources incluye el componente antes de simulador-app.jsx', () => {
 });
 
 test('el formulario usa HarvestQualityFields con idPrefix="harvest"', () => {
-  assert.match(app, /<HarvestQualityFields[^>]*idPrefix="harvest"/);
+  assert.match(modal, /<HarvestQualityFields[^>]*idPrefix="harvest"/);
 });
 
 test('captureFields valida los cuatro campos nuevos', () => {
@@ -28,7 +29,8 @@ test('captureFields valida los cuatro campos nuevos', () => {
 });
 
 test('la etiqueta de estrellas pasa a "Puntaje global (heredado)"', () => {
-  assert.ok(app.includes('Puntaje global (heredado)'));
+  assert.ok(modal.includes('Puntaje global (heredado)'));
+  assert.ok(!modal.includes('Calidad · opcional'));
   assert.ok(!app.includes('Calidad · opcional'));
 });
 
@@ -37,8 +39,8 @@ test('el componente no tiene campo de color', () => {
 });
 
 test('la sección va antes del bloque de poscosecha', () => {
-  const q = app.indexOf('<HarvestQualityFields');
-  const adv = app.indexOf('data-testid="harvest-postharvest-advisor"');
+  const q = modal.indexOf('<HarvestQualityFields');
+  const adv = modal.indexOf('data-testid="harvest-postharvest-advisor"');
   assert.ok(q > 0 && adv > 0 && q < adv);
 });
 
