@@ -317,7 +317,8 @@ const main = (argv) => {
     raw = fs.readFileSync(opts.fixtures, 'utf8');
   } catch (_) {
     process.stderr.write(`NO_CORPUS (exit ${EXIT.NO_CORPUS}) — ${NO_CORPUS_MSG}: ${opts.fixtures} no existe.\n`);
-    process.stderr.write('Poblarlo con lotes reales (sKey + recipe + ebReal) — ver ground-truth-fixtures.example.json.\n');
+    process.stderr.write('Construirlo desde un respaldo de Bitácora: node build-ground-truth-corpus.js --bitacora=<export.json> --asof=... --verificacion=...\n');
+    process.stderr.write('El procedimiento completo está en CAPTURA-CORPUS.md; la forma del archivo, en ground-truth-fixtures.example.json.\n');
     return EXIT.NO_CORPUS;
   }
 

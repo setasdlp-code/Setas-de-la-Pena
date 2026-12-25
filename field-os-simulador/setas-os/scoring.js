@@ -230,6 +230,11 @@ const minConfidence = (...levels) => levels.reduce((a, b) => confidenceRank[b] <
 // Legacy ranking compatibility coefficient, NOT a probability or confidence
 // on the evidence/prediction scales. Preserve the pre-ADR-0007 search utility
 // while correcting the public prediction band independently.
+// Piso de la banda visible como fracción del rango de EB de la especie (C10). Con una EB
+// predicha muy baja el CV solo daría unos pocos puntos; el piso evita una banda angosta
+// donde el modelo no tiene por qué ser preciso.
+const EB_BAND_RANGE_FLOOR = 0.08;
+
 const rankingConfidenceScore = calibration => {
   const h = calibration?.history;
   let ebCoefficient = 35;
@@ -247,7 +252,15 @@ const buildUncertainty = (an, ctx, calibration) => {
   const h = calibration?.history;
   const calEb = Number.isFinite(calibration?.eb) ? calibration.eb : 0;
   let ebConfidence = 'low';
-  let halfWidth = Math.max(15, Math.abs(calEb) * 0.20);
+  // C10: una sola fuente de incertidumbre. La banda visible usaba ±max(15 pp; 20 %) y
+  // descartaba el CV que `analyze()` ya calcula, de modo que una receta con el pH, la
+  // aireación y la digestibilidad castigados mostraba la misma anchura relativa que una
+  // en óptimo, y el piso de 15 pp valía ±100 % en reishi (rango 5–20) y ±15 % en orellana.
+  // Ahora el ancho sale del CV del modelo y el piso es proporcional al rango de la especie.
+  const ebCv = Number.isFinite(an?.ebCv) ? an.ebCv : 0.20;
+  const sppRange = Number.isFinite(sp?.eb_optimal) && Number.isFinite(sp?.eb_baseline)
+    ? Math.max(0, sp.eb_optimal - sp.eb_baseline) : 0;
+  let halfWidth = Math.max(Math.abs(calEb) * ebCv, sppRange * EB_BAND_RANGE_FLOOR);
   if (h && Number.isFinite(h.n)) {
     const sim = clamp01(Number.isFinite(h.similarity) ? h.similarity : 0.5);
     if (h.n >= 3 && sim >= 0.6) ebConfidence = 'medium';

@@ -5,6 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const output = process.env.SETAS_EXPORT_AUDIT_DIR;
 assert.ok(output, 'SETAS_EXPORT_AUDIT_DIR is required');
 const publicDir = process.env.SETAS_EXPORT_DIR || path.join(output, 'public');
@@ -25,7 +26,7 @@ const report = { checks: [], errors: [] };
   const png = fs.readFileSync(path.join(publicDir,'assets/social/setas-de-la-pena.png'));
   assert.equal(png.readUInt32BE(16),1200); assert.equal(png.readUInt32BE(20),630);
   report.checks.push({type:'minified-css-woff2-content-hashes-social',result:'passed'});
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium',args:['--no-sandbox']});
+  const browser = await chromium.launch(launchOptions());
   try {
     const context = await browser.newContext({reducedMotion:'reduce'});
     const page = await context.newPage();

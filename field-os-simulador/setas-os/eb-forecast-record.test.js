@@ -20,7 +20,9 @@ test('guarda la banda visible de scoring, no la banda por CV de analyze()', () =
   assert.equal(snap.schema, 'setas.eb-forecast.v1');
   assert.deepEqual([snap.shown.low, snap.shown.high], [fc.low, fc.high]);
   assert.equal(snap.shown.central, Math.round(fc.value));
-  assert.notDeepEqual([snap.shown.low, snap.shown.high], [an.ebLow, an.ebHigh]);
+  // C10 (eb-heuristic-19): la banda visible y la de analyze() salen del mismo CV, así que
+  // ahora coinciden. Lo que se guarda sigue siendo la que vio el usuario, no la de analyze().
+  assert.deepEqual([snap.shown.low, snap.shown.high], [visible(an).low, visible(an).high]);
   assert.equal(snap.confidence.scale, 'B');
   assert.equal(snap.modelVersion, EB_MODEL_VERSION);
 });

@@ -7,6 +7,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const globalSetup=require('./global-setup.js');
 
 (async()=>{
@@ -59,7 +60,7 @@ const globalSetup=require('./global-setup.js');
     process.env.E2E_TEST_EMAIL='synthetic@example.invalid';
     process.env.E2E_TEST_PASSWORD='fixture-only';
     process.env.E2E_REQUIRE_AUTH='true';
-    browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+    browser=await chromium.launch(launchOptions());
     for(encoded of [false,true]){
       const storageState=path.join(directory,encoded?'encoded.json':'plain.json');
       await globalSetup({projects:[{use:{baseURL,storageState}}]});

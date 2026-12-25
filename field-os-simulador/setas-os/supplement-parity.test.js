@@ -10,7 +10,9 @@ const { scoreRecipe } = require('./scoring.js');
 const { diagnose } = require('./substrate-diagnosis.js');
 
 const SP = 'p_ostreatus_gris';
-const MED = [{ id: 'paja_trigo', p: 60 }, { id: 'sms', p: 40 }]; // sms = suplemento_medio
+// bagazo_lulo = suplemento_medio. Antes esta receta usaba `sms`, que dejó de serlo el
+// 2026-12-22: su N medido (0,60 %, Vieira Junior et al. 2025) lo deja como base de carbono.
+const MED = [{ id: 'paja_trigo', p: 60 }, { id: 'bagazo_lulo', p: 40 }];
 const PASTEUR = { col: 'cwlp' };
 
 test('el optimizador y el motor canónico dan la misma EB con suplemento_medio', () => {

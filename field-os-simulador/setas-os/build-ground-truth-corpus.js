@@ -19,6 +19,18 @@
 //   node build-ground-truth-corpus.js --bitacora=<export.json> [--trials=<export.json>]
 //                                     [--out=<ruta>] [--min-per-species=N]
 //                                     [--json] [--dry-run] [--no-catalog]
+//                                     [--asof=AAAA-MM-DDTHH:MM:SSZ]
+//                                     [--verificacion=<externo.json>]
+//
+// Con --bitacora se publica además la conciliación al corte de
+// PERITO-VALIDACION.md: cada lote inscrito cae en una de las categorías A–E y
+// se informan N, la disponibilidad del pronóstico (N−A)/N y la fracción
+// evaluable E/N. El corpus y el censo responden preguntas distintas y no se
+// filtran entre sí: el corpus detecta si un cambio de software predice mejor o
+// peor, el censo dice cuántos lotes sostienen una afirmación prospectiva. Un
+// lote sin pronóstico congelado entra al corpus y cuenta como categoría A.
+// --asof fija el corte en UTC; sin él el corte es el momento de la corrida, que
+// para un informe fechado no sirve.
 //
 // Formatos de entrada aceptados (--bitacora):
 //   { "lotes": [...], "cosechas": [...] }        ← export directo
@@ -43,6 +55,7 @@ const path = require('node:path');
 
 const HERE = __dirname;
 const calib = require('./historical-calibration.js');
+const census = require('./prospective-census.js');
 
 const EXIT = { OK: 0, NO_ELIGIBLE: 1, OPERATIONAL: 2 };
 
@@ -61,6 +74,8 @@ const parseArgs = (argv) => {
     json: false,
     dryRun: false,
     noCatalog: false,
+    asOf: null,
+    verificacion: null,
   };
   for (const arg of argv) {
     const [flag, ...rest] = arg.split('=');
@@ -73,6 +88,15 @@ const parseArgs = (argv) => {
       case '--json': opts.json = true; break;
       case '--dry-run': opts.dryRun = true; break;
       case '--no-catalog': opts.noCatalog = true; break;
+      case '--verificacion': opts.verificacion = value; break;
+      case '--asof': {
+        const ms = Date.parse(value);
+        if (!/^\d{4}-\d\d-\d\dT[0-2]\d:[0-5]\d:[0-5]\dZ$/.test(value) || !Number.isFinite(ms)) {
+          throw new Error(`--asof debe ser un instante UTC AAAA-MM-DDTHH:MM:SSZ: ${value}`);
+        }
+        opts.asOf = ms;
+        break;
+      }
       case '--help': case '-h': opts.help = true; break;
       default:
         throw new Error(`argumento desconocido: ${flag}`);
@@ -169,7 +193,9 @@ const CORPUS_REASON_LABELS = {
   'corpus-unknown-species': 'especie fuera del catálogo de producción',
   'corpus-unknown-ingredient': 'ingrediente fuera del catálogo de producción',
 };
-const reasonLabel = (reason) => (reason ? (CORPUS_REASON_LABELS[reason] || calib.EXCLUSION_LABELS?.[reason] || reason) : null);
+const reasonLabel = (reason) => (reason
+  ? (CORPUS_REASON_LABELS[reason] || census.REASON_LABELS?.[reason] || calib.EXCLUSION_LABELS?.[reason] || reason)
+  : null);
 
 const corpusReason = (fixture, catalog) => {
   if (!fixture.recipe.length) return 'corpus-empty-recipe';
@@ -251,6 +277,87 @@ const printSpecies = (species, minPerSpecies, write) => {
   ));
 };
 
+
+
+// Verificación externa de la cronología (PERITO-VALIDACION.md: «Exigir evidencia
+// externa que vincule el registro al lote, pronóstico y resultado. Una fecha
+// declarada por el cliente es insuficiente»). El archivo lo arma la persona a
+// partir de una fuente distinta del propio documento del lote —el libro de
+// cosechas, los tiquetes de báscula, las marcas de servidor de Firestore— y cada
+// fila tiene que coincidir exactamente con lo que el lote declara. Sin este
+// archivo ningún lote llega a la categoría E, y eso no es un defecto: significa
+// que lo registrado no está acreditado contra nada.
+//
+// Formato: [{ loteId, forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt,
+//             ebReal, source }]
+// Los tres instantes se comparan exactos; ebReal con 0,05 pp de tolerancia, que
+// es ruido de redondeo y no una diferencia de registro. `source` debe nombrar de
+// dónde salió la fila: una fila sin origen no verifica nada.
+const EB_MATCH_TOLERANCE_PP = 0.05;
+
+const buildChronologyVerifier = (rows, file) => {
+  if (!Array.isArray(rows)) throw new Error(`${file}: se esperaba un arreglo de registros externos`);
+  const byLote = new Map();
+  rows.filter(Boolean).forEach((r) => {
+    if (!r.loteId) throw new Error(`${file}: un registro externo no tiene loteId`);
+    if (!r.source) throw new Error(`${file}: el registro de ${r.loteId} no dice de qué fuente salió`);
+    if (byLote.has(r.loteId)) throw new Error(`${file}: ${r.loteId} aparece dos veces; conciliar antes de verificar`);
+    byLote.set(r.loteId, r);
+  });
+  const verify = ({ loteId, actualEB, forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt }) => {
+    const r = byLote.get(loteId);
+    if (!r) return false;
+    if (r.forecastRecordedAt !== forecastRecordedAt) return false;
+    if (r.firstOutcomeAt !== firstOutcomeAt) return false;
+    if (r.outcomeAvailableAt !== outcomeAvailableAt) return false;
+    if (Number.isFinite(Number(r.ebReal))) {
+      if (!Number.isFinite(actualEB) || Math.abs(Number(r.ebReal) - actualEB) > EB_MATCH_TOLERANCE_PP) return false;
+    }
+    return true;
+  };
+  return { verify, n: byLote.size };
+};
+
+// Conciliación al corte (PERITO-VALIDACION.md). Se calcula solo sobre Bitácora:
+// una prueba guardada del Recetario no es un lote inscrito del censo.
+const printCensus = (report, outcome, write) => {
+  write('');
+  write(`Conciliación al corte · censo N = ${report.n}` + (report.balanced ? '' : '  ← N NO cuadra con A+B+C+D+E'));
+  const pct = (v) => (v == null ? 'sin datos' : `${(v * 100).toFixed(1)} %`);
+  ['A', 'B', 'C', 'D', 'E'].forEach((k) => write(
+    `  ${k}  ${String(report.counts[k]).padStart(4)}  ${census.CATEGORIES[k]}`
+  ));
+  write(`  Disponibilidad del pronóstico (N−A)/N: ${pct(report.forecastAvailability)} · fracción evaluable E/N: ${pct(report.evaluableFraction)}`);
+  if (report.zeroYieldInE) write(`  De los pares válidos, ${report.zeroYieldInE} con rendimiento cero confirmado.`);
+  if (report.unknownReasons.length) {
+    write(`  AVISO: motivo(s) sin categoría asignada, contados en C: ${report.unknownReasons.join(', ')}`);
+  }
+  const reasons = Object.entries(report.reasons).sort((a, b) => b[1] - a[1]);
+  if (reasons.length) {
+    write('  Motivos:');
+    reasons.forEach(([reason, n]) => write(`    ${String(n).padStart(4)}  ${reasonLabel(reason)}`));
+  }
+  const vs = Object.entries(report.versions);
+  if (vs.length > 1) {
+    write('  Por versión de modelo:');
+    vs.forEach(([v, c]) => write(`    ${v.padEnd(20)} A ${c.A} · B ${c.B} · C ${c.C} · D ${c.D} · E ${c.E}`));
+  }
+  write('');
+  if (!outcome.e) {
+    write('Resultado principal: sin datos — ningún par prospectivo válido. El corpus sirve');
+    write('para detectar que un cambio de software movió la predicción; no acredita acierto.');
+    return;
+  }
+  const pp = (v) => (v == null ? 'sin datos' : `${v.toFixed(1)} pp`);
+  write(`Resultado principal sobre E (${outcome.e} lote(s), cada uno con el mismo peso):`);
+  write(`  Error absoluto medio ${pp(outcome.meanAbsError)} · firmado medio ${pp(outcome.meanSignedError)}`);
+  write(`  Mediana ${pp(outcome.medianAbsError)} · máximo ${pp(outcome.maxAbsError)}`);
+  write(`  Banda: ${outcome.band.hits} acierto(s) de ${outcome.band.valid} banda(s) válida(s)` +
+    `${outcome.band.withoutValidBand ? ` · ${outcome.band.withoutValidBand} sin banda válida` : ''}` +
+    ` · anchura media ${pp(outcome.band.meanWidth)}`);
+  write('  La cobertura observada no asigna por sí sola una probabilidad nominal a la banda.');
+};
+
 // ── main ──────────────────────────────────────────────────────────
 const main = (argv) => {
   let opts;
@@ -265,21 +372,32 @@ const main = (argv) => {
     process.stderr.write(
       'Uso: node build-ground-truth-corpus.js --bitacora=<export.json> [--trials=<export.json>]\n' +
       '                                       [--out=<ruta>] [--min-per-species=N] [--json] [--dry-run] [--no-catalog]\n' +
+      '                                       [--asof=AAAA-MM-DDTHH:MM:SSZ] [--verificacion=<externo.json>]\n' +
       'Se requiere al menos una fuente. Ver el encabezado del archivo para los formatos aceptados.\n'
     );
     return opts.help ? EXIT.OK : EXIT.OPERATIONAL;
   }
 
   let observations = [];
+  let bitacora = null;
+  let verifier = null;
   const sources = [];
 
   try {
     if (opts.bitacora) {
       const { lotes, cosechas } = extractBitacora(readJson(opts.bitacora, 'export de Bitácora'), opts.bitacora);
+      // `bitacora` lo usa la conciliación al corte (ADR-0017); `dryProvenance`
+      // viaja con cada observación para el informe de corpus. Hacen falta las dos.
+      bitacora = { lotes, cosechas };
       const provenance = new Map(lotes.filter(Boolean).map((l) => [l.id, l.dryWeightProvenance]));
       const rows = calib.bitacoraObservations(lotes, cosechas).map((r) => ({ ...r, dryProvenance: provenance.get(r.loteId) }));
       observations = observations.concat(rows);
       sources.push({ kind: 'bitacora', file: opts.bitacora, lotes: lotes.length, cosechas: cosechas.length, rows: rows.length });
+    }
+    if (opts.verificacion) {
+      const built = buildChronologyVerifier(readJson(opts.verificacion, 'registros externos'), opts.verificacion);
+      verifier = built.verify;
+      sources.push({ kind: 'verificacion', file: opts.verificacion, rows: built.n });
     }
     if (opts.trials) {
       const rows = trialObservations(readJson(opts.trials, 'export de pruebas'), opts.trials);
@@ -310,6 +428,16 @@ const main = (argv) => {
   const counts = countBySpecies(fixtures);
   const thin = result.species.filter((s) => s.belowMin);
 
+  // El censo mira los lotes inscritos, no las observaciones ya filtradas: la
+  // categoría A solo significa algo si el denominador incluye a los lotes sin
+  // pronóstico congelado.
+  const censusOpts = {
+    ...(opts.asOf != null ? { asOf: opts.asOf } : {}),
+    ...(verifier ? { verifyChronology: verifier } : {}),
+  };
+  const censusReport = bitacora ? census.census(bitacora.lotes, bitacora.cosechas, censusOpts) : null;
+  const censusOutcome = censusReport ? census.primaryOutcome(censusReport) : null;
+
   const summary = {
     sources,
     observed: result.total,
@@ -323,6 +451,9 @@ const main = (argv) => {
     minPerSpecies: opts.minPerSpecies,
     thinSpecies: thin.map((s) => ({ sKey: s.sKey, n: s.eligible })),
     out: opts.dryRun ? null : opts.out,
+    asOf: opts.asOf != null ? new Date(opts.asOf).toISOString() : null,
+    census: censusReport,
+    censusOutcome,
   };
 
   const lines = [];
@@ -330,12 +461,14 @@ const main = (argv) => {
   sources.forEach((s) => emit(`fuente ${s.kind}: ${s.file} → ${s.rows} observación(es)`));
   emit(`${result.eligibleN} lote(s) elegible(s) · ${result.excludedN} rechazado(s)` +
     (result.excludedN ? ` · ${reasonSummary(result.exclusionReasons)}` : ''));
+  if (!verifier) emit('AVISO: sin --verificacion no hay evidencia externa de cronología: ningún lote puede llegar a la categoría E.');
   if (!catalog) emit('AVISO: --no-catalog — especies e ingredientes NO se validaron contra el catálogo de producción.');
   const unweighed = result.lots.filter((l) => l.eligible && l.source === 'bitacora' && !String(l.dryProvenance || '').startsWith('weighed'));
   if (unweighed.length) emit(`AVISO: ${unweighed.length} lote(s) elegible(s) sin pesos de báscula (EB sobre masa seca planeada o sin procedencia): ${unweighed.map((l) => l.codigo || l.loteId).join(', ')}`);
   printRejected(result.lots, emit);
   emit();
   printSpecies(result.species, opts.minPerSpecies, emit);
+  if (censusReport) printCensus(censusReport, censusOutcome, emit);
 
   if (!fixtures.length) {
     if (opts.json) process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);

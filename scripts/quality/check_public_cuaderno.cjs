@@ -9,6 +9,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const base = (process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187/').replace(/\/?$/, '/');
 const checks = [];
 const browserErrors = [];
@@ -18,7 +19,7 @@ const CHAPTERS = ['punto-de-partida', 'cepa', 'sustrato', 'esterilizar', 'incuba
 const PAGES_WITH_NAV = ['home', 'setas', 'cocina', 'tecnicas', 'cultivo', 'restaurantes', 'mundo-micelar', 'mundos', 'cuaderno', 'shiitake', 'recetas', 'recetas-eryngii', 'recetas-melena', 'recetas-encurtidos', 'despensa', 'especies/shiitake', 'especies/melena-de-leon', 'especies/eryngii'];
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch(launchOptions());
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
     context.on('page', p => {

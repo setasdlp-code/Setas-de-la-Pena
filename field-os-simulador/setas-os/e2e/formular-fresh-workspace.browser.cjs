@@ -11,6 +11,7 @@ const path = require('node:path');
 const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium, expect } = require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const { expectDesktopWorkspace } = require('./formulator-layout-contract.cjs');
 const root = path.resolve(__dirname, '..');
 
@@ -24,7 +25,7 @@ const root = path.resolve(__dirname, '..');
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   let browser;
   try {
-    browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
+    browser = await chromium.launch(launchOptions());
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
     const errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', r => new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort());

@@ -68,10 +68,18 @@ test('las variantes no modifican el catálogo de producción', () => {
 const { execFileSync } = require('node:child_process');
 const REAL = path.join(__dirname, 'literature-eb-benchmark.json');
 const currentModel = () => B.loadModel(__dirname);
-// Modelo base de prueba: predice siempre 65 de EB (determinista, sin git).
-const constantModel = (eb) => {
+// Base "perfecta": predice la EB publicada de cada tratamiento. Cualquier error del
+// modelo actual mayor que LIMITS.maxTreatmentWorseningEB cuenta como empeoramiento, así
+// que la compuerta se ejerce sin depender de cuánto yerra un tratamiento concreto.
+const perfectModel = () => {
   const m = currentModel();
-  return { ...m, analyze: (recipe, sKey, ings) => { const an = m.analyze(recipe, sKey, ings); return an && { ...an, eb }; } };
+  const published = new Map(JSON.parse(fs.readFileSync(REAL, 'utf8')).entries
+    .filter((e) => e.useInMetrics).map((e) => [JSON.stringify(e.recipe.map((r) => [r.id, r.p]).sort()), e.ebReported]));
+  return { ...m, flushFactor: () => 1, analyze: (recipe, sKey, ings) => {
+    const an = m.analyze(recipe, sKey, ings);
+    const key = JSON.stringify(recipe.map((r) => [r.id, r.p]).sort());
+    return an && { ...an, eb: published.has(key) ? published.get(key) : an.eb };
+  } };
 };
 const justFile = (justifications) => tmp({ schema: 'setas.literature-benchmark-justifications.v1', justifications });
 
@@ -125,15 +133,15 @@ test('run con la misma revisión como base: deltas cero y exit OK', () => {
 });
 
 test('run falla (exit WORSENED) si un tratamiento empeora > 5 EB sin justificación', () => {
-  const out = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  const out = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'perfecta', model: perfectModel() }] });
   assert.equal(out.exit, B.EXIT.WORSENED);
-  assert.ok(out.comparisons[0].unjustified.map((d) => d.id).includes('sebaaly2024-eucalipto-80-20'));
+  assert.ok(out.comparisons[0].unjustified.length > 0, 'ningún tratamiento marcado como empeorado');
 });
 
 test('run pasa si cada empeoramiento > 5 está justificado, y lo reporta', () => {
-  const out0 = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  const out0 = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [{ label: 'baseline', rev: 'perfecta', model: perfectModel() }] });
   const js = out0.comparisons[0].unjustified.map((d) => ({ id: d.id, maxDelta: Math.ceil(d.delta), reason: 'prueba', source: 'prueba' }));
-  const out = B.run({ file: REAL, justificationsFile: justFile(js), baselines: [{ label: 'baseline', rev: 'const65', model: constantModel(65) }] });
+  const out = B.run({ file: REAL, justificationsFile: justFile(js), baselines: [{ label: 'baseline', rev: 'perfecta', model: perfectModel() }] });
   assert.equal(out.exit, B.EXIT.OK);
   assert.equal(out.comparisons[0].justified.length, js.length);
 });
@@ -141,7 +149,7 @@ test('run pasa si cada empeoramiento > 5 está justificado, y lo reporta', () =>
 test('dos bases a la vez (acumulada y paso a paso) se reportan por separado', () => {
   const out = B.run({ file: REAL, justificationsFile: justFile([]), baselines: [
     { label: 'baseline', rev: 'self', model: currentModel() },
-    { label: 'previous', rev: 'const65', model: constantModel(65) },
+    { label: 'previous', rev: 'perfecta', model: perfectModel() },
   ] });
   assert.deepEqual(out.comparisons.map((c) => c.label), ['baseline', 'previous']);
   assert.equal(out.comparisons[0].unjustified.length, 0);
@@ -260,9 +268,9 @@ test('perder una observación invalida la comparación aunque mejore la media',(
 
 test('dirección, ancho y resumen público se calculan solo sobre datos evaluables',()=>{
   const report=B.publicSummary(REAL).shiitake;
-  assert.equal(report.signed.toFixed(2),'-5.87');
-  assert.equal(report.width,28.25);
-  assert.equal(report.inBand,2);
+  assert.equal(report.signed.toFixed(2),'-0.91');
+  assert.equal(report.width,27.75);
+  assert.equal(report.inBand,4);
   assert.equal(report.n,4);
   assert.equal(report.studies,2);
   assert.equal(B.summarizeRows({rows:[]}).meanBandWidthEB,null);

@@ -7,6 +7,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 const lot=([ingredienteId,kg,precio])=>({id:`L-${ingredienteId}`,compraId:'e2e',ingredienteId,cantidadKgTotal:kg,cantidadKgDisponible:kg,precioPorKgCOP:precio,fechaIngreso:'2026-10-01',activo:true});
@@ -39,7 +40,7 @@ const STALE='La receta o los datos cambiaron. Volver a comparar.';
  let browser;
  const failures=[];
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
 
   const open=async(lots,viewport,{hook,prices}={})=>{
    const page=await browser.newPage({viewport});

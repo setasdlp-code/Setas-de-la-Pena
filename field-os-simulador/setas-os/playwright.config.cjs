@@ -1,6 +1,7 @@
 'use strict';
 
 const { defineConfig, devices } = require('@playwright/test');
+const { chromiumExecutablePath } = require('./chromium-path.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -24,7 +25,7 @@ module.exports = defineConfig({
   globalSetup: require.resolve('./e2e/global-setup.js'),
   use: {
     baseURL: 'http://127.0.0.1:4173',
-    launchOptions: {executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined},
+    launchOptions: {executablePath: chromiumExecutablePath()},
     navigationTimeout: 30000,
     actionTimeout: 10000,
     trace: 'retain-on-failure',

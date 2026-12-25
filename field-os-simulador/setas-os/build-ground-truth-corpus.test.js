@@ -313,3 +313,118 @@ test('un lote con ingrediente fuera del catálogo real no se exporta', () => {
   assert.equal(tool.main([`--bitacora=${bit}`, `--out=${out}`]), tool.EXIT.NO_ELIGIBLE);
   assert.equal(fs.existsSync(out), false);
 });
+
+// ── Conciliación al corte (PERITO-VALIDACION.md) ──────────────────
+// El censo viaja con el corpus pero responde otra pregunta, y la diferencia es
+// la que estas pruebas protegen: el corpus dice qué lotes puede evaluar el
+// arnés, el censo cuántos sostienen una afirmación prospectiva.
+const F = require('./eb-forecast-record.js');
+
+const withForecast = (id, overrides = {}) => closedLote(id, {
+  forecastSnapshot: {
+    schema: F.SCHEMA,
+    capturedAt: '2026-01-09T14:00:00Z',
+    modelVersion: 'eb-heuristic-19',
+    sKey: 'p_ostreatus_gris',
+    recipe: [{ id: 'paja_trigo', p: 80 }, { id: 'salvado_trigo', p: 20 }],
+    shown: { central: 90, low: 70, high: 110 },
+    confidence: { scale: 'B', level: 'low' },
+  },
+  outcome: { status: 'completed-success', verified: true },
+  forecastRecordedAt: '2026-01-09T15:00:00Z',
+  firstOutcomeAt: '2026-02-20T12:00:00Z',
+  outcomeAvailableAt: '2026-03-01T12:00:00Z',
+  ...overrides,
+});
+
+const runJson = (args) => {
+  const chunks = [];
+  const original = process.stdout.write;
+  process.stdout.write = (c) => { chunks.push(String(c)); return true; };
+  let code;
+  try { code = tool.main(args); } finally { process.stdout.write = original; }
+  return { code, summary: JSON.parse(chunks.join('')) };
+};
+
+test('--asof exige un instante UTC y lo refleja en el resumen', () => {
+  const dir = tmp();
+  const bit = write(dir, 'bit.json', { lotes: [closedLote('L1')], cosechas: [harvest('H1', 'L1', 9.5)] });
+  const out = path.join(dir, 'corpus.json');
+  assert.equal(tool.main([`--bitacora=${bit}`, `--out=${out}`, '--asof=2026-03-05']), tool.EXIT.OPERATIONAL);
+  const { summary } = runJson([`--bitacora=${bit}`, `--out=${out}`, '--json', '--min-per-species=1', '--asof=2026-03-05T00:00:00Z']);
+  assert.equal(summary.asOf, '2026-03-05T00:00:00.000Z');
+});
+
+test('el censo clasifica A–E y su N cuadra con el total de lotes inscritos', () => {
+  const dir = tmp();
+  const lotes = [
+    withForecast('E1'),
+    closedLote('A1'), // cerrado y con cosecha, pero sin pronóstico congelado
+    withForecast('B1', { lifecycleState: 'fructificacion' }),
+    withForecast('C1', { peseSeco: 0 }),
+    withForecast('D1', { outcomeAvailableAt: null }),
+  ];
+  const cosechas = lotes.map((l, i) => harvest(`H${i}`, l.id, 9.5));
+  const bit = write(dir, 'bit.json', { lotes, cosechas });
+  const ext = write(dir, 'ext.json', [{
+    loteId: 'E1',
+    forecastRecordedAt: '2026-01-09T15:00:00Z',
+    firstOutcomeAt: '2026-02-20T12:00:00Z',
+    outcomeAvailableAt: '2026-03-01T12:00:00Z',
+    ebReal: 95,
+    source: 'libro de cosechas',
+  }]);
+  const out = path.join(dir, 'corpus.json');
+  const { summary } = runJson([
+    `--bitacora=${bit}`, `--verificacion=${ext}`, `--out=${out}`,
+    '--json', '--min-per-species=1', '--asof=2026-03-05T00:00:00Z',
+  ]);
+  assert.equal(summary.census.n, 5);
+  assert.ok(summary.census.balanced);
+  assert.deepEqual(summary.census.counts, { A: 1, B: 1, C: 1, D: 1, E: 1 });
+  assert.equal(summary.census.forecastAvailability, 4 / 5);
+  assert.equal(summary.census.evaluableFraction, 1 / 5);
+  // El error se mide contra lo que el usuario vio: 90 mostrado − 95 observado.
+  assert.equal(summary.censusOutcome.e, 1);
+  assert.equal(summary.censusOutcome.meanAbsError, 5);
+  assert.equal(summary.censusOutcome.meanSignedError, -5);
+});
+
+test('sin --verificacion ningún lote llega a E, y se avisa', () => {
+  const dir = tmp();
+  const lotes = [withForecast('E1')];
+  const bit = write(dir, 'bit.json', { lotes, cosechas: [harvest('H1', 'E1', 9.5)] });
+  const out = path.join(dir, 'corpus.json');
+  const { summary } = runJson([`--bitacora=${bit}`, `--out=${out}`, '--json', '--min-per-species=1', '--asof=2026-03-05T00:00:00Z']);
+  assert.equal(summary.census.counts.E, 0);
+  assert.equal(summary.census.counts.D, 1);
+  // Y el lote sí entra al corpus: para detectar derivas de software sirve.
+  assert.equal(summary.eligible, 1);
+});
+
+test('un registro externo sin fuente, duplicado o sin lote es un error de operación', () => {
+  const dir = tmp();
+  const bit = write(dir, 'bit.json', { lotes: [withForecast('E1')], cosechas: [harvest('H1', 'E1', 9.5)] });
+  const out = path.join(dir, 'corpus.json');
+  const run = (rows) => tool.main([`--bitacora=${bit}`, `--verificacion=${write(dir, `ext${Math.random()}.json`, rows)}`, `--out=${out}`, '--min-per-species=1']);
+  assert.equal(run([{ loteId: 'E1' }]), tool.EXIT.OPERATIONAL);
+  assert.equal(run([{ source: 'x' }]), tool.EXIT.OPERATIONAL);
+  assert.equal(run([{ loteId: 'E1', source: 'x' }, { loteId: 'E1', source: 'y' }]), tool.EXIT.OPERATIONAL);
+});
+
+test('un registro externo que no coincide con las marcas del lote no acredita nada', () => {
+  const dir = tmp();
+  const bit = write(dir, 'bit.json', { lotes: [withForecast('E1')], cosechas: [harvest('H1', 'E1', 9.5)] });
+  const out = path.join(dir, 'corpus.json');
+  const ext = write(dir, 'ext.json', [{
+    loteId: 'E1',
+    forecastRecordedAt: '2026-01-09T15:00:00Z',
+    firstOutcomeAt: '2026-02-20T12:00:00Z',
+    outcomeAvailableAt: '2026-03-01T12:00:00Z',
+    ebReal: 70, // el lote da 95: los registros no hablan del mismo hecho
+    source: 'libro de cosechas',
+  }]);
+  const { summary } = runJson([`--bitacora=${bit}`, `--verificacion=${ext}`, `--out=${out}`, '--json', '--min-per-species=1', '--asof=2026-03-05T00:00:00Z']);
+  assert.equal(summary.census.counts.E, 0);
+  assert.equal(summary.census.counts.D, 1);
+});

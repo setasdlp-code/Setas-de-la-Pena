@@ -8,6 +8,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 const LOTS=[
@@ -29,7 +30,7 @@ const BASE=[{id:'paja_trigo',p:97},{id:'borra_cafe',p:3}];
  let browser;
  const failures=[];
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
 
   const open=async({saved=[],width=1280}={})=>{
    const page=await browser.newPage({viewport:{width,height:900}});

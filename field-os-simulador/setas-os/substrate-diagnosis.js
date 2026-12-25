@@ -36,6 +36,9 @@ const diagnose=(a,sKey)=>{
     if(a.blockedBy&&a.blockedBy.length) s.push({t:'error',i:'!',tx:`EB 0: ${a.blockedBy.map(b=>b.reason||b.id).join('; ')}`});
     if(Array.isArray(a.additiveExcess)&&a.additiveExcess.length) s.push({t:'warning',i:'↓',tx:`Exceso de aditivo mineral: ${a.additiveExcess.map(x=>`${x.id} ${x.pct.toFixed(1)}% (dosis ${x.doseMax}%)`).join(', ')}. Cada punto sobre la dosis de la KB resta ~1 % de EB.`});
     if(a.ebAtFloor&&!(a.blockedBy&&a.blockedBy.length)) s.push({t:'warning',i:'!',tx:'EB en el piso del modelo: C:N y N están fuera de rango, así que la cifra es el mínimo de la especie, no una predicción de esta receta.'});
+    // C8: fuera del rango publicado el modelo extrapola con una curva sin respaldo medido;
+    // la cifra sirve para comparar recetas entre sí, no como pronóstico de este lote.
+    else if(a.ebExtrapolated&&!(a.blockedBy&&a.blockedBy.length)) s.push({t:'warning',i:'!',tx:'C:N o N fuera del rango publicado de la especie: la EB sale de una extrapolación del modelo, no de su tramo respaldado. Úsala para comparar, no como pronóstico.'});
     if(trichoderma) s.push({t:'error',i:'!',tx:`COLAPSO TRICHODERMA: N=${avgN.toFixed(2)}% supera umbral crítico sin autoclave. EB cae ~85%. Opciones: reducir N, usar autoclave 121°C×90min, spawn ${dynSpawn}%+.`});
     else if(avgN<sp.n_optimal.min) s.push({t:'warning',i:'↓',tx:`Nitrógeno bajo (${avgN.toFixed(2)}%). Aumentar salvado o borra de café.`});
     else if(avgN>sp.n_optimal.max) s.push({t:'warning',i:'↑',tx:`Nitrógeno elevado (${avgN.toFixed(2)}%). Riesgo moderado. Spawn ajustado: ${dynSpawn}%.`});

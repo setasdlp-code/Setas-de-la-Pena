@@ -10,7 +10,10 @@ function load(file, env, modules = {}) {
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'e2e', file), 'utf8'), {
     module, process: { env }, console: { warn() {} },
-    require: name => modules[name] || require(name),
+    // global-setup.js vive en e2e/, así que sus rutas relativas no resuelven
+    // desde aquí; el resolutor de Chromium se pasa ya cargado, el de verdad, no
+    // un doble, para que la prueba falle si deja de exportar launchOptions.
+    require: name => (name === '../chromium-path.cjs' ? require('./chromium-path.cjs') : modules[name] || require(name)),
   }, { filename: file });
   return module.exports;
 }

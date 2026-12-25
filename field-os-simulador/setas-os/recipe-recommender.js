@@ -55,6 +55,11 @@ function tryBuildRecipe(available, species, allIngredients, sKey) {
     const ing = allIngredients.find(i => i.id === ingId);
     if (!ing) continue;
     if (sKey && ing.cs && !ing.cs.includes(sKey)) continue;
+    // Fila 8 de DOC-0179 (autorizada 2026-12-22): los materiales sin fuente publicada para su
+    // composición no entran en una receta generada. Este recomendador proponía pulpa de cacao
+    // como suplemento de nitrógeno para las tres orellanas por un 2,5 % de N que nadie midió.
+    // Si la persona la tiene en bodega y la quiere usar, la pone a mano.
+    if (ing.excludeFromAutoFormulation === true) continue;
 
     if (!byRole[ing.role]) byRole[ing.role] = [];
     byRole[ing.role].push({ ...ing, availableQty: qty });

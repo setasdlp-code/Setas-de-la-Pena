@@ -53,15 +53,17 @@ if [ -f "$APP/package.json" ] && [ ! -d "$APP/node_modules" ]; then
   echo "deps:    node_modules AUSENTE — correr 'npm ci' en field-os-simulador/setas-os antes de los tests"
 fi
 
-# Gates de navegador: fallan por build de Chromium desalineado, no por código.
-if [ -n "$SETAS_CHROMIUM_EXECUTABLE" ] && [ -x "$SETAS_CHROMIUM_EXECUTABLE" ]; then
-  echo "gates:   Chromium vía SETAS_CHROMIUM_EXECUTABLE"
-else
-  shell_bin=$(ls -d /opt/pw-browsers/chromium_headless_shell-*/chrome-linux/headless_shell /opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
-  if [ -n "$shell_bin" ]; then
-    echo "gates:   si 'npm run test:gates' o 'test:browser' fallan por ejecutable ausente:"
-    echo "         export SETAS_CHROMIUM_EXECUTABLE=$shell_bin"
+# Gates de navegador: la ruta del ejecutable la resuelve chromium-path.cjs, así
+# que ya no hace falta exportar nada. Solo se avisa si no encuentra ninguno.
+if [ -n "$SETAS_CHROMIUM_EXECUTABLE" ]; then
+  if [ -x "$SETAS_CHROMIUM_EXECUTABLE" ]; then
+    echo "gates:   Chromium vía SETAS_CHROMIUM_EXECUTABLE (tiene prioridad)"
+  else
+    echo "gates:   SETAS_CHROMIUM_EXECUTABLE apunta a algo que no existe; quitarla deja que se resuelva solo"
   fi
+elif [ ! -e /opt/pw-browsers/chromium ] && [ ! -x /usr/bin/chromium ] \
+     && [ -z "$(ls -d /opt/pw-browsers/chromium*-[0-9]* 2>/dev/null | head -1)" ]; then
+  echo "gates:   sin Chromium visible — 'npx playwright install chromium' en field-os-simulador/setas-os"
 fi
 
 # MCP: los servidores se autoinstalan vía mcp/run_server.sh, pero el venv está

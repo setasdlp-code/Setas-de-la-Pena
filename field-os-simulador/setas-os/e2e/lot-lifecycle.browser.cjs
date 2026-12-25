@@ -16,6 +16,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 // La función importa sus dependencias de functions/shared, que es generado
@@ -105,7 +106,7 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
  const aceptados=[];const rechazos=[];
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   const errores=[];page.on('pageerror',e=>errores.push(e.message));
   const deliver=c=>page.evaluate(({c,docs})=>{const f=window.__subs&&window.__subs[c];if(f)f({coleccion:c,docs,fromCache:false,at:Date.now()});},{c,docs:db.docs(c)}).catch(()=>{});

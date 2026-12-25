@@ -5,6 +5,7 @@
 // Ejecutar: node e2e/thermal-label-sizes.browser.cjs
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 const {THERMAL_LABEL_SPECS}=require(path.join(root,'thermal-label.js'));
 function spec(size){
@@ -23,7 +24,7 @@ function spec(size){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:1280,height:900},timezoneId:'America/Bogota'});
   await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
   await page.addInitScript(()=>localStorage.setItem('sdp_bit_lotes',JSON.stringify([{id:'label-test',codigo:'SDP-261024-PDJ-R01',especie:'Pleurotus djamor rosado',fechaInoculacion:'2026-10-24',numBolsas:1,estado:'incubacion'}])));

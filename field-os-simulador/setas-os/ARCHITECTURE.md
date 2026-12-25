@@ -184,10 +184,14 @@ distintos:
 
 - `npm run test:unit` — ~1000 tests en ~5 s, sin navegador. Es el loop de trabajo.
 - `npm run test:gates` — los gates de Criterio (`paso1-criterio-gate.test.js`),
-  que levantan Chromium headless vía Playwright. Requieren
-  `npx playwright install chromium`. Si el entorno ya trae un Chromium de otra
-  versión, apuntar a él con `SETAS_CHROMIUM_EXECUTABLE=<ruta al binario>` en vez
-  de reinstalar.
+  que levantan Chromium headless vía Playwright. La ruta del ejecutable la
+  resuelve `chromium-path.cjs` (que reexporta `scripts/quality/chromium-path.cjs`):
+  usa `SETAS_CHROMIUM_EXECUTABLE` si está, luego `CHROMIUM_EXECUTABLE_PATH`,
+  luego Chromium del sistema, luego el navegador preinstalado bajo
+  `/opt/pw-browsers` por el enlace sin número de build, y si nada hay, deja que
+  lo resuelva Playwright, que necesita `npx playwright install chromium`. Donde
+  el entorno ya trae un Chromium de otra versión no hay que exportar nada ni
+  reinstalar.
 - `npm test` — ambos, en ese orden. Es lo que corre CI.
 
 Mezclarlos en un solo comando hacía que un entorno sin el build exacto de

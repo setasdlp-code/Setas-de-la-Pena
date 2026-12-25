@@ -12,6 +12,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 // Shiitake con C:N muy por encima de su rango (35–70, ideal 50): aserrín de
@@ -51,7 +52,7 @@ const LOTE_SIN_SNAPSHOT={
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errores=[];page.on('pageerror',e=>errores.push(e.message));
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());

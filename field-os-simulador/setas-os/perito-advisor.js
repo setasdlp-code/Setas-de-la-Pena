@@ -433,11 +433,16 @@
   // Procedencia de composición de un insumo: 'estimada' | 'catalogo' | 'medida'.
   const compositionProvenance = (g) => {
     if (!g) return 'catalogo';
-    const claim = (g.provenance?.claims || []).find((c) => (c.fields || []).some((f) => f === 'cn' || f === 'n' || f === 'c'));
-    const flagged = /estimad|sin diferenciar|experimental|por confirmar/i;
-    if (g.compositionStatus === 'estimated' || claim?.method === 'estimated'
+    // Se miran TODOS los claims que tocan cn/n/c, no el primero: desde el 2026-12-22 hay
+    // insumos con el %N derivado de una ficha publicada y el C:N todavía estimado, porque
+    // depende de un %C sin fuente (kikuyo, cáscara de cacao, paja de soya). Con el `find`
+    // anterior el resultado dependía del orden en que estuvieran escritos. Basta un claim
+    // estimado para que la composición entera cuente como estimada.
+    const claims = (g.provenance?.claims || []).filter((c) => (c.fields || []).some((f) => f === 'cn' || f === 'n' || f === 'c'));
+    const flagged = /estimad|sin diferenciar|experimental|por confirmar|sin fuente|sin valor único/i;
+    if (g.compositionStatus === 'estimated' || claims.some((c) => c.method === 'estimated')
       || (g.tags || []).some((t) => flagged.test(t))) return 'estimada';
-    if (claim && ['measured', 'reported', 'literature', 'derived'].includes(claim.method)) return 'medida';
+    if (claims.some((c) => ['measured', 'reported', 'literature', 'derived'].includes(c.method))) return 'medida';
     return 'catalogo';
   };
 

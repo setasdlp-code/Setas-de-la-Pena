@@ -27,6 +27,12 @@ Asignar cada lote a la primera categoría aplicable y conservar los demás motiv
 | D | Cronología o procedencia sin verificar, o resultado conocido antes del registro |
 | E | Par prospectivo válido con pronóstico original y resultado final verificado |
 
+`prospective-census.js` implementa esta asignación y `node build-ground-truth-corpus.js
+--bitacora=... --asof=... --verificacion=...` la publica junto al corpus (ADR-0017; el
+procedimiento está en `CAPTURA-CORPUS.md`). El corpus y el censo no se filtran entre sí: un lote
+sin pronóstico congelado entra al corpus, porque la regresión de software lo aprovecha, y cuenta
+como categoría A. Sin el archivo de verificación externa ningún lote llega a E.
+
 El censo N debe coincidir con A + B + C + D + E. Informar disponibilidad del pronóstico (N − A)/N y fracción evaluable E/N. Separar los cierres con rendimiento cero confirmado y mantenerlos en E si cumplen los demás criterios. La ausencia de registros no acredita un cero. Calcular la EB observada como 100 × masa fresca total registrada al cierre / masa seca del lote, en unidades compatibles y con denominador positivo. Contar cada registro válido una sola vez.
 
 ## Análisis predefinido

@@ -50,10 +50,9 @@ fi
 if [ -n "$SETAS_CHROMIUM_EXECUTABLE" ] && [ -x "$SETAS_CHROMIUM_EXECUTABLE" ]; then
   echo "gates:   Chromium vía SETAS_CHROMIUM_EXECUTABLE"
 else
-  shell_bin=$(ls -d /opt/pw-browsers/chromium_headless_shell-*/chrome-linux/headless_shell 2>/dev/null | head -1)
-  if [ -n "$shell_bin" ]; then
-    echo "gates:   si 'npm run test:gates' falla por ejecutable ausente:"
-    echo "         export SETAS_CHROMIUM_EXECUTABLE=$shell_bin"
+  if [ ! -e /opt/pw-browsers/chromium ] && [ ! -x /usr/bin/chromium ] \
+     && [ -z "$(ls -d /opt/pw-browsers/chromium*-[0-9]* 2>/dev/null | head -1)" ]; then
+    echo "gates:   sin Chromium visible — 'npx playwright install chromium' en field-os-simulador/setas-os"
   fi
 fi
 

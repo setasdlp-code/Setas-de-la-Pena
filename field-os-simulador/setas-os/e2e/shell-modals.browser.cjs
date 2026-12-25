@@ -8,6 +8,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(process.env.SETAS_MODAL_ROOT||path.join(__dirname,'..'));
 const TYPES={'.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'};
 (async()=>{
@@ -19,7 +20,7 @@ const TYPES={'.js':'application/javascript','.css':'text/css','.html':'text/html
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:1280,height:900},timezoneId:'America/Bogota'});
   const errors=[];const dump={};
   page.on('pageerror',e=>errors.push(e.message));
