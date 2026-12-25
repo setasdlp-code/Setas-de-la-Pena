@@ -20,6 +20,7 @@
     "lhci": "lhci autorun --config=./lighthouserc.cjs",
     "test:rules": "firebase emulators:exec --only firestore --project setas-os-rules-test \"mocha test/firestore.rules.test.js\"",
     "test:rules:only": "mocha test/firestore.rules.test.js",
+    "test:sync:emulator": "firebase emulators:exec --only firestore --project setas-os-rules-test \"node e2e/device-sync.emulator.cjs\"",
     "test:rules:field": "firebase emulators:exec --only firestore \"node --test tests/rules/*.test.js\"",
     "test:functions": "npm run functions:sync && firebase emulators:exec --only firestore \"node --test tests/functions/*.test.js\"",
     "functions:sync": "mkdir -p functions/shared && cp field-events-model.js field-event-contracts.js setas-os-workflow.js batch-sheet.js purchase-email-inbox.js functions/shared/",
