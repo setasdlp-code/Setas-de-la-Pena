@@ -32,6 +32,10 @@ Castro, C. P. de, Abreu, C. G. de, Moraes, T. S. J. de, Zied, D. C., Siqueira, F
 
 Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M. (2024). A non-destructive measurement approach for the internal temperature of shiitake mushroom sticks based on a data–physics hybrid-driven model. *Agriculture, 14*(10), 1841. https://doi.org/10.3390/agriculture14101841 [paper_040; temperatura interna del bloque de shiitake; laboratorio, bloques pequeños en germinación. El límite de ~2 °C sobre el aire está en §2.4.1 «Temperature Measurement Model Construction» y se impone al modelo como penalización en las ec. (9) y (10): es un supuesto de los autores, no un resultado medido]
 
+Atila, F. (2019). The use of phenolic-rich agricultural wastes for *Hericium erinaceus* and *Lentinula edodes* cultivation. *Ege Üniversitesi Ziraat Fakültesi Dergisi, 56*(4), 417–425. https://doi.org/10.20289/zfdergi.528957 [paper_024; dosis de spawn 3 % en peso húmedo y bolsas de 1 kg en «Preparation of cultivation media», p. 419; condiciones de fructificación en la tabla 1, p. 419: *L. edodes* 15 ± 2 °C y *H. erinaceus* 18 ± 2 °C, ambos 85–90 % HR, CO₂ <1200 ppm y 1000 lux 8 h/día]
+
+Gaitán-Hernández, R., Cortés, N., & Mata, G. (2014). Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by use of supplemented spawn. *Brazilian Journal of Microbiology, 45*(2), 467–474. https://doi.org/10.1590/S1517-83822014000200013 [paper_023; resumen p. 467: paja pasteurizada 1 h a 65 °C, sustrato de 2 kg en peso húmedo, inoculación al 5 % p/p con spawn suplementado (F1 y F2, con salvado o paja en polvo más turba y CaSO₄), incubación a 25 °C en oscuridad]
+
 Dawadi, E., Magar, P. B., Bhandari, S., Subedi, S., Shrestha, S., & Shrestha, J. (2022). Nutritional and post-harvest quality preservation of mushrooms: A review. *Heliyon, 8*(12), e12093. https://doi.org/10.1016/j.heliyon.2022.e12093 [paper_010; revisión poscosecha]
 
 Desisa, B., Muleta, D., Dejene, T., Jida, M., Goshu, A., & Martin-Pinto, P. (2023). Substrate optimization for shiitake (*Lentinula edodes* (Berk.) Pegler) mushroom production in Ethiopia. *Journal of Fungi, 9*(8), 811. https://doi.org/10.3390/jof9080811 [paper_008; sustrato y suplementación; validar en Tenjo]
@@ -44,7 +48,7 @@ Mori, K., Inatomi, S., Ouchi, K., Azumi, Y., & Tuchida, T. (2009). Improving eff
 
 Royse, D. J., & Bahler, C. C. (1986). Effects of genotype, spawn run time, and substrate formulation on biological efficiency of shiitake. *Applied and Environmental Microbiology, 52*(6), 1425–1427. https://doi.org/10.1128/aem.52.6.1425-1427.1986 [paper_013; diseño factorial de bloque]
 
-Salmones, D. (2017). *Pleurotus djamor*, un hongo con potencial aplicación biotecnológica para el neotrópico. *Scientia Fungorum, 46*, 73–85. https://doi.org/10.33885/sf.2017.46.1177 [paper_007; revisión narrativa]
+Salmones, D. (2017). *Pleurotus djamor*, un hongo con potencial aplicación biotecnológica para el neotrópico. *Scientia Fungorum, 46*, 73–85. https://doi.org/10.33885/sf.2017.46.1177 [paper_007; revisión narrativa. Rango de 22–30 °C en «Condiciones de cultivo», p. 78, sin precisar etapa]
 
 Shen, Q., Liu, P., Wang, X., & Royse, D. J. (2008). Effects of substrate moisture content, log weight and filter porosity on shiitake (*Lentinula edodes*) yield. *Bioresource Technology, 99*(17), 8212–8216. https://doi.org/10.1016/j.biortech.2008.03.067 [paper_014; humedad, masa y filtro]
 
@@ -92,7 +96,7 @@ Silva, M., et al. (2025). Storage temperature effect on quality and shelf-life o
 
 ## Monografías e investigación aplicada
 
-Rodríguez Valencia, N., & Jaramillo López, C. (2005). *Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera*. Centro Nacional de Investigaciones de Café (Cenicafé), Federación Nacional de Cafeteros de Colombia. [paper_006 / paper_006]
+Rodríguez Valencia, N., & Jaramillo López, C. (2005). *Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera*. Centro Nacional de Investigaciones de Café (Cenicafé), Federación Nacional de Cafeteros de Colombia. Editado en noviembre de 2005. [paper_006; dosis de inoculación en §3.4 «Etapa de Inoculación», p. 32: 3,6 % con semilla comercial (36 g/kg de sustrato estéril) y 5–7,5 % para quien produce su propia semilla; incubación de shiitake en §3.5.1, p. 34 (óptimo 25 °C, adecuado 21–27 °C, «entre uno y cuatro meses», con cifras por cepa en la p. 37); calcio en §3.2, p. 23. Las páginas vienen de los pies impresos, que la extracción de texto deja en parte ilegibles]
 
 ## Libros
 

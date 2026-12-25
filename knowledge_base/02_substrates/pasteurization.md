@@ -3,7 +3,7 @@ title: Pasteurización de Sustratos
 document_id: DOC-0011
 category: substrates
 load_priority: selective
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -31,7 +31,7 @@ Supported by:
 
 Pasteurización a 75–82°C por 1–2 horas es suficiente para paja de trigo y sustratos lignocelulósicos sin suplementar para producción de Pleurotus spp.
 **Strength of evidence:** Tier 2 (guías técnicas y proveedor); sin estudio primario citado ni validación local.
-**Conflicting evidence:** Algunos cultivadores usan 65°C por 4–8h (pasteurización lenta) con buenos resultados pero más riesgo de bacterias termófilas. Gaitán-Hernández et al. 2014 (paper_023) pasteurizaron paja a 65 °C durante 1 h para *L. edodes*, por debajo de esta banda: 75–82 °C es una referencia, no un mínimo demostrado.
+**Conflicting evidence:** Algunos cultivadores usan 65°C por 4–8h (pasteurización lenta) con buenos resultados pero más riesgo de bacterias termófilas. Gaitán-Hernández et al. 2014 (paper_023, resumen p. 467) pasteurizaron paja a 65 °C durante 1 h para *L. edodes*, por debajo de esta banda: 75–82 °C es una referencia, no un mínimo demostrado.
 
 # Core Principles
 - Temperatura objetivo: 75–82°C en el centro de la masa de sustrato (no solo en superficie).

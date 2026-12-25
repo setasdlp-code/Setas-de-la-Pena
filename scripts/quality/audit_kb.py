@@ -116,7 +116,11 @@ def band_divergences(path: Path, text: str, bands):
     return found
 
 
-# Citas numéricas sin ubicación: una cifra atribuida a paper_NNN o ARK-NNN sin
+# Solo paper_NNN. Los ARK-NNN son entradas del registro interno de
+# investigación (09_research/active_research_knowledge.md), no fuentes
+# bibliográficas: pedirles página o tabla sería un error de categoría.
+SOURCE = re.compile(r"\b(?:paper_\d{3})\b")
+# Citas numéricas sin ubicación: una cifra atribuida a paper_NNN sin
 # decir en qué parte del artículo se leyó.
 #
 # Acotado a propósito, porque un aviso ruidoso se aprende a ignorar:
@@ -147,7 +151,7 @@ LOCATOR = re.compile(
 # pegado a la cita («(paper_042, resumen)»). Suelto en la frase no vale: una
 # línea puede decir justamente que el resumen NO trae el dato.
 ABSTRACT_LOCATOR = re.compile(
-    r"(?:paper_\d{3}|ARK-\d{3})[^.)]{0,45}?\b(?:resumen|abstract)\b", re.IGNORECASE)
+    r"paper_\d{3}[^.)]{0,45}?\b(?:resumen|abstract)\b", re.IGNORECASE)
 # «§» que apunta a un documento del repositorio, no al artículo citado.
 INTERNAL_SECTION = re.compile(r"(?:\.md`?\)?|\bCANON|\bAGENTS|\bDEC-\d+),?\s*§\s*\d+")
 NOT_IN_SOURCE = re.compile(
@@ -167,10 +171,10 @@ def unlocated_citations(relative: Path, text: str):
         return []
     found = []
     for number, line in enumerate(text.splitlines(), 1):
-        if not CITATION.search(line):
+        if not SOURCE.search(line):
             continue
         lead = LEAD_IN.match(line)
-        inherited = CITATION.findall(lead[0]) if lead and not NOT_IN_SOURCE.search(line) else []
+        inherited = SOURCE.findall(lead[0]) if lead and not NOT_IN_SOURCE.search(line) else []
         # Una ubicación en la entradilla vale para toda la línea.
         if inherited and LOCATOR.search(INTERNAL_SECTION.sub("", lead[0])):
             continue
@@ -178,7 +182,7 @@ def unlocated_citations(relative: Path, text: str):
         for sentence in SENTENCE_END.split(line):
             if NOT_IN_SOURCE.search(sentence):
                 continue
-            ids = inherited + CITATION.findall(sentence)
+            ids = inherited + SOURCE.findall(sentence)
             if (ids and FIGURE.search(sentence)
                     and not LOCATOR.search(INTERNAL_SECTION.sub("", sentence))
                     and not ABSTRACT_LOCATOR.search(sentence)):

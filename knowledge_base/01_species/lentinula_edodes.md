@@ -147,9 +147,9 @@ La paja pasteurizada y los residuos de café cuentan con estudios propios. El re
 
 | Variable | Evidencia | Uso en Setas de la Peña |
 |---|---|---|
-| Temperatura del aire | 22–25 °C en tronco sintético (book_007). Máximo crecimiento reportado a 25 °C y rango de 21–27 °C en el contexto de paper_006. | Usar la especificación ambiental vigente del lote. |
+| Temperatura del aire | 22–25 °C en tronco sintético (book_007). Máximo crecimiento reportado a 25 °C y rango de 21–27 °C en el contexto de paper_006 (§3.5.1 «Incubación de shiitake», p. 34). | Usar la especificación ambiental vigente del lote. |
 | Temperatura del núcleo | El aire y el interior pueden tener historias térmicas distintas. El modelo de Shi se estudió en otros géneros. | Registrar «sin sensor» cuando aplique DEC-023. Una lectura infrarroja describe la superficie. |
-| Duración | Aproximadamente 50–60 días hasta señales de madurez en book_007 y 60–120 días de incubación según cepa en paper_006. | Registrar por separado colonización, madurez, inducción, primordios y cosecha. |
+| Duración | Aproximadamente 50–60 días hasta señales de madurez en book_007 y 60–120 días de incubación según cepa en paper_006 (§3.5.1, p. 37: L54 60 días, L13 65 días, L4055 120 días). Ese mismo documento da «entre uno y cuatro meses» como rango general en la p. 34, así que las cifras de 60 a 120 días son ejemplos por cepa, no un rango general. | Registrar por separado colonización, madurez, inducción, primordios y cosecha. |
 | Inoculación | Cenicafé reporta 3,6 % de inóculo comercial y 5–7,5 % de inóculo propio en su contexto. La matriz y la cepa influyeron en la respuesta en paper_023. | Registrar proveedor, lote, grano y dosis con su denominador. Aplicar la dosis de DEC-033 para el lote 1. |
 | Sustrato y tratamiento | Aserrín suplementado en bloques y T2 de café en paper_006 son sistemas diferentes. | Preparar la formulación de DEC-033 y seguir la validación del 1941X con la carga representativa, registro de temperatura del producto y ciclo por carga. |
 

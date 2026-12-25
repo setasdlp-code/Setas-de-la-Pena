@@ -3,7 +3,7 @@ title: Pleurotus djamor — Pink Oyster / Orellana Rosada
 document_id: DOC-0008
 category: species
 load_priority: selective
-last_reviewed: 2026-07-23
+last_reviewed: 2026-12-25
 confidence: medium
 primary_sources:
   - Zurbano, Bellere & Savilla 2017 (paper_001)
@@ -86,7 +86,7 @@ La sinonimia debe verificarse en una fuente taxonómica vigente antes de etiquet
 
 | Variable | Evidencia disponible | Estado |
 |---|---|---|
-| Temperatura | 22–30°C en paper_007; 24–32°C en guide_002 | Rango de literatura |
+| Temperatura | 22–30°C en paper_007 («Condiciones de cultivo», p. 78: «crece en clima tropical a temperaturas óptimas entre 22 a 30 °C»); 24–32°C en guide_002 | Rango de literatura. **La fuente no dice si ese rango es de crecimiento micelial, de fructificación o de ambos**, así que la ambigüedad de esta fila viene del original |
 | HR | 80–85% en guide_002; otras guías citan 85–90% | Resolver con prueba de cepa/cámara |
 | Luz | 600–800 lux en guide_002; otras fuentes secundarias difieren | Medir en piloto |
 | CO₂/FAE | Inconsistente o secundario | Sin setpoint aprobado |
