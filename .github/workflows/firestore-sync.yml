@@ -1,0 +1,54 @@
+# Sincronización entre equipos contra el emulador de Firestore, con las reglas
+# del repositorio. Va aparte de firestore-rules.yml: aquel solo corre cuando
+# cambian las reglas y avisa de un despliegue pendiente. Un cambio en el cliente
+# también puede dejar de cumplirlas (el campo `codigo` de las cargas, 2026-12-10).
+name: Firestore sync
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'field-os-simulador/setas-os/firebase/firestore.rules'
+      - 'field-os-simulador/setas-os/firebase/bitacora-sync.js'
+      - 'field-os-simulador/setas-os/firebase/remote-sync.js'
+      - 'field-os-simulador/setas-os/bolsa-trace.js'
+      - 'field-os-simulador/setas-os/bitacora-model.js'
+      - 'field-os-simulador/setas-os/eb-forecast-record.js'
+      - 'field-os-simulador/setas-os/device-sync.js'
+      - 'field-os-simulador/setas-os/sync-merge.js'
+      - 'field-os-simulador/setas-os/sync-queue.js'
+      - 'field-os-simulador/setas-os/simulador-app.js'
+      - 'field-os-simulador/setas-os/test/firestore.rules.test.js'
+      - 'field-os-simulador/setas-os/e2e/device-sync.emulator.cjs'
+      - '.github/workflows/firestore-sync.yml'
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: field-os-simulador/setas-os
+
+jobs:
+  sync:
+    name: Sincronización entre equipos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Lo que escribe la app cumple las reglas
+        run: npm run test:rules
+      - name: Dos equipos comparten pesos y rendimiento cero
+        if: ${{ !cancelled() }}
+        run: npm run test:sync:emulator

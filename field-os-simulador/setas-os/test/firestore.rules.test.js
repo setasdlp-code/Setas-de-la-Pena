@@ -459,7 +459,7 @@ describe('firestore.rules · trazabilidad por bolsa', function () {
   const { arrayUnion, serverTimestamp } = require('firebase/firestore');
   const { makeEvent } = require('../bolsa-trace.js');
   const capture = (type, uid, data, bagIds = []) => makeEvent({
-    type, actor: { uid, name: uid }, bagIds, data,
+    type, actor: { uid, name: uid }, bagIds, data, loteCodigo: loteValido.codigo,
   });
 
   const append = (ref, event) => setDoc(ref, {
