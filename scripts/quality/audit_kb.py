@@ -116,6 +116,75 @@ def band_divergences(path: Path, text: str, bands):
     return found
 
 
+# Citas numéricas sin ubicación: una cifra atribuida a paper_NNN o ARK-NNN sin
+# decir en qué parte del artículo se leyó.
+#
+# Acotado a propósito, porque un aviso ruidoso se aprende a ignorar:
+# - Solo 01_ a 07_ y metadata/ (incluidos sus .yaml). Quedan fuera 09_research/,
+#   que cita condiciones de estudios ajenos; references/; y los documentos de la
+#   raíz (CHANGELOG es historia; CANON y DECISIONS remiten a otros documentos).
+# - Solo cifras con unidad (o C:N). Años, DOI, DEC-NNN y conteos sueltos no cuentan.
+# - La cifra y la cita van en la misma frase. Excepción: una cita en el encabezado
+#   o en la entradilla en negrita («**Tema (paper_026):** …») cubre toda la línea,
+#   que es como se escribió la atribución errónea del delta núcleo-aire.
+# - No avisa de la frase que declara que la cifra NO está en el artículo.
+# No ve citas y cifras repartidas en líneas distintas (p. ej. «Fuente:» bajo una
+# tabla), y no comprueba que la ubicación registrada sea cierta.
+CITED_DIRS = ("01_species", "02_substrates", "03_spawn", "04_facility",
+              "05_equipment", "06_operations", "07_business", "metadata")
+CITATION = re.compile(r"\b(?:paper_\d{3}|ARK-\d{3})\b")
+FIGURE = re.compile(
+    r"(?<![\w.,/-])\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?\s*"
+    r"(?:%|°\s?[CF]\b|(?:ppm|lux|horas?|h|días|semanas|meses|minutos|min|kg|g|cm|mm|msnm|psi)\b)"
+    r"|\bC[:/]N\s*(?:≈|de|=)?\s*\d"
+)
+LOCATOR = re.compile(
+    r"\b(?:pp?\.|págs?\.|página|tabla|table|cuadro|figura|fig\.|secci[oó]n|cap\.|capítulo)"
+    r"\s*[A-Z]?\d|\banexo\s+\w|§\s*\d",
+    re.IGNORECASE,
+)
+# «§» que apunta a un documento del repositorio, no al artículo citado.
+INTERNAL_SECTION = re.compile(r"(?:\.md`?\)?|\bCANON|\bAGENTS|\bDEC-\d+),?\s*§\s*\d+")
+NOT_IN_SOURCE = re.compile(
+    r"(?:cifra|magnitud)[^.]{0,20}\bno est[áa]n? en\b|\bno est[áa]n? en (?:paper_|el artículo|ese artículo)",
+    re.IGNORECASE,
+)
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=(?:\*\*)?[A-ZÁÉÍÓÚÑ¿«])")
+LEAD_IN = re.compile(r"^\s*(?:#+ .*|(?:[-*>]\s+)?\*\*.+?:\*\*)")
+
+
+def unlocated_citations(relative: Path, text: str):
+    """Líneas con una cifra atribuida a un artículo sin página, tabla o sección.
+
+    Solo informa. No lee el PDF: exige que alguien anote dónde aparece la cifra.
+    """
+    if not relative.parts or relative.parts[0] not in CITED_DIRS:
+        return []
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not CITATION.search(line):
+            continue
+        lead = LEAD_IN.match(line)
+        inherited = CITATION.findall(lead[0]) if lead and not NOT_IN_SOURCE.search(line) else []
+        # Una ubicación en la entradilla vale para toda la línea.
+        if inherited and LOCATOR.search(INTERNAL_SECTION.sub("", lead[0])):
+            continue
+        cited = []
+        for sentence in SENTENCE_END.split(line):
+            if NOT_IN_SOURCE.search(sentence):
+                continue
+            ids = inherited + CITATION.findall(sentence)
+            if (ids and FIGURE.search(sentence)
+                    and not LOCATOR.search(INTERNAL_SECTION.sub("", sentence))):
+                cited += ids
+        if cited:
+            found.append(
+                f"línea {number}: cifra atribuida a {', '.join(dict.fromkeys(cited))} "
+                "sin página, tabla, figura ni sección"
+            )
+    return found
+
+
 def audit(root: Path, *, tasks=None, today=None):
     today = today or date.today()
     bands = species_bands(root)
@@ -159,9 +228,17 @@ def audit(root: Path, *, tasks=None, today=None):
                 tasks.append((3, "Documentación", str(path.relative_to(root)), "Revisar origen o justificar que no aplica"))
             pending.append(f"{path.relative_to(root)}: revisar fuentes en el texto y la cabecera")
 
+    for path in sorted([*root.rglob("*.md"), *root.glob("metadata/*.yaml")]):
+        relative = path.relative_to(root)
+        for notice in unlocated_citations(relative, path.read_text(encoding="utf-8")):
+            counts["unlocated_citation"] += 1
+            pending.append(f"{relative}: {notice}")
+            if tasks is not None:
+                tasks.append((2, "Citas", str(relative), notice))
+
     registries = {}
     for path in sorted((root / "metadata").glob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         for key in ("inventory", "species", "substrates"):
             if key not in data:
                 continue

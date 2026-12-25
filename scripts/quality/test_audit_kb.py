@@ -92,6 +92,49 @@ inventory:
             "| Shiitake | Colonización 20–25 °C; fructificación según especificación |\n")
         self.assertEqual(self.band_notices(), [])
 
+    def citation_notices(self, text, name="01_species/ficha.md"):
+        path = self.root / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        counts, errors, pending = audit(self.root)
+        self.assertEqual(errors, [])
+        notices = [note for note in pending if "cifra atribuida" in note]
+        self.assertEqual(counts["unlocated_citation"], len(notices))
+        return notices
+
+    def test_figure_citing_a_paper_without_location_is_flagged(self):
+        notices = self.citation_notices("El núcleo sube 4–8 °C (paper_026).\n")
+        self.assertEqual(len(notices), 1)
+        self.assertIn("línea 1", notices[0])
+        self.assertIn("paper_026", notices[0])
+
+    def test_figure_with_a_recorded_location_is_not_flagged(self):
+        for location in ("p. 12", "tabla 3", "Fig. 9d", "§2", "sección 4.1"):
+            with self.subTest(location=location):
+                self.assertEqual(self.citation_notices(
+                    f"El núcleo sube 4–8 °C (paper_026, {location}).\n"), [])
+
+    def test_citation_without_figure_is_not_flagged(self):
+        self.assertEqual(self.citation_notices(
+            "La inercia térmica está descrita (paper_026; ARK-012), ver DEC-033 de 2026.\n"
+            "Cenicafé usa subproductos de café (paper_006). La mezcla lleva 20 % de salvado.\n"), [])
+
+    def test_lead_in_citation_covers_the_line_and_internal_section_is_not_a_location(self):
+        notices = self.citation_notices(
+            "- **Calor metabólico (paper_026):** Hay inercia. El núcleo sube 4–8 °C "
+            "(ver `incubation.md` §3).\n")
+        self.assertEqual(len(notices), 1)
+
+    def test_sentence_denying_the_attribution_and_research_notes_are_not_flagged(self):
+        self.assertEqual(self.citation_notices("La cifra de 4–8 °C no está en paper_026.\n"), [])
+        self.assertEqual(self.citation_notices(
+            "El estudio usó 25 °C (paper_026).\n", "09_research/nota.md"), [])
+
+    def test_metadata_yaml_is_checked(self):
+        notices = self.citation_notices(
+            "nota: x  # Delta mínimo de 4 °C (paper_026).\n", "metadata/notes.yaml")
+        self.assertEqual(len(notices), 1)
+
     def test_overdue_pilots_and_tasks_warn_without_failing(self):
         (self.root / "ops.md").write_text("""# Piloto en Tenjo
 Inicio 2026-01-01, revisión a más tardar el 2026-03-01.
