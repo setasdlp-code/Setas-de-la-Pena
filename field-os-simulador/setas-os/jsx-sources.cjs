@@ -68,5 +68,13 @@ module.exports = [
   'views/biosecurity-triage-modal.jsx',
   'views/contamination-diagnosis-modal.jsx',
   'views/formulation-advisor-modal.jsx',
+  'views/climate-dashboard.jsx',
+  'views/bitacora-section.jsx',
+  'views/batch-detail-desktop.jsx',
+  'views/batch-detail-mobile.jsx',
+  'views/perito-panel.jsx',
+  'views/formulator-live-dashboard.jsx',
+  'views/formulator-ingredients.jsx',
+  'views/formulator-review.jsx',
   'simulador-app.jsx',
 ];

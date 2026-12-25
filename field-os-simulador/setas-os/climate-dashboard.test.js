@@ -71,7 +71,7 @@ test('simulador-app.jsx integrates live telemetry dashboard and Today widget', (
   assert.match(jsx, /data-testid="today-climate-strip"/);
   assert.match(jsx, /martha_01/);
   assert.match(jsx, /cloudlab_844/);
-  assert.match(jsx, /const climateDashboardView = useClimateDashboardView\(\);/);
+  assert.match(jsx, /const climateDashboardView = useClimateDashboardView\(\{[^}]*\}\);/);
   assert.match(jsx, /tab==='clima'&&climateDashboardView/);
   assert.match(jsx, /clima:'Cámaras & Telemetría IoT'/);
 });
@@ -121,7 +121,7 @@ test('el panel de actuadores es de solo lectura: lee el estado del nodo; sin él
 });
 
 test('Clima ejecuta su hook sin condición y consume la vista sin remontar el panel', () => {
-  assert.match(jsx, /const climateDashboardView = useClimateDashboardView\(\);/);
+  assert.match(jsx, /const climateDashboardView = useClimateDashboardView\(\{[^}]*\}\);/);
   assert.match(jsx, /tab==='clima'&&climateDashboardView/);
   assert.doesNotMatch(jsx, /tab==='clima'&&useClimateDashboardView\(/);
 });
