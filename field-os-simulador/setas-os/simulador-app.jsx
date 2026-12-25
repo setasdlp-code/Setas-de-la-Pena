@@ -4124,240 +4124,6 @@ const coberturaBadge = 'warn';
   },[recipe,opt,review,autoImproveResult]);
   // El diagnóstico pertenece a la receta activa; Escenarios y Comparar comparten su estado.
   const peritoItemKeys=list=>{const seen=new Map();return list.map(it=>{const base=`${it.priority}|${it.icon}|${it.label}`;const n=seen.get(base)||0;seen.set(base,n+1);return n?`${base}#${n}`:base;});};
-  const renderPeritoPanel=()=>{
-    if(!an) return null;
-    const hasPer=recipe.length>0;
-    const {score,status,items}=hasPer?opt:{score:0,status:'sin_receta',items:[]};
-    const criticals=items.filter(s=>s.priority==='critical');
-    const warnings=items.filter(s=>s.priority==='warning');
-    const tips=items.filter(s=>s.priority==='tip');
-    const infos=items.filter(s=>s.priority==='info');
-    const sm=PERITO_STATUS[status]||PERITO_STATUS.sin_receta;
-    const max=150,oMin=sp?.cn_optimal?.min,oMax=sp?.cn_optimal?.max;
-    const cur=sp?Math.min(an.cn,max):0;
-    const cnOk=sp&&an.cn>=oMin&&an.cn<=oMax;
-    const restrictiveFactor=(engineCalcRestrictiveFactor?engineCalcRestrictiveFactor(an,sp,{treatment:tr}):(engineCalcLiebigBottleneck?engineCalcLiebigBottleneck(an,sp):null));
-    const reqPsi=(engineTenjoPhysicalContext?.requiredGaugePressurePsi||(engineCalcRequiredGaugePressurePsi?engineCalcRequiredGaugePressurePsi(2600):19.03));
-    const optHold=engineCalcOptimalHoldTime?engineCalcOptimalHoldTime({weightKg:kgBag||2.0,moisturePct:hObj||65,altitudeM:2600,gaugePressurePsi:reqPsi}):null;
-    const wrapDeep=(summary,node)=><details className="perito-deep-details" data-testid="perito-deep-details"><summary className="summary-tap">{summary}</summary>{node}</details>;
-    const onMorph=tgt=>{setMorphTargetRecipe({rows:tgt,species:sKey});openBuilderSubTab('generador',{mode:'morphing'});};
-    const renderItems=list=>{const keys=peritoItemKeys(list);return list.map((item,i)=><PeritoItem key={keys[i]} item={item} onApply={applyOptStep} baseScore={opt.score} recipe={recipe} lockedIds={lockedIds} ingredients={optimizerINGS} evaluate={peritoEvaluate} onMorph={onMorph}/>);};
-    return(
-      <section className="panel print-panel" id="bl-perito" data-perito-variant="formulador" aria-label="Perito" style={{'--perito-state':hasPer?sm.border:'var(--border-soft)',marginBottom:12}}>
-        {compositionComparison&&<aside className="os-provenance-notice" data-testid="weber-composition" aria-label="Estimación de Weber Hickory">
-          <h3>Weber Hickory · estimación provisional</h3>
-          <p>Mezcla declarada: 40% hickory / 60% roble. Perfil de trabajo: C ≈49,8%, N ≈0,18%, C:N ≈276. Confianza baja; no medido en estos pellets.</p>
-          <p>Se aproximan las proporciones comerciales como masa seca y se combinan muestras de distintas procedencias. Humedad 8%, pH 5,4, CRA 3 y digestibilidad 2 son supuestos. El precio de catálogo es una referencia comercial; Bodega usa sus propios registros.</p>
-          <p><strong>{compositionComparison.diverges?'Composición insuficientemente conocida para decidir una reformulación.':'La composición sigue pendiente de validación local.'}</strong> Mantener la receta candidata como referencia experimental. Las sugerencias no aplican dosis automáticas sobre estos supuestos.</p>
-          <details><summary>Comparar supuestos de composición</summary>
-            <p>{compositionComparison.note}</p>
-            <div style={{overflowX:'auto'}}><table className="inv-table"><caption>Misma receta y mismos supuestos físicos; solo cambia C y N del pellet</caption>
-              <thead><tr><th scope="col">Supuesto</th><th scope="col">C / N del pellet (%)</th><th scope="col">C:N receta</th><th scope="col">N receta</th><th scope="col">EB del modelo</th></tr></thead>
-              <tbody>{compositionComparison.rows.map(row=><tr key={row.id}><th scope="row">{row.url?<a href={row.url} target="_blank" rel="noreferrer">{row.label}</a>:row.label}<small style={{display:'block'}}>{row.note}</small></th><td>{row.c.toFixed(1)} / {row.n.toFixed(2)}</td><td>{row.recipeCN.toFixed(1)} · {row.cnStatus}</td><td>{row.recipeN.toFixed(2)}% · {row.nStatus}</td><td>≈{Math.round(row.eb)}%</td></tr>)}</tbody>
-            </table></div>
-            <ul>{compositionComparison.estimate.inputs.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> · C {source.c}% / N {source.n}% · peso supuesto {source.fraction*100}%</li>)}</ul>
-            {compositionComparison.estimate.assumptions.map(note=><p key={note}>{note}</p>)}
-          </details>
-        </aside>}
-        {/* ── ENCABEZADO: score, veredicto y acciones (Auto-mejorar primero, asistente IA al final) ── */}
-        {hasPer&&(
-          <div style={{display:'flex',alignItems:'flex-start',gap:14,marginBottom:14,paddingBottom:12,borderBottom:`1px solid ${sm.border}40`,flexWrap:'wrap'}}>
-                      <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',width:62,height:62,borderRadius:'50%',background:sm.badge,flexShrink:0,transition:'background .3s'}}>
-                        <span style={{fontFamily:'var(--font-num)',fontSize:24,fontWeight:900,color:'var(--paper-0)',lineHeight:1}}>{score}</span>
-                        <span style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-micro)",color:'rgba(255,255,255,.7)',letterSpacing:'var(--tracking-button)',marginTop:1}}>SCORE</span>
-                      </div>
-                      <div style={{flex:1,minWidth:0}}>
-                        <div style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:sm.badge,marginBottom:2}}>Perito · Veredicto</div>
-                        <div style={{fontFamily:'var(--font-body)',fontSize:20,fontWeight:800,color:sm.txt,lineHeight:1,transition:'color .3s'}}>{sm.veredicto}</div>
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:sm.badge,marginTop:4,lineHeight:1.4}}>
-                          {sm.accion&&<div style={{fontWeight:700}}>{sm.accion}</div>}
-                          {(()=>{const causa=peritoMainLimiter(opt,an);return causa?<div style={{opacity:.8,marginTop:2}}><b>Causa:</b> {causa}</div>:null;})()}
-                          {an.trichoderma&&<div style={{color:'var(--status-error)',fontWeight:700,marginTop:2}}>Autoclave 121°C × 90 min obligatorio</div>}
-                          {!an.trichoderma&&tr&&<div style={{opacity:.6,marginTop:2}}>Trat.: {tr.name}</div>}
-                        </div>
-
-            </div>
-            <div style={{display:'flex',flexDirection:'column',gap:4,flexShrink:0}}>
-                        {(criticals.length>0||warnings.length>0)&&<button data-perito-auto="" onClick={autoImprove} disabled={hasCompositionEstimate} title={hasCompositionEstimate?PERITO_ESTIMATED_REASON:undefined} className="perito-secondary-btn"><AppIcon name="sparkles" size={11} color="currentColor" /> Auto-mejorar</button>}
-                        {canUndoDraft&&<button onClick={undoLastRec} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-600)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',display:'flex',alignItems:'center',gap:4}}>
-                          <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13C5.5 7 12 4 18 7a9 9 0 010 10"/></svg>
-                          Deshacer ({recipeHistory.length})
-                        </button>}
-                        <button onClick={runFormNextAction} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'var(--moss-600,var(--accent-olive))',color:'var(--paper-0)',border:'none',borderRadius:'var(--sim-r-sm)',cursor:'pointer',whiteSpace:'nowrap'}}>{formNextLabel}</button>
-              {<>
-                        {(compositionComparison||status==='needs_work'||status==='critical')&&<button onClick={()=>{setPromptDlg({title:'Nueva prueba experimental',label:'Nombre de la prueba',placeholder:'ej. Ostra gris — ajuste C:N lote 12',confirmLabel:'Guardar prueba',onSubmit:nm=>{const trSave=calcTreatment(an, sKey, effectiveSPP);const e={id:Date.now(),name:nm,sKey,recipe:[...recipe],date:new Date().toLocaleDateString('es-CO'),eb:(compositionComparison?ebForecast.value:an.eb).toFixed(0),cn:an.cn.toFixed(1),score:opt.score,cost:Math.round(an.cost),treatCol:trSave?.col||null,energyCopKg:trSave?.energy?.cop_per_kg_seco||0,...(compositionComparison?{predictionSnapshot:captureCompositionPrediction()}:{} )};const u=[e,...saved];setSaved(u);try{writeLocal('setas_v6',JSON.stringify(u));}catch(e2){}setNoticeDlg({msg:`Guardada como prueba: ${nm}`});}});}} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:sm.badge,border:`1px solid ${sm.border}`,borderRadius:'var(--sim-r-sm)',cursor:'pointer',whiteSpace:'nowrap'}}>+ Crear prueba</button>}
-              </>}
-                        <button type="button" onClick={()=>{setShowAIFormModal(true);setAiFormResult(null);setAiFormError('');}} style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,padding:'6px 10px',background:'transparent',color:'var(--ink-700)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',cursor:'pointer',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}>
-                          <AppIcon name="wand" size={13} /> Asistente IA (Gemini)
-                        </button>
-            </div>
-          </div>
-        )}
-        {hasPer&&<PeritoReview review={review} stale={reviewStale} recompareBlocked={hasCompositionEstimate?PERITO_ESTIMATED_REASON:null} hasLockedRows={recipe.some(r=>lockedIds.includes(r.id))} onApply={applyReview} onCancel={cancelReview} onRecompare={recompareReview}/>}
-        {hasPer&&<div style={{marginTop:-8,marginBottom:12}}><SubstrateClassNote info={substrateClassInfo}/></div>}
-        {hasPer&&ebForecast&&<div data-testid="recipe-eb-forecast" style={{marginBottom:12}}>
-          <strong>EB estimada · {ebForecast.central}%</strong> · rango {ebForecast.low}–{ebForecast.high}%
-          <div className="os-provenance-line">Confianza de predicción {ebForecast.confidence==='medium'?'media':'baja'} · {ebForecast.history?`${ebForecast.history.n} lote${ebForecast.history.n===1?'':'s'} · peso histórico ${Math.round(ebForecast.history.weight*100)}%`:'modelo heurístico'}</div>
-          <div>{ebForecast.note}</div>
-          <LiteratureEvidence species={sKey}/>
-          {sKey==='shiitake'&&<div data-testid="shiitake-eb-unvalidated" className="os-provenance-line">Estimación no validada para bloques de madera: la fórmula de referencia de roble (79/20/1) queda fuera del rango C:N del catálogo y por debajo de las EB publicadas. Usar para comparar recetas, no como rendimiento esperado.</div>}
-        </div>}
-        {hasPer&&<PeritoScoreDetails result={peritoEvaluate(recipe)?.scoreObj} score={score}
-          stockCheck={productionReadiness.checks.find(c=>c.id==='stock')} onInventory={()=>goTab('inventario')} onReview={openProductionReadiness}/>}
-        {hasPer&&<AutoImproveSummary result={autoImproveSummary} onUndo={undoLastRec} canUndo={canUndoDraft}/>}
-
-        {wrapDeep('Factor restrictivo y capacidad de proceso',<>
-                  {/* Factor Restrictivo Estimado & Oportunidad Contrafactual */}
-                  {restrictiveFactor&&restrictiveFactor.factor!=='none'&&(
-                    <div style={{margin:'0 0 16px',padding:'12px 16px',borderRadius:'var(--sim-r-sm)',background:restrictiveFactor.severity==='critical'?'color-mix(in srgb, var(--status-error) 8%, transparent)':restrictiveFactor.severity==='warning'?'rgba(160,120,40,.08)':'rgba(77,98,53,.08)',border:`1px solid ${restrictiveFactor.severity==='critical'?'color-mix(in srgb, var(--status-error) 30%, transparent)':restrictiveFactor.severity==='warning'?'rgba(160,120,40,.3)':'rgba(77,98,53,.3)'}`}}>
-                      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:4}}>
-                        <span style={{display:'inline-flex',alignItems:'center'}}>{restrictiveFactor.severity==='critical'?<AppIcon name="alert" size={16} color="var(--status-error)"/>:restrictiveFactor.severity==='warning'?<AppIcon name="scale" size={16} color="var(--status-warn-text)"/>:<AppIcon name="sprout" size={16} color="var(--status-ok)"/>}</span>
-                        <span style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:'var(--text-xs)',textTransform:'uppercase',letterSpacing:'var(--sim-tracking-wide)',color:restrictiveFactor.severity==='critical'?'var(--status-error)':restrictiveFactor.severity==='warning'?'var(--status-warn-text)':'var(--status-ok)'}}>
-                          Factor Restrictivo Estimado: {restrictiveFactor.label}
-                        </span>
-                      </div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-800)',marginBottom:4,lineHeight:1.5}}>
-                        <b>Diagnóstico Causal:</b> {restrictiveFactor.rationale}
-                      </div>
-                      {restrictiveFactor.counterfactualOpportunity&&(
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--moss-800)',marginBottom:4,background:'rgba(77,98,53,.08)',padding:'4px 8px',borderRadius:3}}>
-                          <b>Oportunidad Contrafactual:</b> {restrictiveFactor.counterfactualOpportunity.description}
-                        </div>
-                      )}
-                      {restrictiveFactor.actionRequired&&(
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:restrictiveFactor.severity==='critical'?'var(--status-error)':'var(--status-warn-text)',fontWeight:700}}>
-                          → Acción correctiva: {restrictiveFactor.actionRequired}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-
-                  {/* Contexto Físico y Capacidad de Proceso (Tenjo 2.600 msnm) */}
-                  <div style={{margin:'0 0 16px',padding:'12px 16px',borderRadius:'var(--sim-r-sm)',background:'rgba(43,76,126,.06)',border:'1px solid rgba(43,76,126,.2)'}}>
-                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline',flexWrap:'wrap',gap:8,marginBottom:6}}>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:'var(--text-xs)',textTransform:'uppercase',letterSpacing:'var(--sim-tracking-wide)',color:'var(--slate-800)'}}>
-                        <AppIcon name="globe" size={14} style={{marginRight:6}} /> Contexto Físico y Capacidad de Proceso (Tenjo · 2.600 msnm / 74.5 kPa)
-                      </div>
-                      <span style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-micro)',background:'var(--slate-700)',color:'var(--paper-50)',padding:'2px 8px',borderRadius:3,fontWeight:700}}>
-                        All American 1941X: {reqPsi.toFixed(2)} psig
-                      </span>
-                    </div>
-                    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(180px, 1fr))',gap:10,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-800)'}}>
-                      <div>
-                        <b>Presión manométrica:</b> <span style={{color:'var(--status-error)',fontWeight:700}}>{reqPsi.toFixed(2)} psig</span> (vs 15 psig a nivel del mar) para vapor saturado a 121.1°C.
-                      </div>
-                      <div>
-                        <b>Tiempo de meseta (Hold):</b> {optHold?.holdTimeMin||90} min en bolsa de {kgBag||2.0} kg a {hObj||65}% HR.
-                      </div>
-                      <div>
-                        <b>Letalidad F₀:</b> &ge; 12.0 min (inactivación probada de <i>G. stearothermophilus</i>).
-                      </div>
-                    </div>
-                  </div>
-
-        </>)}
-
-        {wrapDeep(`Métricas del modelo · C:N ${an.cn>0?an.cn.toFixed(1)+':1':'—'} · N ${an.avgN>0?an.avgN.toFixed(2)+'%':'—'} · EB ${ebForecast?ebForecast.low+'–'+ebForecast.high:an.eb.toFixed(0)}%`,<>
-        <div className="mgrid" style={{marginBottom:12}}>
-          {[
-                        {l:'C:N',v:an.cn>0?`${an.cn.toFixed(1)}:1`:'—',ok:sp&&an.cn>=sp.cn_optimal.min&&an.cn<=sp.cn_optimal.max,prov:an.cn>0?procedenciaNutriente('cn'):procedenciaSinMatrizNutritiva()},
-                        {l:'Nitrógeno',v:an.avgN>0?`${an.avgN.toFixed(2)}%`:'—',ok:sp&&an.avgN>=sp.n_optimal.min&&an.avgN<=sp.n_optimal.max,prov:an.avgN>0?procedenciaNutriente('n'):procedenciaSinMatrizNutritiva()},
-                        {l:'EB esperada',v:ebForecast?`${ebForecast.low}–${ebForecast.high}%`:`${an.eb.toFixed(0)}%`,forecast:true},
-                        {l:'Costo / kg seco',v:`$${Math.round(an.cost||0).toLocaleString('es-CO')}`,neutral:true,prov:procedenciaCosto(an.cost,realCostPerKg),sub:ebForecast?.value>0?`≈ $${Math.round((an.cost||0)/(ebForecast.value/100)).toLocaleString('es-CO')} por kg de hongo con la EB estimada`:null},
-                        {l:'pH estimado',v:an.avgPh?.toFixed(1)||'—',ok:sp&&an.avgPh>=sp.ph_optimal?.min&&an.avgPh<=sp.ph_optimal?.max,w:false,prov:procedenciaNutriente('ph')},
-                        {l:'Digestibilidad',v:`${an.avgDig?.toFixed(1)||'—'}/10`,ok:an.avgDig>=7,w:an.avgDig>=4&&an.avgDig<7,prov:procedenciaNutriente('dig')},
-                    ].map(m=>(
-                      <div key={m.l} className="mc">
-                        <div className="mlbl">{m.l}</div>
-                        <div className="mval">{m.v}</div>
-                        {m.forecast
-                          ?<span className="mbadge bwarn">Conf. {ebForecast?.confidence==='medium'?'media':'baja'}</span>
-                          :m.neutral
-                          ?<span className="mbadge bneutral" data-testid="metric-no-target" title={COST_NO_TARGET_TITLE}>Sin objetivo</span>
-                          :<span className={`mbadge ${m.ok?'bgood':m.w?'bwarn':'bbad'}`}>{m.ok?'Óptimo':m.w?'Aceptable':'Ajustar'}</span>}
-                        {m.prov&&<span className="os-provenance-line" title={m.prov.title||undefined}>{m.prov.texto}</span>}
-              {m.sub&&<span className="os-provenance-line" data-testid="metric-sub">{m.sub}</span>}
-                      </div>
-                    ))}
-        </div>
-        <div className="os-provenance-notice" data-testid="prov-nutrientes">{procedenciaNutrientesResumen()}</div>
-
-        {/* ── EB + C:N ── */}
-        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(260px, 1fr))',gap:16,margin:'12px 0'}}>
-          <EBDial an={an} sp={sp} forecast={ebForecast}/>
-                  {sp&&an.cn>0&&(
-                    <div className="gauge-wrap">
-                      <div className="gauge-hdr">
-                        <span className="gauge-cur">C:N {an.cn.toFixed(1)}:1</span>
-                        <span className="gauge-tgt">objetivo {oMin}–{oMax}:1</span>
-                      </div>
-                      <div className="gauge-tr">
-                        <div className="gauge-zn" style={{left:`${(oMin/max)*100}%`,width:`${((oMax-oMin)/max)*100}%`}}/>
-                        <div className="gauge-nd" style={{left:`${(cur/max)*100}%`,background:cnOk?'var(--accent-olive)':an.cn<oMin?'var(--coral-500)':'var(--ochre-500)'}}/>
-                      </div>
-                      <div className="gauge-ft"><span>0</span><span>{oMin}–{oMax}</span><span>150+</span></div>
-                    </div>
-                  )}
-        </div>
-        <NitrogenChart recipe={recipe}/>
-        </>)}
-
-        {/* ── EVIDENCIA + SUGERENCIAS ── */}
-        {hasPer&&(
-          <>
-                      {histStats&&histStats.n>0&&histStats.weight>0&&
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-600)',marginBottom:8}}>
-                          Score ajustado con {histStats.n} lote{histStats.n!==1?'s':''} real{histStats.n!==1?'es':''}{histStats.matched?' con receta similar':' de la especie'} ({histStats.subs.join(', ')}) — peso {Math.round(histStats.weight*100)}% histórico / {Math.round((1-histStats.weight)*100)}% fórmula
-                        </div>}
-                      {modelAccuracy!=null&&
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-600)',marginBottom:8}}>
-                          Error absoluto medio histórico para {sp?.name||'esta especie'}: {modelAccuracy.mae} puntos de EB · {modelAccuracy.n} predicciones guardadas comparables. No valida el modelo actual ni la cobertura del rango.
-                        </div>}
-                      {similarTrial&&
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--status-warn-text)',background:'rgba(160,120,40,.08)',border:'1px solid rgba(160,120,40,.2)',borderRadius:4,padding:'6px 9px',marginBottom:8}}>
-                          Ya probaste algo parecido (<b>{Math.round(similarTrial.similarity*100)}%</b> de ingredientes en común, "{similarTrial.name}"): dio <b>EB real {similarTrial.ebReal}%</b> (estimado entonces: {similarTrial.eb}%).
-                        </div>}
-                      <div style={{display:'flex',gap:6,flexWrap:'wrap',marginBottom:8}}>
-                        {criticals.length>0&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'color-mix(in srgb, var(--status-error) 12%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 30%, transparent)',borderRadius:3,color:'var(--status-error)',fontWeight:700}}>{criticals.length} crítico{criticals.length!==1?'s':''}</span>}
-                        {warnings.length>0&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'rgba(160,120,40,.1)',border:'1px solid rgba(160,120,40,.25)',borderRadius:3,color:'var(--status-warn-text)',fontWeight:700}}>{warnings.length} ajuste{warnings.length!==1?'s':''}</span>}
-                        {criticals.length===0&&warnings.length===0&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'rgba(74,107,74,.1)',border:'1px solid rgba(74,107,74,.2)',borderRadius:3,color:'var(--status-ok)'}}>Todos los parámetros en rango</span>}
-                        {!isMassBalanced(an)&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'3px 9px',background:'color-mix(in srgb, var(--status-error) 10%, transparent)',border:'1px solid color-mix(in srgb, var(--status-error) 25%, transparent)',borderRadius:3,color:'var(--status-error)',fontWeight:700,display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="var(--status-error)" /> Total {an.tot.toFixed(1)}%</span>}
-                      </div>
-                      {(criticals.length>0||warnings.length>0)&&<div className="perito-apply-hint"><b id="perito-recommendations">Aplicar una sugerencia a la vez</b> — cada cambio recalcula. <b>Auto-mejorar</b> lo automatiza.</div>}
-            {criticals.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:'var(--status-error)',padding:'5px 0',background:'transparent',borderBottom:'1px solid color-mix(in srgb, var(--status-error) 20%, transparent)'}}>Críticos ({criticals.length})</div>{renderItems(criticals)}</div>}
-            {warnings.length>0&&<div style={{marginBottom:8}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))'}}>Mejoras ({warnings.length})</div>{renderItems(warnings)}</div>}
-            {tips.length>0&&<details open={!phoneCompact} style={{marginBottom:6}}><summary className="summary-tap" style={{fontFamily:'var(--font-sans)',fontWeight:600,fontSize:"var(--text-sm)",padding:'5px 0',background:'transparent',borderBottom:'1px solid var(--fm-line,var(--border-hairline))',cursor:'pointer',listStyle:'none',alignItems:'center',display:'flex',justifyContent:'space-between'}}><span>Opcionales ({tips.length})</span><span style={{fontSize:"var(--text-xs)"}}>▾</span></summary>{renderItems(tips)}</details>}
-            {infos.map((item,i)=><div key={i} style={{display:'flex',gap:8,padding:'7px 0',background:'transparent',borderTop:'1px solid var(--fm-line,var(--border-hairline))',alignItems:'flex-start',marginTop:4}}><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-700)',flexShrink:0}}>{item.icon}</span><div><span style={{fontFamily:'var(--font-body)',fontSize:"var(--text-xs)",fontWeight:700,color:'var(--ink-700)',marginRight:6}}>{item.label}</span><span style={{fontSize:"var(--text-sm)",color:'var(--ink-500)',fontFamily:'var(--font-mono)'}}>{item.action}</span></div></div>)}
-          </>
-        )}
-
-        {wrapDeep(`Evaluación técnica y gráficos · ${dg.sugs.length} nota${dg.sugs.length===1?'':'s'}`,<>
-                  {/* ── CHARTS TOGGLE + CHARTS ── */}
-                  <div style={{display:'flex',gap:5,flexWrap:'wrap',marginTop:10,marginBottom:8}}>
-                    <button className={`tog${showFlush?' on':''}`} aria-pressed={showFlush} onClick={()=>setShowFlush(!showFlush)}>Cosechas</button>
-                    <button className={`tog${showCompChart?' on':''}`} aria-pressed={showCompChart} onClick={()=>setShowCompChart(!showCompChart)}>Composición</button>
-                    <button className={`tog${showSpeciesRec?' on':''}`} aria-pressed={showSpeciesRec} onClick={()=>setShowSpeciesRec(!showSpeciesRec)}>Compat. especies</button>
-                  </div>
-                  {showFlush&&<FlushChart an={an} forecast={ebForecast}/>}
-                  {showCompChart&&<CompositionChart recipe={recipe}/>}
-                  {showSpeciesRec&&<SpeciesRecommender recipe={recipe}/>}
-
-                  {/* ── EVALUACIÓN TÉCNICA ── */}
-                  <div className="dbox" style={{marginTop:8}}>
-                    <div className="dttl">Evaluación</div>
-                    <div className="dtxt">{dg.main}</div>
-                  </div>
-                  {dg.sugs.length>0&&(<>
-                    <div className="sec" style={{marginTop:8}}>A considerar</div>
-                    {dg.sugs.map((s2,i)=><div key={i} className={`sug ${s2.t}`}><span className="sug-mark">{s2.t==='success'?'Ok':s2.t==='error'?'Rev':'—'}</span><span style={{fontWeight:700,flexShrink:0,fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{s2.i}</span><span>{s2.t==='warning'?<><span style={{color:'var(--ink-400)',fontStyle:'italic'}}>A considerar — </span>{s2.tx}</>:s2.tx}</span></div>)}
-                  </>)}
-                  <PeritoAdvisorPanel recipe={recipe} sKey={sKey} ings={effectiveINGS} spp={effectiveSPP} stockMap={stockMap} batchDryKg={(Number(numBags)||0)*(Number(kgBag)||0)*(1-(Number(hObj)||0)/100)} lockedIds={lockedIds} batchKey={JSON.stringify([numBags,kgBag,hObj,peritoInventoryLoaded])} canEdit={!hasCompositionEstimate}
-                    onApply={r=>commitDraftEdit(r)}/>
-        </>)}
-      </section>
-    );
-  };
   // Impresión de la Hoja de Producción.
   // ── openPrintWindow: abre una ventana nueva con la hoja de producción y la imprime.
   // Usa getComputedStyle para resolver variables CSS (oklab, etc.) antes de escribir la ventana.
@@ -7632,272 +7398,40 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // fabricados que el cockpit real ya no usa (ver operationalQueue arriba,
   // ahora derivado de taskEngine.buildTodayFromTasks). Un arnés que monta la
   // app de verdad lo confirmó: se elimina en vez de dejarlo como código muerto.
-  const BatchDetailV2=({lote})=>{
-    const stats=calcLoteStats(lote.id);
-    const sheet=buildSheetFor(lote);
-    const state=sheet?sheet.state:loteLifecycleState(lote);
-    const isAdmin=props.isAdmin===true||props.isAdmin==='true';
-    // Las acciones salen de la ficha (estado + permisos + bloqueos). Sin la ficha
-    // se cae a la máquina de estados desnuda, nunca a un menú genérico.
-    const actions=sheet?sheet.actions:(workflow?workflow.validActions(state,operatorRole).map(a=>({action:a,label:actionLabel[a]||a,blockedBy:null})):[]);
-    const bolsas=bitBolsas.filter(b=>b.loteId===lote.id);const cosechas=bitCosechas.filter(c=>c.loteId===lote.id);
-    const events=sheet
-      ?sheet.timeline.map((e,i)=>({id:e.eventId||e.bagId||e.cosechaId||`${e.type}-${i}`,title:e.title,meta:[e.at,e.meta].filter(Boolean).join(' · '),kind:e.provenance}))
-      :[...cosechas.map(c=>({id:c.id,title:`Cosecha · flush ${c.flush}`,meta:`${c.fecha} · ${c.pesoFresco} g`,kind:'measured'})),...bolsas.filter(b=>b.col100).map(b=>({id:b.id,title:`Colonización completa · ${b.codigo}`,meta:b.col100,kind:'manual'}))];
-    return <article className="os-batch-detail-v2" data-testid="ux-v2-batch-detail" data-batch-state={state} data-batch-completeness={sheet?sheet.completenessPct:null}>
-      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10,gap:8,flexWrap:'wrap'}}>
-        <button className="os-action os-detail-back" type="button" onClick={()=>goBitTab('bit_dash')}>Volver a lotes</button>
-        <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-          <button className="os-action" type="button" onClick={()=>goBitTab('bit_bolsas',true)}>Ver tabla de bolsas</button>
-          <button className="os-action" type="button" data-testid="btn-field-action-sheet" onClick={()=>{setQrSelectedLoteId(lote.id);setShowFieldActionModal(true);}} style={{display:'flex',alignItems:'center',gap:6,fontWeight:600}} title="Abrir hoja de acción de campo para registrar transiciones de estado"><AppIcon name="clipboard" size={13} color="var(--accent-olive)" /> Hoja de Acción (QR)</button>
-          <button className="os-action" type="button" onClick={()=>setPublicTraceModalLoteId(lote.id)} style={{display:'flex',alignItems:'center',gap:6}} title="Ver ficha pública de trazabilidad botánica"><AppIcon name="globe" size={13} color="var(--moss-700)" /> Ver Ficha Pública QR</button>
-          <button className="os-action" type="button" onClick={()=>openThermalForLote(lote.id)} style={{display:'flex',alignItems:'center',gap:6}}><AppIcon name="print" size={13} /> Imprimir Etiquetas Térmicas</button>
-        </div>
-      </div>
-      <header className="os-batch-header" data-testid="active-lote" data-lote-id={lote.id}><div className="os-batch-header__top"><div><div className="os-batch-header__code">{sheet?sheet.code:lote.codigo}</div><div className="os-batch-header__species">{lote.especie}{lote.especieCientifico&&<> · <i>{lote.especieCientifico}</i></>}</div></div><span className="os-lifecycle-state" style={{borderTopColor:lifecycleColor[state]||'var(--text-metadata)',color:lifecycleColor[state]||'var(--text-metadata)'}}>{sheet?sheet.stateLabel:(lifecycleLabel[state]||state)}</span></div>
-        <div className="os-batch-header__meta">
-          {sheet&&sheet.daysInStage!=null&&<span>Día {sheet.daysInStage} en {sheet.stateLabel.toLowerCase()}</span>}
-          <span>{sheet?`Sala ${sheet.room?sheet.room.name:'sin asignar'}`:(lote.sala||'Sala sin asignar')}</span>
-          <span>{sheet?`${sheet.bagsActive}/${sheet.bagsTotal} bolsas activas`:`${lote.numBolsas} bolsas`}</span>
-          <span>Inoculación {lote.fechaInoculacion}</span>
-          {/* Si el lote guardó snapshot de producción, la ficha muestra lo que
-              de verdad se usó —código, versión y estado— aunque la receta haya
-              cambiado después. Los lotes anteriores al versionado no tienen
-              snapshot y conservan lo de siempre: no se les inventa una versión. */}
-          <span data-testid="batch-recipe-label">{(()=>{
-            const lc=typeof window!=='undefined'?window.SetasRecipeLifecycle:null;
-            if(lc&&lote.recipeSnapshot){ try{ return lc.describeSnapshot(lote.recipeSnapshot); }catch(e){} }
-            return sheet&&sheet.recipe?`${sheet.recipe.name||sheet.recipe.id}${sheet.recipe.version?` v${sheet.recipe.version}`:''}`:(lote.recipeRef?.name||'Receta sin vincular');
-          })()}</span>
-          <span>{sheet&&sheet.spawnLot&&sheet.spawnLot.id?`Semilla ${sheet.spawnLot.id}`:'Semilla sin vincular'}</span>
-          {sheet&&sheet.consumedInventory.length>0&&<span>{sheet.consumedInventory.length} lote(s) de insumo</span>}
-          {sheet&&<span title="Porcentaje de vínculos por id resueltos: receta, sala, semilla, inventario, cosechas y eventos">Trazabilidad {sheet.completenessPct}%</span>}
-        </div>
-        <div className="os-batch-header__next"><span className="os-batch-header__next-label">Siguiente acción válida</span><span className="os-batch-header__next-value">{(sheet&&sheet.nextAction&&sheet.nextAction.label)||actionLabel[actions[0]&&actions[0].action]||'Sin acciones pendientes'}</span></div></header>
-      <PeritoContextPanel lote={lote} sheet={sheet} onAction={a=>runBatchAction(a,lote,sheet)} />
-      {sheet&&(sheet.blocks.length>0||sheet.anomalies.length>0)&&(
-        <section className="os-detail-panel" data-testid="batch-blocks" style={{marginBottom:12}}>
-          <h2>Bloqueos y anomalías</h2>
-          {sheet.anomalies.map((a,i)=>(
-            <div className="os-event-row" key={`anom-${i}`}>
-              <span className="os-task-marker" aria-hidden="true"></span>
-              <div><div className="os-event-row__title">{a.severity==='critical'?'Crítico':'Atención'} · {a.detail}</div><div className="os-event-row__meta">{a.kind}</div></div>
-            </div>
-          ))}
-          {sheet.blocks.map(b=>(
-            <div className="os-event-row" key={b.code}>
-              <span className="os-task-marker" aria-hidden="true"></span>
-              <div><div className="os-event-row__title">Bloqueo · {b.detail}</div><div className="os-event-row__meta">{b.code}</div></div>
-            </div>
-          ))}
-        </section>
-      )}
-      <div className="os-metric-grid"><div className="os-metric"><span className="os-metric__label">Bolsas sanas</span><span className="os-metric__value">{stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Contaminación</span><span className="os-metric__value">{stats?stats.contPct.toFixed(0)+'%':'—'}</span><span className="sdp-provenance" data-provenance="calculated">Calculado</span></div><div className="os-metric"><span className="os-metric__label">Cosechado</span><span className="os-metric__value">{stats?stats.totalFresco.toFixed(3)+' kg':'—'}</span><span className="sdp-provenance" data-provenance="measured">Medido</span></div></div>
-      {renderProcessData(lote)}
-      {renderProductionCalendar(lote)}
-      {stats&&(
-        <section className="os-finance-panel" data-testid="batch-financial-closure">
-          <div className="os-finance-header">
-            <div>
-              <span className="os-finance-title"><AppIcon name="scale" size={14} style={{marginRight:6}} /> Economía de referencia y rendimiento registrado</span>
-              <div style={{fontFamily:'var(--font-sans)',fontSize:11,color:'var(--ink-1)',marginTop:2}}>
-                Valores estimados · Precio de referencia: ${Math.round(stats.precioVentaKg).toLocaleString('es-CO')} COP/kg
-              </div>
-            </div>
-            {stats.totalFresco>0&&(
-              <span style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:2,background:stats.margenRealTotal>=0?'var(--moss-200)':'var(--coral-100)',color:stats.margenRealTotal>=0?'var(--moss-700)':'var(--coral-700)'}}>
-                {stats.margenRealTotal>=0?'+':''}${Math.round(stats.margenRealTotal).toLocaleString('es-CO')} ({stats.margenRealPct.toFixed(1)}% margen estimado)
-              </span>
-            )}
-          </div>
-          <p>Los precios de referencia no son gastos ni ventas registrados. Costos documentados: {stats.economics?.costComplete?'$'+stats.economics.recordedCostCop.toLocaleString('es-CO'):'incompletos'}. Ventas registradas: {stats.economics?.recordedRevenueCop!=null?'$'+stats.economics.recordedRevenueCop.toLocaleString('es-CO'):'sin registros'}.</p>
-          <div className="os-finance-grid">
-            <div className="econ-metric-box">
-              <span className="econ-metric-label">Costo estimado</span>
-              <span className="econ-metric-value">${Math.round(stats.costoIncurridoTotal).toLocaleString('es-CO')}</span>
-              <span className="econ-metric-sub">${Math.round(stats.costoIncurridoPorBolsa).toLocaleString('es-CO')} / bolsa ({stats.numBolsas} bolsas)</span>
-            </div>
-            <div className="econ-metric-box">
-              <span className="econ-metric-label">Valor estimado de cosecha</span>
-              <span className="econ-metric-value">${Math.round(stats.ingresoRealTotal).toLocaleString('es-CO')}</span>
-              <span className="econ-metric-sub">{stats.totalFresco.toFixed(2)} kg hongo fresco</span>
-            </div>
-            {(()=>{const ev=window.SetasEbForecast?window.SetasEbForecast.evaluateForecast(lote,cosechas):null;const f=ev?.forecast;return(
-            <div className="econ-metric-box" data-testid="lote-eb-forecast" data-forecast-status={ev?ev.status:'sin-modulo'}>
-              <span className="econ-metric-label">Pronóstico del Perito al crear</span>
-              <span className="econ-metric-value">{f?`${f.shown.central}%`:'—'}</span>
-              <span className="econ-metric-sub">{ev?.reason==='invalid-forecast'?'Pronóstico incompleto o inválido. Revisa el registro.':!f?'Sin pronóstico registrado':`rango ${f.shown.low}–${f.shown.high}% · ${f.modelVersion} · `+(ev.status==='evaluado'?`real ${ev.actualEB.toFixed(0)}% · error ${ev.errorAbs.toFixed(0)} pts · ${ev.inBand?'dentro':'fuera'} del rango · ${ev.prospectiveEligible?'cronología verificada externamente':'comparación retrospectiva, sin cronología verificable'}`
-                :ev.reason==='future-forecast'?'pronóstico con fecha futura, revisar registro'
-                :ev.reason==='future-outcome'?'resultado posterior al corte, pendiente de evaluación':'real: pendiente de cierre')}</span>
-            </div>);})()}
-            <div className="econ-metric-box">
-              <span className="econ-metric-label">EB Real vs Estimada</span>
-              <span className="econ-metric-value">{stats.be!=null?stats.be.toFixed(0)+'%':'—'}</span>
-              <span className="econ-metric-sub">{stats.varianzaEB!=null?`${stats.varianzaEB>=0?'+':''}${stats.varianzaEB.toFixed(1)}% vs receta (${stats.ebEstimada}%)`:'Sin receta base'}</span>
-            </div>
-            <div className="econ-metric-box" style={{background:stats.margenRealTotal>=0?'var(--paper-100)':'var(--paper-50)'}}>
-              <span className="econ-metric-label">Costo / kg Cosechado</span>
-              <span className="econ-metric-value">{stats.costoRealPorKgCosechado!=null?'$'+Math.round(stats.costoRealPorKgCosechado).toLocaleString('es-CO'):'—'}</span>
-              <span className="econ-metric-sub">{stats.totalFresco>0?'Costo unitario estimado':'Pendiente cosecha'}</span>
-            </div>
-          </div>
-          {stats.flushes&&stats.flushes.length>0&&(
-            <div style={{marginTop:12}}>
-              <div style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,textTransform:'uppercase',color:'var(--ink-2)'}}>Aporte Histórico por Oleada (Flushes Cosechados)</div>
-              <div className="os-flush-bar-container">
-                {stats.flushes.map((f,i)=>(
-                  <div key={f.flush} style={{width:`${f.pctTotal}%`,height:'100%',boxSizing:'border-box',borderRight:i<stats.flushes.length-1?'2px solid var(--paper-0)':'none',background:VIZ_ORDINAL[Math.min(i,VIZ_ORDINAL.length-1)]}} title={`Flush ${f.flush}: ${f.kg.toFixed(2)} kg (${f.pctTotal.toFixed(1)}%)`}></div>
-                ))}
-              </div>
-              <div className="os-flush-list">
-                {stats.flushes.map((f,i)=>(
-                  <div className="os-flush-item" key={f.flush}>
-                    <span><span aria-hidden="true" style={{display:"inline-block",width:8,height:8,marginRight:6,borderRadius:2,background:VIZ_ORDINAL[Math.min(i,VIZ_ORDINAL.length-1)]}}/>Flush {f.flush}</span>
-                    <span>{f.kg.toFixed(2)} kg ({f.pctTotal.toFixed(1)}%)</span>
-                    <span>+${Math.round(f.ingreso).toLocaleString('es-CO')}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-      {(() => {
-        const validHarvests = cosechas.filter(c => c && c.fecha);
-        const lastHarvest = [...validHarvests].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
-        const maxFlush = cosechas.reduce((m, c) => Math.max(m, parseInt(c.flush, 10) || 0), 0);
-        const ebVal = stats?.ebEstimada || lote.eb || lote.ebEstimada || (lote.recipeRef && lote.recipeRef.eb) || stats?.be;
-        const contamVal = stats ? (stats.contPct / 100) : (lote.contamRate ?? 0);
-        const flushesForecast = sheet?.flushForecast || (
-          typeof calculateRemainingFlushes === 'function'
-            ? calculateRemainingFlushes(lote, {
-                currentFlush: maxFlush,
-                lastFlushDate: lastHarvest?.fecha || null,
-                eb: ebVal,
-                contamRate: contamVal,
-              })
-            : (typeof calculateLotYieldAndFlushes === 'function'
-                ? calculateLotYieldAndFlushes(lote, {
-                    currentFlush: maxFlush,
-                    lastFlushDate: lastHarvest?.fecha || null,
-                    eb: ebVal,
-                    contamRate: contamVal,
-                  })
-                : null)
-        );
-        if (!flushesForecast) return null;
-        return (
-          <section className="os-finance-panel" data-testid="batch-harvest-forecast" style={{marginBottom:12}}>
-            <div className="os-finance-header">
-              <div>
-                <span className="os-finance-title"><AppIcon name="mushroom" size={14} style={{marginRight:6}} /> Pronóstico Dinámico de Cosechas & Oleadas</span>
-                <div style={{fontFamily:'var(--font-sans)',fontSize:11,color:'var(--ink-1)',marginTop:2}}>
-                  Modelo cinético Arrhenius / Q10 · Especie: <b>{flushesForecast.speciesName}</b> · T° base: {flushesForecast.ambientTemp}°C (Factor térmico: {flushesForecast.thermalFactor.toFixed(2)}×)
-                </div>
-              </div>
-              <span style={{fontFamily:'var(--font-mono)',fontSize:11,fontWeight:700,padding:'2px 8px',borderRadius:2,background:'var(--moss-200)',color:'var(--moss-700)'}}>
-                {flushesForecast.remainingFlushes.length} oleadas restantes · {flushesForecast.remainingExpectedKg.toFixed(2)} kg pendientes
-              </span>
-            </div>
-
-            <div className="os-finance-grid" style={{marginBottom:12}}>
-              <div className="econ-metric-box">
-                <span className="econ-metric-label">Rendimiento Proyectado</span>
-                <span className="econ-metric-value">{flushesForecast.totalKg.toFixed(2)} kg</span>
-                <span className="econ-metric-sub">{flushesForecast.expectedKgPerBag.toFixed(3)} kg/bolsa · EB {flushesForecast.eb}%</span>
-              </div>
-              <div className="econ-metric-box">
-                <span className="econ-metric-label">Pendiente por Cosechar</span>
-                <span className="econ-metric-value">{flushesForecast.remainingExpectedKg.toFixed(2)} kg</span>
-                <span className="econ-metric-sub">{flushesForecast.remainingFlushes.length} de {flushesForecast.flushes.length} oleadas</span>
-              </div>
-              <div className="econ-metric-box">
-                <span className="econ-metric-label">Cinética Térmica</span>
-                <span className="econ-metric-value">{flushesForecast.thermalFactor.toFixed(2)}×</span>
-                <span className="econ-metric-sub">{flushesForecast.coldWarning ? 'Retraso por frío Tenjo' : flushesForecast.heatWarning ? 'Estrés térmico' : 'Régimen óptimo'}</span>
-              </div>
-              <div className="econ-metric-box">
-                <span className="econ-metric-label">Próxima Cosecha Recomendada</span>
-                <span className="econ-metric-value" style={{fontSize:14}}>
-                  {flushesForecast.remainingFlushes[0] ? flushesForecast.remainingFlushes[0].date : 'Ciclo cerrado'}
-                </span>
-                <span className="econ-metric-sub">
-                  {flushesForecast.remainingFlushes[0] ? `${flushesForecast.remainingFlushes[0].kg.toFixed(2)} kg en Flush ${flushesForecast.remainingFlushes[0].flush}` : 'Sin oleadas pendientes'}
-                </span>
-              </div>
-            </div>
-
-            <div style={{border:'1px solid var(--border-hairline)',borderRadius:'var(--sim-radius-sm)',overflowX:'auto',WebkitOverflowScrolling:'touch'}}>
-              <table className="prod-tbl" style={{marginBottom:0,minWidth:480}}>
-                <thead>
-                  <tr>
-                    <th style={{textAlign:'left'}}>Oleada</th>
-                    <th style={{textAlign:'center'}}>Estado</th>
-                    <th style={{textAlign:'right'}}>Proyección (kg)</th>
-                    <th style={{textAlign:'right'}}>Aporte (%)</th>
-                    <th style={{textAlign:'right'}}>Fecha Estimada</th>
-                    <th style={{textAlign:'right'}}>Días Inoc.</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {flushesForecast.flushes.map((f) => (
-                    <tr key={f.flush} style={{background: f.isHarvested ? 'var(--paper-50)' : 'transparent', opacity: f.isHarvested ? 0.65 : 1}}>
-                      <td style={{fontFamily:'var(--font-mono)',fontWeight:700}}>Flush {f.flush} · <span style={{fontWeight:400,fontSize:'var(--text-xs)'}}>{f.label}</span></td>
-                      <td style={{textAlign:'center'}}>
-                        <span style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',padding:'2px 6px',borderRadius:2,background: f.isHarvested ? 'var(--moss-100)' : 'var(--ochre-100)',color: f.isHarvested ? 'var(--moss-700)' : 'var(--ochre-700)',fontWeight:700}}>
-                          {f.isHarvested ? 'Cosechado' : 'Proyectado'}
-                        </span>
-                      </td>
-                      <td className="num" style={{fontWeight:700}}>{f.kg.toFixed(2)} kg</td>
-                      <td className="num">{f.pctTotal.toFixed(1)}%</td>
-                      <td style={{textAlign:'right',fontFamily:'var(--font-mono)',fontWeight: f.isHarvested ? 400 : 700, color: f.isHarvested ? 'var(--ink-400)' : 'var(--moss-700)'}}>
-                        {f.date}
-                      </td>
-                      <td className="num">{f.adjustedDays}d</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        );
-      })()}
-      <HarvestQualityPanel summary={lotHarvestQuality(lote, cosechas)}/>
-      <LotOutOfBandPanel roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id,r])=>[id,r.name]))} result={lotOutOfBand({lote,cycles:roomCycles,now:cycleClock})}/>
-      <div className="os-detail-grid"><section className="os-detail-panel"><h2>Actividad</h2>{events.length===0?<div className="os-v2-empty">Todavía no hay eventos medidos o manuales para este lote.</div>:events.map(e=><div className="os-event-row" key={e.id}><span className="os-task-marker"></span><div><div className="os-event-row__title">{e.title}</div><div className="os-event-row__meta">{e.meta}</div></div><span className="sdp-provenance" data-provenance={e.kind}>{e.kind==='measured'?'Medido':'Manual'}</span></div>)}</section>
-        <aside className="os-detail-panel">
-          <h2>Acciones válidas ahora</h2>
-          <div className="os-valid-actions">
-            {actions.map(a=>(
-              <button key={a.action} className="os-action" type="button"
-                data-action={a.action}
-                disabled={Boolean(a.blockedBy)}
-                title={a.blockedBy?`Bloqueado por: ${a.blockedBy}`:(a.requires&&a.requires.length?`Pide: ${a.requires.join(', ')}`:undefined)}
-                onClick={()=>runBatchAction(a.action,lote,sheet)}>{a.label}</button>
-            ))}
-            <button className="os-action" type="button" style={{marginTop:8,background:'var(--paper-1)',border:'1px solid var(--border-hairline)',color:'var(--ink-0)'}} onClick={()=>{setThermalLote(lote);setThermalBagEnd(lote.numBolsas||12);setThermalScope('all');setShowThermalModal(true);}}>
-              <AppIcon name="print" size={14} style={{marginRight:6}} /> Imprimir Etiquetas Térmicas (50×30 / 40×30)
-            </button>
-          </div>
-          {(()=>{
-            const syncQueueApi=typeof window!=='undefined'?window.SetasSyncQueue:null;
-            const st=syncQueueApi?syncQueueApi.stats(syncQueue,Date.now()):{pending:0,stuck:0};
-            const label=syncQueueApi?syncQueueApi.describeForOperator(st):'Sincronizado';
-            return <div data-testid="sync-indicator" style={{display:'flex',alignItems:'center',gap:8}}>
-              <span role="status" aria-live="polite" aria-atomic="true" className={'sdp-sync-chip '+(st.stuck>0?'sdp-sync-chip--error':(st.pending>0?'sdp-sync-chip--pending':'sdp-sync-chip--synced'))}>{label}</span>
-              {remoteSyncNote()}
-              {st.stuck>0&&<button type="button" className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{
-                const next=syncQueueApi.retryStuck(syncQueue,Date.now());
-                setSyncQueue(next);
-                try{writeLocal('sdp_sync_queue',syncQueueApi.serialize(next));}catch(e){}
-              }}>Reintentar</button>}
-              {st.stuck>0&&<button type="button" className="inv-btn inv-btn-sec inv-btn-sm" data-testid="sync-export-stuck" style={{minHeight:44}} onClick={exportarSyncPendientes}>Exportar</button>}
-            </div>;
-          })()}
-        </aside>
-      </div>
-    </article>;
-  };
+  const BatchDetailV2=({lote})=><BatchDetailDesktopView
+    lote={lote}
+    props={props}
+    setQrSelectedLoteId={setQrSelectedLoteId}
+    setShowFieldActionModal={setShowFieldActionModal}
+    setShowThermalModal={setShowThermalModal}
+    setThermalLote={setThermalLote}
+    setThermalScope={setThermalScope}
+    setThermalBagEnd={setThermalBagEnd}
+    ROOMS_CONFIG={ROOMS_CONFIG}
+    bitBolsas={bitBolsas}
+    bitCosechas={bitCosechas}
+    syncQueue={syncQueue}
+    setSyncQueue={setSyncQueue}
+    goBitTab={goBitTab}
+    setPublicTraceModalLoteId={setPublicTraceModalLoteId}
+    roomCycles={roomCycles}
+    remoteSyncNote={remoteSyncNote}
+    cycleClock={cycleClock}
+    openThermalForLote={openThermalForLote}
+    exportarSyncPendientes={exportarSyncPendientes}
+    calcLoteStats={calcLoteStats}
+    workflow={workflow}
+    loteLifecycleState={loteLifecycleState}
+    lifecycleLabel={lifecycleLabel}
+    lifecycleColor={lifecycleColor}
+    actionLabel={actionLabel}
+    operatorRole={operatorRole}
+    PeritoContextPanel={PeritoContextPanel}
+    buildSheetFor={buildSheetFor}
+    runBatchAction={runBatchAction}
+    renderProcessData={renderProcessData}
+    renderProductionCalendar={renderProductionCalendar}
+  />;
 
   // ── Batch Detail mobile canónico (DS-2026 Criterio) ────────────────────────
   // Primera implementación mobile del objeto Batch. No reconstruye estado del
@@ -7908,266 +7442,46 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // qué debo hacer ahora · qué condiciones tiene · qué ha pasado.
   const batchDetailMobileRenderRef=useRef(null);
   const BatchDetailMobile=useRef(props=>batchDetailMobileRenderRef.current(props)).current;
-  batchDetailMobileRenderRef.current = ({ lote, isModal = false }) => {
-    const sheet = buildSheetFor(lote);
-    const state = sheet ? sheet.state : loteLifecycleState(lote);
-    const stateLabel = sheet ? sheet.stateLabel : (lifecycleLabel[state] || state);
-    const isException = ['quarantine', 'discarded', 'failed'].includes(state);
-    const actions = sheet ? sheet.actions : (workflow ? workflow.validActions(state, operatorRole).map(a => ({ action: a, label: actionLabel[a] || a, blockedBy: null })) : []);
-    const nextAction = (sheet && sheet.nextAction) || actions[0] || null;
-    const secondaryActions = actions.filter(a => a !== nextAction && (!nextAction || a.action !== nextAction.action));
-
-    const roomId = sheet && sheet.room ? sheet.room.id : (lote.sala || lote.ubicacion || null);
-    const roomName = sheet && sheet.room ? sheet.room.name : roomId;
-    const roomLiveNow = roomId ? liveTelemetry.roomLive(roomId) : null;
-    const roomSample = (roomLiveNow && roomLiveNow.sample) || {};
-    // Mismas bandas que Cámaras y el motor de alertas: las del ciclo activo
-    // de la sala si lo hay, si no las fijas.
-    const targetBands = roomId ? (effectiveRoomBands[roomId] || ROOM_TARGET_BANDS[roomId] || null) : null;
-    // De dónde sale cada banda: ciclo (con su fuente) o fija de la sala, sin procedencia.
-    const targetOrigins = (roomId && cycleTargetsApi && cycleTargetsApi.bandOrigins
-      ? cycleTargetsApi.bandOrigins(ROOM_TARGET_BANDS, roomCycles, cycleClock)[roomId]
-      : null) || {};
-
-    const buildReading = (metricKey, label, unit, decimals) => {
-      const band = targetBands && targetBands[metricKey];
-      const hasLive = Number.isFinite(roomSample[metricKey]);
-      // Sin sonda no hay número: la ficha del lote muestra "sin lectura", nunca un valor de ejemplo.
-      if (!hasLive) return { key: metricKey, label, empty: true };
-      const value = roomSample[metricKey];
-      const fresh = Boolean(roomLiveNow.freshMetrics && roomLiveNow.freshMetrics[metricKey]);
-      const ageMs = roomLiveNow.metricAgeMs && roomLiveNow.metricAgeMs[metricKey];
-      let relation = 'ok';
-      if (band) {
-        if (Number.isFinite(band.criticalMin) && value < band.criticalMin) relation = 'error';
-        else if (Number.isFinite(band.criticalMax) && value > band.criticalMax) relation = 'error';
-        else if (value < band.min || value > band.max) relation = 'warn';
-      }
-      const modifier = (hasLive && !fresh) ? 'stale' : relation;
-      const provenanceKind = hasLive ? 'measured' : 'estimated';
-      const provenanceMeta = hasLive
-        ? `${liveAgeLabel(ageMs)} · ${(roomSample.sources || []).join(' + ') || 'en vivo'}`
-        : 'referencia de modelo';
-      const targetLabel = band
-        ? (metricKey === 'co2_ppm' ? `TARGET < ${band.max}` : `TARGET ${band.min}–${band.max}`)
-        : null;
-      const origin = band ? targetOrigins[metricKey] : null;
-      const originLabel = origin ? (origin.origin === 'cycle' ? origin.sourceLabel : `Banda ${origin.sourceLabel}`) : null;
-      return { key: metricKey, label, unit, value: value.toFixed(decimals), modifier, targetLabel, originLabel, provenanceKind, provenanceMeta };
-    };
-    const readings = roomId ? [
-      buildReading('temperature_c', 'Temperatura', '°C', 1),
-      buildReading('rh_pct', 'Humedad relativa', '%', 0),
-      buildReading('co2_ppm', 'CO₂', 'ppm', 0),
-    ] : [];
-
-    const hasReadingAlert = readings.some(r => !r.empty && (r.modifier === 'warn' || r.modifier === 'error'));
-    const exceptions = sheet ? [...sheet.anomalies, ...sheet.blocks] : [];
-    const hasExceptions = isException || exceptions.length > 0;
-    const loteBadge = isException ? 'quarantine' : (hasExceptions || hasReadingAlert ? 'warn' : 'ok');
-
-    const events = sheet
-      ? sheet.timeline.map((e, i) => ({ id: e.eventId || e.bagId || e.cosechaId || `${e.type}-${i}`, type: e.title, time: e.at, desc: e.meta, kind: e.provenance }))
-      : [];
-    const batchBolsas = (bitBolsas || []).filter(b => b.loteId === lote.id);
-
-    return (
-      <article className="os-batch-detail-mobile" data-testid="ux-v2-batch-detail-mobile" data-batch-state={state}>
-        {!isModal && (
-          <div style={{ marginBottom: 12 }}>
-            <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={() => goBitTab('bit_dash', true)} style={{ gap: 6 }}>
-              ← Volver a lotes
-            </button>
-          </div>
-        )}
-        <div className="sdp-lote" data-testid="active-lote" data-lote-id={lote.id}>
-          <div className="sdp-lote__body">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-              <div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)' }}>Lote</div>
-                <div className="sdp-lote__id" style={{ fontSize: 18 }}>{sheet ? sheet.code : lote.codigo}</div>
-              </div>
-              {(()=>{
-                const syncQueueApi=typeof window!=='undefined'?window.SetasSyncQueue:null;
-                const st=syncQueueApi?syncQueueApi.stats(syncQueue,Date.now()):{pending:0,stuck:0};
-                const label=syncQueueApi?syncQueueApi.describeForOperator(st):'Sincronizado';
-                return <span data-testid="sync-indicator" role="status" aria-live="polite" aria-atomic="true" className={`sdp-sync sdp-sync--${st.stuck>0?'error':(st.pending>0?'pending':'synced')}`}>
-                  {label}
-                  {remoteSyncNote()}
-                  {st.stuck>0&&<button type="button" onClick={()=>{
-                    const next=syncQueueApi.retryStuck(syncQueue,Date.now());
-                    setSyncQueue(next);
-                    try{writeLocal('sdp_sync_queue',syncQueueApi.serialize(next));}catch(e){}
-                  }} style={{marginLeft:6}}>Reintentar</button>}
-                  {st.stuck>0&&<button type="button" data-testid="sync-export-stuck" onClick={exportarSyncPendientes} style={{marginLeft:6,minHeight:44,minWidth:44}}>Exportar</button>}
-                </span>;
-              })()}
-            </div>
-            <div style={{ fontFamily: 'var(--font-editorial)', fontWeight: 700, fontSize: 20, color: 'var(--text-primary)', marginTop: 4 }}>
-              {(sheet ? sheet.species : lote.especie) || 'Especie sin registrar'}
-              {(sheet ? sheet.speciesScientific : lote.especieCientifico) && (
-                <><br /><i style={{ fontWeight: 400, fontSize: 14, color: 'var(--text-secondary)' }}>{sheet ? sheet.speciesScientific : lote.especieCientifico}</i></>
-              )}
-            </div>
-            <div className="sdp-lote__status" style={{ marginTop: 10 }}>
-              <span className={`sdp-badge sdp-badge--${loteBadge}`}>{stateLabel}{sheet && sheet.daysInStage != null ? ` · Día ${sheet.daysInStage}` : ''}</span>
-            </div>
-            <div className="sdp-lote__meta" style={{ gridTemplateColumns: '1fr 1fr', marginTop: 10 }}>
-              <div>
-                <span className="sdp-lote__mk">Sala</span>
-                <div className="sdp-lote__mv">{roomName || 'Sin asignar'}</div>
-              </div>
-              <div>
-                <span className="sdp-lote__mk">Bolsas activas</span>
-                <div className="sdp-lote__mv">{sheet ? `${sheet.bagsActive} / ${sheet.bagsTotal}` : `${lote.numBolsas || '—'}`}</div>
-              </div>
-              <div>
-                <span className="sdp-lote__mk">Receta</span>
-                <div className="sdp-lote__mv">{sheet && sheet.recipe ? `${sheet.recipe.name || sheet.recipe.id}${sheet.recipe.version ? ` · V${sheet.recipe.version}` : ''}` : 'Sin vincular'}</div>
-              </div>
-              <div>
-                <span className="sdp-lote__mk">Spawn</span>
-                <div className="sdp-lote__mv">{sheet && sheet.spawnLot && sheet.spawnLot.id ? sheet.spawnLot.id : 'Sin vincular'}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {hasExceptions && (
-          <section className="os-detail-panel" data-testid="batch-blocks-mobile" style={{ marginTop: 14, borderColor: 'var(--status-error)' }}>
-            <h2 style={{ fontSize: 14 }}>Excepciones</h2>
-            {isException && (
-              <div className="sdp-badge sdp-badge--quarantine" style={{ marginBottom: 8 }}>
-                {stateLabel} · {state === 'quarantine' ? 'Sospecha de contaminación' : 'Lifecycle detenido'}
-              </div>
-            )}
-            {sheet && sheet.anomalies.map((a, i) => (
-              <div className="sdp-event" key={`anom-${i}`} style={{ marginBottom: 6 }}>
-                <div className="sdp-event__header"><span className="sdp-event__type">{a.severity === 'critical' ? 'Crítico' : 'Atención'}</span></div>
-                <div className="sdp-event__desc">{a.detail}</div>
-              </div>
-            ))}
-            {sheet && sheet.blocks.map(b => (
-              <div className="sdp-event" key={b.code} style={{ marginBottom: 6 }}>
-                <div className="sdp-event__header"><span className="sdp-event__type">Bloqueo</span></div>
-                <div className="sdp-event__desc">{b.detail}</div>
-              </div>
-            ))}
-            {actions.some(a => a.action === 'inspection' || a.action === 'contamination') && (
-              <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" style={{ marginTop: 8 }}
-                onClick={() => runBatchAction((actions.find(a => a.action === 'contamination') || actions.find(a => a.action === 'inspection')).action, lote, sheet)}>
-                Inspeccionar
-              </button>
-            )}
-          </section>
-        )}
-
-        <section style={{ marginTop: 14 }}>
-          <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)', margin: '0 0 8px' }}>Siguiente acción</h2>
-          {nextAction ? (
-            <div className="sdp-task sdp-task--now" style={{ flexWrap: 'wrap' }}>
-              <div className="sdp-task__body">
-                <div className="sdp-task__title">{nextAction.label}</div>
-                {nextAction.blockedBy && <div className="sdp-task__meta">Bloqueado por: {nextAction.blockedBy}</div>}
-              </div>
-              <button type="button" className="sdp-btn sdp-btn--primary sdp-btn--field" disabled={Boolean(nextAction.blockedBy)}
-                onClick={() => runBatchAction(nextAction.action, lote, sheet)}>
-                Registrar {nextAction.label.toLowerCase()}
-              </button>
-            </div>
-          ) : (
-            <div style={{ font: 'var(--t-small)', color: 'var(--text-metadata)' }}>Sin acciones pendientes para este lote.</div>
-          )}
-        </section>
-
-        <section style={{ marginTop: 14 }}>
-          <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)', margin: '0 0 8px' }}>Condiciones</h2>
-          {!roomId && <div style={{ font: 'var(--t-small)', color: 'var(--text-metadata)' }}>Sin sala asignada — no hay lecturas ambientales.</div>}
-          {roomId && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {readings.map(r => r.empty ? (
-                <div key={r.key} className="sdp-reading">
-                  <div className="sdp-reading__label">{r.label}</div>
-                  <div style={{ font: 'var(--t-small)', color: 'var(--text-metadata)' }}>Sin sensor</div>
-                </div>
-              ) : (
-                <div key={r.key} className={`sdp-reading sdp-reading--${r.modifier}`}>
-                  <div className="sdp-reading__label">{r.label}</div>
-                  <div className="sdp-reading__value">{r.value}<span className="sdp-reading__unit">{r.unit}</span></div>
-                  {r.targetLabel && <div className="sdp-reading__target">{r.targetLabel}</div>}
-                  {r.originLabel && <div className="sdp-reading__target" data-testid="reading-band-origin">{r.originLabel}</div>}
-                  <div className="sdp-reading__meta">
-                    <span className="sdp-provenance" data-provenance={r.provenanceKind}>{r.provenanceKind === 'measured' ? 'MEASURED' : 'ESTIMATED'}</span>
-                    <span>{r.provenanceMeta}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section style={{ marginTop: 14 }}>
-          <h2 style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-metadata)', margin: '0 0 8px' }}>Historial</h2>
-          {events.length === 0 ? (
-            <div style={{ font: 'var(--t-small)', color: 'var(--text-metadata)' }}>Todavía no hay eventos registrados para este lote.</div>
-          ) : (
-            <ol className="sdp-timeline">
-              {events.map(e => (
-                <li className="sdp-event" key={e.id}>
-                  <div className="sdp-event__header">
-                    <span className="sdp-event__type">{e.type}</span>
-                    <time className="sdp-event__time">{e.time || ''}</time>
-                  </div>
-                  {e.desc && <div className="sdp-event__desc">{e.desc}</div>}
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-
-
-        <BolsaTracePanel lote={lote} bolsas={batchBolsas} onRegisterBags={()=>openRegistrarBolsas(lote)} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
-          const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
-          openHarvestCapture({bolsaId:bolsa.id,loteId:lote.id,codigo:bolsa.codigo||bolsa.id,flush:cosBolsa.length+1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);
-        }} onEvent={(type,bagIds,data,opts={})=>{
-          if(type==='liberacion'&&(!window.SetasFirebase?.auth?.currentUser?.uid||!['produccion','direccion'].includes(operatorRole))) throw Error('Solo producción o dirección puede registrar la decisión de liberación.');
-          const event=window.SetasBolsaTrace.makeEvent({type,bagIds,actor:traceActor(lote),data:type==='sala'?{...data,salaId:data.salaId||roomId}:data,loteCodigo:lote.codigo||lote.id,...(opts.id?{id:opts.id}:{})});
-          if(type==='sala'){
-            const key='sdp_registro_incubadora_v1';
-            let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))records=[];writeLocal(key,JSON.stringify([...records,event]));}catch(e){throw Error('No se pudo guardar el registro en este dispositivo.');}
-            encolarSync({type:'crearDocumento',key:'registro_incubadora:'+event.id,args:['registro_incubadora/'+event.id,event]});
-          }else{
-            const updated=saveLotTraceEvent(lote,event);
-            if(type==='inoculacion'){if(updated)maybeCloseInoculation({...updated,spawnLotId:updated.spawnLotId||data.spawnLotId},{force:true}).catch(()=>{});if(traceInoculationRequest?.loteId===lote.id)setTraceInoculationRequest(null);}
-          }
-        }}/>
-
-        <HarvestQualityPanel mobile summary={lotHarvestQuality(lote, (bitCosechas || []).filter(c => c.loteId === lote.id))} />
-
-        <LotOutOfBandPanel mobile roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id, r]) => [id, r.name]))} result={lotOutOfBand({ lote, cycles: roomCycles, now: cycleClock })} />
-
-
-        {renderProcessData(lote,{mobile:true})}
-        {renderProductionCalendar(lote,{mobile:true})}
-
-        <section style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-hairline)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {secondaryActions.map(a => (
-            <button key={a.action} type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" disabled={Boolean(a.blockedBy)}
-              title={a.blockedBy ? `Bloqueado por: ${a.blockedBy}` : undefined}
-              onClick={() => runBatchAction(a.action, lote, sheet)}>{a.label}</button>
-          ))}
-          <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" data-testid="btn-field-action-sheet-mobile"
-            onClick={() => { setQrSelectedLoteId(lote.id); setShowFieldActionModal(true); }}>
-            Hoja de acción (QR)
-          </button>
-          <button type="button" className="sdp-btn sdp-btn--secondary sdp-btn--field" onClick={() => setPublicTraceModalLoteId(lote.id)}>
-            Ver ficha pública QR
-          </button>
-        </section>
-        <PeritoContextPanel lote={lote} sheet={sheet} onAction={a=>runBatchAction(a,lote,sheet)} />
-      </article>
-    );
-  };
+  batchDetailMobileRenderRef.current = ({ lote, isModal = false })=><BatchDetailMobileView
+    lote={lote}
+    isModal={isModal}
+    setQrSelectedLoteId={setQrSelectedLoteId}
+    setShowFieldActionModal={setShowFieldActionModal}
+    ROOMS_CONFIG={ROOMS_CONFIG}
+    autoclaveQual={autoclaveQual}
+    liveTelemetry={liveTelemetry}
+    bitBolsas={bitBolsas}
+    bitCosechas={bitCosechas}
+    syncQueue={syncQueue}
+    setSyncQueue={setSyncQueue}
+    traceInoculationRequest={traceInoculationRequest}
+    setTraceInoculationRequest={setTraceInoculationRequest}
+    goBitTab={goBitTab}
+    setShowBitCosecha={setShowBitCosecha}
+    openHarvestCapture={openHarvestCapture}
+    setPublicTraceModalLoteId={setPublicTraceModalLoteId}
+    roomCycles={roomCycles}
+    remoteSyncNote={remoteSyncNote}
+    cycleClock={cycleClock}
+    cycleTargetsApi={cycleTargetsApi}
+    effectiveRoomBands={effectiveRoomBands}
+    encolarSync={encolarSync}
+    exportarSyncPendientes={exportarSyncPendientes}
+    workflow={workflow}
+    loteLifecycleState={loteLifecycleState}
+    lifecycleLabel={lifecycleLabel}
+    actionLabel={actionLabel}
+    operatorRole={operatorRole}
+    PeritoContextPanel={PeritoContextPanel}
+    buildSheetFor={buildSheetFor}
+    maybeCloseInoculation={maybeCloseInoculation}
+    saveLotTraceEvent={saveLotTraceEvent}
+    traceActor={traceActor}
+    openRegistrarBolsas={openRegistrarBolsas}
+    runBatchAction={runBatchAction}
+    renderProcessData={renderProcessData}
+    renderProductionCalendar={renderProductionCalendar}
+  />;
 
   const batchSheetModalRenderRef=useRef(null);
   const BatchSheetModal=useRef(props=>batchSheetModalRenderRef.current(props)).current;
@@ -8192,1665 +7506,48 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const [tempProj, setTempProj] = useState(14.0);
     const [rhProj, setRhProj] = useState(82.0);
     const [co2Proj, setCo2Proj] = useState(700);
-  const useClimateDashboardView = () => {
-    const climateMath = typeof window !== 'undefined' ? window.SetasClimate : null;
-    // Tablero de salas: toda la proyección (ocupación, ambiente, alertas,
-    // próxima acción) la calcula SetasRoomState.buildRoomBoard — aquí sólo se
-    // adapta la telemetría en vivo a la forma que ese módulo espera y se
-    // pinta lo que devuelve, sin repetir ninguno de sus cálculos.
-    const roomStateApi = typeof window !== 'undefined' ? window.SetasRoomState : null;
-    const roomBoardNowMs = Date.now();
-    const roomBoardTelemetry = {};
-    Object.keys((liveTelemetry.snapshot && liveTelemetry.snapshot.rooms) || {}).forEach(roomId => {
-      const sample = liveTelemetry.snapshot.rooms[roomId].sample || {};
-      roomBoardTelemetry[roomId] = {
-        latest: { temperature_c: sample.temperature_c, rh_pct: sample.rh_pct, co2_ppm: sample.co2_ppm },
-        lastUpdateAt: sample.lastUpdateAt,
-      };
-    });
-    const roomBoard = roomStateApi ? roomStateApi.buildRoomBoard({
-      rooms: Object.values(ROOMS_CONFIG), lotes: bitLotes, bolsas: bitBolsas,
-      events: roomEvents, telemetry: roomBoardTelemetry, nowMs: roomBoardNowMs,
-    }) : [];
-    let cameras=[];
-    // TODO Stage 4: cámaras demo
-    try{ cameras=JSON.parse(props.hoyCamarasJson||'[]'); }catch(e){ cameras=[]; }
-    const room = ROOMS_CONFIG[selectedClimateRoom] || ROOMS_CONFIG.martha_01;
-    const selectedCamera=cameras.find(c=>c.id===room.cameraId)||cameras[0]||null;
-    const CAMERA_TO_ROOM={incub:'incubacion_01',martha:'martha_01',cloudlab:'cloudlab_844'};
-
-    // Obtener lotes activos alojados en esta sala
-    // Un lote sin sala no se atribuye a ninguna (antes caía en martha_01 y, con la
-    // sala vacía, se tomaba el primer lote de la Bitácora): las bandas de clima se
-    // evaluaban contra una especie que podía no estar en la sala.
-    const lotesEnSala = roomStateApi ? roomStateApi.lotesInRoom(bitLotes, selectedClimateRoom) : [];
-    const lotesSinSala = roomStateApi ? roomStateApi.lotesWithoutRoom(bitLotes) : [];
-    const mainLote = lotesEnSala[0] || null;
-    const activeSpeciesInRoom = Array.from(new Set(
-      lotesEnSala.map(l => l.especie || l.speciesKey || l.sKey).filter(Boolean)
-    ));
-    const coCultRoomOpt = activeSpeciesInRoom.length > 1
-      ? (typeof engineOptimizeChamberSetpoints === 'function'
-          ? engineOptimizeChamberSetpoints(activeSpeciesInRoom)
-          : (typeof SetasCoCultivation !== 'undefined' && typeof SetasCoCultivation.optimizeChamberSetpoints === 'function'
-              ? SetasCoCultivation.optimizeChamberSetpoints(activeSpeciesInRoom)
-              : null))
-      : null;
-
-    // Targets por sala desde la fuente única (ROOM_TARGET_BANDS): las mismas
-    // bandas que evalúa el motor de umbrales del puente en vivo, para que el
-    // dashboard y el cockpit de Hoy nunca discrepen sobre qué es "en rango".
-    // Con un ciclo de sala activo, sus bandas reemplazan las fijas de la sala.
-    const defaultTargets = effectiveRoomBands[selectedClimateRoom] || ROOM_TARGET_BANDS[selectedClimateRoom] || ROOM_TARGET_BANDS.martha_01;
-    // Origen de cada banda efectiva. ROOM_TARGET_BANDS no tiene procedencia:
-    // donde se usa como banda efectiva se declara "predeterminado de la app, sin fuente".
-    const roomBandOrigins = (cycleTargetsApi && cycleTargetsApi.bandOrigins
-      ? cycleTargetsApi.bandOrigins(ROOM_TARGET_BANDS, roomCycles, cycleClock)[selectedClimateRoom]
-      : null) || {};
-
-    // Datos de telemetría actuales.
-    const demoRoom = DEMO_ROOM_METRICS[selectedClimateRoom] || DEMO_ROOM_METRICS.martha_01;
-    const baseMetrics = { temp: demoRoom.temperature_c, rh: demoRoom.rh_pct, co2: demoRoom.co2_ppm, subTemp: demoRoom.substrate_temperature_c, timestamp: 'referencia de modelo · sin lectura de sonda' };
-    // El shell entrega '—' cuando no hay sonda: solo cuentan lecturas numéricas.
-    const physicalMetrics={};
-    if(selectedCamera){
-      [['temp','liveTemp'],['rh','liveHum'],['co2','liveCo2']].forEach(([k,src])=>{
-        const v=Number(selectedCamera[src]);
-        if(selectedCamera[src]!=null&&selectedCamera[src]!==''&&Number.isFinite(v)) physicalMetrics[k]=v;
-      });
-      if(Object.keys(physicalMetrics).length) physicalMetrics.timestamp='monitor de cámara';
-    }
-    const injected = injectedClimateReadings[selectedClimateRoom];
-
-    // Telemetría real del puente (WebSocket / MQTT / Firestore), ya compensada
-    // por altitud. Se arma métrica por métrica porque una sala puede tener sonda
-    // de T°/HR en línea y todavía no la de CO₂.
-    const roomLive = liveTelemetry.roomLive(selectedClimateRoom);
-    const liveSample = (roomLive && roomLive.sample) || {};
-    const liveMetrics = {};
-    if (Number.isFinite(liveSample.temperature_c)) liveMetrics.temp = liveSample.temperature_c;
-    if (Number.isFinite(liveSample.rh_pct)) liveMetrics.rh = liveSample.rh_pct;
-    if (Number.isFinite(liveSample.co2_ppm)) liveMetrics.co2 = liveSample.co2_ppm;
-    if (Number.isFinite(liveSample.substrate_temperature_c)) liveMetrics.subTemp = liveSample.substrate_temperature_c;
-    const hasLiveMetrics = Object.keys(liveMetrics).length > 0;
-    if (hasLiveMetrics) liveMetrics.timestamp = `${liveAgeLabel(roomLive.ageMs)} · ${(liveSample.sources||[]).join(' + ')||'en vivo'}`;
-
-    // Prioridad: telemetría en vivo > webhook manual > monitor de cámara > demo.
-    const currentMetrics = { ...baseMetrics, ...physicalMetrics, ...(injected||{}), ...liveMetrics };
-    const liveRoomAlerts = liveTelemetry.roomAlerts(selectedClimateRoom);
-    const co2Correction = liveSample.co2_correction || null;
-
-    const CULINARY_PROFILES = {
-      firme: {
-        name: "Textura Firme / Carne Densa",
-        gastronomy: "Evita que la seta quede babosa al saltear. Menos agua libre.",
-        tempIdeal: 14.0,
-        tempRange: [13.0, 15.0],
-        rhIdeal: 82.0,
-        rhRange: [80.0, 84.0],
-        co2Ideal: 700,
-        co2Max: 850,
-        directives: "Reducir la temperatura para ralentizar la división celular y mantener la HR a 82% para evitar la absorción pasiva de agua.",
-        morphology: "Sombrero de carne gruesa y compacta, cutícula resistente al calor. Ideal para sellar o asar a la parrilla."
-      },
-      gigante: {
-        name: "Sombrero Gigante / Tipo Bistec",
-        gastronomy: "Sombrero ultra expandido, ideal para rellenar o asar entero.",
-        tempIdeal: 18.0,
-        tempRange: [16.0, 20.0],
-        rhIdeal: 91.0,
-        rhRange: [88.0, 93.0],
-        co2Ideal: 450,
-        co2Max: 600,
-        directives: "Activar FAE continuo para bajar el CO₂ al mínimo (< 500 ppm), estimulando la expansión del diámetro de los sombreros.",
-        morphology: "Sombreros carnosos de gran diámetro (>12 cm), tallos cortos y delgados. Estructura celular delgada y expandida."
-      },
-      crujiente: {
-        name: "Tallo Carnoso y Crujiente",
-        gastronomy: "Fibras densas y crujientes al morder. Excelente para brochetas Yakitori.",
-        tempIdeal: 17.0,
-        tempRange: [15.0, 19.0],
-        rhIdeal: 85.0,
-        rhRange: [82.0, 88.0],
-        co2Ideal: 1050,
-        co2Max: 1200,
-        directives: "Reducir ligeramente la extracción para acumular CO₂ (alrededor de 1000 ppm), induciendo al pie a estirarse en busca de oxígeno.",
-        morphology: "Pie elongado y cilíndrico muy grueso, sombreros moderados. Textura al dente (crujiente)."
-      },
-      umami: {
-        name: "Sabor Umami Concentrado",
-        gastronomy: "Mayor concentración de glutamato natural. Sabor profundo a bosque.",
-        tempIdeal: 11.5,
-        tempRange: [10.0, 13.0],
-        rhIdeal: 87.0,
-        rhRange: [85.0, 90.0],
-        co2Ideal: 600,
-        co2Max: 750,
-        directives: "Climatiza la carpa a temperaturas frías (10–13°C). El estrés por frío induce la producción de aminoácidos libres.",
-        morphology: "Seta de coloración gris oscura intensa, sombreros pequeños y robustos. Perfil de sabor fuertemente umami."
-      },
-      conservacion: {
-        name: "Máxima Vida Útil / Cap Seco",
-        gastronomy: "Se conserva fresco por más días en nevera. No acumula mucílago.",
-        tempIdeal: 15.0,
-        tempRange: [14.0, 16.0],
-        rhIdeal: 75.0,
-        rhRange: [70.0, 78.0],
-        co2Ideal: 650,
-        co2Max: 800,
-        directives: "Bajar la humedad al 75% en las últimas 48 horas antes de cosechar para endurecer y secar la superficie exterior del sombrero.",
-        morphology: "Superficie del sombrero deshidratada y sellada contra la oxidación. Resistente a la manipulación en cocina."
-      }
-    };
-
-    const [dragNode, setDragNode] = useState(null);
-
-    const canvasRef = useRef(null);
-    const ptCO2Proj = useRef({ x: 0, y: 0 });
-    const ptTempProj = useRef({ x: 0, y: 0 });
-    const ptHumProj = useRef({ x: 0, y: 0 });
-
-    const handleCulinarySelect = (key) => {
-      setActiveCulinaryKey(key);
-      const p = CULINARY_PROFILES[key];
-      setTempProj(p.tempIdeal);
-      setRhProj(p.rhIdeal);
-      setCo2Proj(p.co2Ideal);
-    };
-
-    const getMousePos = (canvas, e) => {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
-    };
-
-    const checkHit = (pos, pt) => {
-      const dx = pos.x - pt.x;
-      const dy = pos.y - pt.y;
-      return Math.sqrt(dx * dx + dy * dy) < 14;
-    };
-
-    const handleMouseDown = (e) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const pos = getMousePos(canvas, e);
-      
-      if (checkHit(pos, ptCO2Proj.current)) {
-        setDragNode('co2');
-      } else if (checkHit(pos, ptTempProj.current)) {
-        setDragNode('temp');
-      } else if (checkHit(pos, ptHumProj.current)) {
-        setDragNode('rh');
-      }
-    };
-
-    const handleMouseMove = (e) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const pos = getMousePos(canvas, e);
-      
-      if (dragNode) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const cx = w / 2;
-        const cy = h / 2;
-        const rMax = 80;
-        
-        const dx = pos.x - cx;
-        const dy = pos.y - cy;
-        
-        let angle = 0;
-        if (dragNode === 'co2') angle = -Math.PI / 2;
-        else if (dragNode === 'temp') angle = Math.PI / 6;
-        else if (dragNode === 'rh') angle = 5 * Math.PI / 6;
-        
-        const ux = Math.cos(angle);
-        const uy = Math.sin(angle);
-        
-        const proj = dx * ux + dy * uy;
-        const v = Math.max(0, Math.min(1.0, proj / rMax));
-        
-        if (dragNode === 'co2') {
-          const val = Math.round(300 + v * 1900);
-          setCo2Proj(val);
-        } else if (dragNode === 'temp') {
-          const val = 8 + v * 24;
-          setTempProj(Number((Math.round(val * 2) / 2).toFixed(1)));
-        } else if (dragNode === 'rh') {
-          const val = Math.round(40 + v * 59);
-          setRhProj(val);
-        }
-      } else {
-        if (checkHit(pos, ptCO2Proj.current) || checkHit(pos, ptTempProj.current) || checkHit(pos, ptHumProj.current)) {
-          canvas.style.cursor = 'pointer';
-        } else {
-          canvas.style.cursor = 'default';
-        }
-      }
-    };
-
-    const handleTouchStart = (e) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const touches = e.touches;
-      if (!touches || touches.length === 0) return;
-      const rect = canvas.getBoundingClientRect();
-      const pos = {
-        x: touches[0].clientX - rect.left,
-        y: touches[0].clientY - rect.top
-      };
-      
-      if (checkHit(pos, ptCO2Proj.current) || checkHit(pos, ptTempProj.current) || checkHit(pos, ptHumProj.current)) {
-        e.preventDefault();
-        if (checkHit(pos, ptCO2Proj.current)) setDragNode('co2');
-        else if (checkHit(pos, ptTempProj.current)) setDragNode('temp');
-        else if (checkHit(pos, ptHumProj.current)) setDragNode('rh');
-      }
-    };
-
-    const handleTouchMove = (e) => {
-      if (!dragNode) return;
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const touches = e.touches;
-      if (!touches || touches.length === 0) return;
-      e.preventDefault();
-      
-      const rect = canvas.getBoundingClientRect();
-      const pos = {
-        x: touches[0].clientX - rect.left,
-        y: touches[0].clientY - rect.top
-      };
-
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const rMax = 80;
-      
-      const dx = pos.x - cx;
-      const dy = pos.y - cy;
-      
-      let angle = 0;
-      if (dragNode === 'co2') angle = -Math.PI / 2;
-      else if (dragNode === 'temp') angle = Math.PI / 6;
-      else if (dragNode === 'rh') angle = 5 * Math.PI / 6;
-      
-      const ux = Math.cos(angle);
-      const uy = Math.sin(angle);
-      
-      const proj = dx * ux + dy * uy;
-      const v = Math.max(0, Math.min(1.0, proj / rMax));
-      
-      if (dragNode === 'co2') {
-        const val = Math.round(300 + v * 1900);
-        setCo2Proj(val);
-      } else if (dragNode === 'temp') {
-        const val = 8 + v * 24;
-        setTempProj(Number((Math.round(val * 2) / 2).toFixed(1)));
-      } else if (dragNode === 'rh') {
-        const val = Math.round(40 + v * 59);
-        setRhProj(val);
-      }
-    };
-
-    useEffect(() => {
-      const handleMouseUpGlobal = () => {
-        setDragNode(null);
-      };
-      window.addEventListener('mouseup', handleMouseUpGlobal);
-      return () => {
-        window.removeEventListener('mouseup', handleMouseUpGlobal);
-      };
-    }, []);
-
-    const p = CULINARY_PROFILES[activeCulinaryKey];
-    const errTemp = Math.abs(tempProj - p.tempIdeal) / 5.0;
-    const errRH = Math.abs(rhProj - p.rhIdeal) / 15.0;
-    const errCO2 = Math.abs(co2Proj - p.co2Ideal) / 500.0;
-    const avgError = (errTemp + errRH + errCO2) / 3.0;
-    const matchScore = Math.max(0, Math.min(100, Math.round((1.0 - avgError) * 100)));
-
-    useEffect(() => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const tk = (n, fb) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb;
-      const w = canvas.width;
-      const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      
-      ctx.clearRect(0, 0, w, h);
-      
-      ctx.strokeStyle = 'rgba(30, 29, 25, 0.12)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 75, 0, 2 * Math.PI);
-      ctx.stroke();
-
-      const angles = [-Math.PI / 2, Math.PI / 6, 5 * Math.PI / 6];
-      ctx.strokeStyle = 'rgba(30, 29, 25, 0.08)';
-      ctx.lineWidth = 1;
-      angles.forEach(ang => {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(ang) * 90, cy + Math.sin(ang) * 90);
-        ctx.stroke();
-      });
-
-      ctx.fillStyle = tk('--text-metadata', '#6B6759');
-      ctx.font = '9px "IBM Plex Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('CO₂ (FAE)', cx, cy - 83);
-      ctx.fillText('TEMP', cx + Math.cos(angles[1]) * 105, cy + Math.sin(angles[1]) * 105 - 2);
-      ctx.fillText('HUM (VPD)', cx + Math.cos(angles[2]) * 105, cy + Math.sin(angles[2]) * 105 - 2);
-
-      const rMax = 80;
-
-      const vCO2Id = (p.co2Ideal - 300) / 1900;
-      const vTempId = (p.tempIdeal - 8) / 24;
-      const vHumId = (p.rhIdeal - 40) / 59;
-
-      const ptCO2Id = { x: cx + Math.cos(angles[0]) * vCO2Id * rMax, y: cy + Math.sin(angles[0]) * vCO2Id * rMax };
-      const ptTempId = { x: cx + Math.cos(angles[1]) * vTempId * rMax, y: cy + Math.sin(angles[1]) * vTempId * rMax };
-      const ptHumId = { x: cx + Math.cos(angles[2]) * vHumId * rMax, y: cy + Math.sin(angles[2]) * vHumId * rMax };
-      
-      ctx.strokeStyle = 'rgba(30, 29, 25, 0.25)';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([2, 4]);
-      ctx.beginPath();
-      ctx.moveTo(ptCO2Id.x, ptCO2Id.y);
-      ctx.lineTo(ptTempId.x, ptTempId.y);
-      ctx.lineTo(ptHumId.x, ptHumId.y);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      const vCO2Act = (((currentMetrics.co2) || 600) - 300) / 1900;
-      const vTempAct = (((currentMetrics.temp) || 16) - 8) / 24;
-      const vHumAct = (((currentMetrics.rh) || 80) - 40) / 59;
-
-      const ptCO2Act = { x: cx + Math.cos(angles[0]) * vCO2Act * rMax, y: cy + Math.sin(angles[0]) * vCO2Act * rMax };
-      const ptTempAct = { x: cx + Math.cos(angles[1]) * vTempAct * rMax, y: cy + Math.sin(angles[1]) * vTempAct * rMax };
-      const ptHumAct = { x: cx + Math.cos(angles[2]) * vHumAct * rMax, y: cy + Math.sin(angles[2]) * vHumAct * rMax };
-
-      ctx.globalAlpha = 0.18; ctx.fillStyle = tk('--status-ok', '#2E3B2F'); 
-      ctx.strokeStyle = tk('--status-ok', '#2E3B2F'); 
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(ptCO2Act.x, ptCO2Act.y);
-      ctx.lineTo(ptTempAct.x, ptTempAct.y);
-      ctx.lineTo(ptHumAct.x, ptHumAct.y);
-      ctx.closePath();
-      ctx.fill(); ctx.globalAlpha = 1;
-      ctx.stroke();
-
-      ctx.fillStyle = tk('--status-ok', '#2E3B2F');
-      [ptCO2Act, ptTempAct, ptHumAct].forEach(pt => {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4, 0, 2 * Math.PI);
-        ctx.fill();
-      });
-
-      const vCO2Proj = (co2Proj - 300) / 1900;
-      const vTempProj = (tempProj - 8) / 24;
-      const vHumProj = (rhProj - 40) / 59;
-
-      ptCO2Proj.current = { x: cx + Math.cos(angles[0]) * vCO2Proj * rMax, y: cy + Math.sin(angles[0]) * vCO2Proj * rMax };
-      ptTempProj.current = { x: cx + Math.cos(angles[1]) * vTempProj * rMax, y: cy + Math.sin(angles[1]) * vTempProj * rMax };
-      ptHumProj.current = { x: cx + Math.cos(angles[2]) * vHumProj * rMax, y: cy + Math.sin(angles[2]) * vHumProj * rMax };
-
-      ctx.strokeStyle = tk('--status-warn-text', '#866629'); 
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([4, 3]); 
-      ctx.beginPath();
-      ctx.moveTo(ptCO2Proj.current.x, ptCO2Proj.current.y);
-      ctx.lineTo(ptTempProj.current.x, ptTempProj.current.y);
-      ctx.lineTo(ptHumProj.current.x, ptHumProj.current.y);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.setLineDash([]); 
-
-      ctx.fillStyle = tk('--status-warn-text', '#866629');
-      [ptCO2Proj.current, ptTempProj.current, ptHumProj.current].forEach(pt => {
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 4.5, 0, 2 * Math.PI);
-        ctx.fill();
-      });
-    }, [tempProj, rhProj, co2Proj, currentMetrics.temp, currentMetrics.rh, currentMetrics.co2, activeCulinaryKey]);
-
-    if (tab !== 'clima') return null;
-
-    // Cálculos psicrométricos
-    const vpd = climateMath ? climateMath.calcVPD(currentMetrics.temp, currentMetrics.rh) : 0.21;
-    const dewPoint = climateMath ? climateMath.calcDewPoint(currentMetrics.temp, currentMetrics.rh) : 15.7;
-    const climateHealth = climateMath ? climateMath.evalClimateHealth({
-      tC: currentMetrics.temp,
-      rhPct: currentMetrics.rh,
-      co2Ppm: currentMetrics.co2,
-      targets: defaultTargets
-    }) : { severity: 'optimal', alerts: [] };
-
-    // Series históricas según rango seleccionado
-    const numPoints = climateTimeRange === '1h' ? 12 : climateTimeRange === '6h' ? 24 : 36;
-    const baseTemp = currentMetrics.temp;
-    const baseRh = currentMetrics.rh;
-    const baseCo2 = currentMetrics.co2;
-
-    const generatedTempSeries = Array.from({ length: numPoints }, (_, i) => {
-      const noise = Math.sin(i * 0.4) * 0.6 + (Math.cos(i * 0.7) * 0.3);
-      return Math.round((baseTemp + noise) * 10) / 10;
-    });
-
-    const generatedRhSeries = Array.from({ length: numPoints }, (_, i) => {
-      const noise = Math.cos(i * 0.3) * 2.5 + (Math.sin(i * 0.8) * 1.2);
-      return Math.round(Math.min(99, Math.max(70, baseRh + noise)) * 10) / 10;
-    });
-
-    const generatedCo2Series = Array.from({ length: numPoints }, (_, i) => {
-      const noise = Math.sin(i * 0.5) * 80 + (Math.cos(i * 0.3) * 45);
-      return Math.round(baseCo2 + noise);
-    });
-
-    const take=climateTimeRange==='1h'?6:(climateTimeRange==='6h'?12:24);
-    const cameraSeries=(key,fallback)=>{
-      const values=!injected&&Array.isArray(selectedCamera?.[key])?selectedCamera[key].slice(-take):[];
-      return values.length>1?values:fallback;
-    };
-    // Serie real del buffer circular del puente. Solo sustituye a la curva del
-    // shell (que es una senoide sembrada con el id de cámara) cuando hay al
-    // menos dos puntos medidos: con uno solo no hay curva que dibujar, y una
-    // línea plana falsa se lee como una cámara estable que nadie midió.
-    const liveSeriesFor=(metric,fallback)=>{
-      const values=(roomLive&&roomLive.series&&roomLive.series[metric])||[];
-      return values.length>1?values.slice(-take):fallback;
-    };
-    const tempSeries=liveSeriesFor('temperature_c',cameraSeries('tempSeries',generatedTempSeries));
-    const rhSeries=liveSeriesFor('rh_pct',cameraSeries('humSeries',generatedRhSeries));
-    const co2Series=liveSeriesFor('co2_ppm',cameraSeries('co2Series',generatedCo2Series));
-    const seriesAreLive=((roomLive&&roomLive.series&&roomLive.series.temperature_c)||[]).length>1;
-
-    const tempMin = Math.min(...tempSeries);
-    const tempMax = Math.max(...tempSeries);
-    const rhMin = Math.min(...rhSeries);
-    const rhMax = Math.max(...rhSeries);
-    const co2Min = Math.min(...co2Series);
-    const co2Max = Math.max(...co2Series);
-
-    const CLIMATE_SCALE = { temp: [12, 24], rh: [70, 100], co2: [300, 1200] };
-    const tempPoints = climateMath ? climateMath.generateSvgPolyline(tempSeries, null, { width: 500, height: 120, padding: 8, yMin: CLIMATE_SCALE.temp[0], yMax: CLIMATE_SCALE.temp[1] }) : '';
-    const rhPoints = climateMath ? climateMath.generateSvgPolyline(rhSeries, null, { width: 500, height: 120, padding: 8, yMin: CLIMATE_SCALE.rh[0], yMax: CLIMATE_SCALE.rh[1] }) : '';
-    const co2Points = climateMath ? climateMath.generateSvgPolyline(co2Series, null, { width: 500, height: 120, padding: 8, yMin: CLIMATE_SCALE.co2[0], yMax: CLIMATE_SCALE.co2[1] }) : '';
-    // Bandas objetivo con la misma escala que generateSvgPolyline (alto 120,
-    // padding 8), derivadas de las bandas de la sala — antes eran rectángulos
-    // en píxeles fijos que solo coincidían por casualidad con martha_01.
-    const climateY = (value, [lo, hi]) => {
-      const v = Math.min(hi, Math.max(lo, Number(value)));
-      return 112 - ((v - lo) / ((hi - lo) || 1)) * 104;
-    };
-    const climateBand = (band, scale) => {
-      if (!band || !Number.isFinite(Number(band.min)) || !Number.isFinite(Number(band.max))) return null;
-      const yTop = climateY(band.max, scale);
-      const yBottom = climateY(band.min, scale);
-      const target = Number.isFinite(Number(band.target)) ? climateY(band.target, scale) : null;
-      return { y: yTop, height: Math.max(0, yBottom - yTop), target };
-    };
-    const tempBand = climateBand(defaultTargets.temperature_c, CLIMATE_SCALE.temp);
-    const rhBand = climateBand(defaultTargets.rh_pct, CLIMATE_SCALE.rh);
-    const co2LimitY = Number.isFinite(Number(defaultTargets.co2_ppm?.max)) ? climateY(defaultTargets.co2_ppm.max, CLIMATE_SCALE.co2) : null;
-
-    // Severidad de room-state.js ('critical'|'warning'|'info') → vocabulario
-    // ya usado por .os-live-alert en este archivo ('critico'|'alarma'|'aviso').
-    const ROOM_ALERT_SEVERITY_CLASS = { critical: 'critico', warning: 'alarma', info: 'aviso' };
-    return (
-      <div className="climate-dashboard" data-testid="climate-dashboard">
-        {roomBoard.length > 0 && (
-          <section className="climate-overview" data-testid="room-board" aria-labelledby="room-board-title">
-            <div className="climate-section-head">
-              <div>
-                <span className="climate-eyebrow">Estado en vivo</span>
-                <h2 id="room-board-title">Tablero de salas</h2>
-              </div>
-            </div>
-            <div className="climate-module-grid">
-              {roomBoard.map(rs => {
-                const isSelected = rs.roomId === selectedClimateRoom;
-                return (
-                  <div
-                    key={rs.roomId}
-                    data-testid="room-card"
-                    data-room-id={rs.roomId}
-                    data-room-status={rs.status}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isSelected}
-                    aria-label={`Sala ${rs.name}, ${rs.statusLabel}`}
-                    onClick={() => setSelectedClimateRoom(rs.roomId)}
-                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedClimateRoom(rs.roomId); } }}
-                    className={`climate-module-card ${isSelected ? 'on' : ''}`}
-                    style={{ minHeight: 48, cursor: 'pointer' }}
-                  >
-                    <span className="climate-module-top">
-                      <span>{rs.name}</span>
-                      <b>{rs.statusLabel}</b>
-                    </span>
-                    <span className="climate-module-meta">
-                      {rs.batchCount} lote{rs.batchCount === 1 ? '' : 's'} · {rs.bagsActive} bolsa{rs.bagsActive === 1 ? '' : 's'} activa{rs.bagsActive === 1 ? '' : 's'}
-                      {rs.bagsIsolated > 0 ? ` · ${rs.bagsIsolated} bolsa${rs.bagsIsolated === 1 ? '' : 's'} aislada${rs.bagsIsolated === 1 ? '' : 's'}` : ''}
-                    </span>
-                    {rs.dominantStageLabel && (
-                      <span className="climate-module-batches">Etapa dominante: {rs.dominantStageLabel}</span>
-                    )}
-                    {rs.environmentFreshness === 'none' && (
-                      <span className="climate-module-alert" data-testid="room-card-env-freshness" data-freshness="none">Sin lecturas ambientales</span>
-                    )}
-                    {rs.environmentFreshness !== 'none' && (
-                      <span className="climate-module-readings">
-                        <span><small>Temp.</small><strong>{Number.isFinite(rs.environment.temperature_c) ? `${rs.environment.temperature_c}°` : '—'}</strong></span>
-                        <span><small>HR</small><strong>{Number.isFinite(rs.environment.rh_pct) ? `${rs.environment.rh_pct}%` : '—'}</strong></span>
-                        <span><small>CO₂</small><strong>{Number.isFinite(rs.environment.co2_ppm) ? rs.environment.co2_ppm : '—'}</strong></span>
-                      </span>
-                    )}
-                    {rs.environmentFreshness === 'live' && (
-                      <span className="climate-module-batches" data-testid="room-card-env-freshness" data-freshness="live">Lectura en vivo</span>
-                    )}
-                    {rs.environmentFreshness === 'stale' && (
-                      <span className="climate-module-alert" data-testid="room-card-env-freshness" data-freshness="stale">Lectura vieja · {liveAgeLabel(rs.environmentAgeMin * 60000)}</span>
-                    )}
-                    {/* La tarjeta dice cada cosa UNA vez: la frescura ya tiene su
-                        propia línea pegada a las lecturas, así que sus dos alertas
-                        no se repiten aquí. Un dato dicho tres veces en una tarjeta
-                        de campo se lee igual que si no estuviera. */}
-                    {rs.alerts.filter(a => a.code !== 'sin_telemetria' && a.code !== 'telemetria_vieja').length > 0 && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 10 }}>
-                        {rs.alerts.filter(a => a.code !== 'sin_telemetria' && a.code !== 'telemetria_vieja').map(a => (
-                          <div key={a.code} className={`os-live-alert os-live-alert--${ROOM_ALERT_SEVERITY_CLASS[a.severity] || 'aviso'}`} data-severity={a.severity} style={{ padding: '6px 8px' }}>
-                            <span className="os-live-alert__dot" aria-hidden="true"></span>
-                            <div className="os-live-alert__body">
-                              <div className="os-live-alert__meta">{a.detail}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {rs.nextAction && (
-                      <span className="climate-module-batches">{rs.nextAction.label}{rs.nextAction.reason && !rs.alerts.some(a => a.detail === rs.nextAction.reason) ? ` · ${rs.nextAction.reason}` : ''}</span>
-                    )}
-                    {rs.nextAction && rs.nextAction.action === 'sanitize_room' && (
-                      <button
-                        type="button"
-                        className="inv-btn inv-btn-sec"
-                        style={{ marginTop: 10, minHeight: 44, width: '100%' }}
-                        onClick={e => {
-                          // Sanitizar es la ÚNICA acción de sala que se declara a mano —
-                          // el resto (vaciarse/ocuparse) se deriva de mover/cerrar/descartar
-                          // el último lote (ver commitSheetAction).
-                          e.stopPropagation();
-                          const nowIso = new Date().toISOString();
-                          const sanitizeOperatorId = props.operatorKey || (typeof window !== 'undefined' && window.__setasOperatorKey) || 'operador-local';
-                          pushRoomEvents([{ id: roomEventId(rs.roomId, 'room_sanitized', nowIso), roomId: rs.roomId, type: 'room_sanitized', at: nowIso, operatorId: sanitizeOperatorId }]);
-                        }}
-                      >
-                        Sanitizar sala
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-        <ServerClimateAlerts feed={serverClimateFeed} roomId={selectedClimateRoom} rooms={ROOMS_CONFIG} onRetry={()=>setServerClimateRetry(v=>v+1)}/>
-        {renderRoomCyclePanel()}
-        <section className="climate-overview" aria-labelledby="climate-overview-title">
-          <div className="climate-section-head">
-            <div>
-              <span className="climate-eyebrow">
-                Planta de Tenjo · {LIVE_CONNECTIVITY_LABEL[liveTelemetry.status.connectivity]||'—'}
-                {liveTelemetry.status.activeSource?` · ${liveTelemetry.status.activeSource}`:''}
-              </span>
-              <h2 id="climate-overview-title">Módulos ambientales</h2>
-            </div>
-            <div className="climate-overview-actions">
-            <button
-              type="button"
-              className="btn btn--sm btn--secondary"
-              ref={iotHubTriggerRef}
-              onClick={() => setShowIoTHub(true)}
-              style={{display:'inline-flex',alignItems:'center',gap:5,padding:'4px 10px',fontSize:11}}
-            >
-              <AppIcon name="temp" size={13} />
-              <span>Hub IoT & Firmware</span>
-            </button>
-              <span className="climate-live-label" data-live={hasLiveMetrics?'true':'false'}><i/> {cameras.length} nodos · {currentMetrics.timestamp}</span>
-            </div>
-          </div>
-          {cameras.length>0?<div className="climate-module-grid" data-testid="salas-grid">
-            {cameras.map(c=>{
-              const configuredRoomId=c.room_id || c.roomId || c.id;
-              const roomId=Object.hasOwn(ROOMS_CONFIG,configuredRoomId) ? configuredRoomId : (Object.hasOwn(CAMERA_TO_ROOM,c.id) ? CAMERA_TO_ROOM[c.id] : null);
-              const cardLive = liveTelemetry.roomLive(roomId);
-              const cardSample = (cardLive && cardLive.sample) || {};
-              const cardHasLive = ['temperature_c','rh_pct','co2_ppm'].some(metric => Number.isFinite(cardSample[metric]));
-              // Lotes/bolsas reales de la sala — mismo criterio que batch-sheet.js
-              // (bagsActive excluye descartada/contaminada) para que Salas y Batch
-              // Detail nunca discrepen sobre qué bolsa cuenta como activa.
-              const roomBatches = bitLotes.filter(l => (l.sala===roomId || l.ubicacion===roomId) && !['completado','descartado'].includes(l.estado));
-              const roomBagsList = bitBolsas.filter(b => roomBatches.some(l=>l.id===b.loteId));
-              const roomBagsActive = roomBagsList.length
-                ? roomBagsList.filter(b=>b.estado!=='descartada'&&b.estado!=='contaminada').length
-                : roomBatches.reduce((sum,l)=>sum+(parseInt(l.numBolsas,10)||0),0);
-              const roomBagsTotal = roomBagsList.length || roomBatches.reduce((sum,l)=>sum+(parseInt(l.numBolsas,10)||0),0);
-              return <button key={c.id} type="button" data-testid="sensor-module-card" data-room-id={roomId || undefined} disabled={!roomId} className={`climate-module-card ${roomId===selectedClimateRoom?'on':''}`} onClick={()=>setSelectedClimateRoom(roomId)} aria-pressed={roomId===selectedClimateRoom}>
-                <span className="climate-module-top"><span><i style={{background:c.estadoAccent}}/>{c.name}</span><b>{c.estadoLabel}</b></span>
-                <span className="climate-module-meta">Zona {c.zona} · {c.sppName} · {c.count} activos</span>
-                <span className="climate-module-readings">
-                  {[['temperature_c','Temp.','°C'],['rh_pct','HR','%'],['co2_ppm','CO₂',' ppm']].map(([metric,label,unit])=>(
-                    <span key={metric} data-metric={metric}><small>{label}</small>
-                      <strong>{Number.isFinite(cardSample[metric]) ? `${cardSample[metric]}${unit}` : '—'}</strong>
-                      {Number.isFinite(cardSample[metric])
-                        ? <ClimateMetricProvenance metric={metric} roomLive={cardLive}/>
-                        : <span className="sdp-provenance">Sin lectura</span>}
-                    </span>
-                  ))}
-                </span>
-                {!cardHasLive&&<span className="climate-module-reference">{roomId ? 'Sin telemetría conectada · sin lectura' : 'Módulo sin sala de sensores asignada'}</span>}
-                <span className="climate-module-batches">{roomBatches.length} lote{roomBatches.length===1?'':'s'} · {roomBagsActive}/{roomBagsTotal} bolsas</span>
-                <span className="climate-occupancy"><span><i style={{width:`${c.occupancy}%`,background:c.estadoAccent}}/></span><b>{c.occupancy}% ocupado</b></span>
-                {c.hasLiveAlert&&<span className="climate-module-alert">{c.liveAlertNote}</span>}
-              </button>;
-            })}
-          </div>:<div className="climate-empty">Sin cámaras configuradas para telemetría.</div>}
-        </section>
-
-        {/* Umbrales en vivo de la sala seleccionada. Son las mismas alertas que
-            aparecen en Hoy — filtradas por dwell e histéresis, no el semáforo
-            instantáneo — para que operario y cockpit vean exactamente lo mismo. */}
-        {liveRoomAlerts.length>0 && (
-          <section className="climate-live-alerts" data-testid="climate-live-alerts" aria-label="Alertas activas de la sala">
-            {liveRoomAlerts.map(a=>(
-              <div key={a.key} className={`os-live-alert os-live-alert--${a.severity}`} data-severity={a.severity}>
-                <span className="os-live-alert__dot" aria-hidden="true"></span>
-                <div className="os-live-alert__body">
-                  <div className="os-live-alert__title">{a.metricLabel} · {a.action}</div>
-                  <div className="os-live-alert__meta">{a.msg}</div>
-                </div>
-                <span className="os-live-alert__age">{liveAgeLabel(a.ageMs)}</span>
-              </div>
-            ))}
-          </section>
-        )}
-
-        {/* Ficha del Ciclo y Sala */}
-        <div className="climate-cycle-banner">
-          <div>
-            <div style={{fontFamily:'var(--font-mono)',fontSize:11,textTransform:'uppercase',letterSpacing:'0.06em',color:'var(--accent-terracotta-dark)'}}>
-              {room.name} · {room.spec}
-            </div>
-            <div style={{fontFamily:'var(--font-display)',fontSize:16,fontWeight:700,color:'var(--ink-0)',marginTop:2}}>
-              {mainLote ? `${mainLote.especie} · Lote ${mainLote.codigo}` : 'Sala en Acondicionamiento / Standby'}
-            </div>
-            <div style={{fontFamily:'var(--font-sans)',fontSize:12,color:'var(--ink-2)',marginTop:2}}>
-              Nodo IoT: <code>{room.device}</code> · Sensores: {room.sensors} · Altitud: {room.altitude}
-            </div>
-            {lotesSinSala.length>0 && (
-              <div data-testid="climate-lotes-sin-sala" role="status" style={{fontFamily:'var(--font-sans)',fontSize:12,color:'var(--accent-terracotta-dark)',marginTop:4}}>
-                {lotesSinSala.length===1?'1 lote activo sin sala asignada':`${lotesSinSala.length} lotes activos sin sala asignada`} ({lotesSinSala.map(l=>l.codigo||l.id).join(', ')}): no se evalúan contra el clima de ninguna sala. Asignarles sala en Bitácora.
-              </div>
-            )}
-            {roomLive && roomLive.health && (
-              <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap',fontSize:11,fontFamily:'var(--font-mono)',color:'var(--ink-2)',marginTop:4}}>
-                <span style={{fontWeight:700,color:roomLive.health.overallStatus==='healthy'?'var(--status-ok)':roomLive.health.overallStatus==='stale'?'var(--ink-2)':'var(--accent-terracotta)'}}>
-                  SALUD: {roomLive.health.overallStatus.toUpperCase()}
-                </span>
-                {roomLive.health.devices && Object.entries(roomLive.health.devices).map(([devId, d])=>(
-                  <span key={devId}>
-                    {devId}: <strong style={{color:d.status==='healthy'?'var(--status-ok)':'var(--ink-1)'}}>{d.status.toUpperCase()}</strong>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
-            {selectedCamera&&<button type="button" className="climate-detail-btn" onClick={()=>props.onOpenCamara&&props.onOpenCamara(selectedCamera.id)}>Abrir ficha del módulo →</button>}
-            <button
-              type="button"
-              onClick={() => setShowCoCultivationModal(true)}
-              className="inv-btn inv-btn-sec"
-              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
-              title="Analizar compatibilidad de especies e intersección de setpoints en la misma carpa"
-            >
-              <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Co-Cultivo Multiespecie
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowAutoclaveModal(true)}
-              className="inv-btn inv-btn-sec"
-              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
-              title="Simulador de ciclo de autoclave All American a 2.600 msnm (19.04 PSI / F0)"
-            >
-              <AppIcon name="flame" size={13} style={{marginRight:4}} /> Autoclave Tenjo (F₀)
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowPostHarvestModal(true)}
-              className="inv-btn inv-btn-sec"
-              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
-              title="Predicción de vida útil, transpiración y empaque en frío"
-            >
-              <AppIcon name="snowflake" size={13} style={{marginRight:4}} /> Poscosecha & Frío
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowEsp32ConfigModal(true)}
-              className="inv-btn inv-btn-sec"
-              style={{ minHeight: 44, padding: '4px 12px', fontSize: 11, display: 'flex', alignItems: 'center', gap: 5, borderColor: 'var(--rule)', color: 'var(--ink-900)', fontWeight: 700 }}
-              title="Generar y descargar firmware ESPHome YAML para este cuarto de cultivo"
-            >
-              <AppIcon name="bolt" size={13} style={{marginRight:4}} /> Exportar ESPHome YAML
-            </button>
-            <div style={{
-              padding:'6px 12px',
-              borderRadius:'var(--sim-radius-sm)',
-              background: climateHealth.severity === 'critical' ? 'var(--accent-terracotta-dim)' : 'var(--moss-100)',
-              color: climateHealth.severity === 'critical' ? 'color-mix(in oklab, var(--accent-terracotta) 80%, black)' : 'var(--moss-800)',
-              border: `1px solid ${climateHealth.severity === 'critical' ? 'color-mix(in oklab, var(--accent-terracotta) 80%, black)' : 'var(--moss-600)'}`,
-              fontFamily:'var(--font-mono)',
-              fontSize:11,
-              fontWeight:700
-            }}>
-              {climateHealth.severity === 'critical' ? 'ALERTA AMBIENTAL' : '● CONDICIONES NOMINALES'}
-            </div>
-          </div>
-        </div>
-
-        {/* Asesor de Co-Cultivo Multiespecie en la Sala */}
-        {coCultRoomOpt && (
-          <section className="climate-live-alerts" data-testid="fruiting-cocultivation-advisor" aria-label="Asesor de Co-Cultivo Multiespecie">
-            <div
-              style={{
-                width: '100%',
-                padding: '14px 16px',
-                borderRadius: 'var(--sim-radius-sm, 3px)',
-                background: 'var(--paper-0)',
-                border: `1.5px solid ${coCultRoomOpt.groupScore >= 75 ? 'var(--accent-olive)' : coCultRoomOpt.groupScore >= 55 ? 'var(--ochre-500)' : 'var(--coral-700)'}`,
-                marginBottom: 12,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-                <div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--accent-olive)' }}>
-                    <AppIcon name="sprout" size={13} style={{marginRight:4}} /> Asesor de Co-Cultivo Multiespecie · Sala Compartida
-                  </div>
-                  <div style={{ fontFamily: 'var(--font-display)', fontSize: 16, fontWeight: 700, color: 'var(--ink-0)', marginTop: 2 }}>
-                    {activeSpeciesInRoom.join(' + ')} ({lotesEnSala.length} lotes activos en {room.name})
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: 12,
-                      fontWeight: 800,
-                      padding: '4px 10px',
-                      borderRadius: 2,
-                      background: coCultRoomOpt.groupScore >= 75 ? 'var(--moss-200)' : coCultRoomOpt.groupScore >= 55 ? 'var(--warning-tint)' : 'var(--coral-100)',
-                      color: coCultRoomOpt.groupScore >= 75 ? 'var(--moss-700)' : coCultRoomOpt.groupScore >= 55 ? 'var(--ochre-700)' : 'var(--coral-700)',
-                      border: `1px solid ${coCultRoomOpt.groupScore >= 75 ? 'var(--moss-600)' : coCultRoomOpt.groupScore >= 55 ? 'var(--ochre-500)' : 'var(--coral-500)'}`,
-                    }}
-                  >
-                    Compatibilidad Grupal: {coCultRoomOpt.groupScore}% · {coCultRoomOpt.verdict}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCoCultSelectedSpecies(activeSpeciesInRoom);
-                      setShowCoCultivationModal(true);
-                    }}
-                    className="inv-btn inv-btn-sec"
-                    style={{ minHeight: 44, padding: '6px 12px', fontSize: 11, fontWeight: 700 }}
-                  >
-                    Ver Matriz Completa →
-                  </button>
-                </div>
-              </div>
-
-              {/* Setpoints Minimax Pareto */}
-              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-2)', marginBottom: 6 }}>
-                <AppIcon name="target" size={13} style={{marginRight:4}} /> Setpoints Pareto Minimax Recomendados para Co-Existencia:
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginBottom: 10 }}>
-                <div style={{ padding: '8px 10px', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 2 }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-2)' }}>T° Pareto</div>
-                  <div style={{ fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700, color: 'var(--ink-0)' }}>{coCultRoomOpt.setpoints.tempC}°C</div>
-                </div>
-                <div style={{ padding: '8px 10px', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 2 }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-2)' }}>HR Pareto</div>
-                  <div style={{ fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700, color: 'var(--ink-0)' }}>{coCultRoomOpt.setpoints.rhPct}%</div>
-                </div>
-                <div style={{ padding: '8px 10px', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 2 }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-2)' }}>CO₂ Límite</div>
-                  <div style={{ fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700, color: 'var(--ink-0)' }}>{coCultRoomOpt.setpoints.co2Ppm} ppm</div>
-                </div>
-                <div style={{ padding: '8px 10px', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 2 }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--ink-2)' }}>VPD Óptimo</div>
-                  <div style={{ fontFamily: 'var(--font-num)', fontSize: 16, fontWeight: 700, color: 'var(--ink-0)' }}>{coCultRoomOpt.setpoints.vpdKpa} kPa</div>
-                </div>
-              </div>
-
-              {/* Cuellos de Botella Liebig */}
-              {(coCultRoomOpt.bottlenecks.length > 0 || coCultRoomOpt.penalties.length > 0) && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: 'var(--coral-700)' }}>
-                    <AppIcon name="alert" size={13} color="var(--status-warn-marker)" style={{marginRight:4}} /> Cuellos de Botella Biológicos (Ley del Mínimo de Liebig):
-                  </div>
-                  {coCultRoomOpt.bottlenecks.map((b, idx) => (
-                    <div key={`bn-${idx}`} style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--coral-700)', background: 'var(--coral-100)', padding: '4px 8px', borderRadius: 2, border: '1px solid var(--coral-300)' }}>
-                      • {b}
-                    </div>
-                  ))}
-                  {coCultRoomOpt.penalties.map((p, idx) => (
-                    <div key={`pen-${idx}`} style={{ fontFamily: 'var(--font-sans)', fontSize: 11, color: 'var(--ochre-700)', background: 'var(--ochre-100)', padding: '4px 8px', borderRadius: 2, border: '1px solid var(--ochre-300)' }}>
-                      • {p}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* Alertas Activas (diagnóstico instantáneo).
-            Cuando el motor de umbrales en vivo ya tiene alertas para esta sala,
-            esta lista se oculta: dice lo mismo pero sin dwell ni histéresis, así
-            que con telemetría real mostraría dos veces el mismo problema — y la
-            copia sin filtrar parpadearía mientras la filtrada se mantiene. */}
-        {/* Sin lectura de sonda (ni manual) no se generan alertas: serían sobre valores de referencia. */}
-        {liveRoomAlerts.length === 0 && climateHealth.alerts.length > 0 && (hasLiveMetrics || injected) && (
-          <div style={{display:'flex',flexDirection:'column',gap:6}}>
-            {climateHealth.alerts.map((al, idx) => (
-              <div key={idx} style={{
-                padding:'8px 12px',
-                borderRadius:'var(--sim-radius-sm)',
-                background: al.level === 'alert' ? 'var(--accent-terracotta-dim)' : 'var(--paper-2)',
-                color: al.level === 'alert' ? 'color-mix(in oklab, var(--accent-terracotta) 80%, black)' : 'var(--ink-1)',
-                border: `1px solid ${al.level === 'alert' ? 'var(--accent-terracotta)' : 'var(--line-0)'}`,
-                fontSize: 12,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 8
-              }}>
-                <span>{al.level === 'alert' ? <AppIcon name="alert" size={13} color="var(--status-error)" /> : <AppIcon name="alert" size={13} color="var(--status-warn-marker)" />}</span>
-                <span>{al.msg}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Provenance per metric; fallback values are model references, not readings. */}
-        {['temperature_c','rh_pct','co2_ppm'].some(metric=>climateMetricProvenance({metric,roomLive,injected}).kind==='model')&&(
-          <p role="status" data-testid="climate-model-warning" style={{fontSize:13,color:'var(--ink-1)'}}>
-            Hay métricas sin lectura de sonda. Los valores del modelo y sus cálculos son referencias; no confirman las condiciones actuales de la sala.
-          </p>
-        )}
-        {/* Ninguna banda está validada localmente: se dice de dónde sale la vigente. */}
-        <p role="note" data-testid="climate-bands-provisional" data-band-origin={cycleTargetsApi&&cycleTargetsApi.activeCycleForRoom(roomCycles,selectedClimateRoom,cycleClock)?'cycle':'room'} style={{fontSize:13,color:'var(--ink-1)'}}>
-          {cycleTargetsApi&&cycleTargetsApi.activeCycleForRoom(roomCycles,selectedClimateRoom,cycleClock)
-            ?'Bandas provisionales: vienen del ciclo activo de la sala y aún no están validadas con lotes propios. Las alertas contra ellas son orientativas.'
-            :'Bandas provisionales: son las fijas de la sala, sin especificación de lote aprobada. Las alertas contra ellas son orientativas.'}
-        </p>
-        {/* Origen de cada banda efectiva: la del ciclo con su fuente, o la fija de la sala,
-            que no tiene procedencia (ROOM_TARGET_BANDS). */}
-        <ul className="climate-band-origins" data-testid="climate-band-origins" aria-label="Origen de las bandas de la sala" style={{listStyle:'none',margin:'0 0 12px',padding:0,fontSize:'var(--text-md)',color:'var(--ink-1)',display:'flex',flexDirection:'column',gap:2}}>
-          {[['temperature_c','Temperatura'],['rh_pct','Humedad relativa'],['co2_ppm','CO₂']].map(([metric,label])=>{
-            const o=roomBandOrigins[metric];
-            if(!o) return null;
-            return <li key={metric} data-metric={metric} data-band-origin={o.origin}>
-              <b>{label}:</b> {o.origin==='cycle'?`${o.sourceLabel} · ciclo activo`:`Banda ${o.sourceLabel}`}
-            </li>;
-          })}
-        </ul>
-        <RoomDeviceReadings roomLive={roomLive}/>
-        <div className="climate-kpi-grid">
-          {/* 1. Temperatura */}
-          <div className="climate-kpi-card sdp-tele">
-            <div className="climate-kpi-header">
-              <span>Temperatura</span>
-              <div style={{display:'flex',gap:6,alignItems:'center'}}>
-                <ClimateMetricProvenance metric="temperature_c" roomLive={roomLive} injected={injected}/>
-                <span>Target: {defaultTargets.temperature_c.target}°C</span>
-              </div>
-            </div>
-            <div className="climate-kpi-value sdp-tele__v">
-              <span>{currentMetrics.temp}</span>
-              <span className="sdp-tele__u">°C</span>
-            </div>
-            <div className="climate-kpi-sub">
-              <span>{climateTimeRange}: {tempMin}°C – {tempMax}°C</span>
-              {Number.isFinite(currentMetrics.subTemp)&&climateMetricProvenance({metric:'substrate_temperature_c',roomLive,injected}).kind!=='model'?<>
-                <span>Sustrato: {currentMetrics.subTemp}°C</span>
-                <ClimateMetricProvenance metric="substrate_temperature_c" roomLive={roomLive} injected={injected}/>
-              </>:<span data-testid="climate-substrate-missing">Sustrato: sin lectura · sin sensor de núcleo</span>}
-            </div>
-          </div>
-
-          {/* 2. Humedad Relativa */}
-          <div className="climate-kpi-card sdp-tele">
-            <div className="climate-kpi-header">
-              <span>Humedad Relativa</span>
-              <div style={{display:'flex',gap:6,alignItems:'center'}}>
-                <ClimateMetricProvenance metric="rh_pct" roomLive={roomLive} injected={injected}/>
-                <span>Target: {defaultTargets.rh_pct.target}%</span>
-              </div>
-            </div>
-            <div className="climate-kpi-value sdp-tele__v">
-              <span>{currentMetrics.rh}</span>
-              <span className="sdp-tele__u">%</span>
-            </div>
-            <div className="climate-kpi-sub">
-              <span>{climateTimeRange}: {rhMin}% – {rhMax}% · Banda: [{defaultTargets.rh_pct.min}% - {defaultTargets.rh_pct.max}%]</span>
-            </div>
-          </div>
-
-          {/* 3. CO2 NDIR con compensación barométrica a 745 hPa (Tenjo) */}
-          {(() => {
-            // `currentMetrics.co2` YA viene compensado cuando la lectura entró por
-            // el puente en vivo — allí la corrección se aplica en el ingreso, antes
-            // de buffers y umbrales. Volver a llamar a calcBarometricCO2Correction
-            // aquí multiplicaría el factor 1.36 dos veces (700 ppm crudos se
-            // mostrarían como 1.276 ppm) y dispararía alertas de CO₂ inexistentes.
-            // Con dato en vivo se muestra la traza que trae la propia lectura; sin
-            // él se sigue corrigiendo aquí, que es lo único que había antes.
-            const ndirCorr = co2Correction
-              ? { correctedPpm: co2Correction.correctedPpm, baroFactor: co2Correction.baroFactor, deltaPpm: co2Correction.deltaPpm, rawPpm: co2Correction.rawPpm, live: true }
-              : climateMath && typeof climateMath.calcBarometricCO2Correction === 'function'
-                ? Object.assign(climateMath.calcBarometricCO2Correction(currentMetrics.co2, liveTelemetry.config.pressureHpa || 745.0, currentMetrics.temp), { live: false })
-                : { correctedPpm: currentMetrics.co2, baroFactor: 1.36, deltaPpm: Math.round(currentMetrics.co2 * 0.36), rawPpm: currentMetrics.co2, live: false };
-            return (
-              <div className="climate-kpi-card sdp-tele" data-testid="climate-co2-card" data-co2-live={ndirCorr.live?'true':'false'}>
-                <div className="climate-kpi-header">
-                  <span>Dióxido de Carbono (NDIR)</span>
-                  <div style={{display:'flex',gap:6,alignItems:'center'}}>
-                    <ClimateMetricProvenance metric="co2_ppm" roomLive={roomLive} injected={injected}/>
-                    <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--accent-olive)' }}>Comp. 2.600m</span>
-                  </div>
-                </div>
-                <div className="climate-kpi-value sdp-tele__v">
-                  <span>{ndirCorr.correctedPpm}</span>
-                  <span className="sdp-tele__u">ppm compensados</span>
-                  <small style={{ fontSize: 11, color: 'var(--ink-2)', fontWeight: 400 }}>({ndirCorr.rawPpm} raw)</small>
-                </div>
-                <div className="climate-kpi-sub">
-                  <span>Beer-Lambert {(co2Correction&&co2Correction.pressureHpa)||liveTelemetry.config.pressureHpa||745} hPa: <strong>{ndirCorr.baroFactor}x</strong> (+{ndirCorr.deltaPpm} ppm) · Max: {defaultTargets.co2_ppm.max} ppm</span>
-                </div>
-              </div>
-            );
-          })()}
-
-          {/* 4. VPD & Punto de Rocío */}
-          <div className="climate-kpi-card sdp-tele">
-            <div className="climate-kpi-header">
-              <span>VPD & Psicrometría</span>
-              <div style={{display:'flex',gap:6,alignItems:'center'}}>
-                <span className="sdp-provenance">Estimado · derivado de T° y HR</span>
-                <span style={{color: vpd >= 0.10 && vpd <= 0.50 ? 'var(--moss-700)' : 'var(--accent-terracotta)'}}>
-                  {vpd >= 0.10 && vpd <= 0.50 ? 'Transpiración en banda objetivo' : 'Fuera de Rango'}
-                </span>
-              </div>
-            </div>
-            <div className="climate-kpi-value sdp-tele__v">
-              <span>{vpd}</span>
-              <span className="sdp-tele__u">kPa</span>
-            </div>
-            <div className="climate-kpi-sub">
-              <span>Punto de Rocío (Tdp): {dewPoint}°C · ΔT anti-rocío: {(currentMetrics.temp - dewPoint).toFixed(1)}°C</span>
-            </div>
-          </div>
-
-          {/* 5. Ventilación Dinámica FAE & AC Infinity Extractor */}
-          {(() => {
-            // A substrate weight is not a measurement of active fungal biomass.
-            const missing=[];
-            if(!lotesEnSala.length) missing.push('Sin lote en la sala');
-            if(lotesEnSala.some(l=>!Number.isFinite(l.biomasaActivaKg)||l.biomasaActivaKg<=0)) missing.push('Falta registrar la biomasa fúngica activa de cada lote');
-            const speciesKeys=lotesEnSala.map(l=>[l.sKey,l.speciesKey,l.especieKey,l.recipeRef?.sKey].find(k=>k&&(SPP[k]||climateMath?.SPECIES_RESPIRATION_RATES?.[k]||climateMath?.SPECIES_KEY_ALIASES?.[k]))||(l.especie?Object.keys(SPP).find(k=>SPP[k].name===l.especie):null));
-            if(speciesKeys.some(k=>!k)) missing.push('Falta identificar la especie de cada lote');
-            if(climateMath?.SPECIES_RESPIRATION_RATES&&speciesKeys.some(k=>k&&!climateMath.SPECIES_RESPIRATION_RATES[k]&&!climateMath.SPECIES_KEY_ALIASES?.[k])) missing.push('El modelo FAE no tiene parámetros para la especie registrada');
-            if(new Set(speciesKeys).size>1) missing.push('El modelo FAE no admite varias especies en una sala');
-            if(!Number.isFinite(room.volumeM3)||room.volumeM3<=0) missing.push('Falta configurar el volumen de la sala');
-            if(!Number.isFinite(room.fanRatedCfm)||room.fanRatedCfm<=0) missing.push('Falta configurar el caudal del extractor');
-            if(!climateMath?.calcDynamicFAE) missing.push('Modelo FAE no disponible');
-            const activeBiomassKg=lotesEnSala.reduce((sum,l)=>sum+(l.biomasaActivaKg||0),0);
-            const faeCalc=missing.length?null:climateMath.calcDynamicFAE(activeBiomassKg,speciesKeys[0],{
-              targetPpm:defaultTargets.co2_ppm.target, outdoorPpm:420,
-              roomVolumeM3:room.volumeM3, fanRatedCfm:room.fanRatedCfm,
-            });
-            return <div className="climate-kpi-card" data-testid="room-fae" style={{gridColumn:'span 2'}}>
-              <div className="climate-kpi-header"><span><AppIcon name="wind" size={13} style={{marginRight:4}} /> Ventilación Dinámica FAE (Extracción)</span></div>
-              {faeCalc?<>
-                <p className="sdp-provenance">Estimación del modelo · Biomasa declarada: {activeBiomassKg.toFixed(1)} kg · Volumen nominal: {room.volumeM3.toFixed(2)} m³ · CO₂ exterior supuesto: 420 ppm</p>
-                <strong>{faeCalc.requiredCfm} CFM</strong> ({faeCalc.requiredM3h} m³/h · {faeCalc.effectiveAch} ACH)
-                <p>{faeCalc.schedule.recommendation} · Duty Cycle: {faeCalc.dutyCyclePct}%</p>
-              </>:<p role="status">{!lotesEnSala.length?'Sin lote en la sala. No se calcula ventilación.':missing.join('. ')+'. No se calcula ventilación.'}</p>}
-            </div>;
-          })()}
-        </div>
-
-        {/* Panel de Sintonizador Culinario & Vector de Balance de la Trinidad */}
-        <div className="climate-chart-panel" style={{ marginTop: 16 }}>
-          <div className="climate-chart-head">
-            <div>
-              <h3 style={{margin:0,fontFamily:'var(--font-display)',fontSize:15,color:'var(--ink-0)'}}>
-                <AppIcon name="target" size={13} style={{marginRight:4}} /> Sintonizador Culinario & Vector de Balance de la Trinidad
-              </h3>
-              <div style={{fontFamily:'var(--font-sans)',fontSize:11,color:'var(--ink-2)',marginTop:2}}>
-                Sintoniza el clima ideal de la carpa para efectos morfológicos culinarios con chefs
-              </div>
-            </div>
-          </div>
-          
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',gap:20,marginTop:16}}>
-            {/* Controles y Sliders */}
-            <div style={{display:'flex',flexDirection:'column',gap:16}}>
-              {/* Selector Culinario */}
-              <div style={{display:'flex',flexDirection:'column',gap:6}}>
-                <label htmlFor="active-culinary-profile" style={{display:'block',fontFamily:'var(--font-mono)',fontSize:11,fontWeight:800,color:'var(--ink-1)',textTransform:'uppercase'}}>
-                  Efecto Gastronómico Deseado:
-                </label>
-                <select 
-                  id="active-culinary-profile"
-                  name="active-culinary-profile"
-                  value={activeCulinaryKey} 
-                  onChange={(e) => handleCulinarySelect(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 'var(--sim-radius-sm)',
-                    border: '1px solid var(--line-0)',
-                    background: 'var(--paper-0)',
-                    color: 'var(--ink-0)',
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: 13
-                  }}
-                >
-                  <option value="firme">Textura Firme / Carne Densa (Salteados)</option>
-                  <option value="gigante">Sombrero Gigante / Tipo Bistec (Relleno)</option>
-                  <option value="crujiente">Tallo Carnoso y Crujiente (Yakitori)</option>
-                  <option value="umami">Sabor Umami Concentrado (Choque Frío)</option>
-                  <option value="conservacion">Máxima Vida Útil (Cap Seco)</option>
-                </select>
-                <span style={{fontSize:11,fontFamily:'var(--font-sans)',color:'var(--ink-1)',fontStyle:'italic'}}>
-                  {CULINARY_PROFILES[activeCulinaryKey].gastronomy}
-                </span>
-              </div>
-
-              {/* Targets details */}
-              <div style={{background:'var(--paper-2)',border:'1px solid var(--line-0)',borderRadius:'var(--sim-radius-sm)',padding:10,fontSize:11,fontFamily:'var(--font-mono)',color:'var(--ink-1)'}}>
-                <div><strong>Target Fructificación:</strong> T: {CULINARY_PROFILES[activeCulinaryKey].tempIdeal.toFixed(1)}°C | HR: {CULINARY_PROFILES[activeCulinaryKey].rhIdeal.toFixed(0)}% | CO₂: {CULINARY_PROFILES[activeCulinaryKey].co2Ideal} ppm</div>
-                <div style={{marginTop:4,fontFamily:'var(--font-sans)',fontSize:11,color:'var(--ink-1)'}}>{CULINARY_PROFILES[activeCulinaryKey].directives}</div>
-              </div>
-
-              {/* Match Score */}
-              <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,fontWeight:800,color:'var(--ink-1)',textTransform:'uppercase'}}>
-                  <span>Sintonía Culinaria (Match):</span>
-                  <span style={{fontWeight:700,color:matchScore >= 80 ? 'var(--accent-olive)' : matchScore >= 50 ? 'var(--accent-terracotta)' : 'var(--accent-rust)'}}>
-                    {matchScore}%
-                  </span>
-                </div>
-                <div style={{width:'100%',height:8,background:'var(--paper-2)',borderRadius:999,overflow:'hidden',border:'1px solid var(--line-0)'}}>
-                  <div style={{
-                    width:`${matchScore}%`,
-                    height:'100%',
-                    background: matchScore >= 80 ? 'var(--accent-olive)' : matchScore >= 50 ? 'var(--accent-terracotta)' : 'var(--accent-rust)',
-                    transition:'width 0.3s ease'
-                  }} />
-                </div>
-              </div>
-
-              {/* Sliders */}
-              <div style={{display:'flex',flexDirection:'column',gap:12}}>
-                {/* Temp Slider */}
-                <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                  <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)'}}>
-                    <span>TEMP: {tempProj.toFixed(1)} °C</span>
-                    <span>Meta: {CULINARY_PROFILES[activeCulinaryKey].tempIdeal.toFixed(1)}°C</span>
-                  </div>
-                  <input 
-                    type="range" 
-                    min="8" 
-                    max="32" 
-                    step="0.5" 
-                    value={tempProj} 
-                    onChange={e => setTempProj(parseFloat(e.target.value))}
-                    id="climate-temp-projection" name="climate-temp-projection" aria-label="Proyección de temperatura (°C)" aria-valuetext={`${tempProj} °C`}
-                    style={{width:'100%'}}
-                  />
-                </div>
-                
-                {/* Hum Slider */}
-                <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                  <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)'}}>
-                    <span>HUMEDAD: {rhProj.toFixed(0)} %</span>
-                    <span>Meta: {CULINARY_PROFILES[activeCulinaryKey].rhIdeal.toFixed(0)}%</span>
-                  </div>
-                  <input 
-                    type="range" 
-                    min="40" 
-                    max="99" 
-                    step="1" 
-                    value={rhProj} 
-                    onChange={e => setRhProj(parseInt(e.target.value))}
-                    id="climate-rh-projection" name="climate-rh-projection" aria-label="Proyección de humedad relativa (%)" aria-valuetext={`${rhProj} %`}
-                    style={{width:'100%'}}
-                  />
-                </div>
-
-                {/* CO2 Slider */}
-                <div style={{display:'flex',flexDirection:'column',gap:4}}>
-                  <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)'}}>
-                    <span>CO₂: {co2Proj} ppm</span>
-                    <span>Meta: {CULINARY_PROFILES[activeCulinaryKey].co2Ideal} ppm</span>
-                  </div>
-                  <input 
-                    type="range" 
-                    min="300" 
-                    max="2200" 
-                    step="25" 
-                    value={co2Proj} 
-                    onChange={e => setCo2Proj(parseInt(e.target.value))}
-                    id="climate-co2-projection" name="climate-co2-projection" aria-label="Proyección de nivel de CO₂ (ppm)" aria-valuetext={`${co2Proj} ppm`}
-                    style={{width:'100%'}}
-                  />
-                </div>
-              </div>
-
-              {/* Directives & Morphology Text */}
-              <div style={{fontSize:11,fontFamily:'var(--font-sans)',color:'var(--ink-1)',borderTop:'1px dashed var(--line-0)',paddingTop:8}}>
-                <strong>Predicción de Morfología:</strong> {CULINARY_PROFILES[activeCulinaryKey].morphology}
-              </div>
-
-              {/* Regulator snap buttons */}
-              <div style={{display:'grid',gridTemplateColumns:'repeat(3, 1fr)',gap:6,borderTop:'1px dashed var(--line-0)',paddingTop:10}}>
-                <button 
-                  type="button" 
-                  onClick={() => setRhProj(CULINARY_PROFILES[activeCulinaryKey].rhIdeal)}
-                  style={{cursor:'pointer',minHeight:44,padding:'6px 4px',fontSize:11,fontFamily:'var(--font-mono)',letterSpacing:'.08em',textTransform:'uppercase',border:'1px solid var(--rule)',background:'var(--paper-50)',color:'var(--ink-900)',borderRadius:0}}
-                >
-                  Nivelar Neb.
-                </button>
-                <button 
-                  type="button" 
-                  onClick={() => setCo2Proj(CULINARY_PROFILES[activeCulinaryKey].co2Ideal)}
-                  style={{cursor:'pointer',minHeight:44,padding:'6px 4px',fontSize:11,fontFamily:'var(--font-mono)',letterSpacing:'.08em',textTransform:'uppercase',border:'1px solid var(--rule)',background:'var(--paper-50)',color:'var(--ink-900)',borderRadius:0}}
-                >
-                  Nivelar FAE
-                </button>
-                <button 
-                  type="button" 
-                  onClick={() => setTempProj(CULINARY_PROFILES[activeCulinaryKey].tempIdeal)}
-                  style={{cursor:'pointer',minHeight:44,padding:'6px 4px',fontSize:11,fontFamily:'var(--font-mono)',letterSpacing:'.08em',textTransform:'uppercase',border:'1px solid var(--rule)',background:'var(--paper-50)',color:'var(--ink-900)',borderRadius:0}}
-                >
-                  Equilibrar T°
-                </button>
-              </div>
-            </div>
-
-            {/* Radar Canvas Plot */}
-            <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',border:'1px solid var(--line-0)',background:'var(--paper-0)',padding:12,borderRadius:'var(--sim-radius-sm)'}}>
-              <span style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-2)',textTransform:'uppercase',marginBottom:8}}>
-                Interactivo (arrastrar los puntos)
-              </span>
-              <canvas 
-                role="img" aria-label="Comparación visual de temperatura, humedad y CO₂. La proyección se ajusta con los controles anteriores."
-                ref={canvasRef} 
-                width="220" 
-                height="220" 
-                style={{background:'var(--paper-1)',border:'1px solid var(--line-0)',borderRadius:4}}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-              />
-              <div style={{marginTop:8,fontSize:11,fontFamily:'var(--font-sans)',color:'var(--ink-2)',textAlign:'center',maxWidth:240}}>
-                Triángulo sólido: Sensores en vivo (Compensados).<br/>
-                Línea discontinua: Proyección del simulador.
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Panel de Gráficos de Series Temporales */}
-        <div className="climate-chart-panel">
-          <div className="climate-chart-head">
-            <div>
-              <h3 style={{margin:0,fontFamily:'var(--font-display)',fontSize:15,color:'var(--ink-0)'}}>
-                <AppIcon name="chart" size={14} style={{marginRight:6}} /> Series Temporales de Telemetría Ambiental
-              </h3>
-              <div style={{fontFamily:'var(--font-sans)',fontSize:11,color:'var(--ink-2)',marginTop:2}} data-testid="climate-series-provenance" data-series-live={seriesAreLive?'true':'false'}>
-                {seriesAreLive
-                  ? `Serie medida · ${((roomLive&&roomLive.series&&roomLive.series.temperature_c)||[]).length} muestras del buffer en vivo, comparadas con las bandas del RoomCycle activo`
-                  : 'Sin serie medida todavía · curva de referencia comparada con las bandas del RoomCycle activo'}
-              </div>
-            </div>
-
-            <div className="climate-range-pills" role="group" aria-label="Intervalo de las series ambientales">
-              {['1h', '6h', '24h'].map(rng => (
-                <button
-                  key={rng}
-                  type="button"
-                  className={`climate-range-pill ${climateTimeRange === rng ? 'on' : ''}`}
-                  aria-pressed={climateTimeRange === rng}
-                  aria-label={`${rng === '1h' ? 'Última hora' : rng === '6h' ? 'Últimas 6 horas' : 'Últimas 24 horas'}`}
-                  onClick={() => setClimateTimeRange(rng)}
-                >
-                  {rng}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',gap:14,marginTop:8}}>
-            {/* Gráfico 1: Temperatura */}
-            <div>
-              <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                <span>TEMPERATURA (°C)</span>
-                <span>Banda: {defaultTargets.temperature_c.min}°C - {defaultTargets.temperature_c.max}°C</span>
-              </div>
-              <div className="climate-svg-wrap">
-                <svg role="img" aria-label={`Temperatura: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
-                  {/* Sombreado de banda óptima */}
-                  {tempBand && <rect data-testid="climate-band-temp" x="0" y={tempBand.y} width="500" height={tempBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
-                  {tempBand && tempBand.target != null && <line x1="0" y1={tempBand.target} x2="500" y2={tempBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={tempPoints} />
-                </svg>
-              </div>
-            </div>
-
-            {/* Gráfico 2: Humedad Relativa */}
-            <div>
-              <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                <span>HUMEDAD RELATIVA (%RH)</span>
-                <span>Banda: {defaultTargets.rh_pct.min}% - {defaultTargets.rh_pct.max}%</span>
-              </div>
-              <div className="climate-svg-wrap">
-                <svg role="img" aria-label={`Humedad relativa: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
-                  {/* Sombreado de banda óptima */}
-                  {rhBand && <rect data-testid="climate-band-rh" x="0" y={rhBand.y} width="500" height={rhBand.height} fill="color-mix(in srgb, var(--ink-700) 12%, transparent)" />}
-                  {rhBand && rhBand.target != null && <line x1="0" y1={rhBand.target} x2="500" y2={rhBand.target} stroke="color-mix(in srgb, var(--ink-700) 45%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={rhPoints} />
-                </svg>
-              </div>
-            </div>
-
-            {/* Gráfico 3: CO2 NDIR */}
-            <div>
-              <div style={{display:'flex',justifyContent:'space-between',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--ink-1)',marginBottom:4}}>
-                <span>CO₂ (PPM)</span>
-                <span>Límite FAE: &lt; {defaultTargets.co2_ppm.max} ppm</span>
-              </div>
-              <div className="climate-svg-wrap">
-                <svg role="img" aria-label={`CO₂: ${climateTimeRange} · ${seriesAreLive ? 'serie medida' : 'curva de referencia'}`} viewBox="0 0 500 120" preserveAspectRatio="none" style={{width:'100%',height:'100%',display:'block'}}>
-                  {co2LimitY != null && <line data-testid="climate-limit-co2" x1="0" y1={co2LimitY} x2="500" y2={co2LimitY} stroke="color-mix(in srgb, var(--ink-700) 55%, transparent)" strokeDasharray="4 4" strokeWidth="1" />}
-                  <polyline fill="none" stroke="var(--ink-700)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" points={co2Points} />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Actuadores: el control vive en el firmware del nodo (DEC-001); Setas OS solo lee estado.
-            Relés comandados, alarmas y consigna salen del último node_status del nodo; sin
-            estado recibido dice "sin datos del nodo" y sin perfil "sala sin automatización".
-            No hay controles de escritura. */}
-        <RoomAutomationPanel view={buildRoomNodeAutomation(selectedClimateRoom)}/>
-      </div>
-    );
-  };
 
   // Invoke unconditionally so React preserves the panel DOM and hook state.
-  const climateDashboardView = useClimateDashboardView();
+  const climateDashboardView = useClimateDashboardView({
+    props,
+    serverClimateFeed,
+    setServerClimateRetry,
+    tab,
+    setShowEsp32ConfigModal,
+    setShowAutoclaveModal,
+    setShowCoCultivationModal,
+    setCoCultSelectedSpecies,
+    setShowPostHarvestModal,
+    ROOMS_CONFIG,
+    selectedClimateRoom,
+    setSelectedClimateRoom,
+    climateTimeRange,
+    setClimateTimeRange,
+    setShowIoTHub,
+    iotHubTriggerRef,
+    injectedClimateReadings,
+    liveTelemetry,
+    bitLotes,
+    bitBolsas,
+    roomEvents,
+    roomCycles,
+    buildRoomNodeAutomation,
+    cycleClock,
+    cycleTargetsApi,
+    effectiveRoomBands,
+    renderRoomCyclePanel,
+    roomEventId,
+    pushRoomEvents,
+    activeCulinaryKey,
+    setActiveCulinaryKey,
+    tempProj,
+    setTempProj,
+    rhProj,
+    setRhProj,
+    co2Proj,
+    setCo2Proj,
+  });
 
-  const BitacoraSection=()=>(
-<div>
-  {fieldOperatorRole==='direccion'&&<PilotResetPanel counts={{lotes:bitLotes.length,bolsas:bitBolsas.length,cosechas:bitCosechas.length}} onReset={resetForPilot}/>}
-  <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{const next=arm.recipeSnapshot.recipe.map(r=>({...r}));confirmReplaceDraft(next,{sKey:arm.recipeSnapshot.sKey},()=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);replaceDraft(next,{sKey:arm.recipeSnapshot.sKey});goTab('formular');});}}/>
-
-            <div className="panel" style={{paddingBottom:0,marginBottom:0}}>
-              <div className="bit-context-actions" style={{display:'flex',alignItems:'center',gap:6,minHeight:44,paddingBottom:8,flexWrap:'wrap'}}>
-                <button className={'inv-btn inv-btn-sec inv-btn-sm'+(bitTab==='bit_comparador'?' on':'')} onClick={()=>goBitTab('bit_comparador')}>Comparar lotes</button>
-                <button className={'inv-btn inv-btn-sec inv-btn-sm'+(bitTab==='bit_ficha'?' on':'')} onClick={()=>goBitTab('bit_ficha')} disabled={!bitActiveLoteId} style={{opacity:bitActiveLoteId?1:0.45}}>Ficha experimental</button>
-                {bitActiveLoteId&&(
-                  <button
-                    className="inv-btn inv-btn-sec inv-btn-sm"
-                    onClick={()=>openThermalForLote(bitActiveLoteId)}
-                    title="Imprimir etiquetas térmicas para este lote"
-                    style={{display:'flex',alignItems:'center',gap:4}}
-                  >
-                    <AppIcon name="print" size={13} style={{marginRight:4}} /> Etiquetas
-                  </button>
-                )}
-                <button
-                  className="inv-btn inv-btn-sec inv-btn-sm"
-                  onClick={()=>sincronizarFichasPublicas()}
-                  title="Sincronizar fichas públicas de trazabilidad con Firestore"
-                  style={{display:'flex',alignItems:'center',gap:4}}
-                >
-                  <AppIcon name="globe" size={13} style={{marginRight:4}} /> Sincronizar Fichas
-                </button>
-                <button
-                  className="inv-btn inv-btn-sec inv-btn-sm"
-                  onClick={()=>openThermalForCrate('CAN-01')}
-                  title="Imprimir etiquetas de canastilla grado alimentario (CAN-XX)"
-                  style={{display:'flex',alignItems:'center',gap:4}}
-                >
-                  <AppIcon name="tag" size={12} style={{marginRight:4}} /> Canastilla
-                </button>
-                {publicSyncStatus?.running&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--moss-700)',marginLeft:6,alignSelf:'center',display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="clock" size={12} /> Sincronizando...</span>}
-                {bitActiveLoteId&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginLeft:'auto',alignSelf:'center',paddingRight:4}}>{bitLotes.find(lt=>lt.id===bitActiveLoteId)?.codigo}</span>}
-                {(()=>{
-                  const syncQueueApi=typeof window!=='undefined'?window.SetasSyncQueue:null;
-                  const st=syncQueueApi?syncQueueApi.stats(syncQueue,Date.now()):{pending:0,stuck:0};
-                  const label=syncQueueApi?syncQueueApi.describeForOperator(st):'Sincronizado';
-                  return <span data-testid="sync-indicator" role="status" aria-live="polite" aria-atomic="true" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:st.stuck>0?'var(--status-error)':(st.pending>0?'var(--ink-500)':'inherit'),marginLeft:8,alignSelf:'center',display:'flex',alignItems:'center',gap:6}}>
-                    {label}
-                    {remoteSyncNote()}
-                    {st.stuck>0&&<button type="button" className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{
-                      const next=syncQueueApi.retryStuck(syncQueue,Date.now());
-                      setSyncQueue(next);
-                      try{writeLocal('sdp_sync_queue',syncQueueApi.serialize(next));}catch(e){}
-                    }}>Reintentar</button>}
-                  </span>;
-                })()}
-              </div>
-            </div>
-
-            <CultureLineageView lotes={bitLotes} bolsas={bitBolsas} cosechas={bitCosechas} onOpenBatch={id=>{setBitActiveLoteId(id);goBitTab('bit_ficha',true);}} onLink={(id,spawnGenerationId,cultureRecords)=>updateBitLote(id,{spawnGenerationId,cultureRecords})}/>
-            {bitTab==='bit_dash'&&(
-              <div className="panel">
-                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,flexWrap:'wrap',gap:8}}>
-                  <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>Lotes experimentales <span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)',fontWeight:400}}>({bitLotes.length})</span></div>
-                  <div style={{display:'flex',gap:6}}>
-                    <button onClick={()=>setBitDashView('grid')} style={{padding:'6px 12px',background:bitDashView==='grid'?'var(--ink-900)':'var(--paper-50)',color:bitDashView==='grid'?'var(--paper-0)':'var(--ink-700)',border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-sm)",cursor:'pointer',transition:'background-color .12s,border-color .12s,color .12s,transform .12s'}}>⊞ Cuadrícula</button>
-                    <button onClick={()=>setBitDashView('tabla')} style={{padding:'6px 12px',background:bitDashView==='tabla'?'var(--ink-900)':'var(--paper-50)',color:bitDashView==='tabla'?'var(--paper-0)':'var(--ink-700)',border:'1px solid var(--border-soft)',borderRadius:'var(--r-xs)',fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-sm)",cursor:'pointer',transition:'background-color .12s,border-color .12s,color .12s,transform .12s'}}>≡ Tabla</button>
-                    <button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri">+ Nueva prueba</button>
-                  </div>
-                </div>
-                {lotCodeDuplicates.length>0&&(<div role="alert" data-testid="lot-code-duplicates" style={{marginBottom:16,padding:'10px 12px',border:'1px solid var(--status-error)',borderRadius:'var(--r-md)',color:'var(--ink-900)'}}><strong>Código de lote duplicado (DEC-030).</strong> {lotCodeDuplicates.map(d=>`${d.codigo}: lo conserva el lote creado primero; ${d.duplicates.length} lote(s) más no se publican`).join(' · ')}. No imprimir etiquetas de esos lotes; avisar a Dirección.</div>)}
-                {bitLotes.length>0&&(()=>{const allStats=bitLotes.map(lt=>({lt,s:calcLoteStats(lt.id)}));const wd=allStats.filter(x=>x.s&&x.s.totalFresco>0);const avgBE=wd.length?wd.reduce((s,x)=>s+(x.s.be||0),0)/wd.length:null;const beWorst=beWorstOf(wd.map(x=>({speciesKey:beSpeciesKeyOf(x.lt),be:x.s.be})));const ws=allStats.filter(x=>x.s);const avgCont=ws.length?ws.reduce((s,x)=>s+(x.s.contPct||0),0)/ws.length:null;const totalKg=allStats.reduce((s,x)=>s+(x.s?.totalFresco||0),0);return(<div className="inv-stat-row" style={{marginBottom:16}}><div className="inv-stat"><div className="inv-stat-val">{bitLotes.length}</div><div className="inv-stat-lbl">Lotes</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:BE_STATUS_COLOR[beWorst?.status]||'inherit'}} title={beWorst?`${BE_LIT_NOTE} Peor especie: ${beWorst.speciesKey?beWorst.speciesKey.replace('_',' ').replace(/^./,c=>c.toUpperCase()):'sin meta propia'} (${beWorst.be.toFixed(0)} %).`:undefined}>{avgBE!=null?avgBE.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">BE media</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:avgCont!=null?contamColor(avgCont):'inherit'}}>{avgCont!=null?avgCont.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">Contam. media</div></div><div className="inv-stat"><div className="inv-stat-val">{totalKg.toFixed(2)} kg</div><div className="inv-stat-lbl">Cosechado</div></div></div>);})()} 
-                {bitLotes.length===0&&(<div style={{textAlign:'center',padding:'48px 20px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-base)",border:'1px dashed var(--border-soft)',borderRadius:'var(--r-md)'}}>Sin lotes experimentales registrados.<br/><button onClick={()=>{setBitNuevoForm(p=>Object.keys(p).length?p:buildBitNuevoForm());setShowBitNuevo(true);}} className="inv-btn inv-btn-pri" style={{marginTop:14}}>+ Crear primer lote</button></div>)}
-                {bitLotes.length>0&&bitDashView==='grid'&&(
-                  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))',gap:14}}>
-                    {bitLotes.map(lote=>{
-                      const stats=calcLoteStats(lote.id);const score=stats?calcLoteScore(stats):null;
-                      const EC={incubacion:'var(--ochre-500)',fructificacion:'var(--moss-500)',completado:'var(--coral-700)',descartado:'var(--ink-400)'};
-                      return(
-                        <div key={lote.id} data-lote-id={lote.id} className="panel sdp-lote" style={{padding:0,overflow:'hidden',cursor:'pointer',margin:0,transition:'border-color .18s,transform .18s'}}
-                          onClick={()=>{setBitActiveLoteId(lote.id);goBitTab('bit_ficha',true);}}
-                          onMouseEnter={e=>{e.currentTarget.style.borderColor='var(--ink-900)';e.currentTarget.style.transform='translateY(-2px)';}}
-                          onMouseLeave={e=>{e.currentTarget.style.borderColor='';e.currentTarget.style.transform='';}}
-                        >
-                          <div style={{padding:'12px 14px',borderBottom:'1px solid var(--paper-300)',display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:8}}>
-                            <div style={{minWidth:0}}>
-                              <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)',marginBottom:2,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{lote.codigo}</div>
-                              {SetasInventoryConsumptionApi.isPendingForLote(invOps,lote.id)&&<span className="chip" title="El consumo de bodega de este lote aún no se guardó en el servidor" style={{marginLeft:6}}>Pendiente de sincronizar inventario</span>}
-                              <div style={{fontFamily:'var(--font-serif)',fontWeight:700,fontSize:"var(--text-md)",color:'var(--ink-900)',lineHeight:1.2}}>{lote.especie||'—'}</div>
-                              {lote.especieCientifico&&<div style={{fontFamily:'var(--font-sci)',fontStyle:'italic',fontSize:"var(--text-sm)",color:'var(--ink-600)',marginTop:1}}>{lote.especieCientifico}</div>}
-                            </div>
-                            <div style={{display:'flex',flexDirection:'column',alignItems:'flex-end',gap:4,flexShrink:0}}>
-                              <span className="sdp-badge" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 7px',borderRadius:0,background:EC[lote.estado]||'var(--ink-400)',color:'var(--paper-0)',textTransform:'uppercase',letterSpacing:'var(--sim-tracking-label)'}}>{lote.estado}</span>
-                              {score!==null&&<span style={{fontFamily:'var(--font-num)',fontSize:22,color:'var(--coral-700)',lineHeight:1}}>{score}<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-400)'}}>/100</span></span>}
-                            </div>
-                          </div>
-                          <div className="sdp-lote__meta" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:1,background:'var(--paper-300)'}}>
-                            {[['Sanas',stats?`${stats.bolsasSanas}/${stats.numBolsas}`:'—'],['BE',stats?.be!=null?stats.be.toFixed(0)+'%':'—'],['Cosecha',stats?.totalFresco?stats.totalFresco.toFixed(2)+' kg':'—']].map(([lb,v])=>(<div key={lb} style={{background:'var(--paper-50)',padding:'8px 4px',textAlign:'center'}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-2xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:2}}>{lb}</div><div style={{fontFamily:'var(--font-num)',fontSize:"var(--text-md)",color:'var(--ink-900)'}}>{v}</div></div>))}
-                          </div>
-                          <div style={{padding:'8px 12px',display:'flex',justifyContent:'space-between',alignItems:'center',background:'var(--paper-100)',gap:8}}>
-                            <span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>{lote.fechaInoculacion}</span>
-                            <div style={{display:'flex',alignItems:'center',gap:6}}>
-                              {lote.veredicto?<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 7px',borderRadius:0,background:'var(--moss-200)',color:'var(--moss-700)',fontWeight:700}}>{lote.veredicto}</span>:<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--ink-400)'}}>sin veredicto</span>}
-                              <button
-                                type="button"
-                                className="inv-btn inv-btn-sec inv-btn-sm"
-                                onClick={(e)=>{ e.stopPropagation(); openThermalForLote(lote.id); }}
-                                title="Imprimir etiquetas térmicas del lote"
-                                style={{padding:'3px 8px',fontSize:12}}
-                              >
-                                <AppIcon name="print" size={12} />
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-                {bitLotes.length>0&&bitDashView==='tabla'&&(
-                  <div className="inv-section">
-                    <table className="inv-table">
-                      <thead><tr><th>Código</th><th>Especie</th><th>Fecha inoc.</th><th>Bolsas</th><th>BE</th><th>Contam.</th><th>Cosecha</th><th>Score</th><th>Estado</th><th>Veredicto</th><th style={{textAlign:'right'}}>Acciones</th></tr></thead>
-                      <tbody>{bitLotes.map(lote=>{const stats=calcLoteStats(lote.id);const score=stats?calcLoteScore(stats):null;return(<tr key={lote.id}><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",whiteSpace:'nowrap'}}><button type="button" className="inv-table-link" onClick={()=>{setBitActiveLoteId(lote.id);goBitTab('bit_ficha',true);}} aria-label={`Abrir lote ${lote.codigo}`}>{lote.codigo}</button></td><td style={{fontFamily:'var(--font-body)',fontWeight:700}}>{lote.especie}</td><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}>{lote.fechaInoculacion}</td><td>{stats?`${stats.bolsasSanas}/${stats.numBolsas}`:lote.numBolsas}</td><td title={BE_LIT_NOTE} style={{color:beColorFor(lote,stats?.be),fontWeight:700}}>{stats?.be!=null?stats.be.toFixed(0)+'%':'—'}</td><td style={{color:contamColor(stats?.contPct)}}>{stats?.contPct!=null?stats.contPct.toFixed(0)+'%':'—'}</td><td>{stats?.totalFresco?stats.totalFresco.toFixed(2)+' kg':'0 kg'}</td><td>{score!==null?score+'/100':'—'}</td><td><span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 6px',borderRadius:8,background:'var(--paper-300)'}}>{lote.estado}</span></td><td>{lote.veredicto?<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",padding:'2px 6px',borderRadius:8,background:'var(--moss-200)',color:'var(--moss-700)'}}>{lote.veredicto}</span>:'—'}</td><td><div style={{display:'flex',gap:4,justifyContent:'flex-end'}}><button type="button" className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>openThermalForLote(lote.id)} title="Imprimir etiquetas térmicas"><AppIcon name="print" size={12} /></button><button type="button" className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>requireAdmin(deleteBitLote)(lote.id)} aria-label={"Eliminar lote "+lote.codigo}><AppIcon name="close" size={12} /></button></div></td></tr>);})}</tbody>
-                    </table>
-                    <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-500)',marginTop:6}}>{BE_LIT_NOTE}</div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {bitTab==='bit_bolsas'&&bitActiveLoteId&&(()=>{
-              const lote=bitLotes.find(lt=>lt.id===bitActiveLoteId);if(!lote) return null;
-              const bolsas=bitBolsas.filter(b=>b.loteId===bitActiveLoteId);
-              const stats=calcLoteStats(bitActiveLoteId);
-              // 'aislada' viene de BAG_STATE_LABELS (batch-sheet.js): separa "bajo
-              // observación" de la contaminación confirmada, con un color propio
-              // (nunca el rojo de 'contaminada').
-              const bagStateLabels=(batchSheetApi&&batchSheetApi.BAG_STATE_LABELS)||{};
-              const EB={'':{c:'var(--ink-500)',l:'Sin evaluar'},sana:{c:'var(--moss-700)',l:'Sana'},contaminada:{c:'var(--coral-700)',l:'Contaminada'},dudosa:{c:'var(--ochre-500)',l:'Dudosa'},aislada:{c:'var(--slate-500)',l:bagStateLabels.aislada||'Aislada'},descartada:{c:'var(--ink-400)',l:'Descartada'}};
-              return(
-                <div className="panel" data-testid="active-lote" data-lote-id={lote.id}>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12,flexWrap:'wrap',gap:8}}>
-                    <div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--ink-500)'}}>{lote.codigo}</div>
-                      <div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:17,color:'var(--ink-900)'}}>{lote.especie}</div>
-                      {lote.especieCientifico&&<div style={{fontFamily:'var(--font-sci)',fontStyle:'italic',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{lote.especieCientifico}</div>}
-                    </div>
-                    <div style={{display:'flex',gap:6,flexWrap:'wrap',alignItems:'center'}}>
-                      <button
-                        type="button"
-                        className="inv-btn inv-btn-sec"
-                        onClick={()=>setPublicTraceModalLoteId(lote.id)}
-                        style={{display:'flex',alignItems:'center',gap:6,fontSize:"var(--text-sm)",padding:'6px 12px'}}
-                        title="Ver ficha pública de trazabilidad de cara al cliente"
-                      >
-                        <AppIcon name="globe" size={13} color="var(--moss-700)" /> Ficha Pública QR
-                      </button>
-                      <button
-                        type="button"
-                        className="inv-btn inv-btn-sec"
-                        onClick={()=>openThermalForLote(lote.id)}
-                        style={{display:'flex',alignItems:'center',gap:6,fontSize:"var(--text-sm)",padding:'6px 12px'}}
-                        title="Imprimir rollo completo de etiquetas térmicas con QR"
-                      >
-                        <AppIcon name="print" size={12} style={{marginRight:4}} /> Imprimir Rollo QR ({lote.numBolsas||12} bolsas)
-                      </button>
-                      <select name={`loteVerdict-${lote.id}`} aria-label={`Veredicto del lote ${lote.codigo}`} value={lote.veredicto||''} onChange={e=>updateBitLote(lote.id,{veredicto:e.target.value})} className="inv-input" style={{width:'auto',fontSize:"var(--text-sm)",padding:'6px 10px'}}>
-                        <option value="">— veredicto —</option>
-                        {['prometedora','descartar','repetir','ajustar humedad','riesgo contaminación','buena para escalar'].map(v=><option key={v} value={v}>{v}</option>)}
-                      </select>
-                      {/* La etapa no se elige en un selector libre: cambia con las
-                          acciones del flujo (ficha del lote), que validan la
-                          transición y, con sesión, las acepta el servidor. */}
-                      <span data-testid={`lote-stage-${lote.id}`} className="inv-input" style={{width:'auto',fontSize:"var(--text-sm)",padding:'6px 10px',display:'inline-flex',alignItems:'center'}}>
-                        Etapa: {batchSheetApi?.stateLabel?batchSheetApi.stateLabel(loteLifecycleState(lote)):loteLifecycleState(lote)}
-                      </span>
-                      <button type="button" className="inv-btn inv-btn-sec" onClick={()=>openBatchSheetModal(lote)} style={{fontSize:"var(--text-sm)",padding:'6px 12px'}}>Cambiar etapa</button>
-                    </div>
-                  </div>
-                  {stats&&(<div className="inv-stat-row" style={{marginBottom:14}}><div className="inv-stat"><div className="inv-stat-val">{stats.bolsasSanas}/{stats.numBolsas}</div><div className="inv-stat-lbl">Sanas</div></div><div className="inv-stat"><div className="inv-stat-val" style={{color:contamColor(stats.contPct)}}>{stats.contPct.toFixed(0)}%</div><div className="inv-stat-lbl">Contam.</div></div><div className="inv-stat"><div className="inv-stat-val">{stats.be!=null?stats.be.toFixed(0)+'%':'—'}</div><div className="inv-stat-lbl">BE</div></div><div className="inv-stat"><div className="inv-stat-val">{stats.totalFresco.toFixed(3)} kg</div><div className="inv-stat-lbl">Cosechado</div></div></div>)}
-                  
-                  <div style={{marginBottom:14}}>
-                    <ColonizationScaleSelector
-                      value={(()=>{
-                        if(!bolsas.length) return 0;
-                        const avgPct=bolsas.reduce((acc,cur)=>acc+(cur.colonizationPct||(cur.col100?100:cur.col50?50:cur.col25?25:0)),0)/bolsas.length;
-                        return Math.round(avgPct/10)*10 || (bolsas.some(x=>x.col100)?100:bolsas.some(x=>x.col50)?50:bolsas.some(x=>x.col25)?25:10);
-                      })()}
-                      onChange={pct=>{
-                        const today=new Date().toISOString().split('T')[0];
-                        if(!bolsas.every(b=>{
-                          const up={};
-                          if(pct>=25&&!b.col25) up.col25=today;
-                          if(pct>=50&&!b.col50) up.col50=today;
-                          if(pct>=100&&!b.col100) up.col100=today;
-                          up.colonizationPct=pct;
-                          return updateBitBolsa(b.id,up);
-                        })) return;
-                        if(pct>=100&&workflow?.canTransition(loteLifecycleState(lote),'fruiting')){
-                          requestLotTransition(lote,'fruiting');
-                        }
-                        setNoticeDlg({
-                          title:'Avance registrado',
-                          msg:`Se actualizó el avance de micelio al ${pct}% en las bolsas de ${lote.codigo}.`
-                        });
-                      }}
-                      onQuickAction={act=>{
-                        const today=new Date().toISOString().split('T')[0];
-                        if(act==='primordios'){
-
-                          if(!bolsas.every(b=>{
-                            return updateBitBolsa(b.id,{col100:b.col100||today,colonizationPct:100});
-                          })) return;
-                          const aFruct=workflow?.canTransition(loteLifecycleState(lote),'fruiting')&&requestLotTransition(lote,'fruiting');
-                          setNoticeDlg({title:'Primordios confirmados',msg:aFruct?`Lote ${lote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${lote.codigo}. La etapa no cambió.`});
-                        } else if(act==='riego'){
-                          setNoticeDlg({title:'Riego y Humedad OK',msg:`Verificación de humedad registrada para ${lote.codigo}.`});
-                        } else if(act==='ventilacion'){
-                          setNoticeDlg({title:'Ventilación activada',msg:`Ciclo de recambio de aire verificado para ${lote.codigo}.`});
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="inv-section">
-                    <table className="inv-table bolsas-table">
-                      <thead><tr><th scope="col">Código</th><th scope="col">Estado</th><th scope="col">Col 25%</th><th scope="col">Col 50%</th><th scope="col">Col 100%</th><th scope="col">Observaciones</th><th scope="col">Superficie (infrarrojo)</th><th scope="col">Foto</th><th scope="col">Cosechas</th><th scope="col" style={{textAlign:'center'}}>Etiqueta</th></tr></thead>
-                      <tbody>{bolsas.map(bolsa=>{
-                        const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
-                        const totalBolsa=cosBolsa.reduce((s,c)=>s+(parseFloat(c.pesoFresco)||0),0);
-                        const est=EB[bolsa.estado]||EB[''];
-                        return(
-                          <tr key={bolsa.id}>
-                            <td data-label="Código" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",whiteSpace:'nowrap'}}>{bolsa.codigo}</td>
-                            <td data-label="Estado">
-                              <select name={`bagStatus-${bolsa.id}`} aria-label={`Estado de la bolsa ${bolsa.codigo}`} value={bolsa.estado??''} onChange={e=>updateBitBolsa(bolsa.id,{estado:e.target.value||null})} style={{width:'100%',padding:'3px 4px',fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",border:`1px solid ${est.c}`,borderRadius:3,background:'var(--paper-50)',color:est.c,cursor:'pointer'}}>
-                                {Object.entries(EB).map(([k,v])=><option key={k} value={k}>{v.l}</option>)}
-                              </select>
-                            </td>
-                            {[['col25','Col 25%'],['col50','Col 50%'],['col100','Col 100%']].map(([f,lbl])=>(
-                              <td key={f} data-label={lbl}>
-                                <input name={`${f}-${bolsa.id}`} aria-label={`${lbl} de la bolsa ${bolsa.codigo}`} type="date" value={bolsa[f]||''} onChange={e=>updateBitBolsa(bolsa.id,{[f]:e.target.value})} style={{width:'100%',padding:'2px 3px',fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",border:'1px solid var(--paper-300)',borderRadius:3,background:'var(--paper-50)'}}/>
-                              </td>
-                            ))}
-                            <td data-label="Observaciones">
-                              <BagObservationEditor bolsa={bolsa} onSave={updateBitBolsa}/>
-                            </td>
-                            <td data-label="Superficie (infrarrojo)">
-                              <BagSurfaceEditor bolsa={bolsa} onSave={updateBitBolsa} operador={window.SetasFirebase?.auth?.currentUser?.uid||'operario_local'}/>
-                            </td>
-                            <td data-label="Foto" style={{textAlign:'center'}}>
-                              {(bagPhotos[bolsa.id]||bolsa.foto)
-                                ?<button type="button" className="inv-photo-remove" onClick={()=>removeBagPhoto(bolsa).catch(()=>setNoticeDlg({title:'No se pudo quitar la foto',msg:'Intentar de nuevo.'}))} aria-label={`Quitar foto de la bolsa ${bolsa.codigo}`} title="Quitar foto"><img src={bagPhotos[bolsa.id]||bolsa.foto} alt="" aria-hidden="true" width="28" height="28"/></button>
-                                :<label className="inv-photo-upload">+foto<input name={`bagPhoto-${bolsa.id}`} aria-label={`Agregar foto a la bolsa ${bolsa.codigo}`} type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(!f) return;compressImageToDataURL(f).catch(()=>{setNoticeDlg({title:'No se pudo procesar la foto',msg:'Probar con otra imagen.'});return null;}).then(dataUrl=>dataUrl&&saveBagPhoto(bolsa.id,dataUrl).catch(()=>setNoticeDlg({title:'No se pudo guardar la foto',msg:'El almacenamiento del navegador no aceptó la foto. La bolsa y sus datos no cambiaron.'})));e.target.value='';}}/></label>}
-                            </td>
-                            <td data-label="Cosechas">
-                              <div style={{display:'flex',alignItems:'center',gap:5}}>
-                                <span style={{fontFamily:'var(--font-num)',fontSize:"var(--text-base)"}}>{totalBolsa>0?(totalBolsa/1000).toFixed(3)+' kg':'—'}</span>
-                                <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Registrar cosecha para la bolsa ${bolsa.codigo}`} onClick={()=>{openHarvestCapture({bolsaId:bolsa.id,loteId:bitActiveLoteId,codigo:bolsa.codigo,flush:cosBolsa.length+1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);}}>+</button>
-                              </div>
-                            </td>
-                            <td data-label="Etiqueta" style={{textAlign:'center'}}>
-                              <button
-                                type="button"
-                                className="inv-btn inv-btn-sec inv-btn-sm"
-                                aria-label={`Imprimir etiqueta térmica para la bolsa ${bolsa.codigo}`}
-                                title={`Imprimir etiqueta de la bolsa ${bolsa.codigo}`}
-                                onClick={()=>openThermalForLote(bitActiveLoteId, { bagNum: bolsa.num })}
-                              >
-                                <AppIcon name="print" size={12} />
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}</tbody>
-                    </table>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {bitTab==='bit_cosechas'&&bitActiveLoteId&&(()=>{
-              const lote=bitLotes.find(lt=>lt.id===bitActiveLoteId);if(!lote) return null;
-              const bolsas=bitBolsas.filter(b=>b.loteId===bitActiveLoteId);
-              const cosechas=[...bitCosechas.filter(c=>c.loteId===bitActiveLoteId)].sort((a,b)=>new Date(a.fecha)-new Date(b.fecha));
-              const stats=calcLoteStats(bitActiveLoteId);
-              return(
-                <div className="panel">
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
-                    <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>Cosechas — {lote.codigo}</div>
-                    <button className="inv-btn inv-btn-pri" onClick={()=>{const fb=bolsas.find(b=>b.estado==='sana');openHarvestCapture({bolsaId:fb?.id||'',loteId:bitActiveLoteId,codigo:fb?.codigo||'',flush:1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);}}>+ Registrar cosecha</button>
-                  </div>
-                  {stats&&stats.totalFresco>0&&(<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:1,background:'var(--border-soft)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',overflow:'hidden',marginBottom:14}}>{[['Total fresco',stats.totalFresco.toFixed(3)+' kg'],['BE estimada',stats.be!=null?stats.be.toFixed(1)+'%':'—'],['kg/bolsa sana',stats.bolsasSanas>0?(stats.totalFresco/stats.bolsasSanas).toFixed(3)+' kg':'—'],['Costo/kg',stats.costoKg!=null?'$'+Math.round(stats.costoKg).toLocaleString('es-CO'):'—']].map(([lb,v])=>(<div key={lb} style={{background:'var(--paper-50)',padding:'10px 8px',textAlign:'center'}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:3}}>{lb}</div><div style={{fontFamily:'var(--font-num)',fontSize:18,color:'var(--ink-900)'}}>{v}</div></div>))}</div>)}
-                  {cosechas.length===0&&<div style={{textAlign:'center',padding:'32px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>Sin cosechas registradas aún.</div>}
-                  {cosechas.length>0&&(
-                    <div className="inv-section">
-                      <table className="inv-table">
-                        <thead><tr><th scope="col">Bolsa</th><th scope="col">Flush</th><th scope="col">Fecha</th><th scope="col" style={{textAlign:'right'}}>Peso fresco (g)</th><th scope="col">Calidad</th><th scope="col">Observaciones</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
-                        <tbody>
-                          {cosechas.map(c=>(
-                            <tr key={c.id}>
-                              <td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}>{c.codigo}</td>
-                              <td style={{fontFamily:'var(--font-num)',fontSize:"var(--text-base)",textAlign:'center'}}>{c.flush}</td>
-                              <td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}>{c.fecha}</td>
-                              <td style={{textAlign:'right',fontFamily:'var(--font-num)',fontSize:"var(--text-base)"}}>{c.pesoFresco}</td>
-                              <td style={{textAlign:'center',fontSize:"var(--text-sm)"}}>{c.calidad ? `${c.calidad}/5` : '—'}</td>
-                              <td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-sm)",color:'var(--ink-600)'}}>{c.observaciones}{(c.inmersionHoras!=null||c.inmersionMasaAntesG!=null)&&<div data-testid="harvest-row-immersion" style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)"}}>Inmersión {c.inmersionHoras??'?'} h{c.inmersionAguaC!=null?` · agua ${c.inmersionAguaC} °C`:''}{c.inmersionMasaAntesG>0&&c.inmersionMasaDespuesG!=null?` · +${Math.round(c.inmersionMasaDespuesG-c.inmersionMasaAntesG)} g (${(100*(c.inmersionMasaDespuesG/c.inmersionMasaAntesG-1)).toLocaleString('es-CO',{maximumFractionDigits:1})} %)`:''}</div>}</td>
-                              <td>
-                                <div style={{display:'flex',gap:4,justifyContent:'flex-end'}}>
-                                  <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Imprimir etiqueta de canastilla para ${c.codigo}, flush ${c.flush}`} title="Imprimir etiqueta térmica de canastilla" onClick={()=>openThermalForCosecha(bitActiveLoteId, c)}><AppIcon name="print" size={12} /></button>
-                                  <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Eliminar cosecha de ${c.codigo}, flush ${c.flush}`} onClick={()=>setConfirmDlg({title:'Eliminar cosecha',msg:`¿Eliminar la cosecha de ${c.codigo}, flush ${c.flush}? Esta acción no se puede deshacer.`,danger:true,confirmLabel:'Eliminar',onConfirm:()=>deleteBitCosecha(c.id)})}><AppIcon name="close" size={12} /></button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                          <tr style={{borderTop:'2px solid var(--ink-900)'}}><td colSpan={3} style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-sm)",padding:'7px 12px'}}>Total</td><td style={{textAlign:'right',fontFamily:'var(--font-num)',fontSize:"var(--text-base)",fontWeight:700,padding:'7px 12px'}}>{cosechas.reduce((s,c)=>s+(parseFloat(c.pesoFresco)||0),0).toFixed(0)} g</td><td colSpan={3}></td></tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-
-            {bitTab==='bit_comparador'&&(()=>{
-              const lotesConDatos=bitLotes.filter(lt=>{const s=calcLoteStats(lt.id);return s&&(s.totalFresco>0||s.numBolsas>0);});
-              return(
-                <div className="panel">
-                  <div className="sec">Comparador de recetas</div>
-                  {lotesConDatos.length<2&&<div style={{textAlign:'center',padding:'32px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>Se requieren al menos 2 lotes para comparar. Actualmente: {lotesConDatos.length}.</div>}
-                  {lotesConDatos.length>=2&&(<div className="inv-section"><table className="inv-table"><thead><tr><th>Lote / Receta</th><th>Especie</th><th style={{textAlign:'right'}}>Contam.</th><th style={{textAlign:'right'}}>Días col.</th><th style={{textAlign:'right'}}>BE</th><th style={{textAlign:'right'}}>kg/bolsa</th><th style={{textAlign:'right'}}>Costo/kg</th><th style={{textAlign:'center'}}>Score</th><th>Veredicto</th></tr></thead><tbody>{lotesConDatos.map(lote=>{const stats=calcLoteStats(lote.id);const score=calcLoteScore(stats);const VC={'prometedora':'var(--moss-500)','descartar':'var(--coral-700)','buena para escalar':'var(--moss-700)','riesgo contaminación':'var(--ochre-500)','repetir':'var(--ink-600)','ajustar humedad':'var(--ochre-600)'};return(<tr key={lote.id}><td style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)"}}><div style={{fontWeight:700,color:'var(--ink-900)'}}>{lote.codigo}</div>{lote.recipeRef&&<div style={{fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>{lote.recipeRef.name}</div>}</td><td style={{fontFamily:'var(--font-body)',fontSize:"var(--text-base)"}}>{lote.especie}</td><td style={{textAlign:'right',color:contamColor(stats?.contPct,'var(--moss-700)'),fontWeight:700}}>{stats?.contPct!=null?stats.contPct.toFixed(0)+'%':'—'}</td><td style={{textAlign:'right'}}>{stats?.diasCol!=null?stats.diasCol.toFixed(1)+'d':'—'}</td><td title={BE_LIT_NOTE} style={{textAlign:'right',fontWeight:700,color:beColorFor(lote,stats?.be)}}>{stats?.be!=null?stats.be.toFixed(0)+'%':'—'}</td><td style={{textAlign:'right'}}>{stats?.bolsasSanas>0&&stats.totalFresco?(stats.totalFresco/stats.bolsasSanas).toFixed(3)+' kg':'—'}</td><td style={{textAlign:'right'}}>{stats?.costoKg!=null?'$'+Math.round(stats.costoKg).toLocaleString('es-CO'):'—'}</td><td style={{textAlign:'center',fontFamily:'var(--font-num)',fontSize:"var(--text-md)",color:'var(--coral-700)',fontWeight:700}}>{score!==null?score:'—'}</td><td><select value={lote.veredicto||''} onChange={e=>updateBitLote(lote.id,{veredicto:e.target.value})} style={{padding:'4px 7px',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px solid var(--border-soft)',borderRadius:4,background:'var(--paper-50)',color:VC[lote.veredicto]||'var(--ink-700)',width:'100%'}}><option value="">— sin veredicto —</option>{['prometedora','descartar','repetir','ajustar humedad','riesgo contaminación','buena para escalar'].map(v=><option key={v} value={v}>{v}</option>)}</select></td></tr>);})}</tbody></table><div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--ink-500)',marginTop:6}}>{BE_LIT_NOTE}</div></div>)}
-                </div>
-              );
-            })()}
-
-            {bitTab==='bit_ficha'&&bitActiveLoteId&&(()=>{
-              const lote=bitLotes.find(lt=>lt.id===bitActiveLoteId);if(!lote) return null;
-              return isMobileViewport ? <BatchDetailMobile lote={lote}/> : <BatchDetailV2 lote={lote}/>;
-            })()}
-          </div>
-  );
 
   const getSurfaceMode = (t) => {
     if (t === 'clima') return 'control';
@@ -10845,231 +8542,32 @@ body{margin:0;padding:20px 24px;background:#fff;}
               Esto sustituye y unifica sin pérdida las barras estáticas previas, manteniendo
               en bl-perito los análisis profundos (mgrid, EBDial, rangos C:N/N%, nitrógeno y sugerencias).
           ── */}
-          <div className="sim-live-dashboard" id="sim-live-dash">
-            {recipe.length===0 ? (
-              <div>
-                <div className="live-dash-bar">
-                  <div className="live-dash-left">
-                    <span className="live-dash-species" title="Aún no hay ingredientes en la receta">
-                      Receta activa
-                    </span>
-                    <span style={{fontFamily:'var(--font-mono)',fontSize:'11px',padding:'1px 4px',borderRadius:2,background:'rgba(77,98,53,.15)',color:'color-mix(in oklab, var(--moss-700) 80%, black)',fontWeight:700,textTransform:'uppercase'}}>
-                      sin ingredientes
-                    </span>
-                  </div>
-                </div>
-                <div className="live-dash-tray" id="bl-receta">
-                  <div className="rec-empty">
-                    <div className="rec-empty-hed">Sin ingredientes aún.</div>
-                    <div className="rec-empty-sub">Añadir insumos manualmente o generar una primera mezcla.</div>
-                    <div className="recipe-start-actions">
-                      <button type="button" className="rec-empty-action" onClick={focusIngredientCatalog}>Elegir ingredientes</button>
-                      <button type="button" className="rec-empty-action is-secondary" onClick={()=>{setShowOptimizer(true);openBuilderSubTab('generador');}}>Abrir Generador</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : (()=>{
-              const sm2=PERITO_STATUS[opt?.status]||PERITO_STATUS.sin_receta;
-              const limiter=peritoMainLimiter(opt,an);
-              const ebVal=an?blendEBWithHistory(an,histStats):0;
-              const ebOpt=sp?.eb_optimal||100;
-              const ebBase=sp?.eb_baseline||80;
-              const ebOk=ebVal>=ebOpt;
-              const ebMid=ebVal>=ebBase;
-              const ebColor=ebOk?'var(--moss-700)':(ebMid?'var(--status-warn-text)':'var(--brand-accent-text)');
-              const totOk=isMassBalanced(an);
-              const totColor=totOk?'var(--moss-700)':'var(--brand-accent-text)';
-
-              return(
-                <div>
-                  {/* Fila única ultra-compacta (~38px) */}
-                  <div className="live-dash-bar">
-                    {/* Especie y modo */}
-                    <div className="live-dash-left">
-                      <span className="live-dash-species" title="Ingredientes y evaluación de la receta activa">
-                        Receta activa
-                      </span>
-                      <span style={{fontFamily:'var(--font-mono)',fontSize:'11px',padding:'1px 5px',borderRadius:2,background:'rgba(77,98,53,.15)',color:'color-mix(in oklab, var(--moss-700) 80%, black)',fontWeight:700,textTransform:'uppercase',letterSpacing:'0.08em'}}>
-                        evaluación en vivo
-                      </span>
-                    </div>
-
-                    {/* Métricas clave en micro-píldoras */}
-                    <div className="live-dash-metrics">
-                      {/* Score Perito */}
-                      <button
-                        onClick={()=>document.getElementById('bl-perito')?.scrollIntoView({behavior:'smooth',block:'start'})}
-                        className="live-dash-pill"
-                        style={{background:sm2.bg||'var(--paper-100)',borderColor:`${sm2.badge}40`,cursor:'pointer'}}
-                        aria-label={`Score Perito: ${Math.round(opt?.score||0)} de 100, ${sm2.label}. Ver análisis completo`}
-                        title={`Score Perito: ${Math.round(opt?.score||0)}/100 · ${sm2.label}\nClick para ver análisis completo`}>
-                        <IconTarget size={11} color={sm2.badge} />
-                        <span style={{color:sm2.badge,fontWeight:800}}>{Math.round(opt?.score||0)}</span>
-                      </button>
-
-                      {/* EB */}
-                      <div className="live-dash-pill" title={`Eficiencia Biológica Estimada: ${Math.round(ebVal)}% (Meta: ${ebOpt}%)`}>
-                        <span className="live-dash-pill-label">EB estimada</span>
-                        <span style={{color:ebColor}}>{Math.round(ebVal)}%</span>
-                      </div>
-
-                      {/* Masa Total % */}
-                      <div
-                        className="live-dash-pill"
-                        style={{background:totOk?'rgba(77,98,53,.08)':'rgba(168,67,42,.08)',borderColor:`${totColor}40`}}
-                        title={`Balance de masa: ${an?.tot!=null?an.tot.toFixed(1):'0'}% (ideal 100%)`}>
-                        <span style={{color:totColor,display:'inline-flex',alignItems:'center',gap:3}}>
-                          {an?.tot!=null?an.tot.toFixed(0):'0'}%
-                          {totOk ? <IconCheck size={10} color={totColor} /> : <IconAlert size={10} color={totColor} />}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="live-dash-context" aria-label="Indicadores de composición y costo de catálogo">
-                      <LiveRangeBand label="C:N" value={an?.cn} min={sp?.cn_optimal?.min} max={sp?.cn_optimal?.max} ideal={sp?.cn_optimal?.ideal} scaleMin={10} scaleMax={90} digits={1}/>
-                      <LiveRangeBand label="N" unit="%" value={an?.avgN} min={sp?.n_optimal?.min} max={sp?.n_optimal?.max} ideal={sp?.n_optimal?.ideal} scaleMin={0} scaleMax={3.5} digits={2}/>
-                      <LiveRangeBand label="pH" value={an?.avgPh} min={sp?.ph_optimal?.min} max={sp?.ph_optimal?.max} scaleMin={4} scaleMax={9} digits={1}/>
-                      <span className="live-dash-cost">Catálogo <b>${an?.cost!=null?Math.round(an.cost).toLocaleString('es-CO'):'—'}</b>/kg seco</span>
-                    </div>
-
-                    {/* Región viva para lectores de pantalla: anuncia cambios de estado
-                        que hoy solo se comunican por color (score/EB/balance de masa). */}
-                    <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-                      {`Score Perito ${Math.round(opt?.score||0)} de 100, ${sm2.label}. `}
-                      {`Eficiencia biológica estimada ${Math.round(ebVal)} por ciento${ebOk?', meta alcanzada':(ebMid?', por debajo de la meta':', por debajo de la línea base')}. `}
-                      {`Balance de masa ${an?.tot!=null?an.tot.toFixed(0):'0'} por ciento${totOk?', correcto':', requiere ajuste al 100 por ciento'}.`}
-                    </div>
-
-                    {/* Acciones compactas */}
-                    <div className="live-dash-actions">
-                      <button
-                        onClick={()=>setShowLiveChips(!showLiveChips)}
-                        className="live-dash-btn live-dash-recipe-toggle"
-                        style={{background:showLiveChips?'var(--paper-300)':'var(--paper-100)'}}
-                        aria-label={`${recipe.length} insumos en receta. ${showLiveChips?'Ocultar receta editable':'Ver y editar receta'}`}
-                        aria-expanded={showLiveChips}
-                        aria-controls="bl-receta"
-                        title={showLiveChips?'Ocultar receta editable':'Ver y editar receta'}>
-                        <IconRecipe size={11} color="var(--ink-700)" />
-                        <span>{recipe.length}</span>
-                        {showLiveChips ? <IconChevronUp size={9} color="var(--ink-700)" /> : <IconChevronDown size={9} color="var(--ink-700)" />}
-                      </button>
-
-                    </div>
-                  </div>
-
-                  {/* Bandeja expandible: receta editable, gauges de balance e hipervínculos */}
-                  {(
-                    <div className="live-dash-tray" id="bl-receta" hidden={!showLiveChips}>
-                      {/* Sub-navegación rápida */}
-                      <div className="live-dash-secondary-nav">
-                        <div className="live-dash-jumps">
-                          {[
-                            {id:'bl-ingredientes',l:'Insumos',icon:IconSprout},
-                            {id:'bl-receta',l:'Receta',icon:IconRecipe},
-                            {id:'bl-perito',l:'Perito',icon:IconTarget},
-                            {id:'bl-batch',l:'Lote',icon:IconBox},
-                            ...(tr?[{id:'bl-tratamiento',l:'Tratamiento',icon:IconFlame}]:[]),
-                          ].map(s=>{
-                            const IconComp=s.icon;
-                            return (
-                              <button
-                                key={s.id}
-                                type="button"
-                                className="live-dash-jump"
-                                onClick={()=>{const target=document.getElementById(s.id);if(target?.tagName==='DETAILS')target.open=true;target?.scrollIntoView({behavior:'smooth',block:'start'});}}>
-                                <IconComp size={11} color="var(--ink-600)" />
-                                <span>{s.l}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                        <div className={`offline-status-chip ${isOnline?'is-online':'is-offline'}`} style={{fontSize:'11px',padding:'2px 6px'}}>
-                          <span className="offline-status-dot"></span>
-                          <span>{isOnline ? 'En línea' : 'Sin conexión'}</span>
-                        </div>
-                      </div>
-
-                      {/* Observación perito si aplica */}
-                      {limiter&&(
-                        <div className="live-dash-limiter" style={{marginBottom:6,padding:'3px 8px',background:sm2.bg||'var(--paper-100)',borderRadius:2,fontSize:'11px',fontFamily:'var(--font-mono)',color:sm2.txt,display:'flex',alignItems:'center',justifyContent:'space-between',gap:6}}>
-                          <span style={{display:'inline-flex',alignItems:'center',gap:5}}>
-                            <IconAlert size={11} color={sm2.txt} />
-                            <span>{limiter}</span>
-                          </span>
-                          <button onClick={()=>document.getElementById('bl-perito')?.scrollIntoView({behavior:'smooth',block:'start'})} style={{background:'none',border:'none',color:sm2.txt,fontWeight:700,fontSize:'11px',cursor:'pointer',textDecoration:'underline'}}>Ver dictamen</button>
-                        </div>
-                      )}
-
-                      <details className="recipe-edit-options" data-testid="recipe-edit-options">
-                        <summary>Opciones de edición{normMode?' · Auto-ajustar activo':''}</summary>
-                        <div className="recipe-edit-options-body">
-                          <label className="recipe-balance-strategy">
-                            <span>Estrategia al balancear 100%</span>
-                            <select name="balanceStrategy" aria-label="Estrategia de balanceo" className="bal-mode" value={balanceMode} onChange={e=>setBalanceMode(e.target.value)}>
-                              <option value="proportional">Proporcional</option>
-                              <option value="equal">Igualando</option>
-                              <option value="last">Al último</option>
-                            </select>
-                          </label>
-                          <p>El botón de siguiente paso aplica esta estrategia y respeta los porcentajes bloqueados.</p>
-                          <button type="button" className={`tog${normMode?' on':''}`} aria-pressed={normMode} onClick={()=>setNormMode(!normMode)}>Auto-ajustar al editar</button>
-                          <p>Al cambiar un porcentaje, redistribuye los demás proporcionalmente sin cambiar los bloqueados.</p>
-                          <button type="button" className="tog" onClick={()=>setConfirmDlg({title:'Limpiar receta',msg:'¿Limpiar la receta activa? Se perderán los ingredientes y porcentajes actuales.',danger:true,confirmLabel:'Limpiar',onConfirm:()=>replaceDraft([],{lockedIds:[]})})}>Limpiar receta</button>
-                        </div>
-                      </details>
-
-                      {/* Receta editable: ingredientes con % ajustable, lock y remove */}
-                      <div style={{border:'1px solid var(--paper-300)'}}>
-                        {recipe.map(r=>{const g=INGS.find(i=>i.id===r.id);if(!g) return null;const isLocked=lockedIds.includes(r.id);
-                          const gName=(g.name||'').toLowerCase();
-                          const roleMatch=(it)=>{
-                            const txt=(it.action||'').replace(/<[^>]+>/g,'').toLowerCase();
-                            if(txt.includes(gName)) return true;
-                            const isCarbBase=g.role==='base_carbono', isNSupp=g.role==='suplemento_n'||g.n>=1.5;
-                            if((it.icon==='↓C:N'||it.icon==='↑N')&&isNSupp) return true;
-                            if((it.icon==='↑C:N'||it.icon==='↓N')&&isCarbBase) return true;
-                            return false;
-                          };
-                          const rowFlag=(recipe.length>0&&opt?.items)?(opt.items.find(it=>it.priority==='critical'&&roleMatch(it))||opt.items.find(it=>it.priority==='warning'&&roleMatch(it))):null;
-                          return(
-                          <div key={r.id} className={`rec-row${isLocked?' rec-locked':''}${!balanced&&!isLocked?' is-adjustable':''}`} style={{display:'flex',alignItems:'center',gap:6,padding:'6px 10px',borderBottom:'1px solid var(--paper-300)',flexWrap:'wrap'}}>
-                            <button type="button" className={`lock-btn mix-lock-btn${isLocked?' on':''}`} onClick={()=>toggleLock(r.id)} aria-label={isLocked?`Desbloquear porcentaje de ${g?.name||''}`:`Fijar porcentaje de ${g?.name||''}`} title={isLocked?'Desbloquear (incluir en auto-ajuste)':'Fijar este % (excluir del auto-ajuste)'} style={{flexShrink:0}}>
-                              <span aria-hidden="true">{isLocked?'●':'○'}</span>
-                            </button>
-                            <div style={{flex:'1 1 100px',minWidth:0,display:'flex',alignItems:'center',gap:4}} title={`${g.name} · C:N ${g.cn||'—'} · N ${g.n||'—'}%${rowFlag?` · ${rowFlag.label}`:''}`}>
-                              <span style={{fontSize:"var(--text-sm)",fontWeight:500,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{g.name}</span>
-                              {rowFlag&&<span aria-hidden="true" style={{color:rowFlag.priority==='critical'?'var(--coral-500)':'var(--status-warn-text)',fontWeight:700,fontSize:"var(--text-xs)",flexShrink:0,display:'inline-flex',alignItems:'center'}}><AppIcon name="alert" size={11} color="currentColor" /></span>}
-                              <span className="sr-only">C:N {g.cn||'—'} · N {g.n||'—'}%{rowFlag?`, ${rowFlag.label}`:''}</span>
-                            </div>
-                            <div className="mix-steppers" role="group" aria-label={`Ajustar porcentaje de ${g.name}`}>
-                              {[-5,-1].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)<=0} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>{delta}%</button>)}
-                              <label className="mix-number-wrap">
-                                <span className="sr-only">Porcentaje de {g.name}</span>
-                                <input type="number" min="0" max="100" step=".5" inputMode="decimal" required value={r.p} onChange={e=>!isLocked&&updP(r.id,parseFloat(e.target.value)||0)} readOnly={isLocked} aria-label={`Porcentaje de ${g?.name||'ingrediente'} (numérico)`} data-ingredient-id={r.id} className="rec-pct-input mix-num-input"/>
-                                <span aria-hidden="true">%</span>
-                              </label>
-                              {[1,5].map(delta=><button key={delta} type="button" className="mix-step-btn" disabled={isLocked||Number(r.p)>=100} onClick={()=>updP(r.id,Math.max(0,Math.min(100,(parseFloat(r.p)||0)+delta)))}>+{delta}%</button>)}
-                            </div>
-                            <button type="button" className="rem mix-remove-btn" onClick={()=>{remI(r.id);setLockedIds(l=>l.filter(x=>x!==r.id));}} aria-label={`Quitar ${g?.name||'ingrediente'} de la receta`} style={{flexShrink:0}}><AppIcon name="close" size={12} /></button>
-                          </div>
-                        );})}
-                      </div>
-                      {an&&<div className={`tbar ${isMassBalanced(an)?'ok':(an.tot<EB_PENALTY_BALANCE_BAND.min||an.tot>EB_PENALTY_BALANCE_BAND.max)?'err':'warn'}`}><span>Total</span><span style={{fontWeight:600}}>{an.tot.toFixed(1)}% / 100%</span></div>}
-                      {normMode&&recipe.length>0&&(
-                        <div className="norm-bar">
-                          <span>⇌</span>
-                          <span>Auto-ajustar activo — al cambiar un %, los demás se reescalan proporcionalmente</span>
-                          {lockedIds.length>0&&<span style={{marginLeft:'auto',opacity:.8}}>● {lockedIds.length} fijado{lockedIds.length!==1?'s':''}</span>}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-          </div>
+          <FormulatorLiveDashboard
+            recipe={recipe}
+            normMode={normMode}
+            setNormMode={setNormMode}
+            lockedIds={lockedIds}
+            setLockedIds={setLockedIds}
+            balanceMode={balanceMode}
+            setBalanceMode={setBalanceMode}
+            isOnline={isOnline}
+            showLiveChips={showLiveChips}
+            setShowLiveChips={setShowLiveChips}
+            setConfirmDlg={setConfirmDlg}
+            setShowOptimizer={setShowOptimizer}
+            focusIngredientCatalog={focusIngredientCatalog}
+            openBuilderSubTab={openBuilderSubTab}
+            histStats={histStats}
+            sp={sp}
+            an={an}
+            balanced={balanced}
+            tr={tr}
+            opt={opt}
+            replaceDraft={replaceDraft}
+            updP={updP}
+            remI={remI}
+            toggleLock={toggleLock}
+          />
           <details className="form-support-details form-method-details" data-testid="formulator-method-details">
             <summary>Guía de formulación · cinco pasos</summary>
             <div className="form-species-targets" aria-label="Objetivos de la especie activa">
@@ -11177,574 +8675,139 @@ body{margin:0;padding:20px 24px;background:#fff;}
               <span className="active-recipe-count" aria-live="polite">{recipe.length} ingrediente{recipe.length===1?'':'s'}</span>
             </header>
             <div className="builder-left">
-            <div className="panel" id="bl-ingredientes">
-              <div className="ingredient-section-head">
-                <div>
-                  <span className="ingredient-section-eyebrow">Paso 03 · Selección manual</span>
-                  <h2>Ingredientes</h2>
-                  <p>Buscar por nombre o etiqueta y agregar los insumos a la receta.</p>
-                </div>
-                <span className="ingredient-section-count" aria-live="polite">
-                  {visibleIngredients.length} de {effectiveINGS.length}
-                </span>
-              </div>
-              <div className="ingredient-search-controls">
-                <label className="ingredient-search-field">
-                  <span>Buscar ingrediente</span>
-                  <input name="ingredientSearch" type="search" className="search" aria-label="Buscar ingrediente o etiqueta" autoComplete="off" placeholder="Ej. aserrín, paja, calcio…" value={search} onChange={e=>setSearch(e.target.value)}/>
-                </label>
-                {search.length>0&&<button type="button" className="cat" onClick={()=>{setSearch('');document.querySelector('#bl-ingredientes input[name="ingredientSearch"]')?.focus();}}>Limpiar búsqueda</button>}
-                <button type="button" className={`cat${showCompatOnly?' on':''}`} aria-pressed={showCompatOnly} disabled={!hasPickedSpecies} onClick={()=>setShowCompatOnly(v=>!v)} title={hasPickedSpecies?`Compatibles con ${sp.name}`:'Seleccionar una especie para filtrar compatibilidad'}>Solo compatibles</button>
-              </div>
-                <div className="bodega-bar" title="Abrir bodega / inventario">
-                <button
-                  type="button"
-                  onClick={()=>goTab('inventario')}
-                  style={{display:'flex',alignItems:'center',gap:'inherit',flex:1,minWidth:0,background:'none',border:'none',padding:0,margin:0,font:'inherit',color:'inherit',textAlign:'left',cursor:'pointer'}}
-                >
-                  <span className="bodega-bar-icon" aria-hidden="true" style={{color:pantryIds.length>0?'var(--accent-olive)':'var(--border-soft)',display:'flex',alignItems:'center'}}><IcoBox color={pantryIds.length>0?'var(--accent-olive)':'var(--border-soft)'}/></span>
-                  <div style={{flex:1,minWidth:0}}>
-                    <div className="bodega-bar-title">{pantryIds.length>0?pantryIds.length+' ingredientes en bodega':'Bodega vacía — sin stock registrado'}</div>
-                    {pantryIds.length>0&&<div className="bodega-bar-sub">{Object.values(stockMap).reduce((a,b)=>a+b,0).toFixed(1)} kg disponibles</div>}
-                  </div>
-                </button>
-                <div className="bodega-bar-right" style={{display:'flex',gap:6,alignItems:'center'}}>
-                  <button
-                    type="button"
-                    className="inv-btn inv-btn-pri inv-btn-sm"
-                    style={{display:'flex',alignItems:'center',gap:5,fontSize:11,padding:'5px 10px',whiteSpace:'nowrap'}}
-                    onClick={e=>{e.stopPropagation();formularConStockBodega();}}
-                    title="Formular automáticamente la mejor receta usando exclusivamente el stock disponible en bodega"
-                  >
-                    <AppIcon name="pantry" size={13} color="var(--paper-50)" /> Formular con Stock
-                  </button>
-                  <button className="bodega-bar-refresh" onClick={e=>{e.stopPropagation();goTab('inventario');}} title="Actualizar stock" aria-label="Actualizar stock">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
-                  </button>
-                </div>
-              </div>
-              {usePantry&&pantryIds.length>0&&(
-                <div className="pantry-grid" style={{marginBottom:8}}>
-                  {pantryIds.slice(0,12).map(id=>{const g=INGS.find(i=>i.id===id);const kg=stockMap[id]||0;return g?(
-                    <button key={id} type="button" className="pantry-chip on" style={{borderColor:INGS.find(i=>i.id===id)?.cs?.includes(sKey)?'var(--moss-500)':undefined,background:INGS.find(i=>i.id===id)?.cs?.includes(sKey)?'color-mix(in oklab,var(--moss-500) 10%,var(--paper-50))':undefined}} title={INGS.find(i=>i.id===id)?.cs?.includes(sKey)?'Compatible con '+sp.name:undefined} aria-label={`Quitar ${g.name} de bodega`} onClick={()=>setPantryIds(prev=>prev.filter(x=>x!==id))}>{INGS.find(i=>i.id===id)?.cs?.includes(sKey)&&<span aria-hidden="true" style={{display:'inline-block',width:6,height:6,borderRadius:'50%',background:'var(--moss-500)',marginRight:4,verticalAlign:'middle',marginTop:-1}}/>}{g.name.length>18?g.name.slice(0,18)+'…':g.name}{kg>0&&<span className="pantry-chip-kg">{kg.toFixed(1)} kg</span>}<span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',marginLeft:4}}><AppIcon name="close" size={10} /></span></button>
-                  ):null;})}
-                  {pantryIds.length>12&&<span className="pantry-chip" style={{opacity:0.5}}>+{pantryIds.length-12} más</span>}
-                </div>
-              )}
-              <details className="ingredient-options" data-testid="ingredient-options">
-                <summary>Más opciones{cat!=='all'?` · ${CATS[cat]}`:''}{showPrices?' · Precios abiertos':''}</summary>
-                <div className="ingredient-options-body">
-                  <div className="cats" role="group" aria-label="Filtrar por categoría">
-                    {Object.entries(CATS).map(([k,l])=><button type="button" key={k} data-cat={k} className={`cat${cat===k?' on':''}`} aria-pressed={cat===k} onClick={()=>setCat(k)}>{l}</button>)}
-                  </div>
-                  <div className="ingredient-option-actions">
-                    <button type="button" className={`cat${groupByRole?' on':''}`} aria-pressed={groupByRole} onClick={()=>setGroupByRole(g=>!g)}>Agrupar por función</button>
-                    {showRoleGroups&&<button type="button" className="cat" onClick={()=>setAllRoleGroups(false)}>Expandir grupos</button>}
-                    {showRoleGroups&&<button type="button" className="cat" onClick={()=>setAllRoleGroups(true)}>Colapsar grupos</button>}
-                <button className={`tog${showPrices?' on':''}`} aria-pressed={showPrices} onClick={()=>setShowPrices(!showPrices)} title="Editar precios por kg" style={{flexShrink:0,whiteSpace:'nowrap'}}>Precios</button>
-                  </div>
-              {showPrices&&(
-                <div style={{border:'1px solid var(--border-soft)',marginBottom:10,background:'var(--paper-50)'}}>
-                  <div style={{padding:'7px 12px',background:'var(--paper-200)',borderBottom:'1px solid var(--border-soft)',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-                    <span style={{fontFamily:"var(--font-body)",fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',fontWeight:700}}>Precios por kg (COP) — se guardan localmente</span>
-                    {Object.keys(priceOverrides).length>0&&(
-                      <button onClick={()=>{setPriceOverrides({});try{removeLocal('setas_prices_v1');}catch(e){}}} style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",padding:'3px 8px',border:'1px solid var(--coral-500)',background:'none',color:'var(--coral-500)',cursor:'pointer'}}>Restaurar todo</button>
-                    )}
-                  </div>
-                  <div>
-                    {fings.filter(g=>g.cn>0||g.cost>0).map(ing=>{
-                      const isEdited=priceOverrides[ing.id]!==undefined;
-                      const orig=INGS.find(i=>i.id===ing.id)?.cost||0;
-                      return(
-                        <div key={ing.id} className="price-row">
-                          <div>
-                            <div style={{fontSize:"var(--text-base)",fontWeight:500,color:'var(--ink-900)'}}>{ing.name}</div>
-                            {isEdited&&<div style={{fontSize:"var(--text-sm)",color:'var(--ink-700)',fontFamily:"var(--font-mono)",fontWeight:500}}>Orig: ${orig}/kg</div>}
-                          </div>
-                          <input name={`ingredientPrice-${ing.id}`} type="number" min="0" step="100" inputMode="numeric" required
-                            aria-label={`Precio ${ing.name} por kg`}
-                            className={`price-inp${isEdited?' edited':''}`}
-                            value={ing.cost}
-                            onChange={e=>{
-                              const v=Math.max(0,parseInt(e.target.value)||0);
-                              const n={...priceOverrides,[ing.id]:v};
-                              setPriceOverrides(n);
-                              try{writeLocal('setas_prices_v1',JSON.stringify(n));}catch(err){}
-                            }}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-                </div>
-              </details>
-              <div className="ingredient-view-toolbar">
-                <span role="status" aria-live="polite" aria-atomic="true">{visibleIngredients.length} ingrediente{visibleIngredients.length===1?'':'s'} · {usePantry?'Bodega':'Catálogo'}{cat!=='all'?` · ${CATS[cat]}`:''}{showCompatOnly?` · Compatibles con ${sp.name}`:''}</span>
-                <div>{hasIngredientViewFilters&&<button type="button" onClick={resetIngredientView}>Restablecer vista</button>}</div>
-              </div>
-              <div className={`ing-list${showRoleGroups?' is-grouped':' is-simple'}`}>
-                {(()=>{
-                  const base=visibleIngredients;
-                  if(usePantry&&pantryIds.length===0){
-                    return <button type="button" className="ingredient-empty-action" onClick={()=>{goTab('inventario');setInvTab('compra');}}><strong>Bodega sin ingredientes disponibles.</strong><span>Registrar una compra o cambiar el origen a “Catálogo”.</span></button>;
-                  }
-                  if(base.length===0){
-                    return <div className="ingredient-no-results" role="status"><strong>No hay ingredientes para esta vista.</strong><span>Probar otra búsqueda o restablecer los filtros.</span><button type="button" onClick={resetIngredientView}>Restablecer vista</button></div>;
-                  }
-
-                  const renderIngRow=(ing)=>{
-                    const inR=recipe.find(r=>r.id===ing.id);
-                    const inPantry=pantryIds.includes(ing.id);
-                    const isCompat=ing.cs&&ing.cs.includes(sKey);
-                    return(
-                      <div key={ing.id} className={`ing-card-item${justAddedIds.includes(ing.id)?' ing-row-flash':''}`} style={{display:'flex',flexDirection:'column',opacity:disabledIngIds.includes(ing.id)?0.42:1,transition:'opacity .15s'}}>
-                        <div style={{position:'relative'}}>
-                          <IngredientItem ing={ing} onAdd={ing=>{if(!recipe.find(r=>r.id===ing.id)){addI(ing.id);flashAdded(ing.id);}}} stockKg={stockMap[ing.id]||0} isCompat={isCompat} spName={sp?.name}/>
-                          {ing.compositionStatus==='estimated'&&<small>Composición estimada · compatibilidad por analogía · pendiente de piloto</small>}
-                          {inPantry&&isCompat&&<div title="En bodega y compatible con esta especie" style={{position:'absolute',left:4,top:'50%',transform:'translateY(-50%)',width:7,height:7,borderRadius:'50%',background:'var(--moss-500)',boxShadow:'0 0 0 2px var(--paper-50)'}}/>}
-                        </div>
-                        <div style={{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:6,padding:'4px 4px 6px'}}>
-                          <button className="qa-mini-btn" onClick={e=>{e.stopPropagation();toggleDisabledIng(ing.id);}}
-                            title={disabledIngIds.includes(ing.id)?'Volver a usar en las sugerencias del Perito':'Excluir de las sugerencias del Perito'}
-                            aria-label={disabledIngIds.includes(ing.id)?`Volver a usar ${ing.name} en las sugerencias del Perito`:`Excluir ${ing.name} de las sugerencias del Perito`}
-                            style={{width:'clamp(13px,3vw,15px)',height:'clamp(13px,3vw,15px)',borderRadius:'50%',background:disabledIngIds.includes(ing.id)?'var(--coral-500)':'var(--border-soft)',color:disabledIngIds.includes(ing.id)?'var(--paper-0)':'rgba(26,20,16,.5)',border:'none',cursor:'pointer',fontSize:'clamp(7px,1.5vw,8px)',lineHeight:1,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,flexShrink:0}}>
-                            {disabledIngIds.includes(ing.id)?'⊘':'–'}
-                          </button>
-                          <span aria-hidden="true" style={{width:1,alignSelf:'stretch',minHeight:13,background:'var(--border-soft)',flexShrink:0}}/>
-                          <button className="qa-mini-btn" onClick={e=>{e.stopPropagation();setPantryIds(prev=>inPantry?prev.filter(x=>x!==ing.id):[...prev,ing.id]);}}
-                            title={inPantry?'Quitar de bodega':'Agregar a bodega'}
-                            aria-label={inPantry?`Quitar ${ing.name} de bodega`:`Agregar ${ing.name} a bodega`}
-                            style={{width:'clamp(13px,3vw,15px)',height:'clamp(13px,3vw,15px)',borderRadius:'50%',background:inPantry?'var(--moss-500)':'var(--border-soft)',color:inPantry?'var(--paper-0)':'rgba(26,20,16,.5)',border:'none',cursor:'pointer',lineHeight:1,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                            <IcoBox color="currentColor" size={8}/>
-                          </button>
-                          {!inR&&(
-                            <button className={'qa-mini-btn qa-add-btn'+(justAddedIds.includes(ing.id)?' qa-pulse':'')} onClick={e=>{e.stopPropagation();addI(ing.id);flashAdded(ing.id);}}
-                              title="Agregar a receta"
-                              aria-label={`Agregar ${ing.name} a la receta`}
-                              style={{width:'clamp(13px,3vw,15px)',height:'clamp(13px,3vw,15px)',borderRadius:'50%',background:'var(--coral-500)',color:'var(--paper-0)',border:'none',cursor:'pointer',fontSize:'clamp(8px,1.8vw,9px)',lineHeight:1,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-                              +
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  };
-
-                  if(!showRoleGroups){
-                    return base.map(renderIngRow);
-                  }
-
-                  const ROLE_GROUPS=[
-                    {
-                      key:'base_carbono',
-                      label:'Bases de Carbono',
-                      icon:IconSeed,
-                      desc:'Estructura primaria de lignina y celulosa (60–85% de la receta)',
-                      primary:g=>g.role==='base_carbono',
-                      fallback:g=>g.cat==='base'||g.cn>=40
-                    },
-                    {
-                      key:'suplemento_n',
-                      label:'Suplementos Nitrogenados',
-                      icon:IconNut,
-                      desc:'Aporte de proteína y arranque micelial (5–20% máx según especie)',
-                      primary:g=>g.role==='suplemento_n'||g.role==='suplemento_medio',
-                      fallback:g=>g.n>=1.4
-                    },
-                    {
-                      key:'aditivo',
-                      label:'Minerales y Tampones de pH',
-                      icon:IconScale,
-                      desc:'Estabilizadores de acidez, calcio y estructura (1–4%)',
-                      primary:g=>!!g.role?.startsWith('aditivo_'),
-                      fallback:g=>g.cat==='adit'||g.cn===0
-                    },
-                    {
-                      key:'aireador',
-                      label:'Aireadores y Estructurantes',
-                      icon:IconWind,
-                      desc:'Porosidad y difusión de oxígeno gaseoso',
-                      primary:g=>g.role==='aireador',
-                      fallback:g=>g.cat==='trop'||g.cat==='circ'
-                    },
-                    {
-                      key:'otro',
-                      label:'Otros Insumos',
-                      icon:IconSprout,
-                      desc:'Ingredientes complementarios aún no clasificados en los roles anteriores',
-                      primary:()=>false,
-                      fallback:()=>true
-                    }
-                  ];
-
-                  // Dos pasadas: el rol explícito del catálogo siempre gana sobre las
-                  // heurísticas de cat/cn — evita que un insumo con role='aireador' pero
-                  // cn===0 (o similar solape) caiga en el grupo equivocado solo por el
-                  // orden en que se evalúan los grupos.
-                  const roleAssignment={};
-                  ROLE_GROUPS.forEach(grp=>{
-                    base.forEach(g=>{ if(!roleAssignment[g.id]&&grp.primary(g)) roleAssignment[g.id]=grp.key; });
-                  });
-                  ROLE_GROUPS.forEach(grp=>{
-                    base.forEach(g=>{ if(!roleAssignment[g.id]&&grp.fallback(g)) roleAssignment[g.id]=grp.key; });
-                  });
-
-                  return ROLE_GROUPS.map(grp=>{
-                    const grpIngs=base.filter(g=>roleAssignment[g.id]===grp.key);
-                    if(grpIngs.length===0) return null;
-                    const isCollapsed=collapsedRoles[grp.key];
-                    const compatCount=grpIngs.filter(g=>g.cs&&g.cs.includes(sKey)).length;
-
-                    return(
-                      <section key={grp.key} className={`role-group-box${isCollapsed?' is-collapsed':''}`}>
-                        <button
-                          type="button"
-                          className="role-group-hdr"
-                          onClick={()=>toggleRoleCollapse(grp.key)}
-                          aria-expanded={!isCollapsed}
-                          aria-controls={`role-group-${grp.key}`}>
-                          <div className="role-group-heading">
-                            <span className="role-group-icon" aria-hidden="true"><grp.icon size={18}/></span>
-                            <div>
-                              <div className="role-group-title">
-                                {grp.label} <span>({grpIngs.length})</span>
-                              </div>
-                              <div className="role-group-desc">{grp.desc}</div>
-                            </div>
-                          </div>
-                          <div className="role-group-summary">
-                            <span className="role-group-compatible">
-                              {compatCount} compatible{compatCount===1?'':'s'}
-                            </span>
-                            <span className="role-group-chevron" aria-hidden="true">⌄</span>
-                          </div>
-                        </button>
-                        <div id={`role-group-${grp.key}`} className="role-group-content" hidden={isCollapsed}>
-                          {grpIngs.map(renderIngRow)}
-                        </div>
-                      </section>
-                    );
-                  });
-                })()}
-              </div>
+            <FormulatorIngredients
+              hasPickedSpecies={hasPickedSpecies}
+              sKey={sKey}
+              recipe={recipe}
+              search={search}
+              setSearch={setSearch}
+              cat={cat}
+              setCat={setCat}
+              goTab={goTab}
+              priceOverrides={priceOverrides}
+              setPriceOverrides={setPriceOverrides}
+              showPrices={showPrices}
+              setShowPrices={setShowPrices}
+              pantryIds={pantryIds}
+              setPantryIds={setPantryIds}
+              showCompatOnly={showCompatOnly}
+              setShowCompatOnly={setShowCompatOnly}
+              disabledIngIds={disabledIngIds}
+              toggleDisabledIng={toggleDisabledIng}
+              justAddedIds={justAddedIds}
+              flashAdded={flashAdded}
+              usePantry={usePantry}
+              groupByRole={groupByRole}
+              setGroupByRole={setGroupByRole}
+              collapsedRoles={collapsedRoles}
+              toggleRoleCollapse={toggleRoleCollapse}
+              setAllRoleGroups={setAllRoleGroups}
+              setInvTab={setInvTab}
+              effectiveINGS={effectiveINGS}
+              fings={fings}
+              visibleIngredients={visibleIngredients}
+              showRoleGroups={showRoleGroups}
+              hasIngredientViewFilters={hasIngredientViewFilters}
+              resetIngredientView={resetIngredientView}
+              sp={sp}
+              stockMap={stockMap}
+              formularConStockBodega={formularConStockBodega}
+              addI={addI}
+            />
             </div>
-            </div>
-            <div className="builder-right">
-            <section className="form-unified-review" id="formulator-review" aria-labelledby="formulator-review-title">
-              <header className="form-review-header">
-                <div>
-                  <span className="ingredient-section-eyebrow">Revisión de la receta activa</span>
-                  <h2 id="formulator-review-title" tabIndex={-1}>Revisión y preparación</h2>
-                  <p>Balance, compatibilidad, bodega y tratamiento en una sola revisión.</p>
-                </div>
-                <button type="button" className="inv-btn inv-btn-sec" onClick={openProductionReadiness}>Ver preparación para producción</button>
-              </header>
-              {recipe.length>0?(
-                <div className="form-review-checks" aria-label="Comprobaciones de receta" aria-live="polite">
-                  {(()=>{
-                    const undocumented=hasPickedSpecies?recipe.filter(r=>effectiveINGS.find(g=>g.id===r.id)?.compositionStatus==='estimated'||!effectiveINGS.find(g=>g.id===r.id)?.cs?.includes(sKey)):[];
-                    const checks=[
-                      {id:'balance',label:'Balance de masa',status:balanced?'verified':'blocked',detail:`${an?.tot?.toFixed(1)||'0'}% / 100%${balanced?' · Composición cerrada':` · ${balMsg}`}`,action:'recipe'},
-                      {id:'compatibility',label:'Compatibilidad documentada',status:!hasPickedSpecies||undocumented.length?'unknown':'verified',detail:!hasPickedSpecies?'Seleccionar una especie.':undocumented.length?`Sin compatibilidad documentada con ${sp.name}: ${undocumented.map(r=>effectiveINGS.find(g=>g.id===r.id)?.name||r.id).join(', ')}.`:`Todos los ingredientes tienen compatibilidad documentada con ${sp.name}.`,action:'recipe'},
-                      ...productionReadiness.checks.filter(c=>['model','stock','moisture','equipment'].includes(c.id)),
-                    ];
-                    const labels={verified:'Comprobado',blocked:'Requiere atención',unknown:'Por verificar'};
-                    return checks.map(check=><article key={check.id} className={`form-review-check is-${check.status}`} data-testid={`form-review-${check.id}`}>
-                      <h3>{check.label}</h3><span className="form-review-status">{labels[check.status]}</span><p>{check.detail}</p>
-                      {check.id==='equipment'&&tr&&<p>Recomendación del modelo: {tr.name} · {tr.temp} · {tr.time}.</p>}
-                      {check.status!=='verified'&&<button type="button" onClick={()=>{
-                        if(check.action==='recipe'){focusActiveRecipe();return;}
-                        if(check.action==='recommendations'){const panel=document.getElementById('bl-perito');panel?.scrollIntoView({block:'start'});if(panel){panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});}return;}
-                        if(check.action==='inventory'){goTab('inventario');return;}
-                        openProductionReadiness();
-                      }}>{check.action==='recipe'?'Editar receta':check.action==='recommendations'?'Revisar ajustes':check.action==='inventory'?'Revisar bodega':'Revisar preparación'}</button>}
-                    </article>);
-                  })()}
-                </div>
-              ):<p className="form-review-empty">Agregar ingredientes para revisar la receta. La revisión se actualiza con cada cambio.</p>}
-              {renderPeritoPanel()}
-              <details className="review-details" data-testid="form-review-gauges">
-                <summary>Medidores y comparación del modelo</summary>
-                <RecipeGauges an={an} sp={sp} sKey={sKey} optimalAn={optimalAn} historical={histStats} forecast={ebForecast}/>
-              </details>
-          {recipe.length>0&&(
-          <details className="form-support-details" data-testid="formulator-provenance-details">
-            <summary>Resumen y procedencia de la receta</summary>
-          {/* La línea de procedencia sale del DATO, no de una cadena escrita a
-              mano: antes "BE estimada" decía "Hipótesis" viniera de un modelo
-              teórico o de uno mezclado con el historial real de la finca, y
-              "Costo/kg" declaraba "COP / kg seco", que es una unidad y no una
-              procedencia. Una etiqueta fija que no sigue al dato es peor que
-              no tener etiqueta: afirma algo que puede ser falso. */}
-          {/* 5.3 Franja de resumen de receta con líneas de procedencia (5.4) */}
-          {recipe.length>0&&(
-            <section className="form-summary-strip" aria-label="Resumen de receta activa">
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Especie</span>
-                <span className="form-summary-v">{hasPickedSpecies?(sp?.name||'—'):'—'}</span>
-                <span className="os-provenance-line">Manual</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Objetivo</span>
-                <span className="form-summary-v">{globalMode==='produccion'?'Producción':'Investigación'}</span>
-                <span className="os-provenance-line">Modo activo</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Peso total</span>
-                <span className="form-summary-v">{an?.tot!=null?`${an.tot.toFixed(1)}%`:'0%'}</span>
-                <span className="os-provenance-line">Calculado</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">C:N</span>
-                <span className="form-summary-v">{an?.cn>0?`${an.cn.toFixed(1)}:1`:'—'}</span>
-                {(()=>{const p=an?.cn>0?procedenciaNutriente('cn'):procedenciaSinMatrizNutritiva();return <span className="os-provenance-line" data-testid="prov-cn" title={p.title||undefined}>{p.texto}</span>;})()}
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Humedad objetivo</span>
-                <span className="form-summary-v">{an?.moistureTarget!=null?`${an.moistureTarget}%`:'—'}</span>
-                <span className="os-provenance-line" title="Es la humedad a la que se apunta, no una medición del sustrato">{['Objetivo',SetasSpeciesTargetsApi.targetSourceLabel(an?.targets,'moisture'),bd?`agua a añadir ${bd.agua.toFixed(1)} kg`:null].filter(Boolean).join(' · ')}</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">BE estimada</span>
-                <span className="form-summary-v">{an?.eb!=null?`${Math.round(blendEBWithHistory(an,histStats))}%`:'—'}</span>
-                <span className="os-provenance-line" data-testid="prov-eb">{(()=>{
-                  const prov=typeof window!=='undefined'?window.SetasProvenance:null;
-                  if(!prov) return 'Estimado';
-                  // El número que se muestra pasa por blendEBWithHistory, así que
-                  // la etiqueta tiene que decir si de verdad entró historial de la
-                  // finca. Y con cuántos lotes: un origen sin tamaño de muestra no
-                  // le sirve a nadie para decidir. No se pinta ningún nivel de
-                  // confianza aquí porque la banda de predicción la calcula
-                  // scoring.js y no está en alcance en esta franja — inventarle un
-                  // nivel sería exactamente el defecto que esto viene a corregir.
-                  const conHistorial=!!(histStats&&histStats.n>0&&histStats.avg!=null&&histStats.weight>0);
-                  const d=prov.describe({vocabulary:'ebType',value:conHistorial?'model+field-data':'heuristic-model'});
-                  if(!d) return 'Estimado';
-                  const muestra=conHistorial
-                    ? ` (n=${histStats.n}${Number.isFinite(histStats.similarity)?` · similitud ${histStats.similarity.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})}`:''})`
-                    : '';
-                  return `${d.label} · ${d.detail}${muestra}`;
-                })()}</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Costo/kg</span>
-                <span className="form-summary-v" title="COP por kg seco">{an?.cost!=null?`$${Math.round(an.cost).toLocaleString('es-CO')}`:'—'}</span>
-                {/* El valor de esta celda es an.cost, SIEMPRE precio de catálogo; el
-                    costo real de bodega (realCostPerKg) se muestra aparte cuando
-                    se separan, en vez de dejar creer que el de arriba lo es. */}
-                <span className="os-provenance-line" data-testid="prov-costo">{procedenciaCosto(an?.cost,realCostPerKg).texto}</span>
-              </div>
-              <div className="form-summary-cell">
-                <span className="form-summary-k">Revisión</span>
-                <span className="form-summary-v" style={{fontSize:'var(--text-xs)'}}>
-                  Perito {Math.round(opt?.score||0)}/100
-                </span>
-                <span className="os-provenance-line">Perito · Requiere revisión</span>
-              </div>
-            </section>
-          )}
-
-          </details>
-          )}
-            {recipe.length>0&&<div className="panel panel-accent" id="bl-receta-summary">
-              {/* ── HEADER EDITORIAL ── */}
-              <div className="form-section-head">
-                <div>
-                  <h2 className="form-section-title">Lote y guardado</h2>
-                  <span className="form-section-count">({recipe.length})</span>
-                </div>
-              </div>
-              {recipe.length>0&&(
-                <div className="bwrap" id="bl-batch">
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:13}}>
-                    <h3 className="form-subsection-title">Batch</h3>
-                    <button className={`tog${showBatch?' on':''}`} aria-pressed={showBatch} onClick={()=>setShowBatch(!showBatch)}>{showBatch?'Ocultar':'Calcular'}</button>
-                  </div>
-                  <div className="bgrid bgrid-batch">
-                    <div className="bf"><label htmlFor="bf-numbags">Nº bolsas</label><input id="bf-numbags" type="number" min="1" max="500" inputMode="numeric" required value={numBags} onChange={e=>setNumBags(parseInt(e.target.value)||1)}/></div>
-                    <div className="bf"><label htmlFor="bf-kgbag">kg / bolsa</label><input id="bf-kgbag" type="number" min=".5" max="5" step=".1" inputMode="decimal" required value={kgBag} onChange={e=>setKgBag(parseFloat(e.target.value)||1)}/></div>
-                    <div className="bf"><label htmlFor="bf-hobj">Humedad obj. % △</label><input id="bf-hobj" type="number" min="55" max="80" inputMode="numeric" required value={hObj} onChange={e=>{moistureTouched.current.hObj=true;setHObj(parseInt(e.target.value)||67);}} style={{borderColor:moistureInTargetRange(hObj,an?.targets?.moisture)?'var(--moss-500)':'var(--coral-500)'}}/></div>
-                    <div className="bf"><label htmlFor="bf-spawncost">Costo spawn ($/kg)</label><input id="bf-spawncost" type="number" min="0" step="1000" inputMode="numeric" required value={spawnCost} onChange={e=>setSpawnCost(parseInt(e.target.value)||0)}/></div>
-                    <div className="bf"><label htmlFor="bf-vegprice">Precio venta ($/kg )</label><input id="bf-vegprice" type="number" min="0" step="1000" inputMode="numeric" required value={vegPrice??''} placeholder={String(DEFAULT_FRESH_PRICES[sKey]||22000)} onChange={e=>setVegPrice(e.target.value===''?null:Number(e.target.value))}/></div>
-                    <div className="bf bf-total"><label htmlFor="bf-total">Total</label><input id="bf-total" readOnly value={`${(numBags*kgBag).toFixed(1)} kg`} style={{fontWeight:700,color:'var(--coral-500)'}}/></div>
-                  </div>
-                  {showBatch&&bd&&(
-                    <div>
-                      {bd.items.map((it,i)=>(
-                        <div key={i} className="brow">
-                          <span className="bn">{it.name}</span>
-                          <div style={{display:'flex',gap:11,alignItems:'center'}}>
-                            {it.cost>0&&<span className="bc">${Math.round(it.cost).toLocaleString()}</span>}
-                            <span className="bq">{it.unit}</span>
-                          </div>
-                        </div>
-                      ))}
-                      <div className="brow" style={{borderTop:'2px solid var(--border-soft)',marginTop:4,paddingTop:8}}>
-                        <span className="bn" style={{color:'var(--status-info)',fontWeight:600}}> Agua a agregar (obj. {bd.hObj}%)</span>
-                        <span className="bq" style={{background:'color-mix(in srgb, var(--status-info) 10%, var(--paper-50))',border:'1px solid var(--status-info)',color:'var(--status-info)'}}>{bd.agua.toFixed(2)} L</span>
-                      </div>
-                      <div className="brow" style={{borderTop:'1px solid var(--paper-300)',marginTop:4,paddingTop:8}}>
-                        <span className="bn"> Spawn ({an?.dynSpawn||8}% · {bd.spawn.toFixed(2)} kg)</span>
-                        <div style={{display:'flex',gap:8,alignItems:'center'}}>
-                          <span className="bc">${Math.round(bd.spawnCostTotal).toLocaleString()}</span>
-                          <span className="bq" style={{background:'var(--status-ok-bg)',border:'1px solid var(--status-ok-marker)',color:'var(--status-ok)'}}>{bd.spawn.toFixed(2)} kg</span>
-                        </div>
-                      </div>
-                      <div className="btots btots-4">
-                        <div className="btot"><div className="bv">{bd.wet.toFixed(1)} kg</div><div className="bl">Sustrato</div></div>
-                        <div className="btot"><div className="bv">${Math.round(bd.cost).toLocaleString()}</div><div className="bl">Insumos</div></div>
-                        <div className="btot"><div className="bv">${Math.round(bd.spawnCostTotal).toLocaleString()}</div><div className="bl">Spawn</div></div>
-                        <div className="btot" style={{background:'var(--coral-500)'}}><div className="bv">${Math.round(bd.totalCost).toLocaleString()}</div><div className="bl">Total COP</div></div>
-                      </div>
-                      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:8}}>
-                        <div style={{background:'var(--paper-100)',padding:'8px 12px',border:'1px solid var(--border-soft)'}}>
-                          <div style={{fontFamily:"var(--font-body)",fontSize:"var(--text-xs)",textTransform:'uppercase',letterSpacing:'var(--tracking-button)',color:'var(--ink-500)',marginBottom:3}}>Costo por bolsa</div>
-                          <div style={{fontFamily:"var(--font-num)",fontSize:22,fontWeight:600,color:'var(--coral-500)'}}>${Math.round(bd.costPerBag).toLocaleString()}</div>
-                        </div>
-                        <div style={{background:'var(--paper-100)',padding:'8px 12px',border:'1px solid var(--border-soft)'}}>
-                          <div style={{fontFamily:"var(--font-body)",fontSize:"var(--text-xs)",textTransform:'uppercase',letterSpacing:'var(--tracking-button)',color:'var(--ink-500)',marginBottom:3}}>Costo / kg sustrato</div>
-                          <div style={{fontFamily:"var(--font-num)",fontSize:22,fontWeight:600,color:'var(--coral-500)'}}>${Math.round(bd.cost/bd.wet).toLocaleString()}</div>
-                        </div>
-                      </div>
-                      {bd.freshPriceKg>0&&an&&an.eb>0&&(()=>{
-                        const yieldKg=bd.dry*(an.eb/100);
-                        const revenue=yieldKg*bd.freshPriceKg;
-                        const margin=revenue-bd.totalCost;
-                        const marginPct=revenue>0?((margin/revenue)*100).toFixed(1):0;
-                        const positive=margin>=0;
-                        return(
-                          <div style={{marginTop:8,border:`1px solid ${positive?'var(--moss-500)':'var(--coral-500)'}`,background:positive?'var(--status-ok-bg)':'var(--status-error-bg)'}}>
-                            <div style={{padding:'8px 12px',borderBottom:`1px solid ${positive?'var(--moss-500)':'var(--coral-500)'}`,fontFamily:"var(--font-body)",fontSize:"var(--text-xs)",letterSpacing:'var(--sim-tracking-wide)',textTransform:'uppercase',color:positive?'var(--moss-500)':'var(--coral-500)'}}>Proyección de ingresos · EB {an.eb.toFixed(0)}%</div>
-                            <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:1,background:positive?'var(--moss-500)':'var(--coral-500)'}}>
-                              {[
-                                {l:'Cosecha est.',v:`${yieldKg.toFixed(1)} kg`},
-                                {l:'Ingresos brutos',v:`$${Math.round(revenue).toLocaleString()}`},
-                                {l:`Margen ${marginPct}%`,v:`$${Math.round(margin).toLocaleString()}`,bold:true,good:positive},
-                              ].map((cell,i)=>(
-                                <div key={i} style={{background:'var(--paper-50)',padding:'10px 12px',textAlign:'center'}}>
-                                  <div style={{fontFamily:"var(--font-body)",fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-500)',marginBottom:4}}>{cell.l}</div>
-                                  <div style={{fontFamily:"var(--font-num)",fontSize:20,fontWeight:600,color:cell.bold?(cell.good?'var(--moss-500)':'var(--coral-500)'):'var(--ink-900)'}}>{cell.v}</div>
-                                </div>
-                              ))}
-                            </div>
-                            <div style={{padding:'6px 12px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--ink-700)',fontWeight:500}}>Precio venta ${bd.freshPriceKg.toLocaleString()}/kg · Costo total ${Math.round(bd.totalCost).toLocaleString()} COP · Sin contar labor ni servicios · EB sobre materia seca (${bd.dry.toFixed(1)} kg de ${bd.wet.toFixed(1)} kg húmedos).</div>
-                          </div>
-                        );
-                      })()}
-                      <div style={{marginTop:12,paddingTop:10,borderTop:'1px solid var(--border-soft)',display:'flex',justifyContent:'flex-end'}}>
-                        <button
-                          type="button"
-                          className="btn-launch-prod"
-                          onClick={openProdLauncher}
-                          disabled={!readyForProduction}
-                          title={readyForProduction ? `Lanzar producción de ${numBags} bolsas de ${kgBag} kg con descuento automático de inventario` : productionBlockMsg}
-                        >
-                          <AppIcon name="rocket" size={14} style={{marginRight:6}} /> Lanzar Producción de Lote ({numBags} bolsas · {(numBags*kgBag).toFixed(1)} kg)
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-              {recipe.length>0&&<div className="act-row no-print">
-                <button className="btn" onClick={()=>window.print()}>Imprimir ficha</button>
-                <button className="btn pri" onClick={exportR}><span aria-hidden="true">↓</span> Exportar .txt</button>
-                <button className="btn" onClick={()=>{
-                  if(typeof html2pdf==='undefined'){setNoticeDlg({msg:'html2pdf no disponible.'});return;}
-                  const el=document.querySelector('.print-panel');
-                  if(!el){setNoticeDlg({msg:'Generar análisis primero.'});return;}
-                  html2pdf().set({margin:10,filename:`receta_${sKey}_${new Date().toISOString().slice(0,10)}.pdf`,html2canvas:{scale:2},jsPDF:{format:'a4',orientation:'portrait'}}).from(el).save();
-                }}><span aria-hidden="true">↓</span> PDF</button>
-                <button className="btn" onClick={()=>{
-                  if(!recipe.length){setNoticeDlg({msg:'No hay receta.'});return;}
-                  const p={version:'1.0',predictionSnapshot:captureCompositionPrediction(),exportedAt:new Date().toISOString(),especie:{key:sKey,nombre:an?.sp?.name},receta:recipe.map(r=>{const g=INGS.find(i=>i.id===r.id);return{id:r.id,nombre:g?.name,porcentaje:r.p};}),analisis:an?{cn:an.cn,n:an.avgN,eb:compositionComparison?ebForecast.value:an.eb,...(compositionComparison?{rawModelEB:an.eb}:{}),costo:an.cost,score:opt?.score||0}:null,tratamiento:tr?{metodo:tr.name,temp:tr.temp,tiempo:tr.time}:null};
-                  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download=`receta_${sKey}_${new Date().toISOString().slice(0,10)}.json`;a.click();
-                }}><span aria-hidden="true">↓</span> JSON</button>
-                <button className="btn" onClick={()=>{
-                  const input=document.createElement('input');input.type='file';input.accept='.json';
-                  input.onchange=e=>{
-                    const file=e.target.files[0];if(!file) return;
-                    const reader=new FileReader();
-                    reader.onload=ev=>{
-                      try{
-                        const p=JSON.parse(ev.target.result);
-                        if(p.receta&&p.especie){
-                          const next=p.receta.map(r=>({id:r.id,p:r.porcentaje}));
-                          const nextSKey=p.especie.key&&SPP[p.especie.key]?p.especie.key:undefined;
-                          confirmReplaceDraft(next,{sKey:nextSKey,intro:`Importar «${file.name}».`},()=>replaceDraft(next,{sKey:nextSKey}));
-                        } else {setNoticeDlg({msg:'JSON inválido — no contiene los campos receta/especie.'});}
-                      } catch(err){setNoticeDlg({msg:'Error al leer el archivo JSON. Verificar que sea un archivo exportado desde el simulador.'});}
-                    };
-                    reader.readAsText(file);
-                  };
-                  input.click();
-                }}><span aria-hidden="true">↑</span> Importar</button>
-              </div>}
-              
-{/* viejo optimizador colapsado eliminado — reemplazado por Perito de Receta */}
-
-{recipe.length>0&&(
-                <div>
-                <div className="sbar">
-                  <input name="recipeName" aria-label="Nombre de la receta" autoComplete="off" placeholder="Nombre de la receta…" value={saveName} onChange={e=>setSaveName(e.target.value)} onKeyDown={e=>e.key==='Enter'&&saveR()} maxLength={60}/>
-                  <button className={`sbtn${flash?' fl':''}`} onClick={saveR} disabled={!saveName.trim()||!readyForProduction} title={readyForProduction?'':productionBlockMsg}>{flash?<><AppIcon name="check" size={11} style={{marginRight:4}} /> Guardada</>:'Guardar'}</button>
-                  {recipe.length>0&&an&&<button className="btn-launch-prod" type="button" onClick={openProdLauncher} disabled={!readyForProduction} title={readyForProduction?'Lanzar producción de lote con descuento en bodega y asignación de sala':productionBlockMsg} style={{padding:'7px 14px',fontSize:'12px',display:'inline-flex',alignItems:'center',gap:6}}><AppIcon name="rocket" size={13} /> Lanzar Lote</button>}
-                  {saveSyncErr&&<span style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--status-error)',display:'inline-flex',alignItems:'center',gap:4}} title={saveSyncErr}><AppIcon name="alert" size={11} color="var(--status-error)" /> sin sincronizar</span>}
-                </div>
-                {!readyForProduction&&(
-                  <div role="status" aria-live="polite" style={{marginTop:6,display:'flex',alignItems:'center',gap:10,flexWrap:'wrap',fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",color:'var(--status-error)'}}>
-                    <span style={{display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="alert" size={11} color="var(--status-error)" /> {productionBlockMsg}</span>
-                    {!balanced&&<button type="button" onClick={runFormNextAction} style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",padding:'5px 10px',background:'var(--coral-500)',color:'var(--paper-50)',border:'none',cursor:'pointer',display:'inline-flex',alignItems:'center',gap:4}}><AppIcon name="sparkles" size={11} color="var(--paper-50)" /> {formNextLabel}</button>}
-                  </div>
-                )}
-                </div>
-              )}
-            </div>}
-          {tab==='formular'&&tr&&recipe.length>0&&(
-            <details className="panel treatment-section review-details" id="bl-tratamiento"><summary>Tratamiento recomendado · {tr.name}</summary><div>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,paddingBottom:13,borderBottom:'1px solid var(--paper-300)'}}>
-                <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>Tratamiento recomendado</div>
-                <button className={`tog${showGuide?' on':''}`} aria-pressed={showGuide} onClick={()=>setShowGuide(!showGuide)}>{showGuide?'Ocultar guía':'Ver guía paso a paso'}</button>
-              </div>
-              <div className={`tcard ${tr.col}`}>
-                <div className="tttl">{tr.name}</div>
-                <div className="tparams">{[tr.temp,tr.time,`Spawn ${tr.spawn}%`].map((p,i)=><span key={i} className="tp">{p}</span>)}</div>
-                <div className="twhy">{tr.reasons.map((r,i)=><span key={i}>{r}</span>)}</div>
-                <div className="tproc">{tr.prep}</div>
-                {tr.alt&&<div style={{marginTop:10,fontSize:"var(--text-sm)",color:'var(--ink-500)',background:'var(--paper-200)',border:'1px solid var(--paper-300)',padding:'6px 10px',borderLeft:'2px solid var(--border-soft)'}}>{tr.alt}</div>}
-                {tr.energy&&(
-                  <div style={{marginTop:10,display:'flex',gap:12,alignItems:'center',padding:'7px 10px',background:'rgba(0,0,0,.04)',borderRadius:'var(--r-xs)',borderTop:'1px solid rgba(0,0,0,.08)'}}>
-                    <AppIcon name="bolt" size={14} />
-                    <div style={{flex:1}}>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",fontWeight:700}}>
-                        {tr.energy.cop_per_kg_humedo>0
-                          ?`Consumo eléctrico estimado: ${tr.energy.kwh_per_kg} kWh/kg húmedo · $${tr.energy.cop_per_kg_humedo.toLocaleString('es-CO')} COP/kg húmedo · $${(tr.energy.cop_per_kg_seco||0).toLocaleString('es-CO')} COP/kg seco`
-                          :'Sin consumo eléctrico — proceso en frío'}
-                      </div>
-                      <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-xs)",opacity:.7,marginTop:2}}>{tr.energy.detalle}</div>
-                    </div>
-                    {an&&an.cost>0&&tr.energy.cop_per_kg_seco>0&&(
-                      <div style={{textAlign:'right',flexShrink:0}}>
-                        <div style={{fontFamily:'var(--font-num)',fontSize:"var(--text-md)",fontWeight:700}}>${(Math.round(an.cost)+tr.energy.cop_per_kg_seco).toLocaleString('es-CO')}</div>
-                        <div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-2xs)",opacity:.7}}>COP/kg total</div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-              {showGuide&&<PasteGuide tr={tr} recipe={recipe} numBags={numBags} kgBag={kgBag}/>}
-            </div></details>
-          )}
-
-            </section>
-
-
-
-
-
-            </div>
+            <FormulatorReview
+              hasPickedSpecies={hasPickedSpecies}
+              sKey={sKey}
+              recipe={recipe}
+              numBags={numBags}
+              setNumBags={setNumBags}
+              kgBag={kgBag}
+              setKgBag={setKgBag}
+              spawnCost={spawnCost}
+              setSpawnCost={setSpawnCost}
+              hObj={hObj}
+              setHObj={setHObj}
+              showGuide={showGuide}
+              setShowGuide={setShowGuide}
+              showBatch={showBatch}
+              setShowBatch={setShowBatch}
+              saved={saved}
+              setSaved={setSaved}
+              saveName={saveName}
+              setSaveName={setSaveName}
+              flash={flash}
+              saveSyncErr={saveSyncErr}
+              tab={tab}
+              goTab={goTab}
+              vegPrice={vegPrice}
+              setVegPrice={setVegPrice}
+              lockedIds={lockedIds}
+              setShowAIFormModal={setShowAIFormModal}
+              setAiFormResult={setAiFormResult}
+              setAiFormError={setAiFormError}
+              globalMode={globalMode}
+              phoneCompact={phoneCompact}
+              setPromptDlg={setPromptDlg}
+              setNoticeDlg={setNoticeDlg}
+              showFlush={showFlush}
+              setShowFlush={setShowFlush}
+              showCompChart={showCompChart}
+              setShowCompChart={setShowCompChart}
+              showSpeciesRec={showSpeciesRec}
+              setShowSpeciesRec={setShowSpeciesRec}
+              peritoInventoryLoaded={peritoInventoryLoaded}
+              setMorphTargetRecipe={setMorphTargetRecipe}
+              focusActiveRecipe={focusActiveRecipe}
+              openBuilderSubTab={openBuilderSubTab}
+              saveR={saveR}
+              effectiveINGS={effectiveINGS}
+              optimizerINGS={optimizerINGS}
+              histStats={histStats}
+              effectiveSPP={effectiveSPP}
+              sp={sp}
+              an={an}
+              moistureTouched={moistureTouched}
+              compositionComparison={compositionComparison}
+              hasCompositionEstimate={hasCompositionEstimate}
+              captureCompositionPrediction={captureCompositionPrediction}
+              balanced={balanced}
+              balMsg={balMsg}
+              optimalAn={optimalAn}
+              dg={dg}
+              tr={tr}
+              readyForProduction={readyForProduction}
+              productionBlockMsg={productionBlockMsg}
+              bd={bd}
+              stockMap={stockMap}
+              ebForecast={ebForecast}
+              peritoEvaluate={peritoEvaluate}
+              substrateClassInfo={substrateClassInfo}
+              opt={opt}
+              productionReadiness={productionReadiness}
+              openProductionReadiness={openProductionReadiness}
+              realCostPerKg={realCostPerKg}
+              modelAccuracy={modelAccuracy}
+              similarTrial={similarTrial}
+              recipeHistory={recipeHistory}
+              review={review}
+              commitDraftEdit={commitDraftEdit}
+              replaceDraft={replaceDraft}
+              confirmReplaceDraft={confirmReplaceDraft}
+              applyOptStep={applyOptStep}
+              canUndoDraft={canUndoDraft}
+              undoLastRec={undoLastRec}
+              autoImprove={autoImprove}
+              applyReview={applyReview}
+              cancelReview={cancelReview}
+              recompareReview={recompareReview}
+              reviewStale={reviewStale}
+              autoImproveSummary={autoImproveSummary}
+              peritoItemKeys={peritoItemKeys}
+              openProdLauncher={openProdLauncher}
+              formNextLabel={formNextLabel}
+              runFormNextAction={runFormNextAction}
+              exportR={exportR}
+            />
           </section>
                         <div className="panel rec-panel" style={{display:'none'}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,paddingBottom:10,borderBottom:'1px solid rgba(26,20,16,.1)'}}>
@@ -12064,7 +9127,65 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {tab==='clima'&&climateDashboardView}
 
         {tab==='metricas'&&<OperationalMetrics data={metricsData} loaded={bitLotesLoaded} error={metricsLoadError} role={fieldOperatorRole} onReview={saveMetricsReview} onBitacora={()=>goTab('bitacora')}/>}
-        {tab==='bitacora'&&BitacoraSection()}
+        {tab==='bitacora'&&<BitacoraSection
+          isMobileViewport={isMobileViewport}
+          setHasPickedSpecies={setHasPickedSpecies}
+          sKey={sKey}
+          recipe={recipe}
+          saved={saved}
+          goTab={goTab}
+          setSelectedTrial={setSelectedTrial}
+          setConfirmDlg={setConfirmDlg}
+          setNoticeDlg={setNoticeDlg}
+          bitLotes={bitLotes}
+          publicSyncStatus={publicSyncStatus}
+          bitBolsas={bitBolsas}
+          bagPhotos={bagPhotos}
+          saveBagPhoto={saveBagPhoto}
+          removeBagPhoto={removeBagPhoto}
+          bitCosechas={bitCosechas}
+          syncQueue={syncQueue}
+          setSyncQueue={setSyncQueue}
+          bitTab={bitTab}
+          bitActiveLoteId={bitActiveLoteId}
+          setBitActiveLoteId={setBitActiveLoteId}
+          goBitTab={goBitTab}
+          bitDashView={bitDashView}
+          setBitDashView={setBitDashView}
+          setShowBitNuevo={setShowBitNuevo}
+          setBitNuevoForm={setBitNuevoForm}
+          setShowBitCosecha={setShowBitCosecha}
+          openHarvestCapture={openHarvestCapture}
+          setPublicTraceModalLoteId={setPublicTraceModalLoteId}
+          remoteSyncNote={remoteSyncNote}
+          requireAdmin={requireAdmin}
+          balanced={balanced}
+          replaceDraft={replaceDraft}
+          confirmReplaceDraft={confirmReplaceDraft}
+          lotCodeDuplicates={lotCodeDuplicates}
+          buildBitNuevoForm={buildBitNuevoForm}
+          openThermalForLote={openThermalForLote}
+          openThermalForCosecha={openThermalForCosecha}
+          openThermalForCrate={openThermalForCrate}
+          sincronizarFichasPublicas={sincronizarFichasPublicas}
+          updateBitLote={updateBitLote}
+          updateBitBolsa={updateBitBolsa}
+          deleteBitCosecha={deleteBitCosecha}
+          deleteBitLote={deleteBitLote}
+          resetForPilot={resetForPilot}
+          calcLoteStats={calcLoteStats}
+          calcLoteScore={calcLoteScore}
+          invOps={invOps}
+          compressImageToDataURL={compressImageToDataURL}
+          workflow={workflow}
+          loteLifecycleState={loteLifecycleState}
+          openBatchSheetModal={openBatchSheetModal}
+          batchSheetApi={batchSheetApi}
+          fieldOperatorRole={fieldOperatorRole}
+          requestLotTransition={requestLotTransition}
+          BatchDetailV2={BatchDetailV2}
+          BatchDetailMobile={BatchDetailMobile}
+        />}
 
         {tab==='bioCheck'&&<BioCheck/>}
 

@@ -15,13 +15,6 @@ const panel = read('views/harvest-quality-panel.jsx');
 const css = read('sim.css');
 const authGate = read('firebase/auth-gate.js');
 
-const between = (src, from, to) => {
-  const i = src.indexOf(from);
-  assert.ok(i >= 0, `no se encontró ${from}`);
-  const j = src.indexOf(to, i + from.length);
-  return src.slice(i, j < 0 ? undefined : j);
-};
-
 test('jsx-sources incluye el panel antes de simulador-app.jsx', () => {
   const i = sources.indexOf('views/harvest-quality-panel.jsx');
   assert.ok(i >= 0, 'falta views/harvest-quality-panel.jsx');
@@ -46,8 +39,10 @@ test('lot-record y el resumen entran al bundle por jsx-sources, antes del panel'
 });
 
 test('la ficha de escritorio y la móvil pintan el panel con el mismo helper', () => {
-  const desktop = between(app, 'const BatchDetailV2=', 'const BatchDetailMobile');
-  const mobile = between(app, 'const BatchDetailMobile', 'const BatchSheetModal');
+  const desktop = read('views/batch-detail-desktop.jsx');
+  const mobile = read('views/batch-detail-mobile.jsx');
+  assert.match(app, /const BatchDetailV2=\(\{lote\}\)=><BatchDetailDesktopView\b/);
+  assert.match(app, /batchDetailMobileRenderRef\.current = [^\n]*=><BatchDetailMobileView\b/);
   assert.match(desktop, /<HarvestQualityPanel summary=\{lotHarvestQuality\(lote,\s*cosechas\)\}\s*\/>/);
   assert.match(mobile, /<HarvestQualityPanel mobile summary=\{lotHarvestQuality\(lote,[^\n]*\)\}\s*\/>/);
   // En escritorio va junto al panel de horas fuera de banda, pegado a las cosechas.
