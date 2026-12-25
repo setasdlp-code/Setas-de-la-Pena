@@ -5,7 +5,7 @@ category: operations
 load_priority: always
 status: active
 confidence: high
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 related_documents:
   - lote1_shiitake_especificacion_ambiental.md
   - ficha_piloto_shiitake_30_bolsas_v1.md
@@ -27,7 +27,9 @@ El lote 1 está aprobado (DEC-033) y el propietario confirmó el 2026-12-23 que 
 
 Esta hoja reúne eso y nada más. No crea parámetros, no cierra compuertas, no autoriza compras ni inoculación, y no sustituye a los documentos que gobiernan cada punto: cada fila remite al suyo. Las cantidades salen de DOC-0162; las existencias, de `../metadata/consumables.yaml` y `../metadata/equipment.yaml` tal como están registradas hoy.
 
-**Advertencia de lectura:** varias existencias están en estado `reported_*` o `needs_physical_count`, es decir, provienen de un recibo de compra y no de un conteo. Un faltante marcado aquí es documental: puede resolverse contando, o resultar mayor de lo que dice el registro. El consumo posterior a la compra no está reflejado (`reconciliation_queue`, REC-CON-2026-11-02-001).
+**Advertencia de lectura:** varias existencias están en estado `reported_*` o `needs_physical_count`, es decir, provienen de un recibo de compra y no de un conteo.
+
+**Y en tres casos el registro empeoró (hallazgo del 2026-12-25).** Los pellets de madera, la cascarilla de arroz y el carbonato tenían conteo **verificado físicamente el 2026-08-14**; el 2026-11-02 una lista de compra del propietario los sustituyó y dejó el campo de verificación vacío: pellets de 3 paquetes a 1 kg, cascarilla de 15 kg a 5 kg, carbonato de 1 kg a 4 kg. El valor vigente es el de menor respaldo, lo que contradice la regla de `../AGENTS.md` de no elegir un valor por ser más reciente. **El faltante de pellets de esta hoja descansa sobre ese registro débil**, así que pesarlos no es trámite: es lo que decide cuánto hay que comprar. La cola de reconciliación ya lo pide (REC-CON-2026-11-02-001). Un faltante marcado aquí es documental: puede resolverse contando, o resultar mayor de lo que dice el registro. El consumo posterior a la compra no está reflejado (`reconciliation_queue`, REC-CON-2026-11-02-001).
 
 # 1. Materiales del sustrato — 30 bloques de 2,0 kg
 
@@ -40,7 +42,7 @@ Cantidades de [DOC-0162 §1](ficha_piloto_shiitake_30_bolsas_v1.md) (humedades s
 | Cal hidratada, Ca(OH)₂ | 0,238 kg | **Ninguna entrada** | — | **Todo. Ver §2** |
 | Bolsas PP con filtro | 30 | 100 (`CON-BAG-UNICORN-001`) | Conteo e identidad confirmados | Alcanzan; falta comprobar que admiten 2,2 kg |
 | Agua | 33,699 kg | — | — | Según fuente analizada |
-| Spawn de grano de *L. edodes* | 6,0 kg | 0 | Sin recepción al 2026-12-01 | **Todo** |
+| Spawn de grano de *L. edodes* | 6,0 kg | Sin entrada en Bodega | `consumables.yaml` no registra ningún spawn, así que la ausencia no es un cero medido | **Todo** |
 
 Sobre el spawn: el proveedor del lote 1 es Fungiilab, con cepa y clase térmica no identificadas (riesgo aceptado en DEC-019, solo para este lote). [DOC-0123 §2](piloto_shiitake_incubacion_protocolo.md) anota que tarda en entregar y recomienda pedirlo unas tres semanas antes de inocular, así que es el plazo más largo de esta lista y conviene iniciarlo primero. La recepción exige lote, fecha de elaboración, y fecha y condición de recepción; sin eso no se inocula (`quality_control.md`).
 

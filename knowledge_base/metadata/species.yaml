@@ -1,6 +1,6 @@
 # Metadata — Especies Cultivadas
 # Setas de la Peña
-# Última actualización: 2026-12-24
+# Última actualización: 2026-12-25
 #
 # TEMPERATURA DE AIRE vs TEMPERATURA DE NÚCLEO
 # ---------------------------------------------
@@ -139,7 +139,7 @@ species:
     substrate_incompatible: []
     be_range_percent: [70, 100]
     cycle_days: [35, 50]
-    status_notes: "Temperatura fría — se adapta bien al clima de Tenjo. El techo de núcleo 28 °C sale del techo de aire (24) más el delta mínimo documentado (4, paper_026); por encima el núcleo no lo explica la banda de aire. Requiere sonda de núcleo en un bloque testigo por lote."
+    status_notes: "Temperatura fría — se adapta bien al clima de Tenjo. El techo de núcleo 28 °C sale del techo de aire (24) más el extremo bajo del delta núcleo-aire (4); por encima el núcleo no lo explica la banda de aire. Atribución corregida el 2026-12-25: ese delta NO viene de paper_026, que no lo contiene, y para esta especie no hay fuente propia (ver la nota de L. edodes y 09_research/verificacion_delta_nucleo_aire_2026-12-24.md). Requiere sonda de núcleo en un bloque testigo por lote."
 
   - id: ganoderma_lucidum
     common_name: Reishi

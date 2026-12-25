@@ -12,7 +12,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const HERE = __dirname;
-const jsx = fs.readFileSync(path.join(HERE, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 
 // ADR-0004 governs the learning bridge, not byte equality of engines to Git main.
 // Execute the actual bridge with the real search and scoring implementations.

@@ -242,7 +242,7 @@ test('generateOptimizer respeta usageCounts: deja de sugerir siempre el mismo in
 // simulador-app.jsx — siempre llegaba {} por default, dejando el desempate
 // por "menos recomendado históricamente" permanentemente inerte.
 test('simulador-app.jsx rastrea uso de ingredientes y lo pasa a generateOptimizer', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /usageCounts/, 'no se encontró ningún estado/uso de usageCounts en el jsx');
   assert.match(jsx, /setUsageCounts/, 'no se encontró un setter de usageCounts — no se está registrando uso real');
   assert.match(jsx, /generateOptimizer\([^)]*usageCounts/, 'generateOptimizer se sigue llamando sin pasar usageCounts');

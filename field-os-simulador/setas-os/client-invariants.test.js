@@ -19,7 +19,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const APP = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const APP = require('./test-support/jsx-source.js').readJsxSource();
 
 /** Líneas de código, sin comentarios, para no marcar la propia documentación. */
 const codeLines = () => APP.split('\n')

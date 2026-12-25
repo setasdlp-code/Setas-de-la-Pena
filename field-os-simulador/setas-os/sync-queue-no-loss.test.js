@@ -104,7 +104,7 @@ test('QuotaExceededError al guardar: serialize es puro, la cola en memoria no se
 });
 
 test('QuotaExceededError: en la app, encolar y el volcado de device-sync avisan al operario (bitQuotaWarn)', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   const persist = /writeLocal\('sdp_sync_queue',[^;]*\);\}catch\(e\)\{bitQuotaWarn\(\);\}/g;
   assert.ok((src.match(persist) || []).length >= 2, 'encolarSync y la pasada de device-sync deben llamar bitQuotaWarn');
   assert.match(src, /No se pudo encolar el cambio/, 'la cola llena debe mostrar aviso al operario');
@@ -135,7 +135,7 @@ test('exportStuck: solo stuck, con metadatos, nombre con fecha y sin credenciale
 });
 
 test('UI: el botón Exportar junto a Reintentar existe en ambas vistas y usa exportStuck', () => {
-  const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = require('./test-support/jsx-source.js').readJsxSource();
   assert.equal((src.match(/data-testid="sync-export-stuck"/g) || []).length, 2);
   assert.match(src, /q\.exportStuck\(/);
 });

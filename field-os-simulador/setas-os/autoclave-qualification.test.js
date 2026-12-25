@@ -402,7 +402,7 @@ test('bestReleaseForLoad resume la calificación para una autorización humana',
   assert.deepEqual([ok.status, ok.configurationId], ['released', 'CFG-4x2.5']);
   assert.equal(Q.bestReleaseForLoad(j.events, { plannedBags: 10, plannedWetKgPerBag: 1 }, NOW).status, 'unknown');
   // El diálogo de autorización la usa y exige reconocer un ciclo sin calificar.
-  const app = require('node:fs').readFileSync(require.resolve('./simulador-app.jsx'), 'utf8');
+  const app = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(app, /SetasAutoclaveQualification\.bestReleaseForLoad\(/);
   assert.match(app, /Confirmar que el ciclo del autoclave no está calificado para esta carga/);
   assert.match(app, /autoclaveQualification:autoclave/);
@@ -430,7 +430,7 @@ test('summarize señala la siguiente compuerta abierta', () => {
 // ── cableado en la app (fuente) ───────────────────────────────────────────
 test('la app monta el panel, alimenta Preparación y rotula el simulador como modelo', () => {
   const fs = require('node:fs');
-  const app = fs.readFileSync(require.resolve('./simulador-app.jsx'), 'utf8');
+  const app = require('./test-support/jsx-source.js').readJsxSource();
   const sources = require('./jsx-sources.cjs');
   assert.ok(sources.indexOf('autoclave-qualification.js') < sources.indexOf('views/autoclave-qualification-panel.jsx'));
   assert.ok(sources.indexOf('views/autoclave-qualification-panel.jsx') < sources.indexOf('simulador-app.jsx'));

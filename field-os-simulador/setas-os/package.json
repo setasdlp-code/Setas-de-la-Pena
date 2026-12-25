@@ -12,6 +12,7 @@
     "test:gate:pr": "node build.test.js && npm test && npm run test:browser",
     "corpus": "node build-ground-truth-corpus.js",
     "perito:regression": "node perito-regression-report.js",
+    "perito:lotes": "node perito-lot-report.js",
     "perito:drift": "node perito-drift-report.js",
     "perito:literature": "node perito-literature-benchmark.js",
     "perito:flows": "node flow-parity-report.js",

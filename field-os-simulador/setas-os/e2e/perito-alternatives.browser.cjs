@@ -23,7 +23,9 @@ const root=path.resolve(__dirname,'..');
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch(launchOptions());const page=await browser.newPage({viewport:{width:1280,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  browser=await chromium.launch(launchOptions());
+  for(const width of [1280,390]){
+  const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(()=>{
    localStorage.setItem('sdp_seeded','1');
    localStorage.setItem('setas_global_workmode','investigacion');
@@ -42,9 +44,18 @@ const root=path.resolve(__dirname,'..');
   await expect(cnCard).toBeVisible();
   await expect(cnCard.locator('.pi-action')).toContainText('Alternativa:');
   await expect(cnCard.locator('.pi-action')).not.toContainText('Bajar Pulpa de café');
+  const step=panel.getByTestId('perito-first-step');
+  await expect(step).toHaveCount(1);
+  await expect(cnCard.getByTestId('perito-first-step')).toContainText('Críticos del modelo 1 → 0');
+  await expect(step).toContainText('Verifica existencias');
+  if(width===390){
+    await expect(cnCard.getByText(/Ver cambios de la receta/).first()).toBeVisible();
+    assert.ok(await cnCard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'la sugerencia cabe en móvil');
+  }
   const cnBefore=await cn();
   await cnCard.getByRole('button',{name:/^Aplicar ajuste/}).click();
   await expect.poll(cn).toBeLessThan(cnBefore);
+  await expect(panel).not.toContainText('Críticos del modelo 1 → 0');
 
   // Ajuste que llega al tope sin entrar en rango: completar con otro ingrediente.
   await page.evaluate(r=>window.SetasFormulatorAPI.applyRecipe(r),[{id:'aserrin_eucalipto',p:90},{id:'borra_cafe',p:10}]);
@@ -59,6 +70,8 @@ const root=path.resolve(__dirname,'..');
   await expect(stuck.getByRole('button',{name:/^Aplicar ajuste/})).toBeEnabled();
 
   assert.deepEqual(errors,[]);
+  await page.close();
+  }
   console.log('PASS: alternativa cuando el suplemento está sobre su tope (baja el C:N), completar con segundo ingrediente, tarjeta remitida al mismo ajuste y alternativa con suplementación efectiva.');
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

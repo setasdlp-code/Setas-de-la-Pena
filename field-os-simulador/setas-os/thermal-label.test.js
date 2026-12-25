@@ -58,7 +58,7 @@ test('todo nombre del módulo que usa simulador-app.jsx está en el puente', () 
   // con ReferenceError al renderizar. Este test lo detecta antes.
   const fs = require('node:fs');
   const path = require('node:path');
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const bridge = jsx.split('\n').find((l) => l.endsWith('=SetasThermalLabelApi;'));
   assert.ok(bridge, 'no se encontró el puente a thermal-label.js');
   const imported = new Set(bridge.slice(bridge.indexOf('{') + 1, bridge.indexOf('}')).split(','));

@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 // Solo texto visible: sin comentarios de línea ni de bloque JSX.
 const visible = jsx
   .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')

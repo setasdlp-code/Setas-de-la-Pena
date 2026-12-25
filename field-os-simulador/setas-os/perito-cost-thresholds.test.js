@@ -62,7 +62,7 @@ test('el código ya no juzga el costo contra $800, $700, $1.000 ni $2.000', () =
   const opt = fs.readFileSync(path.join(__dirname, 'recipe-optimizer.js'), 'utf8');
   assert.doesNotMatch(opt, /an\.cost\s*>\s*800/);
   assert.doesNotMatch(opt, /g\.cost\s*<\s*700/);
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.doesNotMatch(jsx, /cost\s*<\s*800|cost\s*<\s*2000|cost\s*<\s*1000/);
   assert.match(jsx, /data-testid="metric-no-target"/);
   assert.match(jsx, /\{l:'Costo \/ kg seco',.*neutral:true/);

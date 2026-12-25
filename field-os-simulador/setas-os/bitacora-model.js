@@ -313,6 +313,42 @@
     try { entries.forEach(([key,value])=>storage.setItem(key,JSON.stringify(value))); }
     catch(error) { before.forEach(([key,value])=>{try{value===null?storage.removeItem(key):storage.setItem(key,value);}catch{}}); throw error; }
   };
+  // Masa seca PESADA del lote: sustituye a la planeada como denominador de la
+  // eficiencia biológica (sin agua ni semilla, ADR-0008). `dryWeightProvenance`
+  // dice de dónde salió: basta una humedad supuesta para que no sea medida.
+  // Una corrección conserva los registros anteriores en `previous`.
+  const recordDryMass = (lote, { rows = [], at, hasHarvests = false } = {}) => {
+    if (!lote || !rows.length) return { ok: false, error: 'El lote no tiene insumos para registrar.' };
+    const clean = [];
+    for (const r of rows) {
+      const kgError = captureError(r.kg, { required: true });
+      const moistureError = captureError(r.moisturePct, { required: true, max: 99 });
+      if (kgError) return { ok: false, error: `${r.name || r.ingredientId}, peso: ${kgError}` };
+      if (moistureError) return { ok: false, error: `${r.name || r.ingredientId}, humedad: ${moistureError}` };
+      clean.push({ ingredientId: r.ingredientId, name: r.name || r.ingredientId, kg: Number(r.kg),
+        moisturePct: Number(r.moisturePct), moistureMeasured: r.moistureMeasured === true });
+    }
+    const round = n => Math.round(n * 1000) / 1000;
+    const dryKg = round(clean.reduce((n, r) => n + r.kg * (1 - r.moisturePct / 100), 0));
+    if (!(dryKg > 0)) return { ok: false, error: 'La masa seca debe ser mayor que cero.' };
+    const old = lote.masaSecaRegistro || null;
+    const { previous = [], ...last } = old || {};
+    return { ok: true, fields: {
+      peseSeco: dryKg,
+      dryWeightProvenance: clean.every(r => r.moistureMeasured) ? 'weighed-moisture-measured' : 'weighed-moisture-assumed',
+      masaSecaRegistro: { schema: 'setas.dry-mass.v1', rows: clean, dryKg, at,
+        plannedDryKg: old ? old.plannedDryKg : knownNumber(lote.peseSeco),
+        afterFirstHarvest: hasHarvests === true,
+        previous: old ? [...previous, last] : [] },
+    } };
+  };
+  // Rendimiento cero: solo por confirmación explícita. La falta de cosechas no
+  // prueba un cero (HISTORY_ELIGIBILITY.md).
+  const confirmZeroYield = ({ motivo, at, hasHarvests = false } = {}) => {
+    if (hasHarvests) return { ok: false, error: 'El lote tiene cosechas registradas.' };
+    if (!String(motivo || '').trim()) return { ok: false, error: 'Indica el motivo.' };
+    return { ok: true, fields: { outcome: { status: 'completed-zero-yield', verified: true, reason: String(motivo).trim(), at } } };
+  };
   // Lectura manual de temperatura de SUPERFICIE de una bolsa (termómetro
   // infrarrojo). No es temperatura de núcleo: sirve para comparar bolsa contra
   // aire, bolsa contra bolsa y visita contra visita (DEC-023). Se agrega al
@@ -412,7 +448,7 @@
     });
   };
 
-  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

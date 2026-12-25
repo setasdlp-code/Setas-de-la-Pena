@@ -10,7 +10,6 @@ const __dirname = path.dirname(__filename);
 const require = createRequire(import.meta.url);
 
 test('Setas OS — Hub de Integración IoT de Bajo Costo (ESP32 / Sonoff / Webhooks)', async (t) => {
-  const jsxPath = path.join(__dirname, 'simulador-app.jsx');
   const jsx = require('./test-support/jsx-source.js').readJsxSource();
 
   await t.test('IoTHubModal is integrated in simulador-app.jsx with node list, firmware generator, and webhook tester', () => {

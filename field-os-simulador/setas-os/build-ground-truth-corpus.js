@@ -233,6 +233,7 @@ const evaluateLots = (observations, { catalog = null, minPerSpecies = DEFAULT_MI
       eligible: !reason,
       reason,
       reasonLabel: reasonLabel(reason),
+      dryProvenance: row.dryProvenance || null,
     });
   });
 
@@ -385,8 +386,11 @@ const main = (argv) => {
   try {
     if (opts.bitacora) {
       const { lotes, cosechas } = extractBitacora(readJson(opts.bitacora, 'export de Bitácora'), opts.bitacora);
+      // `bitacora` lo usa la conciliación al corte (ADR-0017); `dryProvenance`
+      // viaja con cada observación para el informe de corpus. Hacen falta las dos.
       bitacora = { lotes, cosechas };
-      const rows = calib.bitacoraObservations(lotes, cosechas);
+      const provenance = new Map(lotes.filter(Boolean).map((l) => [l.id, l.dryWeightProvenance]));
+      const rows = calib.bitacoraObservations(lotes, cosechas).map((r) => ({ ...r, dryProvenance: provenance.get(r.loteId) }));
       observations = observations.concat(rows);
       sources.push({ kind: 'bitacora', file: opts.bitacora, lotes: lotes.length, cosechas: cosechas.length, rows: rows.length });
     }
@@ -459,6 +463,8 @@ const main = (argv) => {
     (result.excludedN ? ` · ${reasonSummary(result.exclusionReasons)}` : ''));
   if (!verifier) emit('AVISO: sin --verificacion no hay evidencia externa de cronología: ningún lote puede llegar a la categoría E.');
   if (!catalog) emit('AVISO: --no-catalog — especies e ingredientes NO se validaron contra el catálogo de producción.');
+  const unweighed = result.lots.filter((l) => l.eligible && l.source === 'bitacora' && !String(l.dryProvenance || '').startsWith('weighed'));
+  if (unweighed.length) emit(`AVISO: ${unweighed.length} lote(s) elegible(s) sin pesos de báscula (EB sobre masa seca planeada o sin procedencia): ${unweighed.map((l) => l.codigo || l.loteId).join(', ')}`);
   printRejected(result.lots, emit);
   emit();
   printSpecies(result.species, opts.minPerSpecies, emit);

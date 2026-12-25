@@ -9,7 +9,7 @@ const path = require('node:path');
 const cat = require('./substrate-catalog.js');
 const { analyze } = require('./substrate-analysis.js');
 
-const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 
 test('peritoContextFor pasa lote.phMedido a analyze() como phMeasured', () => {
   const start = jsx.indexOf('const peritoContextFor=');

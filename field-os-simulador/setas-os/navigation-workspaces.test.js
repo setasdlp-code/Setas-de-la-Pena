@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = __dirname;
 const shell = fs.readFileSync(path.join(ROOT, 'Setas OS v5.dc.html'), 'utf8');
-const jsx = fs.readFileSync(path.join(ROOT, 'simulador-app.jsx'), 'utf8');
+const jsx = require('./test-support/jsx-source.js').readJsxSource();
 const css = fs.readFileSync(path.join(ROOT, 'sim.css'), 'utf8');
 
 test('the primary navigation exposes exactly four operational workspaces', () => {
@@ -134,7 +134,8 @@ test('all application dialogs share keyboard focus management', () => {
   assert.match(jsx, /<AccessibleModal onClose=\{\(\)=>setCatalogModalOpen\(false\)\}[\s\S]*?backdropClassName="cat-modal-bg"/);
   assert.match(jsx, /loteBatchConfirm&&\(\s*<AccessibleModal/);
   assert.match(jsx, /showBitNuevo&&\(\s*<AccessibleModal/);
-  assert.match(jsx, /showBitCosecha&&\(\s*<AccessibleModal/);
+  assert.match(jsx, /showBitCosecha&&\(\s*<HarvestCaptureModal/);
+  assert.match(jsx, /const HarvestCaptureModal=\([^)]*\)=>\(\s*<AccessibleModal/);
   assert.match(shell, /dialogIsOpen\(s\)[\s\S]*s\.cmdOpen[\s\S]*s\.syncQueueOpen/);
   assert.match(shell, /e\.key==='Tab' && this\.dialogIsOpen\(this\.state\)/);
   assert.match(shell, /window\.removeEventListener\('keydown', this\._onKeyDown\)/);

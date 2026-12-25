@@ -269,14 +269,14 @@ const path = require('node:path');
 const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
 
 test('la calibración del motor ya no se alimenta del array de demo del shell', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   // El viejo camino: historicalEBFor(sKey, historicalYields, recipe) — 5 filas
   // inventadas en Setas OS v5.dc.html:2362. Debe desaparecer del call site.
   assert.doesNotMatch(jsx, /historicalEBFor\s*\(\s*sKey\s*,\s*historicalYields/);
 });
 
 test('la calibración se deriva de lotes y cosechas reales de Bitácora', () => {
-  const jsx = read('simulador-app.jsx');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   assert.match(jsx, /bitacoraObservations\s*\(\s*bitLotes\s*,\s*bitCosechas\s*\)/);
   assert.match(jsx, /historicalEB\s*\(\s*sKey/);
 });

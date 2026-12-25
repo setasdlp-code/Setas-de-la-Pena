@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 test('los módulos requeridos por el JSX están en la lista de auth-gate', () => {
-  const jsx = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const gate = fs.readFileSync(path.join(__dirname, 'firebase/auth-gate.js'), 'utf8');
   const mods = [...new Set([...jsx.matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g)].map((m) => m[1]))];
   assert.ok(mods.length > 10);

@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = fs.readFileSync(path.join(__dirname, 'simulador-app.jsx'), 'utf8');
+const src = require('./test-support/jsx-source.js').readJsxSource();
 
 test('las vistas no leen la banda de analyze() directamente, solo vía ebBandFor', () => {
   const helperStart = src.indexOf('const ebBandFor=');
