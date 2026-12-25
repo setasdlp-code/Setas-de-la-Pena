@@ -43,6 +43,8 @@ const TYPES={'.js':'application/javascript','.css':'text/css','.html':'text/html
   await open('schedule');
   const schedule=page.locator('.panel-schedule');
   await snap('cronograma',schedule);
+  // Oculta hasta que lea pedidos reales: abrirla dejaba la aplicación en blanco.
+  await expect(button(schedule,/Matriz B2B/)).toHaveCount(0);
   await page.locator('#sch-key').selectOption('shiitake');
   await page.locator('#sch-date').fill('2026-11-02');
   await page.locator('#sch-temp').fill('24');

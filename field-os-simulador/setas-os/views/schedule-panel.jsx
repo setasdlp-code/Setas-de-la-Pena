@@ -87,20 +87,9 @@ const SchedulePanel=({schDate,setSchDate,schKey,setSchKey,schSubTab,setSchSubTab
       >
         <AppIcon name="mushroom" size={14} style={{marginRight:6}} /> Pronóstico de Cosecha & Oleadas
       </button>
-      <button
-        type="button"
-        onClick={()=>setSchSubTab('b2b')}
-        style={{
-          fontFamily:'var(--font-body)',fontWeight:700,fontSize:"var(--text-sm)",
-          padding:'7px 16px',borderRadius:'var(--sim-r-sm)',
-          background:schSubTab==='b2b'?'var(--paper-100)':'transparent',
-          color:schSubTab==='b2b'?'var(--ink-900)':'var(--ink-500)',
-          border:schSubTab==='b2b'?'1.5px solid var(--accent-olive)':'1px solid transparent',
-          cursor:'pointer'
-        }}
-      >
-        <AppIcon name="globe" size={14} style={{marginRight:6}} /> Matriz B2B & Cobertura
-      </button>
+      {/* «Matriz B2B & Cobertura» está oculta: al abrirse falla (`superavit` no
+          existe), sus pedidos son ejemplos escritos aquí y el motor no los
+          suma. Volver a mostrarla cuando lea pedidos reales. */}
     </div>
 
     {/* Subtab 1: Cronograma con Cinética Térmica Tenjo */}
