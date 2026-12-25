@@ -63,5 +63,10 @@ module.exports = [
   'views/recipe-morph-panel.jsx',
   'views/schedule-panel.jsx',
   'views/catalog-panel.jsx',
+  'views/production-sheet.jsx',
+  'views/harvest-capture-modal.jsx',
+  'views/biosecurity-triage-modal.jsx',
+  'views/contamination-diagnosis-modal.jsx',
+  'views/formulation-advisor-modal.jsx',
   'simulador-app.jsx',
 ];
