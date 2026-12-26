@@ -29,6 +29,8 @@ from __future__ import annotations
 
 import re
 import sys
+
+import yaml
 import unicodedata
 from pathlib import Path
 
@@ -37,6 +39,33 @@ from check_repository import KB, ROOT, frontmatter
 # Rutas de ejemplo que aparecen dentro de la documentación de estándares para
 # mostrar la forma de un enlace. No son destinos reales.
 SYNTAX_EXAMPLES = {"ruta", "relative/path.md", "path.md", "ruta/al/documento.md"}
+
+def id_boundaries() -> set[str]:
+    """Identificadores que nombran un límite, no un documento.
+
+    El `epoch` de la reserva de bloques y los extremos de cada bloque (DEC-036)
+    se citan al explicar rangos —«DOC-0180–DOC-0199», «arranca en DOC-0200»— y
+    no tienen por qué existir como ficha: mientras una rama no los use, no hay
+    documento con ese id, y eso es lo correcto, no un enlace roto. Salen del
+    registro y no de una lista escrita a mano, para que reservar un bloque nuevo
+    no obligue a tocar este archivo.
+    """
+    registry = KB / "00_project" / "id_blocks.yaml"
+    if not registry.exists():
+        return set()
+    try:
+        data = yaml.safe_load(registry.read_text(encoding="utf-8")) or {}
+    except yaml.YAMLError:
+        return set()  # check_repository.py ya reporta un registro ilegible
+    numbers = {int(data["epoch"])} if isinstance(data.get("epoch"), int) else set()
+    for block in data.get("blocks") or []:
+        for key in ("start", "end"):
+            if isinstance(block.get(key), int):
+                numbers.add(int(block[key]))
+                # El siguiente al final de un bloque es «donde arranca el que viene».
+                if key == "end":
+                    numbers.add(int(block[key]) + 1)
+    return {f"DOC-{n:04d}" for n in numbers}
 
 # Directorios de material histórico: se conservan tal cual (AGENTS.md).
 SKIPPED_DIRS = {"archive_phase0"}
@@ -115,6 +144,7 @@ def kb_markdown() -> list[Path]:
 
 
 def check(files: list[Path], root: Path = ROOT) -> list[str]:
+    boundaries = id_boundaries()
     findings: list[str] = []
     anchor_cache: dict[Path, set[str]] = {}
     known_ids = document_ids(files)
@@ -141,6 +171,8 @@ def check(files: list[Path], root: Path = ROOT) -> list[str]:
                     findings.append(f"{relative}: ancla ausente `{target}`")
 
         for doc_id in sorted(set(DOC_ID.findall(body))):
+            if doc_id in boundaries:
+                continue
             if doc_id not in known_ids:
                 findings.append(f"{relative}: identificador citado inexistente {doc_id}")
 

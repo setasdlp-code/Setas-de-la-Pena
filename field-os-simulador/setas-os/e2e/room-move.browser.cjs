@@ -10,6 +10,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 
 const LOTE={
@@ -33,7 +34,7 @@ const BOLSAS=[1,2].map(n=>({id:'B_MOVE_'+n,loteId:'LOTE_MOVE_1',numero:n,codigo:
  try{
   // Mismo escape que los gates: donde el Chromium preinstalado no es el que
   // Playwright fija, el arnés fallaría por entorno y no por contrato.
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());

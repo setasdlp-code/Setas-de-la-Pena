@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('@playwright/test');
+const { launchOptions } = require('./chromium-path.cjs');
 
 const APP_ROOT = __dirname;
 const VIEWPORTS = [
@@ -59,11 +60,11 @@ before(async () => {
     server.listen(0, '127.0.0.1', resolve);
   });
   baseUrl = `http://127.0.0.1:${server.address().port}`;
-  // Mismo escape que paso1-criterio-gate.test.js: donde hay un Chromium
-  // preinstalado de otra versión que la fijada por Playwright, el build fijado
-  // no existe y el gate falla por entorno, no por contrato.
-  const executablePath = process.env.SETAS_CHROMIUM_EXECUTABLE || undefined;
-  browser = await chromium.launch({ headless: true, executablePath });
+  // El ejecutable lo resuelve chromium-path.cjs: en CI lo instala
+  // `npx playwright install chromium` y Playwright resuelve su build fijado; en
+  // contenedores con un Chromium preinstalado de otra versión ese build no existe
+  // y la compuerta fallaría por entorno, no por contrato.
+  browser = await chromium.launch(launchOptions());
 });
 
 after(async () => {

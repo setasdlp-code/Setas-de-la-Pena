@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const output = process.env.SETAS_EXPORT_AUDIT_DIR || '/workspace/reports/cloudflare-setas';
 const publicDir = process.env.SETAS_EXPORT_DIR || path.join(output, 'public');
 const base = process.env.SETAS_EXPORT_BASE_URL || 'http://127.0.0.1:4188/';
@@ -22,7 +23,7 @@ const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).di
   }
   report.checks.push({ type: 'export-hashes', files: manifest.files.length, result: 'passed' });
   for (const required of ['pilot-log.js', 'pilot-log-render.js']) assert.ok(manifest.files.some(entry => entry.source === required), `export includes ${required}`);
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), args: ['--no-sandbox'] });
+  const browser = await chromium.launch(launchOptions());
   try {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();

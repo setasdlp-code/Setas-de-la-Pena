@@ -7,6 +7,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const base = (process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187/').replace(/\/?$/, '/');
 const out = process.env.SETAS_SPECIES_AUDIT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'setas-species-'));
 fs.mkdirSync(out, { recursive: true });
@@ -16,7 +17,7 @@ const redesigned = new Set(['shiitake', 'melena-de-leon', 'eryngii']);
 const report = { base, layouts: [], checks: [], browserErrors: [] };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), args: ['--no-sandbox'] });
+  const browser = await chromium.launch(launchOptions());
   try {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();

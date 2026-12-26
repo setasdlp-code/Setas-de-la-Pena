@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const { savePersistedAuthState } = require('./auth-storage.cjs');
 const { requiresAuth } = require('./auth-policy.cjs');
 
@@ -78,7 +79,7 @@ module.exports = async (config) => {
   const signals = new Set();
   let stage = 'abrir navegador';
   try {
-    browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
+    browser = await chromium.launch(launchOptions());
     page = await browser.newPage();
     collectAuthSignals(page, signals);
     // Token de depuración de App Check registrado en Firebase para CI. Va a

@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-24
+last_reviewed: 2026-12-25
 confidence: high
 primary_sources:
   - Internal records
@@ -11,6 +11,7 @@ primary_sources:
   - facility_adaptation_literature_2026-08-03.md
   - high_altitude_microclimate_shiitake_hericium_2026-08-05.md
 related_documents:
+  - clases_termicas_induccion_shiitake_2026-12-25.md
   - investigacion_consultiva_dr08_dr16_2026-12-01.md
   - jerky_setas_procesamiento_2026-11-05.md
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
@@ -63,6 +64,8 @@ La auditoría documental de pendientes del 2026-08-29 confirmó que SH01–SH06 
 | SH18 | ¿Qué C y N tienen el pellet del piloto y los aserríes candidatos, medidos en el lote que se usará? | C por combustión o CHNS y N por Kjeldahl o CHNS, en base seca, con ceniza; sin esto el C:N de mezcla es una estimación (DOC-0163) | Media (antes de fijar C:N) |
 | SH20 | ¿Qué masa fresca por bloque se espera del lote 1, y de dónde sale? | Setas OS fija `KPI.yieldPerBlock` en 800 g por bloque y la KB no documenta cifra equivalente: `../06_operations/production_schedule.md` dice que no se establece todavía una proyección de rendimiento, y el propio código rotula el valor como setpuesto no validado. Con 30 bloques la expectativa implícita es 24 kg. Anclaje localizado: Park et al. 2018 (paper_043) reportan 3–446 g por 2 kg de medio en 26 cepas silvestres sobre aserrín, con las tres mejores entre 421 y 446 g, de modo que 800 g por bloque de 2,0 kg sería casi el doble de la mejor de ellas (cepas silvestres, base de masa sin especificar; ver `limites_termicos_micelio_shiitake_2026-12-24.md`). Se resuelve midiendo el lote 1, no eligiendo un número (ver `intake/app_kb_parameter_discrepancies_2026-09-28.md`) | Media; no bloquea la inoculación |
 | SH19 | ¿Cómo se reparte la BE entre oleadas en Tenjo? | Masa fresca por oleada y masa seca inicial por bolsa del piloto; el reparto publicado va de 46 % a 80 % del total de 2 oleadas según sustrato (DOC-0163; en un estudio cuya BE parece calculada sobre masa húmeda) y de 19 % a 69 % del total de 3 según cepa (DOC-0164) | Media |
+
+**SH02, SH04, SH07 y SH08.** La [revisión de clases térmicas e inducción](clases_termicas_induccion_shiitake_2026-12-25.md) documenta la latencia en bloques sometidos a remojo frío, el ensayo de golpe en troncos y un diseño consultivo para medir madurez, primordios, cosecha y BE. SH02, SH04 y SH07 siguen pendientes de medición local. Se conserva la definición de BE de SH08.
 
 ## Evidencia consultiva para SH01–SH04/SH07/SH08 — 2026-11-05
 
@@ -247,6 +250,11 @@ La evaluación `09_research/factibilidad_shiitake_tenjo_evaluacion_2026-11-03.md
 | F02 | ¿Viabilidad regulatoria de productos funcionales o medicinales? | Media antes de cualquier claim |
 | F03 | ¿Capacidad real de Home Assistant/ESP32 bajo la arquitectura final? | Baja; validar en campo |
 | F04 | ¿Cuándo existe suficiente información para control predictivo MPC/PINN? | Después de varios ciclos estables |
+| F05 | ¿Qué especie es la «Orellana Blanca» del catálogo de la aplicación? «*Pleurotus florida*» Eger figura como sinónimo de *P. pulmonarius* en el backbone de GBIF (clave 7664784, 2026-12-22), no como especie aceptada, y la KB no tiene ficha para esa entrada. Sus rangos (C:N 25–45, N 1,0–2,0, pH 6,0–7,0, EB 80–120) son heredados y distintos de los de gris sin fuente que los separe | Media antes de formular para blanca; exige identificar la cepa, no releer catálogos |
+| F06 | ¿Cuál es el pH de sustrato de *P. djamor*? La ficha solo trae el 7,0 del medio de cultivo madre (PDA/MEA, guide_002); el 5,5–6,5 de la aplicación no tiene fuente en la KB | Baja mientras djamor siga siendo especie futura |
+| F07 | ¿Qué eficiencia biológica cabe esperar de *H. erinaceus* en Tenjo? La ficha niega los rangos universales de BE (`../01_species/hericium_erinaceus.md`:156); el 50–160 de la aplicación es heredado y la contradice | Media antes de prometer rendimiento de melena |
+| F08 | ¿Enoki (*Flammulina velutipes*) y nameko (*Pholiota nameko*) siguen siendo líneas exploratorias? `multispecies_source_map_2026-08-03.md`:38,52 las clasifica como biblioteca exploratoria sin plan de producción, y no tienen ficha, cepa ni mercado; la aplicación sí les asigna rangos completos | Baja; decidir si se retiran del catálogo o se marcan como exploratorias |
+| F09 | ~~¿Cómo se asignan los `document_id` para que dos ramas simultáneas no colisionen?~~ **Resuelta el 2026-12-24 (DEC-036):** cada rama reserva un bloque en `00_project/id_blocks.yaml` con `scripts/quality/reserve_id_block.py` antes de escribir, y `check_repository.py` rechaza cualquier id desde DOC-0180 que caiga fuera de un bloque. Queda el caso de dos ramas que reservan el mismo bloque partiendo del mismo commit, que da conflicto de texto en el registro y se resuelve moviendo una reserva, no renumerando documentos | Cerrada |
 
 # Método de resolución
 

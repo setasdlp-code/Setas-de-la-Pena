@@ -5,6 +5,7 @@ const os = require('node:os');
 const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium, expect } = require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const { releaseHash } = require('../release-assets.cjs');
 const { stampServiceWorker } = require('../build.js');
 
@@ -47,7 +48,7 @@ const { stampServiceWorker } = require('../build.js');
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   let browser;
   try {
-    browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
+    browser = await chromium.launch(launchOptions());
     const context = await browser.newContext();
     let page = await context.newPage();
     const url = `http://127.0.0.1:${server.address().port}${prefix}${encodeURIComponent(shell)}`;

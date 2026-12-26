@@ -17,6 +17,7 @@ const path = require('node:path');
 const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium, expect } = require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root = path.resolve(__dirname, '..');
 const shotsDir = process.env.SETAS_SHOTS_DIR || null;
 
@@ -117,7 +118,7 @@ const DEVICE = 'setas-cloudlab-01';
   };
 
   try {
-    browser = await chromium.launch({ executablePath: process.env.SETAS_CHROMIUM_EXECUTABLE || undefined });
+    browser = await chromium.launch(launchOptions());
     for (const width of [1280, 390]) {
       // ── 1. Alarma publicada → fila en Hoy → la ficha de sala la explica ──
       {

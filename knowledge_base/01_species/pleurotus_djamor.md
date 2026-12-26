@@ -75,7 +75,7 @@ La sinonimia debe verificarse en una fuente taxonómica vigente antes de etiquet
 |---|---|---|
 | Medio | PDA o MEA | Referencia para un futuro programa de cultivo |
 | Temperatura | 25±2°C | Punto de partida, no validado localmente |
-| pH | 7,0 | Dato del boletín |
+| pH del medio de cultivo | 7,0 | Dato del boletín, referido al medio (PDA/MEA) de esta misma tabla. **No es el pH del sustrato de producción**, que esta ficha no documenta (ver F06 en `../09_research/unresolved_questions.md`) |
 | Almacenamiento de cultivo | 3–4 meses a 15–18°C | Verificar viabilidad y contaminación |
 | Spawn | Trigo, arroz, centeno o mijo; 15–20 días | Depende de grano y procedimiento |
 | Tasa de inoculación | 3% del sustrato húmedo o 10% del seco | No mezclar bases al comparar |

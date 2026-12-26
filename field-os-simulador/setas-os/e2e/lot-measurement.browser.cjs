@@ -8,6 +8,7 @@ const path=require('node:path');
 const http=require('node:http');
 const assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const {buildReport}=require('../perito-lot-report.js');
 const root=path.resolve(__dirname,'..');
 const RECETA=require('../substrate-catalog.js').PRESETS.shiitake_microlote_pellets_v1.i;
@@ -26,7 +27,7 @@ const INSUMOS=[...RECETA.map(r=>r.id),'spawn_grano','bolsa_pp_plana','bolsa_unic
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
-  browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+  browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   const errores=[];page.on('pageerror',e=>errores.push(e.message));
   await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());

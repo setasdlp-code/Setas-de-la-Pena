@@ -13,9 +13,9 @@
       }
     ],
     "analyze": {
-      "eb": 63.9,
-      "ebLow": 47,
-      "ebHigh": 81,
+      "eb": 71.2,
+      "ebLow": 48,
+      "ebHigh": 95,
       "cn": 71.4,
       "avgN": 0.8,
       "cost": 2954.5,
@@ -24,29 +24,14 @@
     "score": {
       "score": 29,
       "eb": {
-        "low": 49,
-        "high": 79,
-        "central": 64,
+        "low": 48,
+        "high": 95,
+        "central": 71,
         "confidence": "low"
       }
     },
     "treatment": "thermal",
     "items": [
-      {
-        "icon": "↓C:N",
-        "priority": "critical",
-        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>20%</b> (nuevo)",
-        "apply": {
-          "mode": "set",
-          "id": "estierc_gallina_deshid",
-          "value": 20
-        },
-        "deltaEb": 11.7,
-        "deltaEbRange": [
-          -18.3,
-          41.7
-        ]
-      },
       {
         "icon": "↑N",
         "priority": "critical",
@@ -56,10 +41,25 @@
           "id": "harina_pescado",
           "value": 4.9
         },
-        "deltaEb": 20.6,
+        "deltaEb": 17.9,
         "deltaEbRange": [
-          -10.9,
-          52.1
+          -38.6,
+          74.4
+        ]
+      },
+      {
+        "icon": "↓C:N",
+        "priority": "critical",
+        "action": "<b>Salvado de trigo</b> ya no acerca C:N al objetivo dentro de su tope. Alternativa: agregar <b>Estiércol de Gallina Deshidratado</b> a <b>20%</b> (nuevo)",
+        "apply": {
+          "mode": "set",
+          "id": "estierc_gallina_deshid",
+          "value": 20
+        },
+        "deltaEb": 6,
+        "deltaEbRange": [
+          -43,
+          55
         ]
       },
       {
@@ -73,8 +73,8 @@
         },
         "deltaEb": -0.1,
         "deltaEbRange": [
-          -30.1,
-          29.9
+          -47.1,
+          46.9
         ]
       },
       {
@@ -94,10 +94,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": 1,
+        "deltaEb": -0.2,
         "deltaEbRange": [
-          -29,
-          31
+          -44.7,
+          44.3
         ]
       },
       {
@@ -129,9 +129,9 @@
     ],
     "proxyOf": "DOC-0127 pellets 80 / salvado 20 / Ca(OH)2 1 — pellets y cal hidratada no están en el catálogo",
     "analyze": {
-      "eb": 81,
-      "ebLow": 66,
-      "ebHigh": 96,
+      "eb": 82.8,
+      "ebLow": 68,
+      "ebHigh": 98,
       "cn": 55.1,
       "avgN": 0.9,
       "cost": 3439.1,
@@ -140,9 +140,9 @@
     "score": {
       "score": 82,
       "eb": {
-        "low": 65,
-        "high": 97,
-        "central": 81,
+        "low": 68,
+        "high": 98,
+        "central": 83,
         "confidence": "low"
       }
     },
@@ -157,10 +157,10 @@
           "id": "aserrin_roble",
           "value": 80.5
         },
-        "deltaEb": -0.6,
+        "deltaEb": 0,
         "deltaEbRange": [
-          -32.6,
-          31.4
+          -30,
+          30
         ]
       },
       {
@@ -188,10 +188,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": -16.1,
+        "deltaEb": -14,
         "deltaEbRange": [
-          -47.1,
-          14.9
+          -45,
+          17
         ]
       },
       {
@@ -226,9 +226,9 @@
       }
     ],
     "analyze": {
-      "eb": 79.2,
-      "ebLow": 65,
-      "ebHigh": 93,
+      "eb": 92.2,
+      "ebLow": 70,
+      "ebHigh": 114,
       "cn": 57.4,
       "avgN": 0.8,
       "cost": 3171.4,
@@ -237,9 +237,9 @@
     "score": {
       "score": 46,
       "eb": {
-        "low": 63,
-        "high": 95,
-        "central": 79,
+        "low": 70,
+        "high": 114,
+        "central": 92,
         "confidence": "low"
       }
     },
@@ -254,10 +254,10 @@
           "id": "salvado_trigo",
           "value": 20
         },
-        "deltaEb": 21.9,
+        "deltaEb": 18.6,
         "deltaEbRange": [
-          -14.1,
-          57.9
+          -23.4,
+          60.6
         ]
       },
       {
@@ -269,10 +269,10 @@
           "id": "salvado_trigo",
           "delta": 8
         },
-        "deltaEb": 15.2,
+        "deltaEb": 14.2,
         "deltaEbRange": [
-          -19.8,
-          50.2
+          -27.3,
+          55.7
         ]
       },
       {
@@ -315,61 +315,89 @@
       }
     ],
     "analyze": {
-      "eb": 63.9,
-      "ebLow": 47,
-      "ebHigh": 81,
-      "cn": 83.9,
-      "avgN": 0.7,
+      "eb": 66.5,
+      "ebLow": 45,
+      "ebHigh": 88,
+      "cn": 114.7,
+      "avgN": 0.5,
       "cost": 1846.6,
       "suppEffectiveP": 15
     },
     "score": {
       "score": 25,
       "eb": {
-        "low": 49,
-        "high": 79,
-        "central": 64,
+        "low": 45,
+        "high": 88,
+        "central": 67,
         "confidence": "low"
       }
     },
     "treatment": "cwlp",
     "items": [
       {
-        "icon": "↓C:N",
-        "priority": "critical",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
-      },
-      {
         "icon": "↑N",
         "priority": "critical",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "action": "Agregar <b>Estiércol de Gallina Deshidratado</b> a <b>20%</b> (nuevo)",
+        "apply": {
+          "mode": "set",
+          "id": "estierc_gallina_deshid",
+          "value": 20
+        },
+        "deltaEb": 18.5,
+        "deltaEbRange": [
+          -31,
+          68
+        ]
       },
       {
-        "icon": "↑EB",
-        "priority": "warning",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "icon": "↓C:N",
+        "priority": "critical",
+        "action": "Agregar <b>Harina de Pescado Deshidratada</b> a <b>11.5%</b> (nuevo)",
+        "apply": {
+          "mode": "set",
+          "id": "harina_pescado",
+          "value": 11.5
+        },
+        "deltaEb": 19.4,
+        "deltaEbRange": [
+          -36.1,
+          74.9
+        ]
       },
       {
         "icon": "↑pH",
         "priority": "critical",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "action": "Agregar <b>Carbonato de calcio</b> a <b>1%</b> (nuevo) · dosis típica documentada 0,5–1 %",
+        "apply": {
+          "mode": "set",
+          "id": "carbonato_calcio",
+          "value": 1
+        },
+        "deltaEb": -0.1,
+        "deltaEbRange": [
+          -43.1,
+          42.9
+        ]
+      },
+      {
+        "icon": "↑EB",
+        "priority": "warning",
+        "action": "Agregar <b>Estiércol de Gallina Deshidratado</b> 5% · quedan 5% de margen seguro",
+        "apply": {
+          "mode": "add",
+          "id": "estierc_gallina_deshid",
+          "delta": 5
+        },
+        "deltaEb": 2.1,
+        "deltaEbRange": [
+          -41.9,
+          46.1
+        ]
       },
       {
         "icon": "Ca",
         "priority": "warning",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
+        "action": "Agregar <b>Yeso agrícola</b> hasta 1–1,5%",
         "apply": null,
         "deltaEb": null,
         "deltaEbRange": null
@@ -377,23 +405,22 @@
       {
         "icon": "Dig",
         "priority": "tip",
-        "action": "Composición estimada: revisar sensibilidad y conservar la receta de referencia antes de decidir dosis.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
+        "action": "Incorporar <b>Cartón corrugado troceado</b> (dig. 9/10) reemplazando parte de la base",
+        "apply": {
+          "mode": "add",
+          "id": "carton_corrugado",
+          "delta": 10
+        },
+        "deltaEb": 0.8,
+        "deltaEbRange": [
+          -40.2,
+          41.8
+        ]
       },
       {
         "icon": "⛰",
         "priority": "info",
         "action": "Tratamiento térmico: validar temperatura de núcleo y el tiempo efectivo para el equipo y la carga reales. CWLP: verificar pH≥12 antes de sumergir.",
-        "apply": null,
-        "deltaEb": null,
-        "deltaEbRange": null
-      },
-      {
-        "icon": "≈",
-        "priority": "info",
-        "action": "C y N son hipótesis bibliográficas, no mediciones de estos pellets. No aplicar una reformulación automática.",
         "apply": null,
         "deltaEb": null,
         "deltaEbRange": null
@@ -414,9 +441,9 @@
       }
     ],
     "analyze": {
-      "eb": 53.5,
-      "ebLow": 32,
-      "ebHigh": 75,
+      "eb": 58.5,
+      "ebLow": 35,
+      "ebHigh": 82,
       "cn": 52.6,
       "avgN": 1,
       "cost": 3295.5,
@@ -425,9 +452,9 @@
     "score": {
       "score": 52,
       "eb": {
-        "low": 38,
-        "high": 68,
-        "central": 53,
+        "low": 35,
+        "high": 82,
+        "central": 59,
         "confidence": "low"
       }
     },
@@ -442,10 +469,10 @@
           "id": "estierc_gallina_deshid",
           "value": 15.7
         },
-        "deltaEb": 1.2,
+        "deltaEb": -2.1,
         "deltaEbRange": [
-          -28.8,
-          31.2
+          -48.1,
+          43.9
         ]
       },
       {
@@ -457,10 +484,10 @@
           "id": "afrecho_cerveceria",
           "value": 5.4
         },
-        "deltaEb": 4.6,
+        "deltaEb": 1.9,
         "deltaEbRange": [
-          -25.4,
-          34.6
+          -46.1,
+          49.9
         ]
       },
       {
@@ -474,8 +501,8 @@
         },
         "deltaEb": 0.3,
         "deltaEbRange": [
-          -29.7,
-          30.3
+          -46.7,
+          47.3
         ]
       },
       {
@@ -487,10 +514,10 @@
           "id": "carton_corrugado",
           "delta": 10
         },
-        "deltaEb": 1.7,
+        "deltaEb": 1.9,
         "deltaEbRange": [
-          -28.3,
-          31.7
+          -46.1,
+          49.9
         ]
       },
       {

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const root = path.resolve(__dirname, '..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./quality/chromium-path.cjs');
 (async () => {
   const server = http.createServer((request, response) => {
     const file = path.resolve(root, '.' + new URL(request.url, 'http://localhost').pathname);
@@ -13,7 +14,7 @@ const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_m
     response.end(fs.readFileSync(file));
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || '/usr/bin/chromium', args:['--no-sandbox']});
+  const browser = await chromium.launch(launchOptions());
   try {
     const page = await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
     await page.goto(`http://127.0.0.1:${server.address().port}/assets/social/card.html`);

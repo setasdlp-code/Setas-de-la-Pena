@@ -7,13 +7,14 @@ const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(path.join(root, 'field-os-simulador/setas-os/node_modules/@playwright/test'));
+const { launchOptions } = require('./chromium-path.cjs');
 const out = process.env.SETAS_WEBSITE_AUDIT_DIR || fs.mkdtempSync(path.join(os.tmpdir(), 'setas-public-website-'));
 fs.mkdirSync(out, { recursive: true });
 const base = (process.env.SETAS_WEBSITE_BASE_URL || 'http://127.0.0.1:4187/').replace(/\/?$/, '/');
 const report = { capturedAt: new Date().toISOString(), baseline: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), checks: [], renders: [], browserErrors: [], syntheticFixtures: 'Solo en rutas interceptadas del navegador de prueba; sin modificar commercial-data.js ni enviar mensajes.' };
 const sha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || (fs.existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined), headless: true, args: ['--no-sandbox'] });
+  const browser = await chromium.launch(launchOptions());
   try {
     async function contextWith(data, options = {}) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce', ...options });

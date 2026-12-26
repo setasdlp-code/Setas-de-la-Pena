@@ -4,6 +4,7 @@
 // Solo fixtures sintéticos; ninguna escritura sale del navegador.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,expect}=require('@playwright/test');
+const { launchOptions } = require('../chromium-path.cjs');
 const root=path.resolve(__dirname,'..');
 const seed=()=>{
   if(localStorage.getItem('pilot_reset_seed'))return;
@@ -22,7 +23,7 @@ const seed=()=>{
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
   try{
-    browser=await chromium.launch({executablePath:process.env.SETAS_CHROMIUM_EXECUTABLE||undefined});
+    browser=await chromium.launch(launchOptions());
     const url=`http://127.0.0.1:${server.address().port}/__harness.html?view=bitacora`;
     const local=r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort();
 

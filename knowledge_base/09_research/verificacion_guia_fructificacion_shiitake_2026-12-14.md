@@ -3,7 +3,7 @@ title: "Verificación por clúster de la guía técnica de fructificación de Le
 document_id: DOC-0169
 category: research
 load_priority: selective
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 confidence: low
 status: active
 primary_sources:
@@ -17,6 +17,7 @@ primary_sources:
   - "DOC-0166, DOC-0167, DOC-0168 (verificaciones internas)"
   - "lentinula_edodes.md, incubation.md, contamination.md (KB)"
 related_documents:
+  - clases_termicas_induccion_shiitake_2026-12-25.md
   - verificacion_informe_shiitake_lentinula_2026-12-12.md
   - investigacion_preguntas_abiertas_2026-12-14.md
   - verificacion_material_notebooklm_incubacion_doramiento_2026-12-14.md
@@ -118,7 +119,7 @@ La evidencia es consultiva. DOC-0161 rige la higiene del remojo y la [ficha de e
 | Media, SH16 | Hipótesis. ¿Responde la cepa de Tenjo a luz azul durante el pardeamiento? | Comparar azul y blanco con tiempo y flujo de fotones medidos a altura del bloque, fotoperiodo común, misma temperatura y misma formulación. En el estudio, 60 d a oscuras precedieron 40 d de LED a 450–460 nm y 4 µmol/m²/s. Registrar pardeamiento, días desde inoculación e inducción, y kilos vendibles y descartes por oleada. Si cada tratamiento ocupa una cámara, repetir intercambiando cámaras. |
 | Media, SH17 | Hipótesis. ¿Qué residuos locales conservan calidad y reducen costo? | Usar como control la receta habitual. Para comparar maderas, mantener constante el salvado. Para bagazo y salvado de arroz, seguir el [protocolo de ensayo existente](ensayo_salvado_arroz_15_vs_25_protocolo_2026-12-19.md). Ensayar melaza después y de forma independiente. El sauce está respaldado por el estudio patagónico. Lenga y rosa mosqueta son referencias de ese contexto. Arce, cascarilla de girasol y otros residuos se evalúan según abastecimiento, trazabilidad y composición. |
 | Posterior | Oportunidad de medición. ¿Cuándo deja de compensar otra oleada? | Pesar cada oleada y separar vendible y descarte. Comparar días de ocupación, masa perdida durante el descanso, respuesta a rehidratación, costo y kilos vendibles por m² y semana. Para fresco, registrar apertura del sombrero según especificación del comprador y tiempo hasta frío. [Investigación de calidad y poscosecha](calidad_poscosecha_economia_shiitake_2026-11-04.md) |
-| Exploratoria | Hipótesis. ¿Aportan valor el estímulo mecánico o el remojo enriquecido? | La causalidad atribuida al golpeo sigue sin respaldo. Si se estudia, comparar una manipulación reproducible que preserve el bloque con un control y medir daño, descarte y rendimiento. El extracto de salvado se evaluó en un estudio. La hidratación al vacío también tiene evidencia externa en bloques y conviene evaluarla por calibre además de peso. Ambos métodos requieren comparar costo, higiene y desempeño. [Hidratación al vacío en bloques](https://doi.org/10.1007/s00253-001-0870-y) La estimulación eléctrica corresponde a investigación especializada. [Remojo enriquecido](https://doi.org/10.14720/aas.2017.109.3.07) |
+| Exploratoria | Hipótesis. ¿Aportan valor el estímulo mecánico o el remojo enriquecido? | Un ensayo comparativo localizado en la revisión posterior encontró que añadir tres golpes tras el remojo no aumentó significativamente la primera cosecha en troncos de eucalipto. Falta evidencia causal aplicable a bloques. [Shiomi et al., recogido en DOC-0179](clases_termicas_induccion_shiitake_2026-12-25.md) Si se estudia, comparar una manipulación reproducible que preserve el bloque con un control y medir daño, descarte y rendimiento. El extracto de salvado se evaluó en un estudio. La hidratación al vacío también tiene evidencia externa en bloques y conviene evaluarla por calibre además de peso. Ambos métodos requieren comparar costo, higiene y desempeño. [Hidratación al vacío en bloques](https://doi.org/10.1007/s00253-001-0870-y) La estimulación eléctrica corresponde a investigación especializada. [Remojo enriquecido](https://doi.org/10.14720/aas.2017.109.3.07) |
 
 **Comparabilidad.** Definir el período y la métrica principal antes del ensayo. Repartir posiciones entre tratamientos, registrar bloques fallidos como cero en la cosecha por bloque asignado y confirmar el resultado en otro lote. Calcular EB como masa fresca cosechada dividida por masa seca inicial del sustrato, multiplicada por 100. El agua del cuerpo fructífero permite EB superiores a 100 %. Exigir el mismo denominador, horizonte y número de oleadas al interpretar comparaciones. Para seleccionar alternativas, añadir costo por kilo vendible y ocupación de sala.
 

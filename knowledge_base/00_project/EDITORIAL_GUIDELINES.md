@@ -2,13 +2,13 @@
 title: Editorial Guidelines
 document_id: GOV-001
 category: editorial
-version: 1.4
+version: 1.5
 status: canonical
 authority: editorial
 load_priority: on_request
 owner: Setas de la Peña
 last_updated: 2026-11-30
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-24
 ---
 
 # Editorial Guidelines
@@ -98,7 +98,10 @@ Document structure is never modified without documented justification. If a sect
 Every Markdown file includes YAML frontmatter defining metadata. Frontmatter must never be removed. Fields required in all documents:
 
 - `title`
-- `document_id` (unique identifier)
+- `document_id` (unique identifier). For a new `DOC`, take the number from the block reserved for the branch:
+  `python3 scripts/quality/reserve_id_block.py` to reserve one, `--next` for the next free number. Never pick
+  "highest + 1" by hand: two branches doing that at the same time pick the same number (§11.9 of the
+  Identifier Standard, DEC-036).
 - `category`
 - `load_priority` (always, selective, on_request)
 - `last_reviewed` (date, YYYY-MM-DD format)

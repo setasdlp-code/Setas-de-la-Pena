@@ -61,9 +61,14 @@ fi
 
 "$PY" -m compileall -q mcp scripts/quality build_offline.py fetch_gmail.py
 node --check recipe-recommender.js
+# Resolución del ejecutable de Chromium, compartida por los nueve verificadores
+# de este directorio. Antes cada uno la resolvía a su manera y fallaban con el
+# cartel de «npx playwright install» en contenedores que sí tenían navegador.
+node --test scripts/quality/chromium-path.test.cjs
 bash -n push_to_github.sh
 "$PY" scripts/quality/check_repository.py
 "$PY" scripts/quality/test_audit_kb.py
+"$PY" scripts/quality/test_reserve_id_block.py
 "$PY" scripts/quality/audit_kb.py
 # Structural incubator regressions; ESPHome validation remains optional with ESPHOME_BIN.
 "$PY" -m unittest discover -s esphome -p "test_incubadora_piloto.py"

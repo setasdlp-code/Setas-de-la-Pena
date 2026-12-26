@@ -51,7 +51,7 @@ test('createRecipeEvaluator: el veredicto con evaluador coincide con evaluate(re
 test('createRecipeEvaluator resuelve los objetivos de cada receta (la clase de sustrato cambia con la composición)', () => {
   const evaluate = makeEvaluator();
   const straw = evaluate(RECIPES.paja);
-  const supplemented = evaluate([{ id: 'paja_trigo', p: 90 }, { id: 'sms', p: 10 }]);
+  const supplemented = evaluate([{ id: 'paja_trigo', p: 90 }, { id: 'bagazo_lulo', p: 10 }]);
   assert.notDeepEqual(straw.spp[SK].cn_optimal, supplemented.spp[SK].cn_optimal);
   assert.equal(straw.an.sp, straw.spp[SK]);
 });

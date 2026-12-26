@@ -166,6 +166,29 @@ def check_equipment_ids(errors: list[str]) -> None:
         errors.append(f"legacy_id reutilizado como ID vigente: {old}")
 
 
+def check_id_blocks(errors: list[str]) -> None:
+    """Los `document_id` desde el epoch salen de un bloque reservado (DEC-036).
+
+    Sin esto, la reserva es una convención que nadie comprueba: la colisión
+    volvería a aparecer al fusionar, que es justo lo que la reserva evita.
+    `reserve_id_block.py` tiene la lógica; aquí solo se invoca para que la
+    compuerta falle donde el estándar se incumple.
+    """
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import reserve_id_block as blocks
+    except ImportError as error:  # pragma: no cover - solo en un checkout roto
+        errors.append(f"no puedo cargar reserve_id_block.py: {error}")
+        return
+    try:
+        registry = blocks.load_registry()
+        used = blocks.used_doc_ids()
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        errors.append(f"{blocks.REGISTRY.relative_to(ROOT)}: {error}")
+        return
+    errors.extend(blocks.validate(registry, used))
+
+
 def check_known_regressions(errors: list[str]) -> None:
     index = (KB / "09_research/literature_index.md").read_text(encoding="utf-8")
     bibliography = (KB / "references/bibliography.md").read_text(encoding="utf-8")
@@ -218,6 +241,7 @@ def main() -> int:
     check_scope_and_secrets(files, errors)
     check_index(errors)
     check_equipment_ids(errors)
+    check_id_blocks(errors)
     check_known_regressions(errors)
 
     for warning in warnings:
