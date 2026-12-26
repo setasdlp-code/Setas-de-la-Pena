@@ -105,7 +105,9 @@
     section: document.getElementById(link.hash.slice(1))
   }));
   const syncReadingOffset = () => {
-    document.documentElement.style.setProperty('--editorial-index-offset', `${index.getBoundingClientRect().height}px`);
+    const height = index.getBoundingClientRect().height;
+    // The bar is hidden on paper: keep its screen height for the next jump.
+    if (height) document.documentElement.style.setProperty('--editorial-index-offset', `${height}px`);
   };
   syncReadingOffset();
   if ('ResizeObserver' in window) new ResizeObserver(syncReadingOffset).observe(index);
@@ -157,7 +159,9 @@
     for (let node = target; node && page.contains(node); node = node.parentElement) {
       if (node.tagName === 'DETAILS') node.open = true;
     }
-    if (scroll) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    // A shared link to one part lands on the plate, which carries the note beside or under it.
+    const landing = target.matches('.anatomy-part') ? target.closest('.v2-hero') : target;
+    if (scroll) requestAnimationFrame(() => landing.scrollIntoView({ block: 'start', behavior: 'instant' }));
   };
   page.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');

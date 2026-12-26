@@ -143,6 +143,7 @@ const report = { base, layouts: [], checks: [], browserErrors: [] };
       const recipe = await recipeLink.getAttribute('href');
       await recipeLink.click();
       assert.equal(new URL(page.url()).pathname + new URL(page.url()).hash, recipe);
+      await page.waitForLoadState('load'); // The recipe page hides and shows recipes from deferred scripts.
       assert.ok(await page.locator(new URL(page.url()).hash).isVisible(), 'featured recipe opens its preparation');
       report.checks.push({ slug, type: 'legacy-fragments-and-featured-recipe', result: 'passed' });
     }
