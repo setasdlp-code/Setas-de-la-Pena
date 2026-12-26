@@ -246,7 +246,7 @@ documents:
     canonical: true
     topics: [L. edodes, taxonomy, domestication, log cultivation, block maturation, induction, biological efficiency, postharvest, food safety, shiitake, strain classes]
     keywords: [shiitake, Lentinula edodes, troncos, pardeamiento, cold shock, supplemented sawdust, umami, dermatitis flagelada, Tenjo, strain class]
-    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control, verificacion-guia-fructificacion-shiitake-2026-12-14]
+    related_documents: [current-operations, decisions, active-research-knowledge, calidad-poscosecha-economia-shiitake-2026-11-04, genetica-sustratos-shiitake-2026-11-04, shiitake-japan-china-deep-research, literature-database, unresolved-questions, revision-ficha-shiitake-fuentes-2026-12-22, verificacion-cuaderno-shiitake-64-fuentes-2026-12-14, substrate-library, shiitake-pellets-microlote-receta-v1, batch-tracking, ficha-piloto-shiitake-30-bolsas-v1, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, quality-control, verificacion-guia-fructificacion-shiitake-2026-12-14, clases-termicas-induccion-shiitake-2026-12-25]
     depends_on: [substrate-library, sterilization]
     implemented_by: [quality-control, production-schedule]
     supersedes: null
@@ -1262,7 +1262,7 @@ documents:
     canonical: true
     topics: [open-questions, batch-1-blockers]
     keywords: [SH01, bloqueante, autoclave sin comisionar, spawn sin proveedor, AB20, nogal cafetero]
-    related_documents: ["literature-database", "literature-audit-2026-07-23", "lentinula-edodes", "current-operations", "colombia-mushroom-market-synthesis-2026-11-03", "factibilidad-shiitake-tenjo-evaluacion-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", investigacion-consultiva-dr08-dr16-2026-12-01]
+    related_documents: ["literature-database", "literature-audit-2026-07-23", "lentinula-edodes", "current-operations", "colombia-mushroom-market-synthesis-2026-11-03", "factibilidad-shiitake-tenjo-evaluacion-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", investigacion-consultiva-dr08-dr16-2026-12-01, clases-termicas-induccion-shiitake-2026-12-25]
     depends_on: []
     implemented_by: []
     supersedes: null
@@ -1728,7 +1728,7 @@ documents:
     canonical: true
     topics: [active-research, ark-registry, p0-literature, evidence-distillation]
     keywords: [ARK, "active research knowledge", "p0 papers", Rocha, Gaitán-Hernández, Atila, Holgado-Rojas, Shi]
-    related_documents: ["literature-database", "unresolved-questions", "lentinula-edodes", "hericium-erinaceus", "colombia-mushroom-market-synthesis-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-bibliografia-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", verificacion-guia-fructificacion-shiitake-2026-12-14]
+    related_documents: ["literature-database", "unresolved-questions", "lentinula-edodes", "hericium-erinaceus", "colombia-mushroom-market-synthesis-2026-11-03", "calidad-poscosecha-economia-shiitake-2026-11-04", "genetica-sustratos-shiitake-bibliografia-2026-11-04", "genetica-sustratos-shiitake-2026-11-04", verificacion-guia-fructificacion-shiitake-2026-12-14, clases-termicas-induccion-shiitake-2026-12-25]
     depends_on: [literature-database]
     implemented_by: [lentinula-edodes, hericium-erinaceus, incubation, environmental-control]
     supersedes: null
@@ -2885,7 +2885,7 @@ documents:
     authority: research_library
     category: research
     canonical: false
-    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, investigacion-preguntas-abiertas-2026-12-14, verificacion-material-notebooklm-incubacion-doramiento-2026-12-14, lentinula-edodes, contamination, remojo-shiitake-sop-piloto-v1, active-research-knowledge, auditoria-formulas-alta-eb-cuaderno-2026-12-15, ensayo-salvado-arroz-15-vs-25-protocolo-2026-12-19]
+    related_documents: [verificacion-informe-shiitake-lentinula-2026-12-12, investigacion-preguntas-abiertas-2026-12-14, verificacion-material-notebooklm-incubacion-doramiento-2026-12-14, lentinula-edodes, contamination, remojo-shiitake-sop-piloto-v1, active-research-knowledge, auditoria-formulas-alta-eb-cuaderno-2026-12-15, ensayo-salvado-arroz-15-vs-25-protocolo-2026-12-19, clases-termicas-induccion-shiitake-2026-12-25]
     supersedes: null
     confidence: low
     status: active
@@ -3028,3 +3028,16 @@ documents:
     supersedes: null
     confidence: medium
     status: draft
+
+  - id: clases-termicas-induccion-shiitake-2026-12-25
+    title: "Clases térmicas e inducción de la fructificación de shiitake"
+    path: 09_research/clases_termicas_induccion_shiitake_2026-12-25.md
+    authority: research_library
+    category: research
+    canonical: false
+    topics: [shiitake, strain, fruiting, induction, evidence]
+    keywords: ["DOC-0179", "SH02", "SH04", "SH07", "SH08", "clase térmica", "choque frío", "inmersión", "golpeo", "primordios", "día-noche", "BE"]
+    related_documents: [lentinula-edodes, decisions, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, batch-tracking, active-research-knowledge, limites-termicos-micelio-shiitake-2026-12-24, unresolved-questions, verificacion-guia-fructificacion-shiitake-2026-12-14, verificacion-informe-gemini-be-oleadas-2026-12-09, verificacion-informe-gemini-sustrato-shiitake-2026-12-09]
+    supersedes: null
+    confidence: medium
+    status: active

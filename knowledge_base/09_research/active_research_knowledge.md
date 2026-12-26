@@ -7,8 +7,9 @@ status_note: "active_research_registry"
 authority: advisory_research
 load_priority: selective
 owner: Setas de la Peña
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-25
 related_documents:
+  - clases_termicas_induccion_shiitake_2026-12-25.md
   - calidad_poscosecha_economia_shiitake_2026-11-04.md
   - ../00_project/KNOWLEDGE_ARCHITECTURE.md
   - literature_database.md
@@ -327,3 +328,11 @@ Where applicable, experiments should preserve: strain/source identity; formulati
 - `source_demonstrates`: ensayos de formulación con transferencia local Tier 2. Dos cepas respondieron de forma distinta a chips de sauce con salvado de trigo. En bagazo, la suplementación que favoreció el rendimiento comercializable difirió de los tratamientos con mayor EB.
 - `project_interpretation`: aplicabilidad media cuando exista suministro trazable. La EB exige masa seca inicial y un horizonte común. La calidad vendible y el costo también condicionan la decisión.
 - `next_action`: SH17, validar contra la receta base por cepa y oleada. Para salvado de arroz, seguir el protocolo de 15 % frente a 25 %. Cualquier propuesta de adopción requiere confirmación local, costo y cosecha vendible.
+
+### ARK-034 — Clase térmica y respuesta a la inducción de shiitake
+
+- `entry_type` — measurement_opportunity.
+- `source_ids` — [DOC-0179](clases_termicas_induccion_shiitake_2026-12-25.md), Yoo et al. 2024, Tarushi y Sud, Shiomi et al. 2007.
+- `source_demonstrates` — En bloques, los intervalos de fructificación de cultivares se solaparon y la respuesta al remojo frío varió con el sustrato. En troncos de eucalipto ya remojados, añadir tres golpes no aumentó significativamente la cosecha de la primera oleada.
+- `project_interpretation` — La clasificación local requiere temperaturas medidas y progresión de primordios a cosecha. La BE exige un horizonte común y masa seca inicial de todo el grupo.
+- `next_action` — SH02, SH04 y SH07. Relacionar edad y madurez con la respuesta de bloques trazables. Comparar hidratación y descenso térmico en grupos equivalentes una vez establecida la referencia del piloto. Las bandas propuestas siguen en investigación.
