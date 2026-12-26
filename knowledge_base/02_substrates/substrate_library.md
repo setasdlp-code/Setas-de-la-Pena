@@ -171,7 +171,7 @@ La guía externa Monte Jongas aporta 80% pellets de madera dura + 20% salvado en
 
 ## Proporción Spawn:Sustrato
 
-Para el lote 1 de shiitake rige la dosis piloto de DEC-033, registrada en `../06_operations/lote1_shiitake_especificacion_ambiental.md` (provisional — piloto). No hay tasa canónica del proyecto. paper_006 reporta 3,6% para spawn comercial y 5–7,5% para spawn propio; antes de aplicar esos valores se debe confirmar la base húmeda/seca y la definición experimental. Registrar siempre la tasa real y su denominador.
+Para el lote 1 de shiitake rige la dosis piloto de DEC-033, registrada en `../06_operations/lote1_shiitake_especificacion_ambiental.md` (provisional — piloto). No hay tasa canónica del proyecto. paper_006 (§3.4, p. 32) reporta 3,6% para spawn comercial, es decir 36 g por kg de sustrato estéril, y 5–7,5% para spawn propio; antes de aplicar esos valores se debe confirmar la base húmeda/seca y la definición experimental. Registrar siempre la tasa real y su denominador.
 
 # Best Practices
 - Medir y registrar la humedad del sustrato antes de inocular.

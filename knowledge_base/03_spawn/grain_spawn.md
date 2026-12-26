@@ -3,7 +3,7 @@ title: Spawn en Grano — Producción y Uso
 document_id: DOC-0017
 category: spawn
 load_priority: selective
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -146,10 +146,10 @@ Delaying internal grain spawn production until laboratory maturity is establishe
 
 | Source | Species / process | Rate | Basis |
 |---|---|---|---|
-| Rocha et al. 2025 (paper_022) | *L. edodes*, autoclaved sawdust blocks | 2% | Not stated in the KB summary — confirm |
-| Atila 2019 (paper_024) | *H. erinaceus*, *L. edodes*, autoclaved oak sawdust | 3% grain spawn | Not stated — confirm |
-| Gaitán-Hernández et al. 2014 (paper_023) | *L. edodes*, pasteurized wheat straw | 5% w/w | Wet substrate (2 kg wet bags) |
-| Rodríguez Valencia & Jaramillo López 2005 (paper_006) | *L. edodes* | 3.6–7.5% | Confirm |
+| Rocha et al. 2025 (paper_022, §2.1 «Substrate Production») | *L. edodes*, autoclaved sawdust blocks of 2 kg (rectangular) and 3.5 kg (cylindrical) moist substrate | 2% | **The article itself does not state the basis.** It gives 60% substrate moisture in the same section but does not link it to the spawn percentage |
+| Atila 2019 (paper_024, «Preparation of cultivation media», p. 419) | *H. erinaceus*, *L. edodes*, autoclaved oak sawdust, 1 kg wet substrate per bag | 3% grain spawn | **Wet weight (w/w)**, stated in that section |
+| Gaitán-Hernández et al. 2014 (paper_023, resumen p. 467) | *L. edodes*, pasteurized wheat straw | 5% w/w, **of supplemented spawn**, not plain grain: their F1 and F2 spawns carry wheat bran or powdered straw plus peat and CaSO₄ | Wet substrate (2 kg wet bags) |
+| Rodríguez Valencia & Jaramillo López 2005 (paper_006, §3.4 «Etapa de Inoculación», p. 32) | Both species in that bulletin; the section is not shiitake-specific | **Two cases, not one range: 3,6% with commercial spawn** (36 g per kg of sterile substrate) **and 5–7,5% for growers making their own spawn** | Per kilogram of **sterile substrate**. Lot 1 buys commercial spawn, so the comparable figure is 3,6% |
 | guide_002 | *P. djamor* | 3% wet ≈ 10% dry | Both stated (`01_species/pleurotus_djamor.md`) |
 
 - A higher rate can shorten colonization, but no source in this KB quantifies its effect on contamination for the project's process; treat it as a hypothesis to test, not a rule.

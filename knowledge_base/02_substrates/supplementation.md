@@ -3,7 +3,7 @@ title: Suplementación de Sustratos
 document_id: DOC-0014
 category: substrates
 load_priority: selective
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-25
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -33,7 +33,7 @@ Supported by:
 
 La suplementación nitrogenada aumenta la presión de bacterias y *Trichoderma*, y el riesgo crece cuando el sustrato suplementado se pasteuriza en vez de esterilizarse. Ninguna fuente de este KB cuantifica una tasa de contaminación para un nivel de suplementación dado (la cifra anterior, «>50 % de contaminación con >20 % de suplemento», no tenía fuente y se retiró el 2026-11-28).
 **Strength of evidence:** dirección del efecto respaldada por las guías citadas; magnitud no cuantificada.
-**Conflicting evidence:** hay estudios de *L. edodes* en sustratos pasteurizados (Xiong et al. 2019; Levanon et al. 1993; Gaitán-Hernández et al. 2014 — paper_023, paja pasteurizada a 65 °C/1 h). Ver `sterilization.md`, «Pasteurización como alternativa condicionada».
+**Conflicting evidence:** hay estudios de *L. edodes* en sustratos pasteurizados (Xiong et al. 2019; Levanon et al. 1993; Gaitán-Hernández et al. 2014 — paper_023, resumen p. 467, paja pasteurizada a 65 °C/1 h). Ver `sterilization.md`, «Pasteurización como alternativa condicionada».
 
 # Core Principles
 - Regla del proyecto (DEC-013): el sustrato suplementado de shiitake se esteriliza a 121 °C. Es una elección conservadora del proyecto, no un umbral universal de suplementación (`sterilization.md`).
@@ -74,7 +74,7 @@ La relación C:N es un metadato de control indispensable, pero **no es una varia
 - **Yeso ($CaSO_4 \cdot 2H_2O$):** 1–2% del peso seco. Aporta Ca²⁺ y sulfato, acondiciona la estructura física y evita compactación. Es una sal casi neutra: no eleva el pH de forma apreciable. (Corregido el 2026-11-28: decía que mantenía el pH en 6,0–6,8.)
 - **Carbonato de Calcio ($CaCO_3$):** 0,5–1% del peso seco. Buffer alcalino contra acumulación ácida por metabolitos; es el aditivo que eleva el pH. En shiitake (Furlan et al. 2026, eucalipto + 20 % salvados, bolsa de 2 kg, 4 oleadas, BE en base seca), 1 % de CaCO₃ rindió más que 0 % y 2 %, y el yeso a 2,5–5 % bajó el pH y la BE; el pH tras esterilizar quedó entre 5,0 y 6,8 (DOC-0165).
 - **Cal hidratada ($Ca(OH)_2$):** la usa la receta piloto de shiitake al 1 % (DEC-033). Li et al. 2023 (*Front. Microbiol.* 14:1290180) probaron 1, 3 y 5 % en *L. edodes*: subieron los polisacáridos y las enzimas que degradan lignina durante la película marrón; el resumen no reporta pH ni BE. Es mucho más alcalina que el carbonato y no hay estudio que la compare con 1 % de CaCO₃ midiendo pH antes y después de esterilizar (SH10).
-- **Dosis de referencia de calcio:** Cenicafé (paper_006) reporta 0,6 % de $CaCO_3$ o $CaSO_4$ como el porcentaje mínimo usado (`metadata/substrates.yaml`, `minimum_percent_reported`). Es una dosis reportada, no un mínimo demostrado; el efecto de dosis menores no está medido. (Corregido el 2026-12-06: decía «mínimo funcional»; DOC-0163.)
+- **Dosis de referencia de calcio:** Cenicafé (paper_006, §3.2 «Preparación de los sustratos», p. 23) dice que con cantidades de $CaCO_3$ o $CaSO_4$ «superiores a 0,6% se estabiliza la producción», y recomienda añadir al menos esa cantidad. **Corregido el 2026-12-25:** esta ficha lo describía como «el porcentaje mínimo usado», que no es lo que dice la fuente; la fuente lo plantea como un piso recomendado (`metadata/substrates.yaml`, `minimum_percent_reported`). Es una dosis reportada, no un mínimo demostrado; el efecto de dosis menores no está medido. (Corregido el 2026-12-06: decía «mínimo funcional»; DOC-0163.)
 
 ## Especificación para Tenjo — Fase 1 (Alineación con DEC-013)
 

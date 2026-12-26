@@ -69,7 +69,7 @@ species:
     substrate_incompatible: []
     be_range_percent: null
     cycle_days: null
-    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). CO₂ <1200 ppm, 18 ± 2 °C y 85–90 % HR son condiciones de estudio de Atila 2019 (paper_024, verificadas en p0_full_pdf_reprocessing_2026-08-13.md), no una alarma ni un umbral universal; no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
+    status_notes: "Fase de I+D / preproducción (~2.0 kg spawn en refrigeración en Tenjo). CO₂ <1200 ppm, 18 ± 2 °C y 85–90 % HR son condiciones de estudio de Atila 2019 (paper_024, tabla 1, p. 419; verificadas en p0_full_pdf_reprocessing_2026-08-13.md), no una alarma ni un umbral universal; no usar 1000 ppm como umbral universal. Requiere autoclave y piloto de cepa."
 
   - id: lentinula_edodes
     common_name: Shiitake
