@@ -226,3 +226,33 @@
   .editorial-page .sheet-v2 .plate-out { display:none!important }
   .editorial-page .sheet-v2 .anatomy-part { break-inside:avoid }
 }
+
+/* The open note answers the click: moss like the chosen label, level with the close-up. */
+.editorial-page .sheet-v2 .plate-hint { margin:0 0 12px;font-size:16px;line-height:1.45;color:var(--moss);max-width:none }
+.editorial-page .sheet-v2 .plate-hint[hidden] { display:none }
+@media screen {
+  .editorial-page .sheet-v2 .plate-pin>span::after { content:" +" }
+  .editorial-page .sheet-v2 .plate-pin[aria-expanded="true"]>span::after { content:none }
+  .editorial-page .sheet-v2 .v2-hero-copy:has(.anatomy.has-open)>:is(.hero-lead,.quick-facts) { display:none }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open] { order:-1;background:var(--moss);color:var(--surface);border-color:var(--moss);padding:8px 24px 16px;margin-bottom:12px }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open] :is(summary,summary b,summary span,summary::after,p,a) { color:inherit }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>summary::after { color:inherit }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>summary { grid-template-columns:minmax(0,1fr) 16px;gap:2px 16px }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>summary b { font-size:30px }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>summary>span { grid-column:1;grid-row:2 }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>summary::after { grid-column:2;grid-row:1 }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>p { padding:4px 0 8px }
+  .editorial-page .species-sheet.sheet-v2 .anatomy.has-open>[open] :focus-visible { outline-color:var(--surface) }
+}
+.editorial-page .sheet-v2 .anatomy-next { display:none }
+@media screen {
+  .editorial-page .sheet-v2 .anatomy.has-open>[open]>.anatomy-next { display:block;min-height:44px;padding:0;border:0;background:none;color:inherit;font:400 16px/1.4 var(--sans);text-decoration:underline;text-underline-offset:5px;cursor:pointer }
+}
+@media screen and (max-width:820px) {
+  /* A shorter close-up leaves room for the note on the same screen. */
+  .editorial-page .sheet-v2 .v2-plate-frame.is-zoomed { aspect-ratio:5/4 }
+  .editorial-page .sheet-v2 .is-zoomed .plate-zoom { position:absolute;left:0;top:50%;height:auto;aspect-ratio:var(--ratio);translate:0 -50%;transform:translate(calc((50 - var(--zx))*var(--zk)*.8%),calc((50 - var(--zy))*var(--zk)*.8%)) scale(calc(var(--zk)*.8)) }
+  .editorial-page .sheet-v2 .v2-hero:has(.is-zoomed) :is(.v2-plate figcaption,.plate-hint) { display:none }
+  .editorial-page .sheet-v2 .anatomy.has-open>[open] { padding-inline:16px }
+}
+@media print { .editorial-page .sheet-v2 .plate-hint { display:none } }

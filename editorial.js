@@ -46,10 +46,35 @@
         else frame.style.removeProperty(name);
       }
     };
+    // The close-up and its note are read together: move the page only if the note is out of view.
+    const bringTogether = part => {
+      const edge = page.querySelector('.editorial-toc').getBoundingClientRect().height + 12;
+      const note = part.getBoundingClientRect();
+      const plate = frame.getBoundingClientRect();
+      if (note.top >= edge && note.bottom <= innerHeight && plate.top >= edge - 12) return;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const start = innerWidth > 820 ? hero.getBoundingClientRect().top + 16 : plate.top;
+      window.scrollBy({ top: start - edge, behavior: calm ? 'instant' : 'smooth' });
+    };
+    parts.forEach((part, index) => {
+      const following = parts[(index + 1) % parts.length];
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'anatomy-next';
+      next.textContent = `Siguiente: ${following.querySelector('summary b').textContent} →`;
+      next.addEventListener('click', () => {
+        following.open = true;
+        following.querySelector('summary').focus({ preventScroll: true });
+      });
+      part.append(next);
+    });
+    const hint = hero.querySelector('.plate-hint');
+    if (hint) hint.hidden = false;
     parts.forEach(part => part.addEventListener('toggle', () => {
       if (printing) return;
       if (part.open) parts.forEach(other => { if (other !== part) other.open = false; });
       render();
+      if (part.open) bringTogether(part);
     }));
     pins.forEach(pin => {
       const part = parts.find(item => item.dataset.part === pin.dataset.part);
@@ -80,7 +105,9 @@
     section: document.getElementById(link.hash.slice(1))
   }));
   const syncReadingOffset = () => {
-    document.documentElement.style.setProperty('--editorial-index-offset', `${index.getBoundingClientRect().height}px`);
+    const height = index.getBoundingClientRect().height;
+    // The bar is hidden on paper: keep its screen height for the next jump.
+    if (height) document.documentElement.style.setProperty('--editorial-index-offset', `${height}px`);
   };
   syncReadingOffset();
   if ('ResizeObserver' in window) new ResizeObserver(syncReadingOffset).observe(index);
@@ -132,7 +159,9 @@
     for (let node = target; node && page.contains(node); node = node.parentElement) {
       if (node.tagName === 'DETAILS') node.open = true;
     }
-    if (scroll) requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    // A shared link to one part lands on the plate, which carries the note beside or under it.
+    const landing = target.matches('.anatomy-part') ? target.closest('.v2-hero') : target;
+    if (scroll) requestAnimationFrame(() => landing.scrollIntoView({ block: 'start', behavior: 'instant' }));
   };
   page.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
