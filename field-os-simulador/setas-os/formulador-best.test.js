@@ -190,3 +190,23 @@ test('improvements: con Bodega, no sugiere recetas que piden más de 2 insumos n
   const empty = B.improvements({ stockPicks: { produccion: null, barata: null }, catalogAnnotated: [three], stockKg: {}, ingredients: [...INGS2, ...extra], batch: BATCH });
   assert.equal(empty.length, 1);
 });
+
+test('al cambiar el lote se recalculan FIFO, cobertura y faltantes sin repetir la búsqueda', () => {
+  const ingredients = ['a','b'].map(id => ({ id, moisture: 0, cost: 800 }));
+  const invLotes = [['a',1,100],['a',2,700],['b',5,300]].map(([ingredienteId,cantidadKgDisponible,precioPorKgCOP],i) =>
+    ({ id: String(i), ingredienteId, cantidadKgDisponible, precioPorKgCOP, fechaIngreso: '2026-01-0'+(i+1) }));
+  const pool = ['a','b'].map(id => cand([{id,p:100}],100));
+  const batch = { numBags:1, kgPerBag:2, moisturePct:50 };
+  const first = B.computeBestWithBodega({ search:()=>({pool}), ingredients, invLotes, batch });
+  const resize = numBags => B.forBatch(first, ingredients, invLotes, {...batch,numBags});
+  assert.equal(first.stock.barata.costPerDryKg,100);
+  assert.equal(resize(3).stock.barata.costPerDryKg,300);
+  assert.equal(resize(3).stock.eligibleCount,2);
+  const partial = resize(6);
+  assert.equal(partial.stock.covered,5);
+  assert.equal(partial.stock.eligibleCount,1);
+  assert.equal(partial.stock.produccion.recipe[0].id,'b');
+  assert.equal(partial.stock.barata.costProvenance,'mixed');
+  assert.deepEqual(partial.stock.short.produccion,[{id:'b',kg:1}]);
+  assert.equal(first.stock.barata.costPerDryKg,100);
+});

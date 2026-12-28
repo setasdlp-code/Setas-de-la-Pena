@@ -5,6 +5,7 @@
 //    conseguir para mejorar. Orden de producto, no inferencia de campo
 //    (ADR-0004); la banda de EB es la de escala B tal como la calcula scoring.
 const BEST_CONF_LABEL={low:'baja',medium:'media',high:'alta'};
+const bestCostSource={physical:'Bodega (FIFO)',mixed:'Bodega + catálogo estimado',catalog:'catálogo estimado'};
 const bestCOP=n=>`$${Math.round(Math.abs(Number(n)||0)).toLocaleString('es-CO')}`;
 const bestKg=n=>`${(Math.round(Number(n)*10)/10).toLocaleString('es-CO')} kg`;
 const bestRecipeText=(recipe,nameOf)=>(recipe||[]).filter(r=>Number(r.p)>0).slice().sort((a,b)=>b.p-a.p).map(r=>`${nameOf(r.id)} ${Math.round(r.p)}`).join(' · ');
@@ -24,7 +25,7 @@ const BestPickCard=({testid,title,pick,other,which,api,nameOf,stockKg,batch,onUs
         {pick.atModelCap&&<span> · al tope del modelo</span>}
       </p>
       <p className="best-pick-metrics">
-        {pick.costPerKgSeta!=null?<span>{bestCOP(pick.costPerKgSeta)}/kg seta</span>:<span>sin precio: {pick.unpricedIds.map(nameOf).join(', ')}</span>}
+        {pick.costPerKgSeta!=null?<span>{bestCOP(pick.costPerKgSeta)}/kg seta · {bestCostSource[pick.costProvenance]}</span>:<span>sin precio: {pick.unpricedIds.map(nameOf).join(', ')}</span>}
         <span> · alcanza para {bags} bolsa{bags===1?'':'s'}</span>
       </p>
       {short.length>0&&<p className="best-pick-short">Para {batch.numBags} bolsas faltan: {short.map(s=>`${nameOf(s.id)} ${bestKg(s.kg)}`).join(', ')}</p>}
@@ -54,7 +55,7 @@ const MejorConBodegaPanel=({sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag
           search:p=>runHybridRecipeSearch({...p,lockedIds:[]}),
           sKey,spp,ingredients,invLotes,stockMap,calcTreatment,batch:batchRef.current,
         });
-        if(reqRef.current===id) setState({status:'done',sKey,result,error:''});
+        if(reqRef.current===id) setState({status:'done',sKey,result,batch:batchRef.current,error:''});
       }catch(e){
         if(reqRef.current===id) setState({status:'error',sKey,result:null,error:e?.message||String(e)});
       }
@@ -66,25 +67,34 @@ const MejorConBodegaPanel=({sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag
   const nameOf=id=>byId.get(id)?.name||id;
   const spName=spp?.[sKey]?.name||'esta especie';
   const ready=state.status==='done'&&state.sKey===sKey&&state.result;
-  const r=ready?state.result:null;
+  const r=useMemo(()=>{
+    if(!ready) return null;
+    const prev=state.batch;
+    if(prev.numBags===batch.numBags&&prev.kgPerBag===batch.kgPerBag&&prev.moisturePct===batch.moisturePct) return state.result;
+    return api.forBatch(state.result,ingredients,invLotes,batch);
+  },[ready,state,api,ingredients,invLotes,batch.numBags,batch.kgPerBag,batch.moisturePct]);
   const s=r?.stock;
-  // El lote planeado no cambia el orden: las sugerencias se recalculan con el
-  // lote actual sobre el pool ya buscado.
-  const improvementsNow=useMemo(()=>r&&api?api.improvements({stockPicks:r.stock,catalogAnnotated:r.catalogAnnotated,stockKg:r.stockKg,ingredients,batch}):[],
-    [r,api,ingredients,batch.numBags,batch.kgPerBag,batch.moisturePct]);
+  const improvementsNow=r?.improvements||[];
   return(
     <details className="best-bodega" data-testid="best-bodega-panel" open={open} onToggle={e=>setOpen(e.currentTarget.open)} aria-busy={!ready&&state.status!=='error'}>
       <summary className="best-bodega-head">
         <h3 id="best-bodega-title">Mejor receta con Bodega</h3>
         <span>{!open&&s?.produccion
-          ?`Más producción: EB est. ${Math.round(s.produccion.band.low)}–${Math.round(s.produccion.band.high)}${s.produccion.costPerKgSeta!=null?` · ${bestCOP(s.produccion.costPerKgSeta)}/kg seta`:''}`
+          ?`${s.covered<batch.numBags?'Solo '+s.covered+' de '+batch.numBags+' bolsas · ':''}Más producción: EB est. ${Math.round(s.produccion.band.low)}–${Math.round(s.produccion.band.high)}${s.produccion.costPerKgSeta!=null?` · ${bestCOP(s.produccion.costPerKgSeta)}/kg seta`:''}`
           :`Lote planeado: ${batch.numBags} bolsas × ${batch.kgPerBag} kg`}</span>
       </summary>
       {state.status==='error'&&state.sKey===sKey?<p className="best-bodega-status" role="alert">No se pudo calcular la mejor receta: {state.error}</p>
       :!ready?<p className="best-bodega-status" role="status">Calculando la mejor receta con Bodega…</p>
       :<>
+        {s.produccion&&batch.numBags>0&&batch.kgPerBag>0&&(
+          <p className="best-bodega-status" role="status" data-testid="best-coverage">
+            {s.covered>=batch.numBags
+              ?<>Recetas que cubren las {batch.numBags} bolsas entre las evaluadas como seguras: {s.eligibleCount} de {s.safeCount}. Comparamos producción estimada y costo entre ellas.</>
+              :<>Ninguna receta segura evaluada cubre el lote. La mayor cobertura es de {s.covered} de {batch.numBags} bolsas. Comparamos solo las opciones con esa cobertura.</>}
+          </p>
+        )}
         {(r.noStock||!s.produccion)
-          ?<p className="best-bodega-status">Bodega no tiene insumos compatibles con {spName}.</p>
+          ?<p className="best-bodega-status">{r.noStock?'Bodega no tiene insumos compatibles con '+spName+'.':'No se encontró una receta segura con los insumos disponibles para '+spName+'.'}</p>
           :<div className="best-picks">
             {s.same
               ?<BestPickCard testid="best-pick-produccion" title="Más producción y más barata (con Bodega)" pick={s.produccion} other={s.barata} which="produccion" api={api} nameOf={nameOf} stockKg={r.stockKg} batch={batch} onUse={onUse}/>
@@ -92,7 +102,7 @@ const MejorConBodegaPanel=({sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag
                 <BestPickCard testid="best-pick-produccion" title="Más producción (con Bodega)" pick={s.produccion} other={s.barata} which="produccion" api={api} nameOf={nameOf} stockKg={r.stockKg} batch={batch} onUse={onUse}/>
                 {s.barata
                   ?<BestPickCard testid="best-pick-barata" title="Más barata por kg de seta (con Bodega)" pick={s.barata} other={s.produccion} which="barata" api={api} nameOf={nameOf} stockKg={r.stockKg} batch={batch} onUse={onUse}/>
-                  :<article className="best-pick" data-testid="best-pick-barata"><span className="best-pick-title">Más barata por kg de seta (con Bodega)</span><p className="best-pick-metrics">Ninguna receta segura tiene todos sus insumos con precio{s.unpricedIds?.length?`. Sin precio: ${s.unpricedIds.map(nameOf).join(', ')}`:''}.</p></article>}
+                  :<article className="best-pick" data-testid="best-pick-barata"><span className="best-pick-title">Más barata por kg de seta (con Bodega)</span><p className="best-pick-metrics">Ninguna de las recetas comparadas tiene todos sus insumos con precio{s.unpricedIds?.length?`. Sin precio: ${s.unpricedIds.map(nameOf).join(', ')}`:''}.</p></article>}
               </>}
           </div>}
         {improvementsNow.length>0&&(
@@ -108,7 +118,7 @@ const MejorConBodegaPanel=({sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag
                 return(
                   <li key={it.annotated.key} className="best-improvement" data-testid="best-improvement" data-recipe-ids={it.annotated.recipe.map(x=>x.id).join(',')}>
                     <span className="best-improvement-buy">+ {toBuy.map(t=>`${nameOf(t.id)} ${bestKg(t.kg)}`).join(', ')}</span>
-                    <span className="best-improvement-gain">→ {gain}{it.annotated.costPerKgSeta!=null?` · ${bestCOP(it.annotated.costPerKgSeta)}/kg seta`:''}</span>
+                    <span className="best-improvement-gain">→ {gain}{it.annotated.costPerKgSeta!=null?` · ${bestCOP(it.annotated.costPerKgSeta)}/kg seta · ${bestCostSource[it.annotated.costProvenance]}`:''}</span>
                     {it.annotated.requiresAutoclave&&<span className="best-autoclave" data-testid="best-autoclave-badge">requiere autoclave (no habilitado)</span>}
                     <button type="button" className="inv-btn inv-btn-sec best-pick-use" onClick={()=>onUse(it.annotated.recipe)}>Usar esta receta</button>
                   </li>

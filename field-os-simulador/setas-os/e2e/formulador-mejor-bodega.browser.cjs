@@ -53,7 +53,8 @@ const LOTS=[
   await expect(prod).toBeVisible({timeout:15000});
   await expect(prod).toContainText(/EB est\. \d+–\d+ · confianza (baja|media|alta) \(escala B\)/);
   await expect(prod).toContainText(/alcanza para \d+ bolsas?/);
-  await expect(prod).toContainText(/\/kg seta/);
+  await expect(prod).toContainText('Bodega (FIFO)');
+  await expect(panel.getByTestId('best-coverage')).toBeVisible();
   await expect(panel.getByTestId('best-pick-barata')).toBeVisible();
   const ids=await prod.getAttribute('data-recipe-ids');
   assert.ok(ids&&ids.length>0);
