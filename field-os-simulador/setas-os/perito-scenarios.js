@@ -1022,21 +1022,54 @@
     });
 
     // "Add a new ingredient" mutations scale with catalog size (one per
-    // compatible ingredient not already in the recipe), which is fine for a
-    // small palette but explodes the beam's per-generation branching factor
-    // on the real production catalog (dozens of compatible ingredients per
-    // species). Rank candidates by cost first (cheapest options are more
-    // likely to be operationally interesting anyway) and cap how many get
-    // turned into mutations — this bounds branching factor without
-    // depending on catalog size.
+    // ingredient not already in the recipe), which is fine for a small palette
+    // but explodes the beam's per-generation branching factor on the real
+    // production catalog (89 ingredients). The cap bounds the branching factor
+    // without depending on catalog size.
+    //
+    // How the cap is SPENT used to be a plain global cost sort, and on the real
+    // catalog that decided the beam's reach by price: the 20 cheapest covered
+    // only 5 of the 8 roles that have candidates — no mineral additive, no
+    // starter — and salvado_trigo ($5.000/kg) was never a candidate, so a
+    // recipe that needed it could not reach it by mutation either. Cost belongs
+    // in the ranking, where the person sees it declared, not in the generation,
+    // where it is invisible.
+    //
+    // Now the cap is dealt round-robin across roles (roles in ascending name
+    // order, cheapest-first within each, tie broken by id); a role with fewer
+    // candidates than its share cedes the rest, so the total does not drop
+    // while candidates remain. Deterministic and independent of catalog order.
     const addCandidates = ingredients.filter(g =>
       g?.id && !(current[g.id] > 0) && !locked.has(g.id) &&
       !(useStock && !stock.has(g.id))
     );
-    addCandidates.sort((a, b) =>
+    const byRole = new Map();
+    addCandidates.forEach(g => {
+      const role = g.role || 'sin_rol';
+      if (!byRole.has(role)) byRole.set(role, []);
+      byRole.get(role).push(g);
+    });
+    const roleOrder = [...byRole.keys()].sort((a, b) => String(a).localeCompare(String(b)));
+    roleOrder.forEach(role => byRole.get(role).sort((a, b) =>
       (Number(a.cost) || 0) - (Number(b.cost) || 0) || String(a.id).localeCompare(String(b.id))
-    );
-    addCandidates.slice(0, addIngredientCap).forEach(g => {
+    ));
+    const dealt = [];
+    const taken = new Map(roleOrder.map(role => [role, 0]));
+    while (dealt.length < addIngredientCap) {
+      let dealtThisRound = false;
+      for (const role of roleOrder) {
+        if (dealt.length >= addIngredientCap) break;
+        const list = byRole.get(role);
+        const i = taken.get(role);
+        if (i < list.length) {
+          dealt.push(list[i]);
+          taken.set(role, i + 1);
+          dealtThisRound = true;
+        }
+      }
+      if (!dealtThisRound) break;
+    }
+    dealt.forEach(g => {
       const cap = Number.isFinite(roleCaps[g.role]) ? roleCaps[g.role] : 20;
       const value = Math.min(stepPct * 2, cap);
       if (value > 0) out.push({

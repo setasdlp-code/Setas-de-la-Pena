@@ -98,3 +98,65 @@ test('un id ausente del catalogo no lanza y cuesta cero', () => {
   const solo = [{ recipe: [{ id: 'no_existe', p: 50 }, { id: 'paja_trigo', p: 50 }] }];
   assert.equal(S.cheapSeedRank(solo, INGS).length, 1);
 });
+
+// ── Candidatas a añadir (makeMutations) ────────────────────────────────────
+//
+// makeMutations NO filtra por especie: recibe el catálogo completo que el
+// llamador le pasa (searchScenarios:1818) y la compatibilidad la aplica
+// evaluateScenario más adelante. Por eso el cupo se mide contra el catálogo,
+// no contra los insumos compatibles con una especie.
+
+const BASE_RECIPE = [{ id: 'aserrin_roble', p: 80 }, { id: 'salvado_arroz', p: 20 }];
+const ADD_CAP = 20; // addIngredientCap por defecto
+
+const addMutationsFor = (ings = INGS, opts = {}) => S.makeMutations({
+  recipe: BASE_RECIPE,
+  ingredients: ings,
+  stepPct: 4,
+  ...opts,
+}).filter(m => m.type === 'set');
+
+const roleOf = id => ROLES.get(id);
+
+test('las candidatas a anadir cubren todo rol con existencias', () => {
+  // 8 roles tienen candidatas y el cupo es 20, así que la ronda alcanza para
+  // todos. Hoy aparecen 5: los 20 más baratos del catálogo.
+  const disponibles = new Set(INGS
+    .filter(g => !BASE_RECIPE.some(r => r.id === g.id))
+    .map(g => g.role));
+  const cubiertos = new Set(addMutationsFor().map(m => roleOf(m.id)));
+  const faltan = [...disponibles].filter(r => !cubiertos.has(r)).sort();
+  assert.deepEqual(faltan, [], `roles con candidatas pero sin representante: ${faltan.join(', ')}`);
+});
+
+test('un aditivo mineral entra aunque no sea de los mas baratos del catalogo', () => {
+  // Lo que el reparto por roles sí alcanza: un rol entero que el orden global
+  // por costo dejaba fuera. Dentro de cada rol el orden sigue siendo por costo
+  // (así lo fija el diseño), así que un insumo caro DENTRO de un rol con
+  // muchas candidatas —salvado_trigo es el 17.º de 23 en suplemento_n— sigue
+  // fuera del alcance de una mutación. Ver la nota del informe final.
+  const ids = new Set(addMutationsFor().map(m => m.id));
+  const minerales = INGS.filter(g => g.role === 'aditivo_estructura').map(g => g.id);
+  assert.ok(minerales.some(id => ids.has(id)),
+    `ningun aditivo_estructura entre las candidatas; disponibles: ${minerales.join(', ')}`);
+});
+
+test('el cupo de candidatas se respeta sobre el catalogo completo', () => {
+  assert.equal(addMutationsFor().length, ADD_CAP);
+});
+
+test('un rol sin candidatas no reduce el cupo ni lanza', () => {
+  // Bodega con solo bases y suplementos: ningún aireador, ningún aditivo.
+  const pool = INGS.filter(g => ['base_carbono', 'suplemento_n'].includes(g.role));
+  const stockIds = new Set(pool.map(g => g.id));
+  const muts = addMutationsFor(INGS, { useStock: true, stockIds });
+  const disponibles = pool.filter(g => !BASE_RECIPE.some(r => r.id === g.id)).length;
+  assert.equal(muts.length, Math.min(ADD_CAP, disponibles));
+  assert.ok(muts.every(m => stockIds.has(m.id)), 'una candidata no está en bodega');
+});
+
+test('el orden de las candidatas no depende del orden del catalogo', () => {
+  const a = addMutationsFor(INGS).map(m => m.id);
+  const b = addMutationsFor(INGS.slice().reverse()).map(m => m.id);
+  assert.deepEqual(a, b);
+});
