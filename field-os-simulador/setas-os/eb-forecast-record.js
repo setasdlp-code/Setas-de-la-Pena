@@ -19,7 +19,10 @@
     ? require('./historical-calibration.js')
     : globalThis.SetasHistoricalCalibration);
 
-  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+  const num = (v) => {
+    if (typeof v !== 'number' && !(typeof v === 'string' && v.trim())) return null;
+    return Number.isFinite(Number(v)) ? Number(v) : null;
+  };
 
   // FNV-1a de 32 bits: estable entre navegador y node, sin dependencias.
   const fnv1a = (text) => {
@@ -173,7 +176,7 @@
     const category = !f ? 'A' : !closed ? 'B' : ev.status !== 'evaluado' ? 'C' : !ev.prospectiveEligible ? 'D' : 'E';
     const reason = category === 'A' ? ev.reason || 'sin-pronostico' : category === 'B' ? (discarded ? 'descartado' : 'abierto')
       : category === 'C' ? ev.reason : category === 'D' ? ev.chronologyReason : null;
-    const weighed = WEIGHED.includes(provenance);
+    const weighed = dry > 0 && WEIGHED.includes(provenance);
     const steps = [
       { code: 'forecast', label: 'Pronóstico guardado', done: !!f,
         detail: f ? `${f.shown.central} % (rango ${f.shown.low}–${f.shown.high} %).` : 'Se guarda al crear el lote desde el Formulador; no se puede añadir después.' },

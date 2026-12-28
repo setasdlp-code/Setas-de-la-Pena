@@ -210,3 +210,18 @@ test('al cambiar el lote se recalculan FIFO, cobertura y faltantes sin repetir l
   assert.deepEqual(partial.stock.short.produccion,[{id:'b',kg:1}]);
   assert.equal(first.stock.barata.costPerDryKg,100);
 });
+
+test('la cobertura usa solo kg libres y conserva el orden FIFO del lanzamiento', () => {
+  const ledger = require('./inventory-ledger.js');
+  const lot = (id, kg, day) => ({ id, activo:true, ingredienteId:'a', cantidadKgDisponible:kg, fechaIngreso:'2026-01-0'+day });
+  const lots = [lot('nuevo',5,2), lot('viejo',3,1), {...lot('otro',9,3),unidad:'ud'}];
+  const hold = { ingredienteId:'a', status:'held', kg:4, expiresAt:'2026-02-01' };
+  const available = (rows, at='2026-01-01') => B.availableInventory(lots, rows, Date.parse(at), ledger);
+  const free = available([hold]);
+  assert.deepEqual(free.stockMap,{a:4});
+  assert.deepEqual(free.invLotes.map(l=>[l.id,l.cantidadKgDisponible]),[['viejo',3],['nuevo',1]]);
+  assert.deepEqual(available([{...hold,kg:9}]).stockMap,{});
+  assert.deepEqual(available([hold],'2026-02-01').stockMap,{a:8});
+  assert.deepEqual(available([{...hold,status:'released'}]).stockMap,{a:8});
+  assert.equal(lots[0].cantidadKgDisponible,5);
+});

@@ -108,15 +108,26 @@
   const originalSetItem = Storage.prototype.setItem;
   if (!originalSetItem.__setasRecipeSnapshotWrapped) {
     const wrapped = function(key, value) {
-      if (key === 'setas_v6' && latest) {
+      if (key === 'setas_v6') {
         try {
           const rows = JSON.parse(value);
           if (Array.isArray(rows)) {
+            // React puede reescribir la lista completa al recibir el ID remoto.
+            // Conservar lo registrado por identidad, incluso si cambió el Perito.
+            const previous = JSON.parse(this.getItem(key) || '[]');
+            const byId = new Map(previous.filter(r => r?.id != null).map(r => [r.id, r]));
             let changed = false;
             const enriched = rows.map((r, i) => {
               if (!r || r.modelSnapshot || !Array.isArray(r.recipe)) return r;
-              const sameSpecies = !latest.speciesKey || r.sKey === latest.speciesKey;
-              if (sameSpecies && sig(r.recipe) === latest.recipeSignature && i <= 2) {
+              const old = byId.get(r.id);
+              if (old) {
+                if (!old.modelSnapshot || old.sKey !== r.sKey || sig(old.recipe) !== sig(r.recipe)) return r;
+                changed = true;
+                return { ...r, modelSnapshot: old.modelSnapshot };
+              }
+              // saveR antepone una sola receta. No completar registros históricos.
+              if (i === 0 && r.id != null && latest?.speciesKey && r.sKey === latest.speciesKey &&
+                  sig(r.recipe) === latest.recipeSignature) {
                 changed = true;
                 return { ...r, modelSnapshot: JSON.parse(JSON.stringify(latest)) };
               }

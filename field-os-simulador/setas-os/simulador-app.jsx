@@ -813,7 +813,7 @@ const runHybridRecipeSearch=({
   ]);
   const compatible = (ingredients || []).filter(g =>
     (!useStock || stockIds.has(g.id)) &&
-    (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey))
+    (!Array.isArray(g.cs) || g.cs.includes(targetKey))
   );
   // Resolver la clase de cada candidato; no heredar la de la receta inicial.
   const analyzeAdapter=rec=>{
@@ -975,8 +975,8 @@ const hybridOptimizerDiag=(out,targetKey,ingredients,useStock,invLotes,profileKe
   const stockIds=new Set((invLotes||[]).filter(l=>l?.activo&&Number(l.cantidadKgDisponible)>0).map(l=>l.ingredienteId));
   const pool=useStock
     ?(ingredients||[]).filter(g=>stockIds.has(g.id))
-    :(ingredients||[]).filter(g=>!Array.isArray(g.cs)||g.cs.length===0||g.cs.includes(targetKey));
-  const compatible=g=>!Array.isArray(g.cs)||g.cs.length===0||g.cs.includes(targetKey);
+    :(ingredients||[]).filter(g=>!Array.isArray(g.cs)||g.cs.includes(targetKey));
+  const compatible=g=>!Array.isArray(g.cs)||g.cs.includes(targetKey);
   const bases=pool.filter(g=>g.role==='base_carbono'&&compatible(g)&&Number(g.cn)>0&&Number(g.n)>0);
   const supps=pool.filter(g=>(g.role==='suplemento_n'||g.role==='suplemento_medio')&&compatible(g)&&Number(g.cn)>0&&Number(g.n)>0);
   const aers=pool.filter(g=>g.role==='aireador');
@@ -3681,6 +3681,12 @@ const coberturaBadge = 'warn';
   },[launchRevision]);
   const stockIds=useMemo(()=>new Set(invLotes.filter(l=>l.activo&&l.cantidadKgDisponible>0).map(l=>l.ingredienteId)),[invLotes]);
   const stockMap=useMemo(()=>{const m={};invLotes.filter(l=>l.activo&&l.cantidadKgDisponible>0).forEach(l=>{m[l.ingredienteId]=(m[l.ingredienteId]||0)+l.cantidadKgDisponible;});return m;},[invLotes]);
+  // Recalcular al cambiar las reservas o al vencer una de ellas, sin
+  // relanzar la búsqueda en cada actualización del reloj.
+  const expiredHolds=invReservas.filter(r=>r.status==='held'&&r.expiresAt!=null&&Date.parse(r.expiresAt)<=cycleClock).length;
+  const bestInventory=useMemo(()=>window.SetasFormuladorBest.availableInventory(
+    invLotes,invReservas,cycleClock,window.SetasInventoryLedger
+  ),[invLotes,invReservas,expiredHolds]);
   // An old result is not applicable after its recipe, locks, prices, stock or
   // search constraints change. Also cancel the pending deferred calculation.
   useEffect(()=>{
@@ -8534,7 +8540,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
           {hasPickedSpecies&&<MejorConBodegaPanel
-            sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={invLotes} stockMap={stockMap}
+            sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={bestInventory.invLotes} stockMap={bestInventory.stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 

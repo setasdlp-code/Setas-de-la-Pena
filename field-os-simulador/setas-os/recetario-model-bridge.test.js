@@ -44,3 +44,46 @@ test('Firestore saveReceta receives matching snapshot only for the same recipe s
   assert.match(remote,/sig\(recipe\) === snap\.recipeSignature/);
   assert.match(remote,/modelSnapshot/);
 });
+
+test('Firestore exige la misma especie y receta y respeta la instantánea original', () => {
+  const snap = { speciesKey:'A', recipeSignature:'x:100.00' };
+  const ctx = { SetasDB:{ saveReceta:p=>p }, __setasLastPeritoSnapshot:snap };
+  require('node:vm').runInNewContext(remote,ctx);
+  const save = (sKey, pct=100, extra={}) => ctx.SetasDB.saveReceta({sKey,ingredientes:[{id:'x',pct}],...extra});
+  assert.equal(save('B').modelSnapshot,undefined);
+  assert.equal(save(undefined).modelSnapshot,undefined);
+  assert.equal(save('A',99).modelSnapshot,undefined);
+  const original = { version:1 };
+  assert.equal(save('A',100,{modelSnapshot:original}).modelSnapshot,original);
+  const saved = save('A');
+  snap.speciesKey = null;
+  assert.equal(saved.modelSnapshot.speciesKey,'A');
+  assert.equal(save('A').modelSnapshot,undefined);
+});
+
+test('el guardado local tampoco asigna el pronóstico de una especie distinta o desconocida', () => {
+  const handlers = {};
+  class Storage { getItem(){return JSON.stringify(this.rows || []);} setItem(key,value){ this.rows = JSON.parse(value); } }
+  const store = new Storage();
+  const ctx = { Storage, window:{addEventListener:(name,fn)=>{handlers[name]=fn;}},
+    document:{body:{textContent:''},getElementById:()=>null},MutationObserver:class { observe(){} },
+    setTimeout(){},requestAnimationFrame(){} };
+  require('node:vm').runInNewContext(bridge,ctx);
+  const recipe = [{id:'x',p:100}];
+  let id = 0;
+  const save = name => {
+    handlers['setas-perito-model']({detail:{recipe,baseline:{},an:{sp:{name}}}});
+    store.setItem('setas_v6',JSON.stringify([{id:++id,recipe,sKey:'shiitake'}]));
+    return store.rows[0].modelSnapshot;
+  };
+  assert.equal(save('Orellana Gris'),undefined);
+  assert.equal(save('Sin identificar'),undefined);
+  const captured = save('Shiitake');
+  assert.equal(captured.speciesKey,'shiitake');
+  handlers['setas-perito-model']({detail:null});
+  store.setItem('setas_v6',JSON.stringify([{id,recipe,sKey:'shiitake',firestoreId:'doc'}]));
+  assert.deepEqual(store.rows[0].modelSnapshot,captured);
+  handlers['setas-perito-model']({detail:{recipe,baseline:{},an:{sp:{name:'Shiitake'}}}});
+  store.setItem('setas_v6',JSON.stringify([{id:4,recipe,sKey:'shiitake'},{id:5,recipe,sKey:'shiitake'}]));
+  assert.equal(store.rows[1].modelSnapshot,undefined);
+});

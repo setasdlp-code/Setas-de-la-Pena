@@ -529,3 +529,13 @@ test('Pareto no sustituye humedad ausente por agronomía ni descarta seguridad',
     assert.equal(objectiveVector(make('missing', 80, 90, 1000, moisture).evaluation).moistureMeasured, false);
   }
 });
+
+test('cs vacío excluye explícitamente, mientras que cs ausente conserva compatibilidad', () => {
+  const evaluate = ingredient => evaluateScenario({
+    recipe:[{id:'base',p:100}], ingredients:[{id:'base',role:'base_carbono',...ingredient}],
+    context:{sKey:'target'}, profile:{maxSupp:20,maxCafe:30},
+    analyze:()=>({tot:100,cafeP:0}), score:()=>({score:90,dimensions:{safety:{score:90}}}),
+  });
+  assert.deepEqual(evaluate({cs:[]}).constraintFailures,['species_incompatible:base']);
+  assert.equal(evaluate({}).allowed,true);
+});
