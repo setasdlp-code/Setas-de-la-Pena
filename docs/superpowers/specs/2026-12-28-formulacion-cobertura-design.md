@@ -1,6 +1,6 @@
 # Formulación: cobertura del espacio de recetas — design
 
-Date: 2026-12-28 · Owner: Sebastián · Status: draft for approval
+Date: 2026-12-28 · Owner: Sebastián · Status: Approved 2026-12-28
 
 ## Intent and why
 
