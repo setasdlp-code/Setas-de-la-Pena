@@ -25,6 +25,25 @@
     .filter((r) => roleById.get(r.id) === 'base_carbono' && Number(r.p) >= threshold)
     .map((r) => r.id).sort().join('+') || 'sin_base';
 
+  // Insumo dominante de un rol: el de mayor %, desempate por id ascendente.
+  // A diferencia de dominantBaseKey —que concatena TODAS las bases sobre el
+  // umbral y por eso produce claves compuestas— esto devuelve un solo id, de
+  // modo que el número de claves queda acotado por el catálogo. Ver la
+  // cabecera de cheapSeedRank: con claves compuestas el reparto en ronda del
+  // cupo nunca llega a avanzar.
+  const dominantIdOfRoles = (recipe, roleById, roles, fallback) => {
+    const candidates = (recipe || [])
+      .filter((r) => roles.includes(roleById.get(r.id)) && Number(r.p) > 0);
+    if (!candidates.length) return fallback;
+    return candidates.slice().sort((a, b) =>
+      Number(b.p) - Number(a.p) || String(a.id).localeCompare(String(b.id))
+    )[0].id;
+  };
+  const dominantBaseId = (recipe, roleById) =>
+    dominantIdOfRoles(recipe, roleById, ['base_carbono'], 'sin_base');
+  const dominantSuppId = (recipe, roleById) =>
+    dominantIdOfRoles(recipe, roleById, ['suplemento_n', 'suplemento_medio'], 'sin_supp');
+
   const SCENARIO_PROFILES = {
     rescate: {
       maxSupp: 8,
@@ -1486,11 +1505,33 @@
   // than almost every seed that doesn't — so a pure global cost sort fills
   // the entire structuralSeedCap budget with variants of that one base before
   // evaluate() ever runs, and no downstream diversity logic (ranked/
-  // recommended) can recover bases that were discarded here. Seeds are
-  // grouped by their base_carbono combination first (cheapest-within-group
-  // order preserved), then interleaved round-robin across groups — so the
-  // cap gets spent across as many distinct bases as the seed pool actually
-  // has, cheapest-first within each, instead of the cheapest bases overall.
+  // recommended) can recover bases that were discarded here.
+  //
+  // Grouping by base alone was still not enough, and for a reason that only
+  // shows up on the real catalog: the group key was dominantBaseKey, which
+  // concatenates every base over the threshold, so the two-base modes produce
+  // COMPOUND keys ('hemp_hurds+papel_periodico'). On Orellana gris that is 588
+  // groups for a cap of 300 — the round-robin never reaches round 1, every
+  // surviving group contributes exactly one seed, and what decides the cap is
+  // the order BETWEEN groups, i.e. each group's cheapest member. The
+  // "cheapest-within-group" half of the rank was never observed at all.
+  // Measured consequence: 71 % of the cap carried estierc_gallina_deshid
+  // ($300/kg), only 7 of 32 compatible supplements appeared, and salvado_trigo
+  // ($5.000/kg) — the supplement El Sebaaly et al. 2024 uses at 20 %, i.e. the
+  // reference substrate of this repository's own literature benchmark — never
+  // survived, though it is in the seed pool.
+  //
+  // So the split is now two levels, both keyed on a SINGLE dominant id
+  // (dominantBaseId / dominantSuppId), which bounds the key count by the
+  // catalog instead of by the combinatorics: round-robin across bases, and on
+  // each visit to a base, the next position of that base's own round-robin
+  // across supplements, cheapest-first within each (base, supplement) pair.
+  // Measured on Orellana gris: 34/34 bases, 24/32 supplements, no supplement
+  // above 18 % of the cap, salvado_trigo present. A pool smaller than the cap
+  // (reishi, 29 seeds) is returned whole, as before.
+  //
+  // This changes which seeds survive the cap, never which seeds are generated:
+  // the parity with legacyStructuralReference is untouched.
   const cheapSeedRank = (seeds, ingredients) => {
     const costById = new Map((ingredients || []).map(g => [g.id, Number(g.cost) || 0]));
     const roleById = new Map((ingredients || []).map(g => [g.id, g.role]));
@@ -1499,30 +1540,66 @@
         (sum, r) => sum + (costById.get(r.id) || 0) * (Number(r.p) || 0) / 100,
         0
       );
-      return { seed, estimatedCost, complexity: seed.recipe.length, baseKey: dominantBaseKey(seed.recipe, roleById) };
+      return {
+        seed,
+        estimatedCost,
+        complexity: seed.recipe.length,
+        baseKey: dominantBaseId(seed.recipe, roleById),
+        suppKey: dominantSuppId(seed.recipe, roleById),
+      };
     });
     const byCostThenKey = (a, b) =>
       a.estimatedCost - b.estimatedCost ||
       a.complexity - b.complexity ||
       canonicalRecipeKey(a.seed.recipe).localeCompare(canonicalRecipeKey(b.seed.recipe));
 
-    const groups = new Map();
+    // Map<baseId, Map<suppId, scored[]>>, cheapest-first inside each pair.
+    const tree = new Map();
     scored.forEach((s) => {
-      if (!groups.has(s.baseKey)) groups.set(s.baseKey, []);
-      groups.get(s.baseKey).push(s);
+      if (!tree.has(s.baseKey)) tree.set(s.baseKey, new Map());
+      const bySupp = tree.get(s.baseKey);
+      if (!bySupp.has(s.suppKey)) bySupp.set(s.suppKey, []);
+      bySupp.get(s.suppKey).push(s);
     });
-    groups.forEach((list) => list.sort(byCostThenKey));
-    const groupOrder = [...groups.keys()].sort((a, b) => {
-      const diff = groups.get(a)[0].estimatedCost - groups.get(b)[0].estimatedCost;
-      return diff || a.localeCompare(b);
+    tree.forEach((bySupp) => bySupp.forEach((list) => list.sort(byCostThenKey)));
+
+    // Both orders: by the group's cheapest seed, tie broken by key.
+    const cheapestOf = (list) => list[0].estimatedCost;
+    const orderOf = (bySupp) => [...bySupp.keys()].sort((a, b) =>
+      cheapestOf(bySupp.get(a)) - cheapestOf(bySupp.get(b)) || a.localeCompare(b)
+    );
+    const baseOrder = [...tree.keys()].sort((a, b) => {
+      const ca = Math.min(...[...tree.get(a).values()].map(cheapestOf));
+      const cb = Math.min(...[...tree.get(b).values()].map(cheapestOf));
+      return ca - cb || a.localeCompare(b);
     });
+    const cursors = new Map(baseOrder.map((base) => [base, {
+      order: orderOf(tree.get(base)),
+      ptr: 0,
+      depth: new Map(),
+    }]));
 
     const out = [];
-    for (let round = 0; out.length < scored.length; round += 1) {
+    while (out.length < scored.length) {
       let addedThisRound = false;
-      for (const key of groupOrder) {
-        const list = groups.get(key);
-        if (round < list.length) { out.push(list[round]); addedThisRound = true; }
+      for (const base of baseOrder) {
+        if (out.length >= scored.length) break;
+        const cursor = cursors.get(base);
+        const bySupp = tree.get(base);
+        // Advance this base's own round-robin until a supplement still has an
+        // unspent seed at its current depth.
+        for (let tries = 0; tries < cursor.order.length; tries += 1) {
+          const suppKey = cursor.order[cursor.ptr % cursor.order.length];
+          cursor.ptr += 1;
+          const taken = cursor.depth.get(suppKey) || 0;
+          const list = bySupp.get(suppKey);
+          if (taken < list.length) {
+            out.push(list[taken]);
+            cursor.depth.set(suppKey, taken + 1);
+            addedThisRound = true;
+            break;
+          }
+        }
       }
       if (!addedThisRound) break;
     }
@@ -1937,6 +2014,8 @@
     generateStructuralSeeds,
     generateCoformulationSeeds,
     cheapSeedRank,
+    dominantBaseId,
+    dominantSuppId,
     applyMutation,
     makeMutations,
     dimensionVector,
