@@ -74,9 +74,17 @@ test('salvado_trigo entra al cupo de Orellana gris', () => {
 });
 
 test('un pool menor que el cupo se devuelve completo', () => {
+  // El conjunto, no solo la cantidad: comparar longitudes dejaría pasar un
+  // intercambio, una semilla duplicada, o una perdida y otra añadida.
+  //
+  // El ORDEN no se fija a propósito. searchScenarios solo llama a
+  // cheapSeedRank cuando combinedSeeds.length > structuralSeedCap, así que
+  // con un pool menor que el cupo esta función no corre en producción y su
+  // orden no se observa. Lo que debe sostenerse es que no pierde ni inventa.
   const seeds = seedsFor('reishi');
   assert.ok(seeds.length < CAP, `reishi genera ${seeds.length} semillas, se esperaba un pool menor que ${CAP}`);
-  assert.equal(S.cheapSeedRank(seeds, INGS).length, seeds.length);
+  const multiset = list => list.map(s => S.canonicalRecipeKey(s.recipe)).sort();
+  assert.deepEqual(multiset(S.cheapSeedRank(seeds, INGS)), multiset(seeds));
 });
 
 test('dos corridas con las mismas entradas dan el mismo orden', () => {

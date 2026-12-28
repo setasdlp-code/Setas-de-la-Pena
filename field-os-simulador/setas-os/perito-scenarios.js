@@ -1029,16 +1029,29 @@
     //
     // How the cap is SPENT used to be a plain global cost sort, and on the real
     // catalog that decided the beam's reach by price: the 20 cheapest covered
-    // only 5 of the 8 roles that have candidates — no mineral additive, no
-    // starter — and salvado_trigo ($5.000/kg) was never a candidate, so a
-    // recipe that needed it could not reach it by mutation either. Cost belongs
-    // in the ranking, where the person sees it declared, not in the generation,
-    // where it is invisible.
+    // only 5 of the 8 roles that have candidates, leaving out every structural
+    // additive, every micronutrient and the starter. Cost belongs in the
+    // ranking, where the person sees it declared, not in the generation, where
+    // it is invisible.
     //
     // Now the cap is dealt round-robin across roles (roles in ascending name
     // order, cheapest-first within each, tie broken by id); a role with fewer
     // candidates than its share cedes the rest, so the total does not drop
     // while candidates remain. Deterministic and independent of catalog order.
+    //
+    // Two limits worth knowing before trusting this to widen reach:
+    //
+    // 1. Within a role the order is still cost, so an expensive ingredient in a
+    //    crowded role stays out of mutation reach. salvado_trigo is 17th of 23
+    //    in suplemento_n, which gets ~2 of the 20 slots, so it is NOT a
+    //    candidate here and this change did not make it one. What puts it in
+    //    front of the model is the seed path (cheapSeedRank), not this one.
+    // 2. The role order is alphabetical, so the slots left over after one each
+    //    land on the aditivo_* roles by name rather than by agronomic leverage:
+    //    base_carbono drops from 8 candidates to 3 and suplemento_n from 6 to
+    //    2, while every additive role gets 2-3. Role coverage is the goal that
+    //    was set, and it is met; the tie-break is alphabet, not a judgment
+    //    about which lever moves C:N.
     const addCandidates = ingredients.filter(g =>
       g?.id && !(current[g.id] > 0) && !locked.has(g.id) &&
       !(useStock && !stock.has(g.id))
