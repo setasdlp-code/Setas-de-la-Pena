@@ -1790,6 +1790,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .inv-table{width:100%;border-collapse:collapse;}
 .sim-root .inv-table th{font-family:var(--font-body);font-weight:800;font-size:var(--text-sm);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-800);padding:var(--space-1) 12px;background:var(--paper-200);border-bottom:1px solid var(--border-soft);text-align:left;}
 .sim-root .inv-table td{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--ink-900);padding:var(--space-1) 12px;border-bottom:1px solid var(--paper-300);vertical-align:middle;}
+@media (max-width:640px){.sim-root .stock-history-table th,.sim-root .stock-history-table td{padding-inline:4px;letter-spacing:0}}
 .sim-root .inv-table tr:last-child td{border-bottom:none;}
 .sim-root .inv-table tr:hover td{background:var(--paper-100);}
 .sim-root .inv-table-link{border:0;background:transparent;padding:var(--space-half) 2px;color:var(--coral-700);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}

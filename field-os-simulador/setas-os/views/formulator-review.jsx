@@ -288,12 +288,12 @@ const FormulatorReview=({hasPickedSpecies,sKey,recipe,numBags,setNumBags,kgBag,s
         if(typeof html2pdf==='undefined'){setNoticeDlg({msg:'html2pdf no disponible.'});return;}
         const el=document.querySelector('.print-panel');
         if(!el){setNoticeDlg({msg:'Generar análisis primero.'});return;}
-        html2pdf().set({margin:10,filename:`receta_${sKey}_${new Date().toISOString().slice(0,10)}.pdf`,html2canvas:{scale:2},jsPDF:{format:'a4',orientation:'portrait'}}).from(el).save();
+        html2pdf().set({margin:10,filename:`receta_${sKey}_${fechaHoy()}.pdf`,html2canvas:{scale:2},jsPDF:{format:'a4',orientation:'portrait'}}).from(el).save();
       }}><span aria-hidden="true">↓</span> PDF</button>
       <button className="btn" onClick={()=>{
         if(!recipe.length){setNoticeDlg({msg:'No hay receta.'});return;}
         const p={version:'1.0',predictionSnapshot:captureCompositionPrediction(),exportedAt:new Date().toISOString(),especie:{key:sKey,nombre:an?.sp?.name},receta:recipe.map(r=>{const g=INGS.find(i=>i.id===r.id);return{id:r.id,nombre:g?.name,porcentaje:r.p};}),analisis:an?{cn:an.cn,n:an.avgN,eb:compositionComparison?ebForecast.value:an.eb,...(compositionComparison?{rawModelEB:an.eb}:{}),costo:an.cost,score:opt?.score||0}:null,tratamiento:tr?{metodo:tr.name,temp:tr.temp,tiempo:tr.time}:null};
-        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download=`receta_${sKey}_${new Date().toISOString().slice(0,10)}.json`;a.click();
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download=`receta_${sKey}_${fechaHoy()}.json`;a.click();
       }}><span aria-hidden="true">↓</span> JSON</button>
       <button className="btn" onClick={()=>{
         const input=document.createElement('input');input.type='file';input.accept='.json';

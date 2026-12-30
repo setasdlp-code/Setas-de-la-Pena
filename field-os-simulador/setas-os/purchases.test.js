@@ -233,6 +233,14 @@ describe('receiveCompra', () => {
     ],
   };
 
+  test('sin idSeed, dos recepciones de la misma compra producen los mismos ids', () => {
+    const uno = purchasesApi.receiveCompra(compraBase, { at: '2026-09-27' });
+    const dos = purchasesApi.receiveCompra(compraBase, { at: '2026-09-27' });
+    assert.deepEqual(uno.lots.map(l => l.id), dos.lots.map(l => l.id));
+    assert.deepEqual(uno.movements.map(m => m.id), dos.movements.map(m => m.id));
+    assert.ok(uno.lots.every(l => l.id.includes(compraBase.id)));
+  });
+
   test('con idSeed fijo, los ids son deterministas', () => {
     const { lots, movements } = purchasesApi.receiveCompra(compraBase, { at: '2026-09-27', idSeed: 42 });
     assert.equal(lots[0].id, 'lote_42_0');

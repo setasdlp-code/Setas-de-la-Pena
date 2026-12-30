@@ -46,25 +46,17 @@ test('analyze() lista los ingredientes estimados de la receta y no cambia la EB 
   assert.equal(a.eb, b.eb);
 });
 
-test('ni el optimizador ni el recomendador proponen un insumo excluido', () => {
-  // Antes de la fila 8, recipe-recommender.js elegía pulpa de cacao como suplemento de
-  // nitrógeno para las tres orellanas, por un 2,5 % de N que no tiene fuente.
+test('el optimizador no propone un insumo excluido', () => {
+  // Antes de la fila 8, el recomendador elegía pulpa de cacao como suplemento de
+  // nitrógeno para las tres orellanas, por un 2,5 % de N que no tiene fuente. Ese
+  // recomendador se retiró por no tener ningún consumidor; la garantía viva es esta.
   const RO = require('./recipe-optimizer.js');
   const T = require('./species-targets.js');
-  const R = require('./recipe-recommender.js');
   Object.assign(globalThis, cat);
   globalThis.SetasScoring = require('./scoring.js');
   const excluded = new Set(cat.INGS.filter((g) => g.excludeFromAutoFormulation === true).map((g) => g.id));
 
-  const available = {};
-  for (const g of cat.INGS) available[g.id] = 100;
-  for (const sKey of ['p_ostreatus_gris', 'p_ostreatus_blanco', 'p_djamor_rosa']) {
-    for (const rec of R.recommendRecipes(available, sKey, cat.INGS, cat.SPP) || []) {
-      for (const it of rec.ingredients) assert.ok(!excluded.has(it.id), `${sKey}: el recomendador propone ${it.id}`);
-    }
-  }
-
-  // Y el optimizador tampoco, ni siquiera con bodega llena de los excluidos.
+  // No lo propone ni con la bodega llena de los excluidos.
   for (const sKey of ['p_ostreatus_gris', 'p_ostreatus_blanco']) {
     const recipe = [{ id: 'paja_trigo', p: 100 }];
     const resolveSpp = (r) => T.applyToSpp(cat.SPP, sKey, r, cat.INGS);
