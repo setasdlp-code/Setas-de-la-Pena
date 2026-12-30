@@ -87,13 +87,92 @@
     };
   };
 
+  // Movimiento que deja cambiar los kg con Editar sin declarar un conteo, o null
+  // si los kg no cambian. No cuenta como conteo físico: nadie dijo cómo midió.
+  const movimientoCorreccion = ({ ingredienteId, kgAntes, kgDespues, fecha, at }) => {
+    const antes = round3(kgAntes);
+    const despues = round3(kgDespues);
+    if (antes === despues) return null;
+    return {
+      id: `mov_correccion_${at}_${ingredienteId}`, tipo: 'correccion_stock', ingredienteId,
+      kgAntes: antes, kgDespues: despues, kgDiferencia: round3(despues - antes), fecha, timestamp: at,
+    };
+  };
+
+  // Correcciones sin conteo, la más reciente primero.
+  const historialCorrecciones = (movimientos = []) => movimientos
+    .filter((m) => m && m.tipo === 'correccion_stock' && !m.deleted)
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+  // Consumos de los lotes de producción, el más reciente primero. Los registra
+  // inventory-consumption.js al preparar la mezcla, uno por lote de Bodega; aquí
+  // se suman por lote de producción e insumo. Como en las entradas, un lote de
+  // Bodega reasignado se muestra con su insumo actual.
+  const resumenConsumos = (movimientos = [], lotes = []) => {
+    const insumo = new Map(lotes.map((l) => [l.id, l.ingredienteId]));
+    const filas = new Map();
+    movimientos.filter((m) => m && m.tipo === 'consumo_lote' && !m.deleted).forEach((m) => {
+      const ingredienteId = insumo.get(m.loteInventarioId) || m.ingredienteId;
+      // El id del movimiento lleva el del lote; identifica al lote sin código.
+      const lote = m.loteNum || /^mov_lote_(.+)_\d+$/.exec(m.id || '')?.[1] || null;
+      const clave = `${m.timestamp}_${lote}_${ingredienteId}_${m.unidad || 'kg'}`;
+      const f = filas.get(clave) || {
+        id: clave, ingredienteId, lote, unidad: m.unidad || 'kg', fecha: m.fecha, timestamp: m.timestamp || 0, cantidad: 0,
+      };
+      filas.set(clave, { ...f, cantidad: round3(f.cantidad + (Number(m.kgMovidos) || 0)) });
+    });
+    return [...filas.values()].sort((a, b) => b.timestamp - a.timestamp);
+  };
+
+  // Movimientos que dejan los kg retirados al eliminar el stock de un insumo: uno
+  // por lote, para que la diferencia con las compras tenga explicación.
+  const movimientosBaja = (lotes, ingredienteId, { fecha, at }) => lotes
+    .filter((l) => l.activo && l.ingredienteId === ingredienteId && l.cantidadKgDisponible > 0)
+    .map((l) => ({
+      id: `mov_baja_${at}_${l.id}`, tipo: 'baja_stock', ingredienteId, loteInventarioId: l.id,
+      kgMovidos: round3(l.cantidadKgDisponible), nota: 'Stock eliminado desde Bodega', fecha, timestamp: at,
+    }));
+
+  // Bajas para mostrar, la más reciente primero: los lotes de Bodega retirados en
+  // una misma acción se suman en una sola fila.
+  const resumenBajas = (movimientos = []) => {
+    const filas = new Map();
+    movimientos.filter((m) => m && m.tipo === 'baja_stock' && !m.deleted).forEach((m) => {
+      const clave = `${m.timestamp}_${m.ingredienteId}`;
+      const f = filas.get(clave) || { id: clave, ingredienteId: m.ingredienteId, fecha: m.fecha, timestamp: m.timestamp || 0, kg: 0, lotes: 0 };
+      filas.set(clave, { ...f, kg: round3(f.kg + (Number(m.kgMovidos) || 0)), lotes: f.lotes + 1 });
+    });
+    return [...filas.values()].sort((a, b) => b.timestamp - a.timestamp);
+  };
+
+  // Movimiento que deja el stock agregado a mano, con la forma de las entradas de
+  // compra (purchases.js) y sin compra detrás.
+  const movimientoEntradaManual = (lote, at) => ({
+    id: `mov_${lote.id}`, loteId: lote.id, ingredienteId: lote.ingredienteId, tipo: 'entrada',
+    cantidadKg: lote.cantidadKgTotal, fecha: lote.fechaIngreso, referencia: 'ajuste_manual', timestamp: at,
+  });
+
+  // Entradas de stock, la más reciente primero. Si el lote se reasignó a otro
+  // insumo, se muestra el actual, igual que en la compra.
+  const historialEntradas = (movimientos = [], lotes = []) => {
+    const insumo = new Map(lotes.map((l) => [l.id, l.ingredienteId]));
+    return movimientos
+      .filter((m) => m && m.tipo === 'entrada' && !m.deleted)
+      .map((m) => ({ ...m, ingredienteId: insumo.get(m.loteId) || m.ingredienteId }))
+      .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')) || (b.timestamp || 0) - (a.timestamp || 0));
+  };
+
+  // Conteos físicos, el más reciente primero.
+  const historialConteos = (movimientos = []) => movimientos
+    .filter((m) => m && m.tipo === 'conteo_fisico' && !m.deleted && METODOS_CONTEO[m.metodo])
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
   // Último conteo físico de un insumo, o null si nunca se contó.
-  const ultimoConteo = (ingredienteId, movimientos = []) => movimientos
-    .filter((m) => m && m.tipo === 'conteo_fisico' && m.ingredienteId === ingredienteId && !m.deleted && METODOS_CONTEO[m.metodo])
-    .reduce((u, m) => (!u || (m.timestamp || 0) > (u.timestamp || 0) ? m : u), null);
+  const ultimoConteo = (ingredienteId, movimientos = []) => historialConteos(movimientos)
+    .find((m) => m.ingredienteId === ingredienteId) || null;
 
   const api = {
-    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, ultimoConteo,
+    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, movimientoCorreccion, historialCorrecciones, resumenConsumos, movimientosBaja, resumenBajas, movimientoEntradaManual, historialEntradas, historialConteos, ultimoConteo,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

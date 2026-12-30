@@ -696,7 +696,36 @@ const stockActual=(ingredienteId,lotes)=>
 // Fecha civil de Tenjo. toISOString() da la de UTC, que desde las 7 p. m. ya es
 // la del día siguiente.
 const fechaHoy=()=>SetasBitacora.bogotaDate(Date.now());
-const {formatKg,METODOS_CONTEO,ultimoConteo}=globalThis.SetasInventoryCount;
+const {formatKg,METODOS_CONTEO,resumenBajas,historialEntradas,historialConteos,historialCorrecciones,resumenConsumos,ultimoConteo}=globalThis.SetasInventoryCount;
+// Nombre visible de lo que hay en Bodega: ingredientes, semilla y bolsas.
+const nombreInsumo=id=>INGS.find(i=>i.id===id)?.name||(id==='spawn_grano'?'Semilla (grano)':BAG_TYPES.find(b=>b.stockId===id)?.name)||id;
+const ajusteKg=dif=>!Number(dif)?'Igual':`${dif>0?'+':'−'}${formatKg(Math.abs(dif))} kg`;
+// Tabla de movimientos de Bodega en Historial. Muestra los 10 más recientes.
+function StockHistoryTable({id,titulo,columnas,filas}){
+  const [todas,setTodas]=useState(false);
+  if(!filas.length) return null;
+  const visibles=todas?filas:filas.slice(0,10);
+  return(
+    <section aria-labelledby={`${id}-titulo`} data-testid={id} style={{marginBottom:20}}>
+      <h3 id={`${id}-titulo`} className="inv-month-label" style={{margin:'0 0 8px'}}>{titulo}</h3>
+      <div role="region" aria-label={`Tabla: ${titulo}`} tabIndex={0} style={{overflowX:'auto'}}>
+        <table className="inv-table stock-history-table">
+          <thead><tr><th>Fecha</th><th>Ingrediente</th>{columnas.map(c=><th key={c}>{c}</th>)}</tr></thead>
+          <tbody>
+            {visibles.map(f=>(
+              <tr key={f.id}>
+                <td style={{whiteSpace:'nowrap'}}>{f.fecha||'Sin fecha'}</td>
+                <td style={{fontFamily:"var(--font-body)",fontSize:"var(--text-sm)"}}>{nombreInsumo(f.ingredienteId)}{f.detalle&&<small style={{display:'block'}}>{f.detalle}</small>}</td>
+                {f.valores.map((v,i)=><td key={i} style={{whiteSpace:'nowrap'}}>{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filas.length>10&&<button type="button" className="inv-btn inv-btn-sec inv-btn-sm" style={{marginTop:8}} aria-expanded={todas} onClick={()=>setTodas(v=>!v)}>{todas?'Ver solo las 10 más recientes':`Ver las ${filas.length}`}</button>}
+    </section>
+  );
+}
 const precioPonderado=(ingredienteId,lotes)=>{
   const active=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0);
   if(!active.length) return null;
@@ -2473,7 +2502,11 @@ const coberturaBadge = 'warn';
   useEffect(()=>{if(bitCosechaForm.loteId){try{sessionStorage.setItem(harvestDraftKey(bitCosechaForm),JSON.stringify(bitCosechaForm));}catch{}}},[bitCosechaForm]);
   const openHarvestCapture=form=>{
     setCaptureErrors({});
-    try{const saved=JSON.parse(sessionStorage.getItem(harvestDraftKey(form)));if(saved?.loteId===form.loteId){setBitCosechaForm(saved);return;}}catch{}
+    try{const saved=JSON.parse(sessionStorage.getItem(harvestDraftKey(form)));
+      // Un borrador sin datos capturados no se recupera: traería la fecha del día
+      // en que se abrió el formulario.
+      const conDatos=saved&&Object.keys(saved).some(k=>!['fecha','flush','bolsaId','codigo'].includes(k)&&JSON.stringify(saved[k])!==JSON.stringify(form[k])&&saved[k]!==''&&saved[k]!=null);
+      if(saved?.loteId===form.loteId&&conDatos){setBitCosechaForm(saved);return;}}catch{}
     setBitCosechaForm(form);
   };
   const clearHarvestCapture=()=>{try{sessionStorage.removeItem(harvestDraftKey(bitCosechaForm));}catch{}setBitCosechaForm({});};
@@ -2625,9 +2658,11 @@ const coberturaBadge = 'warn';
       invLotesRef.current=updated;
       saveLotes(updated);
     }
-    if(metodo){
-      saveMovimientos([...invMovimientos,inv.movimientoConteo({ingredienteId,kgAntes,kgContado:cambioStock?kg:kgAntes,metodo,fecha,at:ahora.getTime()})]);
-    }
+    const at=ahora.getTime();
+    const movimiento=metodo
+      ?inv.movimientoConteo({ingredienteId,kgAntes,kgContado:cambioStock?kg:kgAntes,metodo,fecha,at})
+      :cambioStock?inv.movimientoCorreccion({ingredienteId,kgAntes,kgDespues:kg,fecha,at}):null;
+    if(movimiento) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),movimiento]);
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
       setInvCompras(prev=>{
@@ -2652,11 +2687,12 @@ const coberturaBadge = 'warn';
 
   const eliminarIngrediente=(ingredienteId,nombre)=>{
     const doDelete=()=>{
-      setInvLotes(prev=>{
-        const upd=prev.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
-        try{writeLocal('sdp_lotes',JSON.stringify(upd));}catch(e){}
-        return upd;
-      });
+      const lotes=invLotesRef.current;
+      const bajas=window.SetasInventoryCount.movimientosBaja(lotes,ingredienteId,{fecha:fechaHoy(),at:Date.now()});
+      const updated=lotes.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
+      invLotesRef.current=updated;
+      saveLotes(updated);
+      if(bajas.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]);
       // Limpiar pantry
       try{
         const pantry=JSON.parse(localStorage.getItem('sdp_pantry')||'{}');
@@ -2664,15 +2700,17 @@ const coberturaBadge = 'warn';
         writeLocal('sdp_pantry',JSON.stringify(pantry));
       }catch(e){}
     };
-    setConfirmDlg({title:'Eliminar stock',msg:`¿Eliminar todo el stock de "${nombre}"? Esto marcará los lotes como inactivos. Los movimientos e historial de compras se conservan.`,danger:true,confirmLabel:'Eliminar',onConfirm:doDelete});
+    setConfirmDlg({title:'Eliminar stock',msg:`¿Eliminar todo el stock de "${nombre}"? Esto marcará los lotes como inactivos. La baja quedará en Historial y las compras se conservan.`,danger:true,confirmLabel:'Eliminar',onConfirm:doDelete});
   };
   // «Agregar ingrediente al stock»: entra como lote nuevo, sin tocar los que ya
   // había. Para corregir el total está «Editar».
   const agregarStock=(ingredienteId,kg)=>{
-    const ahora=new Date();
-    const updated=[...invLotesRef.current,{id:'lote_manual_'+ahora.getTime(),compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true}];
+    const at=Date.now();
+    const lote={id:'lote_manual_'+at,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true};
+    const updated=[...invLotesRef.current,lote];
     invLotesRef.current=updated;
     saveLotes(updated);
+    saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]);
   };
 
   // ── v4: cargar / seed inventario
@@ -5762,7 +5800,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       const dotColor=disponible<alertaMin?'var(--coral-500)':disponible<alertaAm?'var(--ochre-500)':'var(--accent-olive)';
                       const provId=provOverride[id]||(invProveedores.find(p=>p.id===invCompras.find(c=>c.id===invLotes.filter(l=>l.activo&&l.ingredienteId===id).sort((a,b)=>new Date(b.fechaIngreso)-new Date(a.fechaIngreso))[0]?.compraId)?.proveedorId)?.id)||'';
                       const prov=invProveedores.find(p=>p.id===provId);
-                      return{id,name:g?.name||id,stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId,conteo:ultimoConteo(id,invMovimientos)};
+                      return{id,name:nombreInsumo(id),stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId,conteo:ultimoConteo(id,invMovimientos)};
                     }).sort((a,b)=>b.disponible-a.disponible);
                     const INP={fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px solid var(--coral-500)',borderRadius:'var(--r-xs)',padding:'4px 6px',background:'var(--paper-50)',color:'var(--ink-900)',outline:'none',width:'100%',boxSizing:'border-box'};
                     return(
@@ -5962,7 +6000,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       </div>
                     )}
                     <span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>
-                      Para corregir el stock, pulsa Editar. Si lo contaste, elige cómo. Enter guarda, Esc cancela.
+                      Para corregir el stock, pulsa Editar. Si lo contaste, elige cómo. El cambio queda en Historial. Enter guarda, Esc cancela.
                     </span>
                   </div>
                 </div>
@@ -6207,6 +6245,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
               {/* ── HISTORIAL ─────────────────────────────────────────────── */}
               {invTab==='historial'&&(
                 <div>
+                  <StockHistoryTable id="entradas-stock" titulo="Entradas de stock" columnas={['Entró']} filas={historialEntradas(invMovimientos,invLotes).map(m=>{
+                    const compra=invCompras.find(c=>c.id===m.referencia);
+                    const prov=compra&&invProveedores.find(p=>p.id===compra.proveedorId)?.nombre;
+                    return{...m,detalle:m.referencia==='ajuste_manual'?'Agregado a mano':`Compra${prov?' · '+prov:''}`,valores:[`+${formatKg(m.cantidadKg)} kg`]};
+                  })} />
+                  <StockHistoryTable id="consumos-stock" titulo="Consumos de los lotes" columnas={['Salió']} filas={resumenConsumos(invMovimientos,invLotes).map(c=>({...c,detalle:c.lote?`Lote ${c.lote}`:'Lote sin identificar',valores:[`−${c.unidad==='ud'?c.cantidad:formatKg(c.cantidad)} ${c.unidad}`]}))} />
+                  <StockHistoryTable id="conteos-stock" titulo="Conteos físicos" columnas={['Contado','Ajuste']} filas={historialConteos(invMovimientos).map(c=>{
+                    const metodo=METODOS_CONTEO[c.metodo];
+                    return{...c,detalle:metodo.texto+(metodo.provisional?' · provisional':''),valores:[`${formatKg(c.kgContado)} kg`,ajusteKg(c.kgDiferencia)]};
+                  })} />
+                  <StockHistoryTable id="correcciones-stock" titulo="Correcciones sin conteo" columnas={['Quedó','Ajuste']} filas={historialCorrecciones(invMovimientos).map(c=>({...c,valores:[`${formatKg(c.kgDespues)} kg`,ajusteKg(c.kgDiferencia)]}))} />
+                  <StockHistoryTable id="bajas-stock" titulo="Bajas de stock" columnas={['Retirado','Lotes']} filas={resumenBajas(invMovimientos).map(b=>({...b,valores:[`−${formatKg(b.kg)} kg`,b.lotes]}))} />
                   {invCompras.length===0
                     ?<div style={{textAlign:'center',padding:'32px 20px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--border-soft)',border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>
                         Sin compras registradas.
@@ -7024,7 +7074,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const conSemilla={...lote,spawnLotId};
       const sheet=buildSheetFor(conSemilla);
       if(!sheet) return false;
-      if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
+      // La fecha del plan se sustituye por la primera que registró el operador:
+      // de ella salen los días de colonización, la edad del lote y la etiqueta.
+      const fechaInoculacion=traceApi.project(lote,bolsasDelLote).lots[0]?.fecha||lote.fechaInoculacion;
+      if(spawnLotId!==lote.spawnLotId||fechaInoculacion!==lote.fechaInoculacion) updateBitLote(lote.id,{spawnLotId,fechaInoculacion});
       const ok=commitSheetAction(sheet,conSemilla,'inoculate',{spawnLotId});
       if(ok){
         inoculationCloseRequestedRef.current.add(lote.id);

@@ -93,6 +93,42 @@ const LOTS=[
    const [m]=await read('sdp_movimientos');
    assert.deepEqual([m.metodo,m.kgContado,m.kgDiferencia],['etiqueta',2.345,0]);
   }));
+  runs.push(()=>scenario('Los conteos físicos se ven en Historial',async({page,edit,save})=>{
+   await edit('Yeso');
+   await page.locator('select[name="stockCount-yeso"]').selectOption('etiqueta');
+   await save();
+   await edit('Salvado de trigo');
+   await page.locator('input[name="stockKg-salvado_trigo"]').fill('7.333');
+   await page.locator('select[name="stockCount-salvado_trigo"]').selectOption('bascula');
+   await save();
+   await page.reload();
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   const filas=page.getByTestId('conteos-stock').locator('tbody tr');
+   await expect(filas).toHaveCount(2);
+   for(const t of ['Salvado de trigo','7.333 kg','con báscula','−2.667 kg']) await expect(filas.nth(0)).toContainText(t);
+   for(const t of ['Yeso','2.345 kg','por etiqueta · provisional','Igual']) await expect(filas.nth(1)).toContainText(t);
+   await expect(page.getByTestId('bajas-stock')).toHaveCount(0);
+   await page.setViewportSize({width:390,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+   if(process.env.SHOT_CONTEOS) await page.screenshot({path:process.env.SHOT_CONTEOS});
+   assert.ok(await page.getByTestId('conteos-stock').getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de conteos cabe en teléfono');
+  }));
+  runs.push(()=>scenario('Cambiar los kg sin conteo queda como corrección',async({page,read,row,edit,save})=>{
+   await edit('Salvado de trigo');
+   await page.locator('input[name="stockKg-salvado_trigo"]').fill('7.333');
+   await save();
+   const movs=await read('sdp_movimientos');
+   assert.deepEqual(movs.map(m=>[m.tipo,m.kgAntes,m.kgDespues,m.kgDiferencia]),[['correccion_stock',10,7.333,-2.667]]);
+   await expect(row('Salvado de trigo')).toContainText('Sin conteo físico');
+   await page.reload();
+   await page.setViewportSize({width:390,height:844});
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   const tabla=page.getByTestId('correcciones-stock');
+   await expect(tabla.locator('tbody tr')).toHaveCount(1);
+   for(const t of ['Salvado de trigo','7.333 kg','−2.667 kg']) await expect(tabla).toContainText(t);
+   await expect(page.getByTestId('conteos-stock')).toHaveCount(0);
+   assert.ok(await tabla.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de correcciones cabe en teléfono');
+  }));
   runs.push(()=>scenario('Agregar stock suma a lo que ya había',async({page,read})=>{
    await page.getByRole('button',{name:/Agregar ingrediente al stock/}).click();
    await page.locator('select[name="newStockIngredient"]').selectOption('yeso');
@@ -100,6 +136,49 @@ const LOTS=[
    await page.getByRole('button',{name:'Guardar',exact:true}).click();
    const yeso=(await read('sdp_lotes')).filter(l=>l.ingredienteId==='yeso');
    assert.equal(Math.round(yeso.reduce((s,l)=>s+l.cantidadKgDisponible,0)*1000),3845);
+   const entradas=page.getByTestId('entradas-stock');
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   const una=async()=>{await expect(entradas.locator('tbody tr')).toHaveCount(1);for(const t of ['Yeso','Agregado a mano','+1.5 kg']) await expect(entradas).toContainText(t);};
+   await una();
+   await page.reload();
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   await una();
+   // Con más de 10 entradas se muestran las recientes y las demás bajo demanda.
+   await page.evaluate(()=>{
+    localStorage.setItem('sdp_proveedores',JSON.stringify([{id:'prv',nombre:'Agroinsumos del Norte'}]));
+    localStorage.setItem('sdp_compras',JSON.stringify([{id:'c1',proveedorId:'prv',fecha:'2026-10-02',estado:'recibida',items:[]}]));
+    localStorage.setItem('sdp_movimientos',JSON.stringify(Array.from({length:12},(_,i)=>({id:'m'+i,tipo:'entrada',ingredienteId:'salvado_trigo',cantidadKg:20.663,fecha:'2026-10-'+String(i+1).padStart(2,'0'),referencia:'c1'}))));
+   });
+   await page.reload();
+   await page.setViewportSize({width:390,height:844});
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   await expect(entradas.locator('tbody tr')).toHaveCount(10);
+   for(const t of ['2026-10-12','Compra · Agroinsumos del Norte','+20.663 kg']) await expect(entradas.locator('tbody tr').first()).toContainText(t);
+   assert.ok(await entradas.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de entradas cabe en teléfono');
+   if(process.env.SHOT_ENTRADAS) await page.screenshot({path:process.env.SHOT_ENTRADAS});
+   await entradas.getByRole('button',{name:'Ver las 12'}).click();
+   await expect(entradas.locator('tbody tr')).toHaveCount(12);
+  }));
+  runs.push(()=>scenario('Eliminar stock deja registrados los kg retirados',async({page,read,row})=>{
+   await row('Salvado de trigo').getByRole('button',{name:/Eliminar/}).click();
+   await page.getByRole('dialog').getByRole('button',{name:'Eliminar',exact:true}).click();
+   await expect.poll(async()=>(await read('sdp_movimientos')).length).toBe(2);
+   const movs=await read('sdp_movimientos');
+   assert.deepEqual(movs.map(m=>[m.tipo,m.loteInventarioId,m.kgMovidos]),[['baja_stock','salvado-a',4],['baja_stock','salvado-b',6]]);
+   assert.ok((await read('sdp_lotes')).filter(l=>l.ingredienteId==='salvado_trigo').every(l=>!l.activo));
+   const bajas=page.getByTestId('bajas-stock');
+   const verHistorial=()=>page.getByRole('button',{name:'Historial',exact:true}).click();
+   await verHistorial();
+   await expect(bajas.locator('tbody tr')).toHaveCount(1);
+   await expect(bajas.locator('tbody tr')).toContainText('Salvado de trigo');
+   await expect(bajas.locator('tbody tr')).toContainText('−10.0 kg');
+   await page.reload();
+   await verHistorial();
+   await expect(bajas.locator('tbody tr')).toHaveCount(1);
+   await page.setViewportSize({width:390,height:844});
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+   assert.ok(await bajas.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de bajas cabe en teléfono');
+   if(process.env.SHOT_BAJAS) await page.screenshot({path:process.env.SHOT_BAJAS});
   }));
   runs.push(()=>scenario('Reasignar un insumo suma al stock del destino',async({page,read,edit,save})=>{
    await edit('Yeso');
