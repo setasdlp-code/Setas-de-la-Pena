@@ -37,3 +37,23 @@ node e2e/lot-measurement.browser.cjs
 ```
 
 El informe comprueba los metadatos disponibles en la revisión local del código. No consulta proveedores ni confirma el contenido de las fuentes. Para reproducir el pasado hace falta la misma versión del catálogo o la copia guardada al planificar.
+
+## Etapa 3 · Reproducción
+
+Desde la raíz del repositorio, con PyYAML y Node disponibles, ejecutar en orden.
+
+```sh
+python3 scripts/quality/test_index_bibliography.py
+python3 scripts/quality/index_bibliography.py --check
+cd field-os-simulador/setas-os
+node scripts/catalog-review.cjs 2026-12-30
+node --test catalog-quality.test.js device-sync.test.js prospective-census.test.js build-ground-truth-corpus.test.js
+npm run perito:drift -- --baseline=73580f7a --fail-on-drift
+npm run perito:regression
+```
+
+Para regenerar el índice después de cambios documentales, ejecutar el generador sin --check. Revisar el diff y los localizadores. Para conciliar dos copias autorizadas en un entorno aislado, usar `node scripts/audit-import.cjs antes.json despues.json 2026-12-30`. Acepta respaldos descargados o cortes completos con catalog y/o lotes. El código 1 señala cambios, errores o alertas que requieren revisión. Las fuentes huérfanas por sí solas son avisos. No escribe datos.
+
+Para el informe de resultados seguir [CAPTURA-CORPUS](../../field-os-simulador/setas-os/CAPTURA-CORPUS.md). Preservar por separado los originales y la revisión del software. Ningún resultado de simulación entra al corpus de campo.
+
+Verificación local sobre fc33544f. Índice reproducible, cinco pruebas de extracción, compilación y control de deriva sin diferencias en 27 recetas contra la base del PR anterior. Chromium comprobó el panel a 1280 y 390 px y conservó el pronóstico al recargar. La regresión devolvió NO_CORPUS (1). Los resultados de la ejecución completa se registran en el PR de la etapa.

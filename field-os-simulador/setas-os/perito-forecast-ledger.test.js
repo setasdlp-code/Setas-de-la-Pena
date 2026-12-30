@@ -14,7 +14,7 @@ test('registro externo firmado, exclusivo y verificable sin clave privada',async
   const keys=generateKeyPairSync('ed25519');
   const writer=ledger({directory,...keys});
   const reader=ledger({directory,publicKey:keys.publicKey});
-  const snapshot=captureForecast({at:'2020-01-01T00:00:00Z',modelVersion:'test',sKey:'test',
+  const snapshot=captureForecast({at:'2020-01-01T00:00:00Z',modelVersion:'test',sKey:'test',recipe:[{id:'fixture',p:100}],
     forecast:{central:50,low:30,high:70}});
   const id='test-1';
   assert.throws(()=>writer.recordFinal(id,0));

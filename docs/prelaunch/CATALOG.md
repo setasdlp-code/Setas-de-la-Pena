@@ -1,6 +1,6 @@
 # Revisión de fuentes del catálogo
 
-2026-12-28 · 89 insumos · vigencia documental de 6 meses.
+2026-12-30 · 89 insumos · vigencia documental de 6 meses.
 
 Se revisan los campos estructurados del catálogo. Las notas libres, los precios de Bodega y las mediciones del lote se revisan por separado. Una fecha vigente no acredita una medición local.
 

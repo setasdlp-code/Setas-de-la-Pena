@@ -34,3 +34,11 @@ El panel usa el catálogo base. Mantiene separados precios de inventario, ajuste
 La [lista de preparación](READINESS.md) incluye el resultado del ejemplo sintético del ensayo. Confirmar la receta prevista antes de usar esa lista para una operación real.
 
 Validación del segundo ciclo. Pasaron 2.522 pruebas unitarias y 19 controles de interfaz en npm test, sin cancelaciones ni omisiones. También pasaron lot-eb-forecast y lot-measurement en Chromium con registros sintéticos. La revisión de fuentes no se contrastó con documentos externos ni con datos de producción.
+
+## Etapa 3 · 30 de diciembre de 2026
+
+Base de trabajo 73580f7a del [PR #643](https://github.com/setasdlp-code/Setas-de-la-Pena/pull/643), abierto al iniciar y cuatro commits por delante de main e3dcae3c. La rama codex/etapa3 depende de ese PR. Revisar la base y las diferencias al integrarse el anterior. Inventario, reservas, FIFO, captura de pronósticos, fichas históricas y ensayo ya estaban en esa rama.
+
+La cobertura permanece en 16 vigentes, 23 sin fecha y 317 sin referencia sobre 356 campos. El nuevo [índice bibliográfico](bibliography.json) permite rastrear 17 campos hasta localizadores en la base de conocimiento. Revisar [discrepancias y límites](FINDINGS.md) antes de atribuir resultados. Las alertas no cambian el ranking.
+
+El operador puede consultar el panel en Receta, el origen del precio en Fuentes de la receta y la versión congelada en la ficha del lote cuando existe. El control de importación es local y explícito. Ningún expediente se migró. Siguiente paso humano pendiente en [READINESS](READINESS.md). La exactitud de campo sigue indeterminada.

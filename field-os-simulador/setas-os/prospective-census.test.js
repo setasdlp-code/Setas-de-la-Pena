@@ -167,7 +167,7 @@ test('el censo detiene la doble inscripción y las cosechas con dos dueños', ()
 });
 
 test('una receta distinta o versión ausente no acredita el pronóstico anterior', () => {
-  for (const patch of [{sKey:'otra'}, {modelVersion:' '}, {recipe:[{id:'otra',p:100}]}]) {
+  for (const patch of [{recipe:[]}, {sKey:'otra'}, {modelVersion:' '}, {recipe:[{id:'otra',p:100}]}]) {
     const row = census.classifyLot(lot('L',{forecastSnapshot:snapshot(patch)}),[harvest('L',72)],attest('L'));
     assert.equal(row.category,'A');
     assert.equal(row.actualEB,null);
