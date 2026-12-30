@@ -10,3 +10,18 @@ Usar el panel de preparación de Setas OS para registrar la evidencia del lote c
 - [ ] Obtener la decisión de la persona responsable del lanzamiento.
 
 Después del cierre, evaluar solo registros elegibles y verificables. Una cosecha pendiente no equivale a rendimiento cero. Sin datos observados, mantener la precisión de campo como desconocida.
+
+## Documentación del ejemplo del ensayo
+
+La prueba local de mediciones emplea la receta guardada como shiitake_microlote_pellets_v1. Esta referencia no confirma la selección para el primer lote real. Corte documental del 28 de diciembre de 2026.
+
+| Insumo del ejemplo | Costo de catálogo | Relación C:N, nitrógeno y carbono |
+|---|---|---|
+| Pellets Weber Hickory | Verificación vigente, valor calculado | Estimaciones con referencia sin fecha de verificación |
+| Salvado de trigo | Verificación vigente, valor reportado | Sin referencia estructurada |
+| Cal hidratada | Sin referencia estructurada | Sin referencia estructurada |
+
+- [ ] Confirmar los insumos de la receta elegida y revisar sus fuentes en el panel antes de registrar el lote.
+- [ ] Vincular los comprobantes de compra a los registros de Bodega. Los precios de referencia no acreditan una compra.
+- [ ] Identificar los campos que no aplican y las convenciones del catálogo antes de interpretar ceros. Nunca asignar una fecha de verificación a partir de la fecha de carga.
+- [ ] Tras guardar, contrastar la copia del lote con el registro revisado y conservar el respaldo.

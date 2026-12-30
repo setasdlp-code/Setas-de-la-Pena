@@ -22,3 +22,15 @@ Base de Git verificada contra origin/main en c45d7c57. Punto de recuperación lo
 ## Próxima verificación
 
 Revisar la procedencia de los insumos elegidos y completar la [lista del responsable](READINESS.md) en la instalación prevista. Conservar por separado la autorización de lanzamiento y la validación posterior de resultados.
+
+## Segundo ciclo · Procedencia del catálogo
+
+El [informe por insumo](CATALOG.md) revisa cuatro campos de cada uno de los 89 ingredientes al 28 de diciembre de 2026. Hay 16 campos con fecha vigente, 23 con fuente sin fecha de verificación y 317 sin referencia estructurada. Los 16 campos vigentes no equivalen a 16 ingredientes con todos los datos verificados.
+
+En el Formulador y Producción, abrir **Fuentes de la receta**. Al planificar desde cualquiera de las dos rutas se guarda una copia de los valores de catálogo, sus referencias disponibles, método y estado en recipeRef.catalogReview. En Bitácora se consulta esa copia al abrir el lote en computador o teléfono. Para un lote anterior sin copia no se reconstruye el pasado con el catálogo actual.
+
+El panel usa el catálogo base. Mantiene separados precios de inventario, ajustes manuales y costos de referencia. No acredita el precio pagado ni la composición medida del lote. El estado documental no modifica el orden de las recomendaciones ni la autorización de lanzamiento.
+
+La [lista de preparación](READINESS.md) incluye el resultado del ejemplo sintético del ensayo. Confirmar la receta prevista antes de usar esa lista para una operación real.
+
+Validación del segundo ciclo. Pasaron 2.522 pruebas unitarias y 19 controles de interfaz en npm test, sin cancelaciones ni omisiones. También pasaron lot-eb-forecast y lot-measurement en Chromium con registros sintéticos. La revisión de fuentes no se contrastó con documentos externos ni con datos de producción.

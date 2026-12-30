@@ -4283,7 +4283,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       // El lote NACE planificado y sus insumos quedan reservados, no
       // descontados: la bodega se toca al registrar "Preparar mezcla", que es
       // cuando el sustrato se pesa de verdad.
-      const {lote,bolsas}=SetasLaunchPlanApi.buildLoteRecords({form,plan,analysis:an,predictionSnapshot:captureCompositionPrediction(),forecastSnapshot:captureForecastSnapshot(),treatmentName:tr?.name,recipe,sKey,recipeName:saveName,score:opt?opt.score:0,now,estado:'planificado',objetivo:'Planificado desde el Formulador'});
+      const {lote,bolsas}=SetasLaunchPlanApi.buildLoteRecords({form,plan,analysis:an,predictionSnapshot:captureCompositionPrediction(),forecastSnapshot:captureForecastSnapshot(),catalog:INGS,treatmentName:tr?.name,recipe,sKey,recipeName:saveName,score:opt?opt.score:0,now,estado:'planificado',objetivo:'Planificado desde el Formulador'});
       applyPrototypeEntries(SetasPrototype.planBatch(localStorage,{lote,bolsas,plan,selection:selectedTrial}));
       setSelectedTrial(null);
       consumoRegistrado=true;
@@ -4610,7 +4610,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(f.codigo,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(f.codigo).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,f.fechaInoculacion,lotesDurables));}
       const now = Date.now();
       // Mismo criterio que el otro camino: planificar reserva, preparar descuenta.
-      const { lote, bolsas } = SetasLaunchPlanApi.buildLoteRecords({ form: f, plan: f.plan, analysis: an, predictionSnapshot:captureCompositionPrediction(), forecastSnapshot:captureForecastSnapshot(), treatmentName: tr?.name, recipe, sKey, recipeName: saveName, score: opt ? opt.score : 0, now, estado: 'planificado', objetivo: 'Planificado desde Producción' });
+      const { lote, bolsas } = SetasLaunchPlanApi.buildLoteRecords({ form: f, plan: f.plan, analysis: an, predictionSnapshot:captureCompositionPrediction(), forecastSnapshot:captureForecastSnapshot(),catalog:INGS, treatmentName: tr?.name, recipe, sKey, recipeName: saveName, score: opt ? opt.score : 0, now, estado: 'planificado', objetivo: 'Planificado desde Producción' });
       applyPrototypeEntries(SetasPrototype.planBatch(localStorage,{lote,bolsas,plan:f.plan,selection:selectedTrial}));
       setSelectedTrial(null);
       consumoRegistrado = true;
@@ -8545,6 +8545,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
 
+          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock}/>}
           {/* ── STICKY LIVE MINI DASHBOARD (ULTRA-COMPACT SINGLE-LINE & COLLAPSIBLE TRAY) ──
               Decisión de diseño:
               El dashboard pegajoso superior (sim-live-dashboard) centraliza en tiempo real:
@@ -8998,6 +8999,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {tab==='produccion'&&(
           <div>
+            <CatalogReviewPanel recipe={preparation?.recipe||recipe} now={cycleClock}/>
             <ProductionReadinessDashboard assessment={productionReadiness} input={productionReadinessInput} rooms={Object.values(ROOMS_CONFIG)} onRoomChange={setSelectedClimateRoom} onAction={readinessAction} onSave={saveProductionEvidence} error={productionEvidence.error}/>
             <AutoclaveQualificationPanel events={autoclaveQual.events} error={autoclaveQual.error} onAppend={appendAutoclaveEvents} nowMs={cycleClock} plannedLoad={preparation?{bags:preparation.target.bags,kgPerBag:preparation.target.kgPerBag,recipeRevision:preparation.revision}:null}/>
             <IncubationThermalPanel records={thermalMapping.records} error={thermalMapping.error} onSave={saveThermalRecord}/>

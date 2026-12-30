@@ -1,19 +1,7 @@
 'use strict';
 
-// Trazabilidad de datos para el catálogo de insumos (INGS en simulador-app.jsx).
-//
-// Diseño: extensión opcional `provenance` sobre el objeto de insumo existente.
-// No toca cost/cn/n/c/notes — las 87 entradas actuales del catálogo siguen
-// siendo válidas sin cambios. Un insumo sin `provenance` se audita como
-// 'unknown' en vez de 'stale', para no confundir "nunca migrado" con
-// "verificado hace mucho tiempo".
-//
-// Regla de integridad (no forzada en código, sí en revisión): cada campo
-// sensible (cost/cn/n/c) debe aparecer en como máximo un FieldClaim vigente
-// por insumo. Si cn/n/c comparten fuente y fecha, van en un solo claim con
-// fields:['cn','n','c']; si un campo tiene más de una fuente, se agregan
-// varios ids a sourceIds en vez de duplicar el claim.
-//
+// Datos de referencia del catálogo, independientes de los precios de inventario.
+(function () {
 // Formas (JSDoc, no TypeScript — el resto del repo es JS plano):
 //
 // @typedef {'cost'|'cn'|'n'|'c'} SensitiveField
@@ -47,27 +35,62 @@
 
 const SENSITIVE_FIELDS = ['cost', 'cn', 'n', 'c'];
 
-function addCalendarMonths(date, months) {
-  const out = new Date(date);
-  out.setUTCMonth(out.getUTCMonth() + months);
-  return out;
+const REVIEW_MONTHS = 6;
+const dayMs = 86400000;
+
+function day(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value ? date : null;
 }
 
-/**
- * @param {*} ingredient
- * @param {SensitiveField} field
- * @param {number} maxAgeMonths
- * @param {Date} [now]
- * @returns {'fresh'|'stale'|'unknown'}
- */
+function reviewField(ingredient, field, months, now) {
+  const unknown = reason => ({status:'unknown', reason});
+  if (!Number.isFinite(ingredient?.[field])) return unknown('missing-value');
+  const p = ingredient.provenance;
+  if (!p) return unknown('no-claim');
+  if (p.version !== 1 || !Array.isArray(p.claims)) return unknown('invalid-record');
+  const claims = p.claims.filter(c => Array.isArray(c?.fields) && c.fields.includes(field));
+  if (!claims.length) return unknown('no-claim');
+  if (claims.length !== 1) return unknown('conflict');
+  const { verifiedAt, sourceIds, method } = claims[0];
+  if (!Array.isArray(sourceIds) || !sourceIds.length) return unknown('missing-source');
+  const labels = [];
+  const verified = day(verifiedAt);
+  for (const id of sourceIds) {
+    const source = p.sources?.[id];
+    if (!source || typeof source.label !== 'string' || !source.label.trim()) return unknown('missing-source');
+    const observed = day(source.observedAt);
+    if (source.observedAt != null && (!observed || observed > now || (verified && observed > verified))) return unknown('invalid-date');
+    labels.push([source.label, source.reference, source.url].filter(x=>typeof x==='string' && x.trim()).join(' · '));
+  }
+  const evidence = { labels, method:typeof method==='string' ? method : null };
+  if (!verifiedAt) return { ...evidence, ...unknown('undated') };
+  if (!verified || verified > now || !Number.isFinite(now.getTime()) || !Number.isInteger(months) || months < 0)
+    return { ...evidence, ...unknown('invalid-date') };
+  // El día de vencimiento se incluye. El 31 se ajusta al último día del mes.
+  const end = new Date(Date.UTC(verified.getUTCFullYear(), verified.getUTCMonth()+months+1, 0));
+  end.setUTCDate(Math.min(verified.getUTCDate(),end.getUTCDate()));
+  return { ...evidence, verifiedAt, status:now.getTime() >= end.getTime()+dayMs ? 'stale' : 'fresh' };
+}
+
 function fieldVerificationStatus(ingredient, field, maxAgeMonths, now = new Date()) {
-  if (ingredient[field] == null) return 'unknown'; // el insumo no declara ese campo
+  return reviewField(ingredient, field, maxAgeMonths, now).status;
+}
 
-  const claim = ingredient.provenance?.claims?.find(c => c.fields.includes(field));
-  if (!claim?.verifiedAt) return 'unknown'; // entrada legacy o migración incompleta
-
-  const expiresAt = addCalendarMonths(new Date(`${claim.verifiedAt}T00:00:00Z`), maxAgeMonths);
-  return expiresAt < now ? 'stale' : 'fresh';
+function captureCatalog(recipe, catalog, at) {
+  const now = new Date(at);
+  const byId = new Map(catalog.map(g=>[g.id,g]));
+  const ids = [...new Set(recipe.filter(r=>r?.id && Number(r.p)>0).map(r=>r.id))];
+  const items = ids.map(id => {
+    const g = byId.get(id);
+    const fields = Object.fromEntries(SENSITIVE_FIELDS.map(key=>[key,{
+      value:Number.isFinite(g?.[key]) ? g[key] : null,
+      ...reviewField(g,key,REVIEW_MONTHS,now)
+    }]));
+    return {id,name:g?.name || id,fields};
+  });
+  return {version:1,asOf:now.toISOString().slice(0,10),months:REVIEW_MONTHS,items};
 }
 
 /**
@@ -96,4 +119,7 @@ function auditCatalog(ingredients, maxAgeMonths, now = new Date()) {
   return ingredients.map(g => ({ id: g.id, ...auditIngredient(g, maxAgeMonths, now) }));
 }
 
-module.exports = { SENSITIVE_FIELDS, fieldVerificationStatus, auditIngredient, auditCatalog };
+const api = { SENSITIVE_FIELDS, fieldVerificationStatus, auditIngredient, auditCatalog, captureCatalog };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+else globalThis.SetasIngredientProvenance = api;
+})();
