@@ -332,7 +332,7 @@ Where applicable, experiments should preserve: strain/source identity; formulati
 ### ARK-034 — Clase térmica y respuesta a la inducción de shiitake
 
 - `entry_type` — measurement_opportunity.
-- `source_ids` — [DOC-0179](clases_termicas_induccion_shiitake_2026-12-25.md), Yoo et al. 2024, Tarushi y Sud, Shiomi et al. 2007.
+- `source_ids` — [DOC-0200](clases_termicas_induccion_shiitake_2026-12-25.md), Yoo et al. 2024, Tarushi y Sud, Shiomi et al. 2007.
 - `source_demonstrates` — En bloques, los intervalos de fructificación de cultivares se solaparon y la respuesta al remojo frío varió con el sustrato. En troncos de eucalipto ya remojados, añadir tres golpes no aumentó significativamente la cosecha de la primera oleada.
 - `project_interpretation` — La clasificación local requiere temperaturas medidas y progresión de primordios a cosecha. La BE exige un horizonte común y masa seca inicial de todo el grupo.
 - `next_action` — SH02, SH04 y SH07. Relacionar edad y madurez con la respuesta de bloques trazables. Comparar hidratación y descenso térmico en grupos equivalentes una vez establecida la referencia del piloto. Las bandas propuestas siguen en investigación.

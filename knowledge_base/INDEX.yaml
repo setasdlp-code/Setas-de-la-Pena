@@ -3036,7 +3036,7 @@ documents:
     category: research
     canonical: false
     topics: [shiitake, strain, fruiting, induction, evidence]
-    keywords: ["DOC-0179", "SH02", "SH04", "SH07", "SH08", "clase térmica", "choque frío", "inmersión", "golpeo", "primordios", "día-noche", "BE"]
+    keywords: ["DOC-0200", "SH02", "SH04", "SH07", "SH08", "clase térmica", "choque frío", "inmersión", "golpeo", "primordios", "día-noche", "BE"]
     related_documents: [lentinula-edodes, decisions, lote1-shiitake-especificacion-ambiental, remojo-shiitake-sop-piloto-v1, batch-tracking, active-research-knowledge, limites-termicos-micelio-shiitake-2026-12-24, unresolved-questions, verificacion-guia-fructificacion-shiitake-2026-12-14, verificacion-informe-gemini-be-oleadas-2026-12-09, verificacion-informe-gemini-sustrato-shiitake-2026-12-09]
     supersedes: null
     confidence: medium
