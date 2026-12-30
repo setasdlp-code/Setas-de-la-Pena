@@ -41,7 +41,6 @@ const DC_RUNTIME_SCRIPTS = [
 const PROTECTED_APP_SCRIPTS = [
   "../trace-identity.js",
   "../public-trace-dto.js",
-  "../recipe-recommender.js",
   // Base científica y modelo agronómico. El análisis lee el catálogo al
   // cargarse, así que el orden entre estos dos importa.
   "../substrate-catalog.js",
@@ -169,7 +168,7 @@ function loadClassicScript(src) {
     const script = document.createElement("script");
     // <script src> resuelve rutas relativas contra la URL del documento, no
     // contra la de este módulo — a diferencia de import(). En GitHub Pages el
-    // shell vive bajo /Setas-de-la-Pena/, así que "../recipe-recommender.js"
+    // shell vive bajo /Setas-de-la-Pena/, así que "../scoring.js"
     // sin este new URL() se escapa fuera de esa carpeta y da 404.
     script.src = new URL(src, import.meta.url).href;
     script.async = false;
