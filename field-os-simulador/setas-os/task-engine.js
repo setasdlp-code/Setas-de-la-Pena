@@ -233,6 +233,31 @@
     return next;
   };
 
+  // Día civil en Tenjo (UTC−5 fijo): una tarea «de hoy» no vence a las 7 p. m.
+  const bogotaDay = ms => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+
+  /**
+   * Tareas pendientes que cumple un registro de campo: las de esos tipos que
+   * ya tocaban, hoy incluido. Con `includeFuture` cierra también las futuras
+   * (una cosecha hecha un día antes cumple la cosecha programada).
+   */
+  const fulfilledTaskIds = (tasks = [], { objectId, types = [], atMs = Date.now(), includeFuture = false } = {}) => tasks
+    .filter(t => t.status === 'pending' && t.objectId === objectId && types.includes(t.type)
+      && (includeFuture || bogotaDay(Date.parse(t.dueAt)) <= bogotaDay(atMs)))
+    .map(t => t.id);
+
+  /**
+   * Cancela lo pendiente de lotes que ya terminaron o que no existen. Devuelve
+   * el mismo arreglo si no hay nada que cancelar.
+   */
+  const cancelForInactiveBatches = (tasks = [], activeBatchIds = []) => {
+    const activos = new Set(activeBatchIds);
+    const sobra = t => t.status === 'pending' && t.objectType === 'batch' && !activos.has(t.objectId);
+    return tasks.some(sobra)
+      ? tasks.map(t => sobra(t) ? Object.freeze({ ...t, status: 'cancelled', cancelReason: 'El lote terminó o se eliminó' }) : t)
+      : tasks;
+  };
+
   /** Cancela una tarea (p.ej. porque el lote fue descartado). */
   const cancelTask = (tasks = [], taskId, reason) => {
     const idx = tasks.findIndex(t => t.id === taskId);
@@ -356,6 +381,8 @@
     tasksFromFollowUps,
     mergeTasks,
     completeTask,
+    fulfilledTaskIds,
+    cancelForInactiveBatches,
     cancelTask,
     openTasksFor,
     buildTodayFromTasks,

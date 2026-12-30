@@ -341,6 +341,28 @@
   };
   // Both local collections must persist before UI state changes. Roll back the
   // first key if the second write fails; callers keep their draft on failure.
+  // Corrige una cosecha ya guardada sin perder lo anterior: conserva el id y
+  // anota en `correcciones` los valores que cambian. Devuelve null si no cambia
+  // nada. Un peso corregido a mano invalida la pesada bruto − tara de la que salía.
+  const corregirCosecha = (original, form, at) => {
+    const datos = { ...original, ...form, bagId: null };
+    delete datos.correcciones;
+    if (captureNumber(form.pesoFresco) !== captureNumber(original.pesoFresco)) {
+      ['pesoBrutoGramos', 'pesoBruto', 'taraGramos', 'tara'].forEach(k => { if (datos[k] != null) datos[k] = null; });
+      delete datos.taraSource;
+      delete datos.netCalculationStatus;
+    }
+    const nueva = normalizeHarvestCapture(datos);
+    // Los campos derivados que el registro antiguo no tenía no son correcciones.
+    const base = normalizeHarvestCapture({ ...original });
+    const vacio = v => v === undefined || v === '' ? null : v;
+    const antes = {};
+    Object.keys(nueva).filter(k => k !== 'correcciones').forEach(k => {
+      if (JSON.stringify(vacio(base[k])) !== JSON.stringify(vacio(nueva[k]))) antes[k] = vacio(base[k]);
+    });
+    if (!Object.keys(antes).length) return null;
+    return { ...nueva, id: original.id, correcciones: [...(original.correcciones || []), { at, antes }] };
+  };
   const persistCapture = (storage, entries) => {
     const before=entries.map(([key])=>[key,storage.getItem(key)]);
     try { entries.forEach(([key,value])=>storage.setItem(key,JSON.stringify(value))); }
@@ -489,7 +511,7 @@
     });
   };
 
-  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

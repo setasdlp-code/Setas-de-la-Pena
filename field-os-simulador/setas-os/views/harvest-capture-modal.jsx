@@ -3,18 +3,18 @@
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
 const HarvestCaptureModal=({oleadaPara,isOnline,bitLotes,bitBolsas,syncQueue,bitActiveLoteId,setShowBitCosecha,bitCosechaForm,setBitCosechaForm,captureErrors,captureSaveError,validateCaptureField,captureErrorNode,validateCapture,clearHarvestCapture,remoteSyncNote,openThermalForCosecha,addBitCosecha})=>(
-  <AccessibleModal onClose={()=>setShowBitCosecha(false)} label="Registrar cosecha" backdropClassName="inv-modal-bg harvest-capture-backdrop" dialogClassName="inv-modal harvest-capture-dialog" dialogStyle={{width:'min(500px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 32px)',overflowY:'auto'}}>
+  <AccessibleModal onClose={()=>setShowBitCosecha(false)} label={bitCosechaForm._corrige?'Corregir cosecha':'Registrar cosecha'} backdropClassName="inv-modal-bg harvest-capture-backdrop" dialogClassName="inv-modal harvest-capture-dialog" dialogStyle={{width:'min(500px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 32px)',overflowY:'auto'}}>
       <header className="harvest-capture-header">
-        <h2 className="harvest-capture-title">Registrar cosecha</h2>
+        <h2 className="harvest-capture-title">{bitCosechaForm._corrige?'Corregir cosecha':'Registrar cosecha'}</h2>
         <p className="harvest-capture-context">Lote <span>{bitLotes.find(l=>l.id===(bitCosechaForm.loteId||bitActiveLoteId))?.codigo||bitCosechaForm.loteId||bitActiveLoteId}</span></p>
       </header>
       {captureSaveError&&<p role="alert">{captureSaveError}</p>}
       <p id="harvest-weight-help" className="harvest-capture-help">Peso en gramos (1000 g = 1 kg). Peso fresco es el total cosechado, descarte incluido. Cero registra una medición de 0 g; vacío no registra una medición.</p>
       <div className="inv-row inv-row-2" style={{marginBottom:12}}>
-        <div><label className="inv-label" htmlFor="harvest-bag">Bolsa</label><select id="harvest-bag" aria-invalid={!!captureErrors["harvest-bag"]} aria-describedby={captureErrors["harvest-bag"]?"harvest-bag-error":undefined} onBlur={()=>validateCaptureField("harvest-bag")} name="harvestBag" className="inv-input" value={bitCosechaForm.bolsaId||''} onChange={e=>{const b=bitBolsas.find(x=>x.id===e.target.value);setBitCosechaForm(p=>({...p,bolsaId:e.target.value,codigo:b?.codigo||'',loteId:b?.loteId||p.loteId,flush:oleadaPara(b?.loteId||p.loteId,b?.id).flush}));}}><option value="">— seleccionar —</option>{bitBolsas.filter(b=>b.loteId===(bitCosechaForm.loteId||bitActiveLoteId)).map(b=><option key={b.id} value={b.id}>{b.codigo}</option>)}</select>{captureErrorNode("harvest-bag")}</div>
+        <div><label className="inv-label" htmlFor="harvest-bag">Bolsa</label><select id="harvest-bag" aria-invalid={!!captureErrors["harvest-bag"]} aria-describedby={captureErrors["harvest-bag"]?"harvest-bag-error":undefined} onBlur={()=>validateCaptureField("harvest-bag")} name="harvestBag" className="inv-input" value={bitCosechaForm.bolsaId||''} onChange={e=>{const b=bitBolsas.find(x=>x.id===e.target.value);setBitCosechaForm(p=>({...p,bolsaId:e.target.value,codigo:b?.codigo||'',loteId:b?.loteId||p.loteId,flush:p._corrige?p.flush:oleadaPara(b?.loteId||p.loteId,b?.id).flush}));}}><option value="">— seleccionar —</option>{bitBolsas.filter(b=>b.loteId===(bitCosechaForm.loteId||bitActiveLoteId)).map(b=><option key={b.id} value={b.id}>{b.codigo}</option>)}</select>{captureErrorNode("harvest-bag")}</div>
         <div><label className="inv-label" htmlFor="harvest-flush">Oleada (flush) n.º</label><input id="harvest-flush" aria-invalid={!!captureErrors["harvest-flush"]} aria-describedby={captureErrors["harvest-flush"]?"harvest-flush-error":undefined} onBlur={()=>validateCaptureField("harvest-flush")} name="harvestFlush" type="number" inputMode="numeric" className="inv-input" min={1} value={bitCosechaForm.flush??''} onChange={e=>setBitCosechaForm(p=>({...p,flush:e.target.value}))}/>{captureErrorNode("harvest-flush")}</div>
       </div>
-      {(()=>{const {previa}=oleadaPara(bitCosechaForm.loteId||bitActiveLoteId,bitCosechaForm.bolsaId);return previa&&<p className="harvest-capture-help" data-testid="harvest-previa">Última cosecha de esta bolsa: oleada {previa.flush}{previa.fecha?`, el ${previa.fecha}`:''}. Cambia el número solo si empezó otra oleada.</p>;})()}
+      {bitCosechaForm._corrige?<p className="harvest-capture-help">Los valores anteriores quedan guardados en el registro.</p>:(()=>{const {previa}=oleadaPara(bitCosechaForm.loteId||bitActiveLoteId,bitCosechaForm.bolsaId);return previa&&<p className="harvest-capture-help" data-testid="harvest-previa">Última cosecha de esta bolsa: oleada {previa.flush}{previa.fecha?`, el ${previa.fecha}`:''}. Cambia el número solo si empezó otra oleada.</p>;})()}
       <div className="inv-row inv-row-2" style={{marginBottom:12}}>
         <div><label className="inv-label" htmlFor="harvest-date">Fecha</label><input id="harvest-date" aria-invalid={!!captureErrors["harvest-date"]} aria-describedby={captureErrors["harvest-date"]?"harvest-date-error":undefined} onBlur={()=>validateCaptureField("harvest-date")} name="harvestDate" type="date" className="inv-input" value={bitCosechaForm.fecha||''} onChange={e=>setBitCosechaForm(p=>({...p,fecha:e.target.value}))}/>{captureErrorNode("harvest-date")}</div>
         <div><label className="inv-label" htmlFor="harvest-weight">Peso fresco (g)</label><input id="harvest-weight" aria-invalid={!!captureErrors["harvest-weight"]} aria-describedby={captureErrors["harvest-weight"]?"harvest-weight-help harvest-weight-error":"harvest-weight-help"} onBlur={()=>validateCaptureField("harvest-weight")} name="harvestWeight" type="number" inputMode="numeric" className="inv-input" min={0} step={1} placeholder="Ej. 430…" value={bitCosechaForm.pesoFresco??''} onChange={e=>setBitCosechaForm(p=>({...p,pesoFresco:e.target.value}))}/>{captureErrorNode("harvest-weight")}</div>
@@ -155,16 +155,16 @@ const HarvestCaptureModal=({oleadaPara,isOnline,bitLotes,bitBolsas,syncQueue,bit
           type="button"
           onClick={()=>{
             if(!validateCapture('harvest'))return;
-            if(!addBitCosecha(SetasBitacora.normalizeHarvestCapture(bitCosechaForm)))return;clearHarvestCapture();
+            if(!addBitCosecha(bitCosechaForm._corrige?bitCosechaForm:SetasBitacora.normalizeHarvestCapture(bitCosechaForm)))return;clearHarvestCapture();
             setShowBitCosecha(false);
           }}
           aria-describedby="harvest-save-note"
           className="inv-btn inv-btn-pri"
         >
-          Guardar cosecha
+          {bitCosechaForm._corrige?'Guardar corrección':'Guardar cosecha'}
         </button>
         <button type="button" onClick={()=>setShowBitCosecha(false)} className="inv-btn inv-btn-sec">Cancelar</button>
-        <button
+        {!bitCosechaForm._corrige&&<button
           type="button"
           onClick={()=>{
             if(!validateCapture('harvest'))return;
@@ -177,7 +177,7 @@ const HarvestCaptureModal=({oleadaPara,isOnline,bitLotes,bitBolsas,syncQueue,bit
           title="Guardar cosecha e imprimir inmediatamente la etiqueta de canastilla térmica"
         >
           Guardar y <AppIcon name="print" size={13} /> Canastilla
-        </button>
+        </button>}
 
       </div>
   </AccessibleModal>
