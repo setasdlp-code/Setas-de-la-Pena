@@ -1300,3 +1300,42 @@ Las dos ramas reservaron además el mismo bloque `DOC-0200`–`DOC-0219` el 2026
 **Lo que esta decisión no resuelve:** no recupera las referencias a `DOC-0171`, `DOC-0172`, `DOC-0175`, `DOC-0176` y `DOC-0178` que circularon fuera del repositorio durante las renumeraciones de diciembre; siguen apuntando a otros documentos y no hay forma de corregirlas desde aquí. Tampoco impide que dos ramas reserven el mismo bloque partiendo del mismo commit, que sigue siendo el límite declarado en DEC-036.
 
 **Criterio de revisión:** si vuelve a aparecer una colisión de `document_id` pese a §11.7.1 y §11.9, o si `--verify` deja pasar un caso que la compuerta sí detecta al fusionar, reconsiderar los identificadores no secuenciales que DEC-036 descartó.
+
+---
+
+## DEC-038 — Corrección: la ruta A del Formulador sí aplica la severidad
+
+**Fecha:** 2026-12-30
+**Estado:** Activa
+**Área:** Investigación / Gobernanza de hallazgos
+
+**Problema.** El 2026-12-30 publiqué dos comentarios en el PR #622 afirmando que las dos rutas que producen Escenarios en Setas OS puntúan distinto: que el puente del Perito (`perito-scenarios-bridge.js`) pasa la severidad a `scoreRecipe` y que `simulador-app.jsx` no. Sobre esa base describí una inconsistencia entre paneles, cifré una diferencia de 93 `excellent` contra 88 `good`, y presenté como caso titular que una receta con dos fallas críticas recibía 54 `needs_work` por la ruta A donde el puente daba 25 `critical`.
+
+**Las dos afirmaciones son falsas.** `simulador-app.jsx:304` define `scoreAn`, documentado en su propio comentario como «puente hacia scoring.js (SetasScoring), fuente única del score», y calcula `assessSeverity(an)` inyectando `criticals`, `warnings` y `severity` en **toda** llamada. El `scoreAdapter` de `runHybridRecipeSearch` llama a `scoreAn`, no a `scoreRecipe`. Medido sobre la receta recomendada de Orellana gris: la ruta A tal como la ejecuta producción da **88 `good`**, idéntico al puente; los 93 `excellent` salían de llamar a `scoreRecipe` directamente, que es lo que hacía mi script y no lo que hace la aplicación. En el caso titular, la ruta A da **25 `critical`**, no 54.
+
+**Causa del error.** Leí la lista literal de argumentos de `scoreAdapter`, vi que no nombraba la severidad y concluí que faltaba, sin comprobar qué hace la función intermedia que sí la llama. Todo lo demás —la inconsistencia entre paneles, la diferencia de etiquetas, la recomendación de cambiar el contexto de puntuación— se construyó encima de esa lectura.
+
+Un segundo error de la misma familia, también publicado: afirmé que las dos rutas recomiendan recetas distintas para la misma entrada. La medición venía de `flow-parity-report.js`, cuyo `loadFlowA` **inyecta** la receta del caso en `runHybridRecipeSearch`. En producción esa función se llama en tres sitios (`optimalAn`, `formularConStockBodega`, `loadOptimal`) y **los tres pasan `recipe:[]`**. El informe no afirma que la forma de la llamada coincida con producción; la sobreinterpreté.
+
+**Decisión:**
+
+- **Un hallazgo sobre el comportamiento de producción no se reporta hasta haberlo trazado por la ruta de llamada real**, no por la lista de argumentos del sitio donde aparece. Si entre el llamador y la función que decide hay un puente, adaptador o envoltorio, se lee lo que ese intermediario añade antes de afirmar qué contexto recibe la función.
+- **Una medición hecha con un arnés no se presenta como comportamiento de producción hasta verificar que el arnés llama al código como lo llama la aplicación.** `flow-parity-report.js` es fiel a su propósito —comparar revisiones entre sí— y no pretende reproducir la forma de llamada de producción.
+- **El registro de esta corrección vive aquí.** Los dos comentarios del PR #622 quedan sin editar por decisión de Sebastián, así que no son el registro de lo que resultó cierto. Quien los lea debe llegar a esta entrada.
+
+**Lo que sí quedó establecido y se sostiene:**
+
+| Hallazgo | Estado |
+|---|---|
+| Cadena de carga del puente: `firebase/auth-gate.js:237` → `firebase/error-monitor.js:16` → `perito-scoring-hook.js` → `perito-scenarios-bridge.js` | verificado |
+| El hook envuelve `scoreRecipe` sin alterarlo: llama al original, devuelve el resultado intacto y solo emite `setas-perito-model` | verificado |
+| El puente corre una búsqueda completa por ráfaga (~805 ms en gris) y la pinta en `#perito-scenarios-v1`, dentro del `#bl-perito` de `views/perito-panel.jsx:27`; su resultado no alimenta a la otra ruta | verificado |
+| Las dos rutas responden preguntas distintas: generar desde cero para una especie frente a variar la receta que el usuario edita | verificado |
+| `perito-workbench-worker.js` no se instancia nunca: no hay un solo `new Worker` en el repositorio | verificado |
+| Única diferencia real que queda en el contexto de puntuación: el puente añade `historyCalibration` y la ruta A no | verificado, sin resolver |
+
+**Justificación:** el Canon exige no inventar estado del producto y etiquetar lo que es estimación. Un hallazgo mal trazado y publicado con cifras tiene más autoridad aparente que una duda bien planteada, y en este caso llevó a decidir dos cambios de código —que el puente dejara de buscar, y después que la ruta A pasara la severidad— de los cuales el primero habría borrado los Escenarios de la receta viva y el segundo ya estaba implementado. El coste de esta entrada es admitir el error en el registro canónico; el de no escribirla es que los dos comentarios del PR queden como la única versión.
+
+**Criterio de revisión:** si se decide que `historyCalibration` deba influir también en lo que se genera desde cero, esa es una decisión sobre ADR-0004 y ADR-0007 que necesita corpus (`ground-truth-fixtures.json`, hoy ausente) y entra por su propia entrada, no como corrección de esta.
+
+**Documentos afectados:** ninguno. Esta entrada no cambia código ni parámetros; corrige el registro de un hallazgo.
