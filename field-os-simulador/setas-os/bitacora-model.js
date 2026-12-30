@@ -398,6 +398,14 @@
     if (!Number.isFinite(ms)) return null;
     return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 10);
   };
+  // Para mostrar cuándo pasó algo: un instante sale como 'AAAA-MM-DD HH:mm' en
+  // hora de Tenjo; una fecha de calendario, o un texto que no es fecha, igual.
+  const bogotaMoment = input => {
+    if (typeof input === 'string' && !/^\d{4}-\d{2}-\d{2}T/.test(input)) return input;
+    const ms = input instanceof Date ? input.getTime() : (typeof input === 'number' ? input : Date.parse(input));
+    if (!Number.isFinite(ms)) return input == null ? '' : String(input);
+    return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 16).replace('T', ' ');
+  };
   const parseLotCode = codigo => {
     const m = LOT_CODE_RE.exec(normalizeLotCode(codigo));
     return m ? { fecha: m[1], especie: m[2], seq: Number(m[3]) } : null;
@@ -450,7 +458,7 @@
     });
   };
 
-  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

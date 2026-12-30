@@ -61,7 +61,7 @@ const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroY
   const loteBadge = isException ? 'quarantine' : (hasExceptions || hasReadingAlert ? 'warn' : 'ok');
 
   const events = sheet
-    ? sheet.timeline.map((e, i) => ({ id: e.eventId || e.bagId || e.cosechaId || `${e.type}-${i}`, type: e.title, time: e.at, desc: e.meta, kind: e.provenance }))
+    ? sheet.timeline.map((e, i) => ({ id: e.eventId || e.bagId || e.cosechaId || `${e.type}-${i}`, type: e.title, time: SetasBitacora.bogotaMoment(e.at), desc: e.meta, kind: e.provenance }))
     : [];
   const batchBolsas = (bitBolsas || []).filter(b => b.loteId === lote.id);
 

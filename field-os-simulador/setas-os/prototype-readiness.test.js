@@ -127,11 +127,34 @@ test('excess-water target cannot be authorized into stock consumption',()=>{
  assert.equal(p.read(storage,'sdp_lotes')[0].cantidadKgDisponible,10);
 });
 
-test('known planning shortfalls cannot be hidden by a partial allocation',()=>{
- const {storage,args}=preparationFixture(),lots=p.read(storage,'sdp_bit_lotes');
- lots[0].ingredientShortfalls=[{ingredientId:'a',missing:1}];p.persist(storage,[['sdp_bit_lotes',lots]]);
- assert.throws(()=>p.prepareBatch(storage,args),/insumos faltantes/);
- assert.equal(p.read(storage,'sdp_lotes')[0].cantidadKgDisponible,10);
+test('un faltante al planificar se cubre con la compra que llega después; si no alcanza, bloquea',()=>{
+ const conFaltante=missing=>{
+  const f=preparationFixture(),lots=p.read(f.storage,'sdp_bit_lotes');
+  lots[0].ingredientShortfalls=[{ingredientId:'a',needed:2+missing,available:2,missing,unidad:'kg'}];
+  p.persist(f.storage,[['sdp_bit_lotes',lots],['sdp_lotes',[{id:'stock',ingredienteId:'a',activo:true,cantidadKgDisponible:2},{id:'compra',ingredienteId:'a',activo:true,cantidadKgDisponible:5}]]]);
+  return f;
+ };
+ const corto=conFaltante(6);
+ assert.throws(()=>p.prepareBatch(corto.storage,corto.args),/Faltan 1 kg de a\./);
+ assert.deepEqual(p.read(corto.storage,'sdp_lotes').map(l=>l.cantidadKgDisponible),[2,5]);
+ const {storage,args}=conFaltante(1);
+ p.prepareBatch(storage,args);
+ assert.deepEqual(p.read(storage,'sdp_lotes').map(l=>l.cantidadKgDisponible),[0,4]);
+ const lote=p.read(storage,'sdp_bit_lotes')[0];
+ assert.deepEqual(lote.ingredientShortfalls,[]);
+ assert.deepEqual(lote.ingredientLots.map(a=>[a.lotId,a.quantity]),[['stock',2],['compra',1]]);
+ assert.equal(p.prepareBatch(storage,args).reused,true);
+ assert.equal(p.read(storage,'sdp_inv_reservas')[0].status,'consumed');
+});
+test('preparationStock dice qué falta y a qué lotes planificados deja cortos',()=>{
+ const lote={id:'b',ingredientLots:[{ingredientId:'a',lotId:'s',quantity:2,unidad:'kg'}]};
+ const lotes=[{id:'s',ingredienteId:'a',activo:true,cantidadKgDisponible:3}];
+ const reserva=(batchId,kg,status='held')=>({id:batchId,batchId,ingredienteId:'a',kg,status});
+ const ver=(l,reservas)=>{const {faltantes,comprometidos}=p.preparationStock(lote,{lotes:l,reservas});return [faltantes.map(f=>f.faltante),comprometidos.map(c=>c.falta)];};
+ assert.deepEqual(ver(lotes,[reserva('b',2)]),[[],[]]);
+ assert.deepEqual(ver(lotes,[reserva('b',2),reserva('c',1)]),[[],[]]);
+ assert.deepEqual(ver(lotes,[reserva('b',2),reserva('c',1.5),reserva('d',9,'released')]),[[],[0.5]]);
+ assert.deepEqual(ver([{...lotes[0],cantidadKgDisponible:0.5}],[]),[[1.5],[]]);
 });
 test('pilot reset requires dirección and the typed confirmation',()=>{
  const lotes=[{id:'L1',codigo:'L-2601'}];

@@ -9337,7 +9337,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   </tbody>
                 </table>
               </div>
-              {loteBatchConfirm.preview.some(r=>!r.ok)&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--coral-700)',background:'color-mix(in oklab,var(--coral-100) 60%,var(--paper-50))',border:'1px solid var(--coral-200)',borderRadius:4,padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6}}><AppIcon name="alert" size={13} color="var(--coral-700)" /> Uno o más ingredientes no tienen stock suficiente — se reservará lo disponible y el faltante quedará a 0.</div>}
+              {loteBatchConfirm.preview.some(r=>!r.ok)&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--coral-700)',background:'color-mix(in oklab,var(--coral-100) 60%,var(--paper-50))',border:'1px solid var(--coral-200)',borderRadius:4,padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6}}><AppIcon name="alert" size={13} color="var(--coral-700)" /> Uno o más ingredientes no tienen stock suficiente — se reservará lo disponible. La mezcla se podrá preparar cuando llegue lo que falta.</div>}
               <div className="inv-modal-actions">
                 <button onClick={()=>setLoteBatchConfirm(null)} disabled={ejecutandoLote} className="inv-btn inv-btn-sec">Cancelar</button>
                 <button onClick={confirmarEjecucion} disabled={ejecutandoLote} className="inv-btn inv-btn-pri">{ejecutandoLote?'Reservando…':'Confirmar y reservar'}</button>
@@ -10179,7 +10179,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         />}
 
         {selectedTrial&&<aside className="prototype-panel" aria-label="Ensayo seleccionado"><p>Próximo lote: {selectedTrial.title} · {selectedTrial.label}. La receta debe coincidir con la copia del plan.</p><button type="button" className="inv-btn inv-btn-sec" onClick={()=>setSelectedTrial(null)}>Desvincular próximo lote</button></aside>}
-        {releaseBatchId&&bitLotes.find(l=>l.id===releaseBatchId)&&<PrototypeReleaseDialog lote={bitLotes.find(l=>l.id===releaseBatchId)} onClose={()=>setReleaseBatchId(null)} onAuthorize={authorizePrototypePreparation}/>}
+        {releaseBatchId&&bitLotes.find(l=>l.id===releaseBatchId)&&<PrototypeReleaseDialog stock={SetasPrototype.preparationStock(bitLotes.find(l=>l.id===releaseBatchId),{lotes:invLotes,reservas:invReservas})} lote={bitLotes.find(l=>l.id===releaseBatchId)} onClose={()=>setReleaseBatchId(null)} onAuthorize={authorizePrototypePreparation}/>}
         {showProdLaunchModal && prodLaunchForm && <ProductionLaunchModal
           ROOMS_CONFIG={ROOMS_CONFIG}
           setShowProdLaunchModal={setShowProdLaunchModal}
