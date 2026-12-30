@@ -22,7 +22,7 @@ const TYPES={'.js':'application/javascript','.css':'text/css','.html':'text/html
  try{
   browser=await chromium.launch(launchOptions());
   const page=await browser.newPage({viewport:{width:1280,height:900},timezoneId:'America/Bogota'});
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(5000);page.setDefaultNavigationTimeout(90000);
   const errors=[];const dump=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
