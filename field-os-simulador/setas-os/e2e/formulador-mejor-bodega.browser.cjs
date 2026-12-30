@@ -52,6 +52,7 @@ const LOTS=[
   const prod=panel.getByTestId('best-pick-produccion');
   await expect(prod).toBeVisible({timeout:15000});
   await expect(prod).toContainText(/EB est\. \d+–\d+ · confianza (baja|media|alta) \(escala B\)/);
+  await expect(prod).toContainText('Según la banda de EB');
   await expect(prod).toContainText(/alcanza para \d+ bolsas?/);
   await expect(prod).toContainText(/\/kg seta/);
   await expect(panel.getByTestId('best-pick-barata')).toBeVisible();
@@ -60,6 +61,14 @@ const LOTS=[
   assert.ok(await panel.getByTestId('best-improvement').count()<=3);
   console.log('PASS Gris muestra las dos recetas con banda escala B y cobertura.');
 
+  const frontier=panel.getByTestId('best-frontier');
+  await frontier.locator('summary').click();
+  const slider=frontier.getByRole('slider');
+  await expect(slider).toHaveValue('0');
+  await slider.press('End');
+  await expect(frontier).toContainText('puntos de EB frente a la más barata');
+  await expect(frontier.getByTestId('best-option')).toContainText('base seca');
+  await frontier.locator('summary').click();
   await prod.getByTestId('best-pick-use').click();
   await expect.poll(()=>page.evaluate(()=>SetasFormulatorAPI.getRecipe().map(r=>r.id).sort().join(','))).toBe(ids.split(',').sort().join(','));
   console.log('PASS «Usar esta receta» carga la receta en Mesa de Mezcla.');
@@ -87,8 +96,8 @@ const LOTS=[
   // su resumen ya dice la receta de más producción.
   const advPanel=adv.page.getByTestId('best-bodega-panel');
   assert.equal(await advPanel.evaluate(el=>el.open),false);
-  await expect(advPanel.locator('summary')).toContainText(/Más producción: EB est\. \d+–\d+/,{timeout:15000});
-  await advPanel.locator('summary').click();
+  await expect(advPanel.locator('summary.best-bodega-head')).toContainText(/Más producción: EB est\. \d+–\d+/,{timeout:15000});
+  await advPanel.locator('summary.best-bodega-head').click();
   await expect(advPanel.getByTestId('best-pick-produccion')).toBeVisible();
   const avanzado=adv.page.getByTestId('formulador-avanzado');
   await expect(avanzado).toBeAttached();
@@ -108,6 +117,7 @@ const LOTS=[
   const mob=await open({width:375,height:812});
   const mp=mob.page.getByTestId('best-bodega-panel');
   await expect(mp.getByTestId('best-pick-produccion')).toBeVisible({timeout:15000});
+  await mp.getByTestId('best-frontier').locator('summary').click();
   const overflow=await mp.evaluate(el=>el.scrollWidth-el.clientWidth);
   assert.ok(overflow<=1,`desborde horizontal ${overflow}px`);
   assert.deepEqual(mob.errors,[]);
