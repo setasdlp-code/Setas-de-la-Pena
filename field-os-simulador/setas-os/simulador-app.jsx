@@ -8817,8 +8817,6 @@ body{margin:0;padding:20px 24px;background:#fff;}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
 
-          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock} prices={effectiveINGS} priceSource={priceSourceOf} loaded={peritoInventoryLoaded}/>}
-          <CatalogQualityPanel now={cycleClock} lots={bitLotesLoaded?bitLotes:null} harvests={bitCosechas}/>
           {/* ── STICKY LIVE MINI DASHBOARD (ULTRA-COMPACT SINGLE-LINE & COLLAPSIBLE TRAY) ──
               Decisión de diseño:
               El dashboard pegajoso superior (sim-live-dashboard) centraliza en tiempo real:
@@ -9097,6 +9095,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               exportR={exportR}
             />
           </section>
+          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock} prices={effectiveINGS} priceSource={priceSourceOf} loaded={peritoInventoryLoaded}/>}
+          <CatalogQualityPanel now={cycleClock} lots={bitLotesLoaded?bitLotes:null} harvests={bitCosechas}/>
                         <div className="panel rec-panel" style={{display:'none'}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,paddingBottom:10,borderBottom:'1px solid rgba(26,20,16,.1)'}}>
                 <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>
