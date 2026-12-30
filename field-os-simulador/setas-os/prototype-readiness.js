@@ -141,11 +141,32 @@
     const entries=[['sdp_inv_reservas',reservations],['sdp_bit_lotes',[lote,...lots]],['sdp_bit_bolsas',[...read(storage,'sdp_bit_bolsas'),...bolsas]],['sdp_sync_queue',sync],...extra];
     persist(storage,entries);return Object.fromEntries(entries);
   }
+  // Lo que pide el lote: lo asignado al planificar más lo que entonces faltaba.
+  // Una compra recibida después puede cubrir ese faltante.
+  const requiredAllocations=lote=>[
+    ...(lote?.ingredientLots||[]),
+    ...(lote?.ingredientShortfalls||[]).filter(s=>s.missing>0).map(s=>({ingredientId:s.ingredientId,lotId:null,quantity:s.missing,unidad:s.unidad||'kg'})),
+  ];
+  // Cómo quedaría Bodega si el lote se prepara ahora: `faltantes` impide
+  // prepararlo; `comprometidos` es lo que le faltaría a otros lotes planificados.
+  function preparationStock(lote,{lotes=[],reservas=[]}={}){
+    const inventory=dependency('SetasInventoryConsumption','./inventory-consumption.js');
+    const {allocations,faltantes}=inventory.reassignAllocations(lotes,requiredAllocations(lote));
+    const porInsumo=new Map();
+    for(const a of allocations)porInsumo.set(a.ingredientId,{unidad:a.unidad||'kg',usa:(porInsumo.get(a.ingredientId)?.usa||0)+a.quantity});
+    const comprometidos=[];
+    for(const [ingredientId,{unidad,usa}] of porInsumo){
+      const fisico=lotes.filter(l=>l.activo!==false&&l.ingredienteId===ingredientId).reduce((s,l)=>s+(Number(l.cantidadKgDisponible)||0),0);
+      const otros=reservas.filter(r=>r.status==='held'&&r.ingredienteId===ingredientId&&r.batchId!==lote.id).reduce((s,r)=>s+(Number(r.kg)||0),0);
+      const falta=Math.round((otros-(fisico-usa))*1000)/1000;
+      if(otros>0&&falta>0)comprometidos.push({ingredientId,unidad,falta});
+    }
+    return {allocations,faltantes,comprometidos};
+  }
   function prepareBatch(storage,{loteId,trialRelease,sheet,role,operatorId,at}){
     recover(storage);
     const lots=read(storage,'sdp_bit_lotes'),lote=lots.find(l=>l.id===loteId);
     if(!lote||!releaseCurrent(lote,trialRelease))throw Error('La autorización no corresponde a esta versión del lote.');
-    if((lote.ingredientShortfalls||[]).some(s=>s.missing>0))throw Error('Este plan tiene insumos faltantes. Replanifica con existencias completas antes de preparar.');
     if(lote.preparation?.totals?.waterExcessKg>0)throw Error('Los insumos exceden el agua objetivo. Revisar la preparación antes de consumir stock.');
     const batchApi=dependency('SetasBatchSheet','./batch-sheet.js');
     const inventory=dependency('SetasInventoryConsumption','./inventory-consumption.js');
@@ -161,7 +182,7 @@
     const recetaId=lote.recipeRef?.versionId||lote.recipeRef?.id||lote.recetaId;
     const consequences=batchApi.actionConsequences(sheet,'prepare_mix',{recetaId},{role,operatorId,at,bolsas:read(storage,'sdp_bit_bolsas').filter(b=>b.loteId===loteId)});
     const applied=batchApi.applyConsequences(sheet,consequences,{log:lote.lifecycleEvents||[]});
-    const plan={allocations:lote.ingredientLots||[],shortfalls:[],preparation:lote.preparation||null};
+    const plan={allocations:requiredAllocations(lote),shortfalls:[],preparation:lote.preparation||null};
     if(!plan.allocations.length)throw Error('El lote no tiene un plan de insumos verificable.');
     // Fecha en que se mezcló de verdad, en Tenjo; la del plan pudo ser otra.
     const fecha=dependency('SetasBitacora','./bitacora-model.js').bogotaDate(at);
@@ -185,7 +206,7 @@
       reservations=held.reduce((q,r)=>ledger.consume(q,r.id,{eventId:op.opId,at}),reservations);
     }
     // La trazabilidad del lote apunta a los lotes de Bodega que se usaron.
-    const patch={...(existing?{}:{ingredientLots:plan.allocations}),lifecycleEvents:applied.log,...applied.batchPatch,fechaMezcla:fecha,trialRelease,pendingPreparationTransition:{from:sheet.state,to:consequences.transition}};
+    const patch={...(existing?{}:{ingredientLots:plan.allocations,ingredientShortfalls:[]}),lifecycleEvents:applied.log,...applied.batchPatch,fechaMezcla:fecha,trialRelease,pendingPreparationTransition:{from:sheet.state,to:consequences.transition}};
     const next={...lote,...patch};
     const sync=queued(read(storage,'sdp_sync_queue'),[{type:'actualizarLote',key:'lote:'+loteId,args:[loteId,patch]}]);
     const entries=[['sdp_bit_lotes',lots.map(l=>l.id===loteId?next:l)],['sdp_sync_queue',sync],['sdp_inv_reservas',reservations]];
@@ -208,7 +229,7 @@
       cosechaIds:cosechas.filter(c=>c&&c.loteId===l.id).map(c=>c.id),
     }));
   }
-  const api={planBatch,prepareBatch,PENDING,PLANS,KEYS,read,recover,persist,savePlan,linkBatch,recipeSignature,release,releaseBasis,releaseCurrent,validateBackup,backup,restore,PILOT_RESET_CONFIRM,PILOT_RESET_MARKER,planPilotReset};
+  const api={planBatch,prepareBatch,preparationStock,PENDING,PLANS,KEYS,read,recover,persist,savePlan,linkBatch,recipeSignature,release,releaseBasis,releaseCurrent,validateBackup,backup,restore,PILOT_RESET_CONFIRM,PILOT_RESET_MARKER,planPilotReset};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   globalThis.SetasPrototype=api;
 })();

@@ -180,3 +180,11 @@ test('calcLoteStats: un lote creado desde el Formulador usa el precio y la EB de
   assert.equal(anomalias('fruiting'), 0);
   assert.equal(anomalias('closed'), 1);
 });
+
+test('bogotaMoment muestra los instantes en hora de Tenjo y deja igual las fechas', () => {
+  const { bogotaMoment } = require('./bitacora-model.js');
+  assert.equal(bogotaMoment('2026-12-31T01:30:00.000Z'), '2026-12-30 20:30');
+  assert.equal(bogotaMoment(Date.parse('2026-12-31T05:00:00Z')), '2026-12-31 00:00');
+  assert.equal(bogotaMoment('2026-12-30'), '2026-12-30');
+  assert.deepEqual([bogotaMoment(null), bogotaMoment(''), bogotaMoment('sin fecha')], ['', '', 'sin fecha']);
+});
