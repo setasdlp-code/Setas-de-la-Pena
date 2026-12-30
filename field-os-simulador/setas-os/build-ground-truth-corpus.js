@@ -94,6 +94,7 @@ const parseArgs = (argv) => {
         if (!/^\d{4}-\d\d-\d\dT[0-2]\d:[0-5]\d:[0-5]\dZ$/.test(value) || !Number.isFinite(ms)) {
           throw new Error(`--asof debe ser un instante UTC AAAA-MM-DDTHH:MM:SSZ: ${value}`);
         }
+        if (ms > Date.now()) throw new Error('--asof no puede estar en el futuro');
         opts.asOf = ms;
         break;
       }
@@ -161,6 +162,7 @@ const trialObservations = (trials, file) => {
     recipe: Array.isArray(t.recipe) ? t.recipe : [],
     fecha: t.date || t.fecha || null,
     be: t.ebReal,
+    outcomeAvailableAt: t.outcomeAvailableAt,
     outcome: t.outcome,
     ...(!t.sKey ? { exclusionReason: 'missing-recipe-reference' } : {}),
   }));
@@ -211,8 +213,8 @@ const NO_SPECIES = '(sin especie)';
 
 // Una pasada: elegibilidad canónica → filtro de evaluabilidad → resultado por lote,
 // fixtures exportables e indicador por especie.
-const evaluateLots = (observations, { catalog = null, minPerSpecies = DEFAULT_MIN_PER_SPECIES } = {}) => {
-  const report = calib.assessHistory(observations, 'be');
+const evaluateLots = (observations, { catalog = null, minPerSpecies = DEFAULT_MIN_PER_SPECIES, asOf } = {}) => {
+  const report = calib.assessHistory(observations, 'be', asOf == null ? {} : { asOf });
   const lots = [];
   const fixtures = [];
   report.observations.forEach((x) => {
@@ -289,7 +291,7 @@ const printSpecies = (species, minPerSpecies, write) => {
 // que lo registrado no está acreditado contra nada.
 //
 // Formato: [{ loteId, forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt,
-//             ebReal, source }]
+//             ebReal, source, forecastSnapshot }]
 // Los tres instantes se comparan exactos; ebReal con 0,05 pp de tolerancia, que
 // es ruido de redondeo y no una diferencia de registro. `source` debe nombrar de
 // dónde salió la fila: una fila sin origen no verifica nada.
@@ -300,20 +302,21 @@ const buildChronologyVerifier = (rows, file) => {
   const byLote = new Map();
   rows.filter(Boolean).forEach((r) => {
     if (!r.loteId) throw new Error(`${file}: un registro externo no tiene loteId`);
-    if (!r.source) throw new Error(`${file}: el registro de ${r.loteId} no dice de qué fuente salió`);
+    if (typeof r.source !== 'string' || !r.source.trim()) throw new Error(`${file}: el registro de ${r.loteId} no dice de qué fuente salió`);
     if (byLote.has(r.loteId)) throw new Error(`${file}: ${r.loteId} aparece dos veces; conciliar antes de verificar`);
     byLote.set(r.loteId, r);
   });
-  const verify = ({ loteId, actualEB, forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt }) => {
+  const verify = ({ loteId, forecast, actualEB, forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt }) => {
     const r = byLote.get(loteId);
     if (!r) return false;
     if (r.forecastRecordedAt !== forecastRecordedAt) return false;
     if (r.firstOutcomeAt !== firstOutcomeAt) return false;
     if (r.outcomeAvailableAt !== outcomeAvailableAt) return false;
-    if (Number.isFinite(Number(r.ebReal))) {
-      if (!Number.isFinite(actualEB) || Math.abs(Number(r.ebReal) - actualEB) > EB_MATCH_TOLERANCE_PP) return false;
-    }
-    return true;
+    // Una fila histórica incompleta sigue siendo legible pero no acredita E.
+    const eb = calib.finiteEB(r.ebReal);
+    return eb != null && Number.isFinite(actualEB) && (eb === 0) === (actualEB === 0)
+      && Math.abs(eb - actualEB) <= EB_MATCH_TOLERANCE_PP
+      && !!forecast && require('node:util').isDeepStrictEqual(r.forecastSnapshot, forecast);
   };
   return { verify, n: byLote.size };
 };
@@ -388,6 +391,7 @@ const main = (argv) => {
       const { lotes, cosechas } = extractBitacora(readJson(opts.bitacora, 'export de Bitácora'), opts.bitacora);
       // `bitacora` lo usa la conciliación al corte (ADR-0017); `dryProvenance`
       // viaja con cada observación para el informe de corpus. Hacen falta las dos.
+      census.validateIdentities(lotes, cosechas);
       bitacora = { lotes, cosechas };
       const provenance = new Map(lotes.filter(Boolean).map((l) => [l.id, l.dryWeightProvenance]));
       const rows = calib.bitacoraObservations(lotes, cosechas).map((r) => ({ ...r, dryProvenance: provenance.get(r.loteId) }));
@@ -423,7 +427,7 @@ const main = (argv) => {
   }
 
   // Elegibilidad canónica (historical-calibration) + evaluabilidad por el arnés.
-  const result = evaluateLots(observations, { catalog, minPerSpecies: opts.minPerSpecies });
+  const result = evaluateLots(observations, { catalog, minPerSpecies: opts.minPerSpecies, asOf: opts.asOf });
   const { fixtures } = result;
   const counts = countBySpecies(fixtures);
   const thin = result.species.filter((s) => s.belowMin);
@@ -522,4 +526,4 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { main, extractBitacora, trialObservations, toFixture, countBySpecies, evaluateLots, corpusReason, EXIT, DEFAULT_MIN_PER_SPECIES };
+module.exports = { buildChronologyVerifier, main, extractBitacora, trialObservations, toFixture, countBySpecies, evaluateLots, corpusReason, EXIT, DEFAULT_MIN_PER_SPECIES };

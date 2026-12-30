@@ -159,3 +159,19 @@ test('todo motivo de los dos módulos canónicos tiene categoría asignada', () 
   // Y uno desconocido no desaparece: cae en C y se declara.
   assert.equal(census.categoryOf('motivo-que-no-existe'), 'C');
 });
+
+test('el censo detiene la doble inscripción y las cosechas con dos dueños', () => {
+  assert.throws(() => census.census([lot(1),lot('1')]), /duplicados/);
+  const h = harvest('A',10);
+  assert.throws(() => census.census([lot('A'),lot('B')],[h,{...h,loteId:'B'}]), /varios lotes/);
+});
+
+test('una receta distinta o versión ausente no acredita el pronóstico anterior', () => {
+  for (const patch of [{sKey:'otra'}, {modelVersion:' '}, {recipe:[{id:'otra',p:100}]}]) {
+    const row = census.classifyLot(lot('L',{forecastSnapshot:snapshot(patch)}),[harvest('L',72)],attest('L'));
+    assert.equal(row.category,'A');
+    assert.equal(row.actualEB,null);
+  }
+  assert.equal(census.classifyLot(lot('L',{forecastSnapshot:snapshot({recipe:[...RECIPE].reverse()})}),
+    [harvest('L',72)],attest('L')).category,'E');
+});

@@ -7,7 +7,7 @@
     "test": "npm run test:unit && npm run test:gates",
     "test:unit": "node scripts/test-unit.cjs",
     "test:prelaunch": "node scripts/prelaunch.cjs",
-    "test:gates": "node --test paso1-criterio-gate.test.js mobile-criterio-gate.test.js",
+    "test:gates": "node --test --test-concurrency=1 paso1-criterio-gate.test.js mobile-criterio-gate.test.js",
     "test:browser": "node run-browser-tests.cjs",
     "test:e2e": "npx playwright test --config playwright.config.cjs",
     "test:gate:pr": "node build.test.js && npm test && npm run test:browser",

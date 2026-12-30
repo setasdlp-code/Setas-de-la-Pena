@@ -75,6 +75,10 @@ lote dice de sí mismo:
 ]
 ```
 
+A la fila del ejemplo hay que añadir `forecastSnapshot` con el objeto completo archivado independientemente al registrar el pronóstico. Sin esa copia o sin un valor explícito de `ebReal`, el registro anterior sigue siendo legible pero no acredita un par prospectivo. Un cero debe coincidir exactamente. El programa comprueba coincidencia, la persona responsable comprueba independencia y autenticidad. Conservar los archivos originales, el corte y la revisión Git para repetir el informe.
+
+Con `--asof` el corpus de regresión también excluye resultados sin `outcomeAvailableAt` o disponibles desde el instante de corte. Este filtro protege el conjunto histórico usado como entrada. El censo incluye los inscritos y clasifica sus resultados al corte. Conciliar identificadores duplicados antes de ejecutar.
+
 Las tres marcas se comparan exactas y `ebReal` con 0,05 pp de tolerancia, que es
 redondeo y no una diferencia de registro. Una fila sin `source`, duplicada o sin
 `loteId` detiene la corrida: conciliar primero.
