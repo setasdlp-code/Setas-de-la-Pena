@@ -693,12 +693,17 @@ const stockActual=(ingredienteId,lotes)=>
   lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId)
        .reduce((s,l)=>s+(l.cantidadKgDisponible||0),0);
 
+// Fecha civil de Tenjo. toISOString() da la de UTC, que desde las 7 p. m. ya es
+// la del día siguiente.
+const fechaHoy=()=>SetasBitacora.bogotaDate(Date.now());
 const {formatKg,METODOS_CONTEO,ultimoConteo}=globalThis.SetasInventoryCount;
 const precioPonderado=(ingredienteId,lotes)=>{
   const active=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0);
-  const totalKg=active.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-  if(!totalKg) return null;
-  return active.reduce((s,l)=>s+l.precioPorKgCOP*l.cantidadKgDisponible,0)/totalKg;
+  if(!active.length) return null;
+  // Un lote sin precio registrado no es gratis: no entra al promedio.
+  const conPrecio=active.filter(l=>Number(l.precioPorKgCOP)>0);
+  const totalKg=conPrecio.reduce((s,l)=>s+l.cantidadKgDisponible,0);
+  return totalKg?conPrecio.reduce((s,l)=>s+l.precioPorKgCOP*l.cantidadKgDisponible,0)/totalKg:0;
 };
 // inventory-ledger.js (SetasInventoryLedger.availability) necesita
 // SetasInventario.stockActual para calcular el físico — no se carga
@@ -1937,7 +1942,7 @@ const coberturaBadge = 'warn';
         taraSource: tare !== null ? harvestTareSource : 'unverified',
         flush: harvestFlush,
         ...harvestQuality,
-        fecha: new Date().toISOString().slice(0, 10),
+        fecha: fechaHoy(),
         createdAt: new Date().toISOString(),
         operador: uid,
       };
@@ -2606,7 +2611,7 @@ const coberturaBadge = 'warn';
     const lotes=invLotesRef.current;
     const kgAntes=stockActual(ingredienteId,lotes);
     const ahora=new Date();
-    const fecha=ahora.toISOString().split('T')[0];
+    const fecha=fechaHoy();
     // Solo se escribe lo que el operador cambió: el precio de la fila es un
     // promedio y guardarlo sin querer igualaría el de todos los lotes.
     const cambioStock=String(stock)!==String(inicial.stock);
@@ -2665,7 +2670,7 @@ const coberturaBadge = 'warn';
   // había. Para corregir el total está «Editar».
   const agregarStock=(ingredienteId,kg)=>{
     const ahora=new Date();
-    const updated=[...invLotesRef.current,{id:'lote_manual_'+ahora.getTime(),compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:ahora.toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
+    const updated=[...invLotesRef.current,{id:'lote_manual_'+ahora.getTime(),compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true}];
     invLotesRef.current=updated;
     saveLotes(updated);
   };
@@ -4119,7 +4124,7 @@ const coberturaBadge = 'warn';
     if(!el){setNoticeDlg({msg:'Generar la hoja primero (debe haber una receta activa).'});return;}
     el.querySelectorAll('input').forEach(inp=>inp.setAttribute('value',inp.value));
     const nombre=(an?.sp?.name||'Sustrato').replace(/\s+/g,'_');
-    const fecha=prodDate||new Date().toISOString().slice(0,10);
+    const fecha=prodDate||fechaHoy();
     const lote=prodLoteNum?'_'+prodLoteNum.replace(/\s+/g,'-'):'';
     const filename='HojaProd_'+nombre+lote+'_'+fecha;
     // Resolver variables CSS a valores concretos (evita color-mix/oklab en la ventana nueva)
@@ -4377,7 +4382,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   },[lotCodeDuplicates]);
   const buildBitNuevoForm=()=>{
     const sp=effectiveSPP[sKey];const tr=an?calcTreatment(an, sKey, effectiveSPP):null;
-    const today=new Date().toISOString().split('T')[0];
+    const today=fechaHoy();
     const nb=prodBags||6;const kb=prodKg||1.5;const hm=prodH||67;
     return{
       codigo:sugerirCodigoLote(sKey),
@@ -5177,7 +5182,6 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
   // ── Bandeja de correos de compra ──
   const inboxApi=typeof window!=='undefined'?window.SetasPurchaseEmailInbox:null;
-  const hoyBogota=()=>inboxApi?inboxApi.todayBogota():new Date().toISOString().split('T')[0];
   // Updater funcional: la suscripción de Firestore y un clic de "Descartar"
   // pueden escribir en el mismo tick.
   const saveCorreos=fn=>setInvCorreos(prev=>{
@@ -5522,9 +5526,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setNoticeDlg({title:'No se pudo registrar',msg:`No se pudo recibir la compra: ${err.message}`});
       return;
     }
-    saveCompras([...invCompras,rec.compra]);
-    saveLotes([...invLotes,...rec.lots]);
-    saveMovimientos([...invMovimientos,...rec.movements]);
+    // Se relee lo guardado: el aviso de líneas incompletas pudo quedar abierto
+    // mientras llegaban cambios de otro equipo.
+    try{
+      const compras=[...SetasPrototype.read(localStorage,'sdp_compras'),rec.compra];
+      const lotes=[...SetasPrototype.read(localStorage,'sdp_lotes'),...rec.lots];
+      const movimientos=[...SetasPrototype.read(localStorage,'sdp_movimientos'),...rec.movements];
+      SetasPrototype.persist(localStorage,[['sdp_compras',compras],['sdp_lotes',lotes],['sdp_movimientos',movimientos]]);
+      setInvCompras(compras);invLotesRef.current=lotes;setInvLotes(lotes);setInvMovimientos(movimientos);
+    }catch(err){
+      setNoticeDlg({title:'No se pudo registrar',msg:`No se guardó la compra: ${err.message}`});
+      return;
+    }
     enlazarCorreo();
     const resumen=valid.map(it=>{
       const g=INGS.find(x=>x.id===it.ingId);
@@ -5552,23 +5565,31 @@ body{margin:0;padding:20px 24px;background:#fff;}
           setNoticeDlg({title:'No se pudo recibir',msg:'Falta el módulo de compras (purchases.js). No se registró nada — recarga la página o avisa al equipo técnico.'});
           return;
         }
-        // Fecha en Bogotá: toISOString() da la de UTC, que después de las 7 pm ya es mañana.
-        const hoy=hoyBogota();
-        let rec;
+        // Se relee lo guardado: mientras el diálogo estaba abierto pudo llegar
+        // un consumo o la recepción de esta misma compra desde otro equipo.
+        let rec,compras,lotes,movimientos;
         try{
-          rec=window.SetasPurchases.receiveCompra(compra,{at:hoy});
+          compras=SetasPrototype.read(localStorage,'sdp_compras');
+          lotes=SetasPrototype.read(localStorage,'sdp_lotes');
+          movimientos=SetasPrototype.read(localStorage,'sdp_movimientos');
+          const actual=compras.find(c=>c.id===compraId);
+          if(!actual||!window.SetasPurchases.isPendiente(actual)){
+            setNoticeDlg({title:'Compra ya recibida',msg:'Esta compra ya no está por recibir (quizá se recibió desde otro equipo). No se sumó de nuevo.'});
+            return;
+          }
+          rec=window.SetasPurchases.receiveCompra(actual,{at:fechaHoy()});
+          compras=compras.map(c=>c.id===compraId?rec.compra:c);
+          lotes=[...lotes,...rec.lots];
+          movimientos=[...movimientos,...rec.movements];
+          SetasPrototype.persist(localStorage,[['sdp_compras',compras],['sdp_lotes',lotes],['sdp_movimientos',movimientos]]);
         }catch(err){
           setNoticeDlg({title:'No se pudo recibir',msg:`No se pudo recibir la compra: ${err.message}`});
           return;
         }
-        saveCompras(invCompras.map(c=>c.id===compraId?rec.compra:c));
-        saveLotes([...invLotes,...rec.lots]);
-        saveMovimientos([...invMovimientos,...rec.movements]);
+        setInvCompras(compras);invLotesRef.current=lotes;setInvLotes(lotes);setInvMovimientos(movimientos);
         const resumen=(compra.items||[]).map(it=>{
           const g=INGS.find(x=>x.id===it.ingredienteId);
-          const kg=Number(it.kg??it.cantidadKg)||0;
-          const stockPrevio=invLotes.filter(l=>l.activo&&l.ingredienteId===it.ingredienteId).reduce((s,l)=>s+l.cantidadKgDisponible,0);
-          return `${g?g.name:it.ingredienteId}: ${(stockPrevio+kg).toFixed(1)} kg`;
+          return `${g?g.name:it.ingredienteId}: ${stockActual(it.ingredienteId,lotes).toFixed(1)} kg`;
         }).join(' · ');
         setNoticeDlg({title:'Recepción registrada',msg:`Se recibieron ${kgTotal.toFixed(1)} kg de ${prov?prov.nombre:'proveedor'}. Stock nuevo — ${resumen}.`});
       },
@@ -6175,7 +6196,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
                   <div style={{display:'flex',gap:10}}>
                     <button className="inv-btn inv-btn-pri" onClick={registrarCompra}>{cmpRecibida?'Registrar compra':'Registrar pedido'}</button>
-                    <button className="inv-btn inv-btn-sec" onClick={()=>{resetCmpForm();setCmpProvId('');setCmpFecha(hoyBogota());}}><AppIcon name="close" size={12} /> Limpiar</button>
+                    <button className="inv-btn inv-btn-sec" onClick={()=>{resetCmpForm();setCmpProvId('');setCmpFecha(fechaHoy());}}><AppIcon name="close" size={12} /> Limpiar</button>
                   </div>
                   </>}
                   </div>
@@ -6607,7 +6628,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         bolsaId: bag ? bag.id : '',
         codigo: bag ? bag.codigo : '',
         flush: (bag ? (bitCosechas || []).filter(c => c.bolsaId === bag.id).length : 0) + 1,
-        fecha: new Date().toISOString().split('T')[0],
+        fecha: fechaHoy(),
         pesoFresco: '',
         calidad: '',
         observaciones: '',
@@ -7099,7 +7120,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(lote&&lote.id!==bitActiveLoteId) setBitActiveLoteId(lote.id);
     if(action==='harvest'){
       const bolsa=bitBolsas.find(b=>b.loteId===lote.id&&b.estado==='sana');
-      openHarvestCapture({bolsaId:bolsa?.id||'',loteId:lote.id,codigo:bolsa?.codigo||'',flush:1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});
+      openHarvestCapture({bolsaId:bolsa?.id||'',loteId:lote.id,codigo:bolsa?.codigo||'',flush:1,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});
       setShowBitCosecha(true);return;
     }
     if(action==='advance_stage'){
@@ -9938,7 +9959,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           return Math.round(avgPct/10)*10 || (b.some(x=>x.col100)?100:b.some(x=>x.col50)?50:b.some(x=>x.col25)?25:10);
                         })()}
                         onChange={pct=>{
-                          const today=new Date().toISOString().split('T')[0];
+                          const today=fechaHoy();
                           const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);
                           if(!loteBolsas.every(b=>{
                             const up={};
@@ -9957,7 +9978,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           });
                         }}
                         onQuickAction={act=>{
-                          const today=new Date().toISOString().split('T')[0];
+                          const today=fechaHoy();
                           if(act==='primordios'){
 
                             const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);

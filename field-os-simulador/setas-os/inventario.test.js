@@ -49,6 +49,20 @@ test('precioPonderado ignora lotes inactivos o sin stock disponible', () => {
   assert.equal(precioPonderado('paja_trigo', lotes), 1000);
 });
 
+test('precioPonderado no cuenta como gratis un lote sin precio registrado', () => {
+  const lotes = [
+    lote({ id: 'a', cantidadKgDisponible: 10, precioPorKgCOP: 1000 }),
+    lote({ id: 'b', cantidadKgDisponible: 30, precioPorKgCOP: 0 }),
+  ];
+  assert.equal(precioPonderado('paja_trigo', lotes), 1000);
+  assert.equal(require('./perito-economy.js').priceMapFromLots(lotes).paja_trigo, 1000);
+  assert.equal(precioPonderado('paja_trigo', [lotes[1]]), 0);
+  // La copia que usa la app se extrae del bundle: las cuatro deben coincidir.
+  const app = require('fs').readFileSync(require('path').join(__dirname, 'simulador-app.jsx'), 'utf8');
+  const src = app.match(/const precioPonderado=([\s\S]*?\n\});?/)[1];
+  assert.equal(new Function(`return (${src})`)()('paja_trigo', lotes), 1000);
+});
+
 test('precioPonderado devuelve null si no hay stock disponible (evita NaN en la UI)', () => {
   assert.equal(precioPonderado('paja_trigo', []), null);
   assert.equal(precioPonderado('paja_trigo', [lote({ cantidadKgDisponible: 0 })]), null);

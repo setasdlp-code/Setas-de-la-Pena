@@ -226,7 +226,7 @@ async function downloadPrototypeBackup(prefix){
       data.collections.sdp_bit_bolsas=window.SetasBagPhotos.withPhotos(data.collections.sdp_bit_bolsas,await photoStore.getAll());
     }
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-    const a=document.createElement('a');a.href=url;a.download=prefix+new Date().toISOString().slice(0,10)+'.json';a.click();
+    const a=document.createElement('a');a.href=url;a.download=prefix+fechaHoy()+'.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     return data;
   }finally{db?.close();}

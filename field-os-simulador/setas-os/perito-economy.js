@@ -11,12 +11,14 @@
       const price = num(l.precioPorKgCOP);
       if (kg == null || kg <= 0 || price == null || price < 0 || !l.ingredienteId) return;
       if (!acc[l.ingredienteId]) acc[l.ingredienteId] = { kg: 0, value: 0 };
+      // Un lote sin precio registrado no es gratis: no entra al promedio.
+      if (price === 0) return;
       acc[l.ingredienteId].kg += kg;
       acc[l.ingredienteId].value += kg * price;
     });
     const out = {};
     Object.entries(acc).forEach(([id, x]) => {
-      if (x.kg > 0) out[id] = x.value / x.kg;
+      out[id] = x.kg > 0 ? x.value / x.kg : 0;
     });
     return out;
   };
