@@ -7225,7 +7225,14 @@ body{margin:0;padding:20px 24px;background:#fff;}
     }
     if(action==='close'){requestLotTransition(lote,'closed');return;}
     if(action==='discard'){
-      requestLotTransition(lote,'discarded',{reason:'Descarte manual de lote'});
+      // Descartar es terminal: pide el motivo y dice qué pasa con los insumos.
+      const reservado=invReservas.some(r=>r.batchId===lote.id&&r.status==='held');
+      setPromptDlg({
+        title:'Descartar lote',danger:true,confirmLabel:'Descartar lote',
+        msg:`${lote.codigo||lote.id} queda descartado y no se puede reactivar. ${reservado?'Los insumos reservados vuelven a estar disponibles en Bodega.':'Los insumos ya consumidos no vuelven a Bodega.'}`,
+        label:'Motivo del descarte',placeholder:'Ej. mezcla con exceso de agua',
+        onSubmit:motivo=>requestLotTransition(lote,'discarded',{reason:motivo}),
+      });
       return;
     }
     if(action==='move'){
@@ -7252,6 +7259,17 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(action==='inspection'||action==='colonization'||action==='photo'){goBitTab('bit_bolsas',true);return;}
     if(action==='contamination'){
       openContaminationTriage(lote.id);
+      return;
+    }
+    if(action==='note'||action==='report_problem'){
+      const activeSheet=sheet||buildSheetFor(lote);
+      const nota=action==='note';
+      setPromptDlg({
+        title:nota?'Nota de campo':'Reportar problema',confirmLabel:nota?'Guardar nota':'Registrar problema',
+        label:`${nota?'Nota':'Qué pasó'} · ${lote.codigo||lote.id}`,
+        placeholder:nota?'Ej. bolsas movidas al estante 2':'Ej. la autoclave se detuvo a los 40 minutos',
+        onSubmit:texto=>commitSheetAction(activeSheet,lote,action,nota?{nota:texto}:{observacion:texto}),
+      });
       return;
     }
     setNoticeDlg({title:actionLabel[action]||'Acción de lote',msg:'Esta captura conserva el flujo operativo existente del lote.'});
