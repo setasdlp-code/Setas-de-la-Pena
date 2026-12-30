@@ -248,3 +248,23 @@ test('tasksFromFollowUps acepta generatedBy {source, ref} válido tal cual, sin 
   assert.equal(tasks.length, 1);
   assert.deepEqual(tasks[0].generatedBy, { source: 'incident', ref: 'LOTE_X' });
 });
+
+test('fulfilledTaskIds cierra lo que ya tocaba hoy en Tenjo; includeFuture añade lo futuro', () => {
+  const T = require('./task-engine.js');
+  const tarea = (type, dueAt, objectId = 'L') => T.createTask({ type, objectType: 'batch', objectId, dueAt, reason: 'x' });
+  // 02:00 UTC del 31 todavía es el 30 en Tenjo.
+  const tasks = [tarea('inspection', '2026-12-29T12:00:00Z'), tarea('inspection', '2026-12-31T02:00:00Z'), tarea('inspection', '2027-01-06T12:00:00Z'), tarea('harvest', '2026-12-29T12:00:00Z'), tarea('inspection', '2026-12-28T12:00:00Z', 'otro')];
+  const opts = { objectId: 'L', types: ['inspection'], atMs: Date.parse('2026-12-30T15:00:00Z') };
+  assert.deepEqual(T.fulfilledTaskIds(tasks, opts), [tasks[0].id, tasks[1].id]);
+  assert.equal(T.fulfilledTaskIds(tasks, { ...opts, includeFuture: true }).length, 3);
+  assert.deepEqual(T.fulfilledTaskIds(T.completeTask(tasks, tasks[0].id, 'ev'), opts), [tasks[1].id]);
+});
+test('cancelForInactiveBatches cancela solo lo pendiente de lotes que ya no están activos', () => {
+  const T = require('./task-engine.js');
+  const base = { dueAt: '2026-12-30T12:00:00Z', reason: 'motivo' };
+  const tasks = [T.createTask({ ...base, type: 'harvest', objectType: 'batch', objectId: 'A' }), T.createTask({ ...base, type: 'harvest', objectType: 'batch', objectId: 'B' }), T.createTask({ ...base, type: 'cleaning', objectType: 'room', objectId: 'sala' })];
+  const r = T.cancelForInactiveBatches(tasks, ['A']);
+  assert.deepEqual(r.map(t => t.status), ['pending', 'cancelled', 'pending']);
+  assert.equal(r[1].reason, 'motivo');
+  assert.equal(T.cancelForInactiveBatches(r, ['A']), r);
+});

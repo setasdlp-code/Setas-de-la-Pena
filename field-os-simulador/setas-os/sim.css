@@ -1770,7 +1770,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .spin{animation:spin 0.8s linear infinite;display:inline-block;}
 
 /* ── v4 INVENTARIO & COMPRAS ─────────────────────────────────────── */
-.sim-root .inv-section{background:var(--paper-50);border:1px solid var(--border-soft);border-radius:var(--sim-radius-sm);overflow:hidden;margin-bottom:14px;}
+.sim-root .inv-section{position:relative;background:var(--paper-50);border:1px solid var(--border-soft);border-radius:var(--sim-radius-sm);overflow:hidden;margin-bottom:14px;}
 @media(max-width:768px){.sim-root .inv-section:has(.inv-table){overflow-x:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}}
 /* ── Tabla de bolsas (bitácora): es un formulario de captura, no solo lectura —
    en móvil se apila como tarjetas en vez de depender del scroll horizontal,

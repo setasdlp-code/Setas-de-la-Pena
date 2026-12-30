@@ -2477,7 +2477,7 @@ const coberturaBadge = 'warn';
     'bit-ph':[bitNuevoForm.phMedido,{min:0,max:14}], 'bit-density':[bitNuevoForm.densidadKgL,{min:0,max:2}],
     'bit-steril-psig':[bitNuevoForm.esterilPsig,{min:0,max:30}], 'bit-steril-temp':[bitNuevoForm.esterilTempC,{min:0,max:135}],
     'bit-steril-min':[bitNuevoForm.esterilMin,{min:0,max:600,integer:true}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
-    'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:'',{required:true},'text'],
+    'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:(bitCosechaForm._corrige&&!bitCosechaForm.bolsaId?'sin bolsa':''),{required:true},'text'],
     'harvest-flush':[bitCosechaForm.flush,{required:true,min:1,integer:true}],
     'harvest-date':[bitCosechaForm.fecha,{required:true},'text'],
     'harvest-weight':[bitCosechaForm.pesoFresco,{required:true,min:0}],
@@ -2499,7 +2499,7 @@ const coberturaBadge = 'warn';
     setCaptureErrors(errors);const first=Object.keys(errors).find(id=>errors[id]);
     if(first){document.getElementById(first)?.focus();return false;}return true;
   };
-  const harvestDraftKey=form=>'setas_capture_v1:harvest:'+form.loteId+':'+(form.bolsaId||'batch');
+  const harvestDraftKey=form=>'setas_capture_v1:harvest:'+(form._corrige?'corrige:'+form._corrige:form.loteId+':'+(form.bolsaId||'batch'));
   useEffect(()=>{if(bitCosechaForm.loteId){try{sessionStorage.setItem(harvestDraftKey(bitCosechaForm),JSON.stringify(bitCosechaForm));}catch{}}},[bitCosechaForm]);
   const openHarvestCapture=form=>{
     setCaptureErrors({});
@@ -3404,6 +3404,16 @@ const coberturaBadge = 'warn';
     if(seeded.length) mergeIntoTasks(seeded);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[bitTasks.length,bitLotes.length]);
+
+  // Un lote terminado o eliminado no deja trabajo pendiente en Hoy.
+  React.useEffect(()=>{
+    if(!taskEngine?.cancelForInactiveBatches||!bitLotesLoaded||!bitTasks.length) return;
+    const activos=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l))).map(l=>l.id);
+    const upd=taskEngine.cancelForInactiveBatches(bitTasks,activos);
+    if(upd===bitTasks) return;
+    try{writeLocal('sdp_bit_tasks',JSON.stringify(upd));}catch(e){bitQuotaWarn();return;}
+    setBitTasks(upd);
+  },[bitTasks,bitLotes,bitLotesLoaded]);
 
   /** Índice de objetos para que la cola resuelva código de lote y sala, no ids crudos. */
   const buildTaskIndex=(activeLotes)=>{
@@ -4945,11 +4955,30 @@ body{margin:0;padding:20px 24px;background:#fff;}
     });
     if(nuevos.length) pushRoomEvents(nuevos);
   },[bitLotes,bitBolsas,roomEvents]);
+  // Las tareas pendientes del lote se cierran con el registro que las cumple.
+  const cerrarTareasDe=(loteId,types,eventId,includeFuture=false)=>{
+    if(window.SetasTaskEngine?.fulfilledTaskIds) completeBitTasks(window.SetasTaskEngine.fulfilledTaskIds(bitTasks,{objectId:loteId,types,includeFuture}),eventId);
+  };
+  const corregirBitCosecha=({_corrige,...form})=>{
+    const original=bitCosechas.find(c=>c.id===_corrige);
+    if(!original){setCaptureSaveError('Esta cosecha ya no existe. Quizá se eliminó en otro equipo.');return false;}
+    const nueva=SetasBitacora.corregirCosecha(original,form,new Date().toISOString());
+    if(!nueva) return true;
+    const upd=bitCosechas.map(c=>c.id===nueva.id?nueva:c);
+    try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_cosechas',upd]]);}catch(err){setCaptureSaveError('No se pudo guardar. La corrección sigue aquí; liberar espacio y reintentar.');return false;}
+    setBitCosechas(upd);
+    encolarSync({type:'guardarCosecha',key:'cosecha:'+nueva.id,args:[nueva]});
+    const lote=bitLotes.find(l=>l.id===nueva.loteId);
+    if(lote?.codigo) window.SetasPublicTraceDB?.publicarCosecha(lote.codigo,nueva).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
+    return true;
+  };
   const addBitCosecha=(cosecha)=>{
+    if(cosecha._corrige) return corregirBitCosecha(cosecha);
     const e={...cosecha,id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
     try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_cosechas',[...bitCosechas,e]]]);}catch(err){setCaptureSaveError('No se pudo guardar. El borrador sigue aquí; liberar espacio y reintentar.');return false;}
     setBitCosechas([...bitCosechas,e]);
     encolarSync({type:'guardarCosecha',key:'cosecha:'+e.id,args:[e]});
+    cerrarTareasDe(e.loteId,['harvest'],e.id,true);
     const loteCosecha=bitLotes.find(l=>l.id===e.loteId);
     if(loteCosecha?.codigo){
       window.SetasPublicTraceDB?.publicarCosecha(loteCosecha.codigo,e).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
@@ -6990,7 +7019,12 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(!elegidas.length||!elegidas.every(b=>updateBitBolsa(b.id,SetasBitacora.camposColonizacion(b,pct,fecha)))) return false;
     const n=elegidas.length;
     const conEvento=registrarEnActividad(lote,'colonization',{porcentaje:pct,observacion:`${primordios?'Primordios visibles':`${pct} %`} · ${n} bolsa${n===1?'':'s'} · ${fecha}`});
+    // Revisar el micelio bolsa por bolsa cumple también la inspección de rutina.
+    const eventoId=conEvento.lifecycleEvents[conEvento.lifecycleEvents.length-1].id;
+    cerrarTareasDe(lote.id,['inspection'],eventoId);
+    cerrarTareasDe(lote.id,['colonization_check'],eventoId,pct>=100&&SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===lote.id)).every(b=>bolsaIds.includes(b.id)||SetasBitacora.pctColonizacion(b)>=100));
     const avanzo=!!(fructificar&&workflow?.canTransition(loteLifecycleState(lote),'fruiting')&&requestLotTransition(conEvento,'fruiting'));
+    if(avanzo&&taskEngine) mergeIntoTasks(taskEngine.tasksFromTransition({batchId:lote.id,toState:'fruiting',at:new Date().toISOString()}));
     return {n,avanzo};
   };
   const accionRapidaCultivo=(lote,act)=>{
@@ -7286,9 +7320,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
       });
       return;
     }
-    // Inspección y evidencia fotográfica se capturan sobre la bolsa.
+    // La foto se guarda en la bolsa; la inspección es del lote completo.
     if(action==='colonization'){setColonizacionDlg({loteId:lote.id});return;}
-    if(action==='inspection'||action==='photo'){goBitTab('bit_bolsas',true);return;}
+    if(action==='inspection'){
+      const activeSheet=sheet||buildSheetFor(lote);
+      setPromptDlg({
+        title:'Registrar inspección',confirmLabel:'Guardar inspección',
+        label:`Qué observaste · ${lote.codigo||lote.id}`,placeholder:'Ej. sin olores extraños, racimos parejos',
+        onSubmit:texto=>commitSheetAction(activeSheet,lote,'inspection',{observacion:texto,
+          taskIds:taskEngine?.fulfilledTaskIds?.(bitTasks,{objectId:lote.id,types:['inspection','reinspection']})||[]}),
+      });
+      return;
+    }
+    if(action==='photo'){goBitTab('bit_bolsas',true);return;}
     if(action==='contamination'){
       openContaminationTriage(lote.id);
       return;

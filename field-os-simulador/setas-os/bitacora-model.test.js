@@ -208,3 +208,27 @@ test('oleadaPropuesta: días seguidos son la misma oleada; un descanso posterior
   assert.equal(oleadaPropuesta({ lote: descanso('2026-12-11T02:00:00Z'), cosechas, bolsaId: 'b' }).flush, 1);
   assert.deepEqual(oleadaPropuesta({ lote: descanso('2026-12-12T15:00:00Z'), cosechas, bolsaId: 'nueva' }), { flush: 1, previa: null });
 });
+
+test('corregirCosecha conserva el id y los valores anteriores; sin cambios devuelve null', () => {
+  const { corregirCosecha, normalizeHarvestCapture } = require('./bitacora-model.js');
+  const at = '2026-12-30T12:00:00.000Z';
+  const original = { ...normalizeHarvestCapture({ loteId: 'L', bolsaId: 'B1', codigo: 'B1', flush: 2, fecha: '2026-12-20', pesoFresco: 200 }), id: 'c1' };
+  assert.equal(corregirCosecha(original, { ...original, flush: '2' }, at), null);
+  const una = corregirCosecha(original, { ...original, flush: '1', pesoFresco: '250' }, at);
+  assert.equal(una.id, 'c1');
+  assert.equal(una.flush, 1);
+  assert.equal(una.pesoFrescoGramos, 250);
+  assert.deepEqual(una.correcciones, [{ at, antes: { pesoFresco: 200, pesoFrescoGramos: 200, flush: 2 } }]);
+  const dos = corregirCosecha(una, { ...una, bolsaId: 'B2', codigo: 'B2' }, at);
+  assert.equal(dos.bagId, 'B2');
+  assert.equal(dos.correcciones.length, 2);
+  // Registro antiguo, sin los campos que hoy añade la captura.
+  const viejo = { id: 'v', loteId: 'L', bolsaId: 'B1', flush: 1, fecha: '2026-12-01', pesoFresco: 90 };
+  assert.deepEqual(corregirCosecha(viejo, { ...viejo, fecha: '2026-12-02' }, at).correcciones[0].antes, { fecha: '2026-12-01' });
+  // Pesada en canastilla: el neto corregido a mano reemplaza a bruto − tara.
+  const canastilla = { ...normalizeHarvestCapture({ loteId: 'L', crateId: 'K', pesoBrutoGramos: 1200, taraGramos: 200, flush: 1, fecha: '2026-12-20' }), id: 'k' };
+  const k = corregirCosecha(canastilla, { ...canastilla, pesoFresco: '900' }, at);
+  assert.equal(k.pesoFresco, 900);
+  assert.equal(k.pesoBrutoGramos, null);
+  assert.equal(k.correcciones[0].antes.pesoBrutoGramos, 1200);
+});
