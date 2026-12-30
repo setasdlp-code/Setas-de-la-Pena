@@ -12,13 +12,14 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
   const actions=sheet?sheet.actions:(workflow?workflow.validActions(state,operatorRole).map(a=>({action:a,label:actionLabel[a]||a,blockedBy:null})):[]);
   const bolsas=bitBolsas.filter(b=>b.loteId===lote.id);const cosechas=bitCosechas.filter(c=>c.loteId===lote.id);
   const events=sheet
-    ?sheet.timeline.map((e,i)=>({id:e.eventId||e.bagId||e.cosechaId||`${e.type}-${i}`,title:e.title,meta:[e.at,e.meta].filter(Boolean).join(' · '),kind:e.provenance}))
+    ?sheet.timeline.map((e,i)=>({id:e.eventId||e.bagId||e.cosechaId||`${e.type}-${i}`,title:e.title,meta:[SetasBitacora.bogotaMoment(e.at),e.meta].filter(Boolean).join(' · '),kind:e.provenance}))
     :[...cosechas.map(c=>({id:c.id,title:`Cosecha · flush ${c.flush}`,meta:`${c.fecha} · ${c.pesoFresco} g`,kind:'measured'})),...bolsas.filter(b=>b.col100).map(b=>({id:b.id,title:`Colonización completa · ${b.codigo}`,meta:b.col100,kind:'manual'}))];
   return <article className="os-batch-detail-v2" data-testid="ux-v2-batch-detail" data-batch-state={state} data-batch-completeness={sheet?sheet.completenessPct:null}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10,gap:8,flexWrap:'wrap'}}>
       <button className="os-action os-detail-back" type="button" onClick={()=>goBitTab('bit_dash')}>Volver a lotes</button>
       <div style={{display:'flex',gap:8,alignItems:'center',flexWrap:'wrap'}}>
         <button className="os-action" type="button" onClick={()=>goBitTab('bit_bolsas',true)}>Ver tabla de bolsas</button>
+        <button className="os-action" type="button" onClick={()=>goBitTab('bit_cosechas',true)}>Ver cosechas</button>
         <button className="os-action" type="button" data-testid="btn-field-action-sheet" onClick={()=>{setQrSelectedLoteId(lote.id);setShowFieldActionModal(true);}} style={{display:'flex',alignItems:'center',gap:6,fontWeight:600}} title="Abrir hoja de acción de campo para registrar transiciones de estado"><AppIcon name="clipboard" size={13} color="var(--accent-olive)" /> Hoja de Acción (QR)</button>
         <button className="os-action" type="button" onClick={()=>setPublicTraceModalLoteId(lote.id)} style={{display:'flex',alignItems:'center',gap:6}} title="Ver ficha pública de trazabilidad botánica"><AppIcon name="globe" size={13} color="var(--moss-700)" /> Ver Ficha Pública QR</button>
         <button className="os-action" type="button" onClick={()=>openThermalForLote(lote.id)} style={{display:'flex',alignItems:'center',gap:6}}><AppIcon name="print" size={13} /> Imprimir Etiquetas Térmicas</button>
@@ -155,7 +156,8 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
                 })
               : null)
       );
-      if (!flushesForecast) return null;
+      // Un lote terminado no tiene oleadas por venir.
+      if (!flushesForecast || ['closed','discarded','failed'].includes(loteLifecycleState(lote))) return null;
       return (
         <section className="os-finance-panel" data-testid="batch-harvest-forecast" style={{marginBottom:12}}>
           <div className="os-finance-header">
@@ -170,6 +172,7 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
             </span>
           </div>
 
+          {flushesForecast.inocAsumida&&<p data-testid="forecast-sin-inoculacion" style={{margin:'0 0 10px',fontSize:'var(--text-sm)',color:'var(--ink-1)'}}>Este lote no tiene fecha de inoculación: las fechas suponen que se inocula hoy.</p>}
           <div className="os-finance-grid" style={{marginBottom:12}}>
             <div className="econ-metric-box">
               <span className="econ-metric-label">Rendimiento Proyectado</span>

@@ -14,21 +14,28 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
   };
 
   const selectedPathogen = pathogens[triagePathogenKey] || pathogens.trichoderma;
-  const totalBags = currentLote ? (Number(currentLote.numBolsas) || 12) : 12;
+  // Con bolsas registradas se eligen por código. Sin ellas solo se puede contar.
+  const [bagIds, setBagIds] = useState([]);
+  const [bagError, setBagError] = useState('');
+  const loteBags = bitBolsas.filter(b => b.loteId === currentLote?.id);
+  const elegibles = loteBags.filter(b => b.estado !== 'descartada' && b.estado !== 'contaminada').sort((a, b) => (a.num || 0) - (b.num || 0));
+  const elegidas = elegibles.filter(b => bagIds.includes(b.id));
+  const porCodigo = loteBags.length > 0;
+  const totalBags = SetasBitacora.totalBolsas(currentLote, bitBolsas);
+  const affectedBags = porCodigo ? elegidas.length : triageAffectedBags;
+  const healthyBags = Math.max(0, (porCodigo ? elegibles.length : totalBags) - affectedBags);
   const lossCalc = cw
-    ? cw.calculateContaminationLoss({ batch: currentLote, affectedBags: triageAffectedBags, totalBags })
-    : {
-        totalBags,
-        affectedBags: triageAffectedBags,
-        healthyBags: Math.max(0, totalBags - triageAffectedBags),
-        lossPct: Math.round((triageAffectedBags / totalBags) * 100),
-        lossCostCop: triageAffectedBags * (currentLote?.costoBolsa || (currentLote?.costoIngKg ? Math.round(currentLote.costoIngKg * (currentLote.pesoHumedo || 2)) : 3500)),
-        suggestedAction: triageAffectedBags / totalBags >= 0.5 ? 'discard' : triageAffectedBags / totalBags >= 0.2 ? 'quarantine' : 'isolate_bags',
-        severity: triageAffectedBags / totalBags >= 0.2 ? 'critical' : 'warning'
-      };
+    ? cw.calculateContaminationLoss({ batch: currentLote, affectedBags, totalBags })
+    : { lossPct: totalBags ? Math.round((affectedBags / totalBags) * 100) : 0, lossCostCop: null };
+  const costoTexto = lossCalc.lossCostCop == null ? 'Sin costo registrado' : `$${lossCalc.lossCostCop.toLocaleString('es-CO')}`;
+  const decisionTexto = { isolate_bags: 'bolsas retiradas', quarantine: 'lote a cuarentena', discard: 'lote descartado' }[triageDecision] || triageDecision;
 
   const handleConfirmTriage = () => {
     if (!currentLote) return;
+    if (porCodigo && !affectedBags && triageDecision !== 'discard') {
+      setBagError('Seleccionar las bolsas con síntomas.');
+      return;
+    }
     const currentLifecycle = loteLifecycleState(currentLote);
     const targetState = cw
       ? cw.determineTargetLifecycleState(currentLifecycle, triageDecision, lossCalc.lossPct)
@@ -51,20 +58,21 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
       ? cw.buildContaminationEvent({
           batchId: currentLote.id,
           pathogenKey: triagePathogenKey,
-          affectedBags: triageAffectedBags,
+          affectedBags,
           totalBags,
           location: triageLocation || currentLote.sala || 'Sala 1',
           decision: triageDecision,
           operatorId: currentLote.operador || 'operador-local',
           notes: triageNotes,
-          lossCostCop: lossCalc.lossCostCop
+          lossCostCop: lossCalc.lossCostCop,
+          bagCodes: elegidas.map(b => b.codigo)
         })
       : {
           type: 'contamination_incident',
           batchId: currentLote.id,
           pathogenId: triagePathogenKey,
           pathogenName: selectedPathogen.commonName,
-          affectedBags: triageAffectedBags,
+          affectedBags,
           totalBags,
           lossPct: lossCalc.lossPct,
           lossCostCop: lossCalc.lossCostCop,
@@ -85,17 +93,13 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
       });
     }
 
-    // Sólo bolsas aún sanas: las ya contaminadas de un reporte anterior no
-    // cuentan como nuevas, o un segundo reporte re-marcaría las mismas.
-    const loteBags = bitBolsas.filter(b => b.loteId === currentLote.id && b.estado !== 'descartada' && b.estado !== 'contaminada');
-    const bagsToMark = loteBags.slice(0, triageAffectedBags);
     // Las bolsas afectadas quedan contaminadas aunque la decisión sea
     // descartar: el descarte lo registra la transición del lote. Marcarlas
     // 'descartada' sacaba justo estas bolsas del % de contaminación.
-    bagsToMark.forEach(b => {
+    elegidas.forEach(b => {
       updateBitBolsa(b.id, {
         estado: 'contaminada',
-        obs: `[Bioseguridad] ${selectedPathogen.commonName}: ${triageDecision}. ${triageNotes}`
+        observaciones: SetasBitacora.agregarObservacion(b, `[Bioseguridad] ${selectedPathogen.commonName}: ${decisionTexto}. ${triageNotes}`)
       });
     });
 
@@ -110,7 +114,8 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
     // en cuarentena en el teléfono y activo en el servidor.
     const loteConEventos = { ...currentLote, lifecycleEvents: updatedEvents };
     updateBitLote(currentLote.id, {
-      numBolsas: lossCalc.healthyBags,
+      // Con bolsas registradas el total no cambia: el estado de cada una ya dice cuáles quedan.
+      ...(porCodigo ? {} : { numBolsas: healthyBags }),
       lifecycleEvents: updatedEvents
     });
     if (changesState) {
@@ -120,13 +125,14 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
     setShowTriageModal(false);
     setNoticeDlg({
       title: 'Bioseguridad Aplicada',
-      msg: `Lote ${currentLote.codigo}: ${triageAffectedBags} bolsas retiradas. Merma: ${lossCalc.lossPct}%. Pérdida estimada: $${lossCalc.lossCostCop.toLocaleString('es-CO')} COP. Nuevo estado: ${targetState.toUpperCase()}.`
+      msg: `Lote ${currentLote.codigo}: ${porCodigo ? (elegidas.map(b => b.codigo).join(', ') || 'ninguna bolsa') + (affectedBags === 1 ? ' marcada' : ' marcadas') + ' como contaminada' + (affectedBags === 1 ? '' : 's') : affectedBags + ' bolsas retiradas'}. Merma: ${lossCalc.lossPct}%. Pérdida estimada: ${costoTexto}.${changesState ? ` Nueva etapa: ${lifecycleLabel[targetState] || targetState}.` : ''}`
     });
   };
 
   return (
     <AccessibleModal
       label="Triaje de Bioseguridad y Contaminación"
+      dialogStyle={{width:'min(640px, calc(100vw - 24px))',maxHeight:'calc(100dvh - 32px)',overflowY:'auto'}}
       onClose={() => setShowTriageModal(false)}
     >
       <div className="biosecurity-triage-modal" data-testid="biosecurity-triage-modal" onClick={e => e.stopPropagation()}>
@@ -159,11 +165,13 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
               value={currentLote?.id || ''}
               onChange={e => {
                 setTriageLoteId(e.target.value);
+                setBagIds([]);
+                setBagError('');
                 setTriageAffectedBags(1);
               }}
             >
               {bitLotes.filter(l => !['completado', 'descartado'].includes(l.estado)).map(l => (
-                <option key={l.id} value={l.id}>{l.codigo} — {l.especie} ({l.numBolsas} bolsas)</option>
+                <option key={l.id} value={l.id}>{l.codigo} — {l.especie} ({SetasBitacora.totalBolsas(l, bitBolsas)} bolsas)</option>
               ))}
             </select>
           </div>
@@ -212,6 +220,22 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
           </div>
         </div>
 
+        {porCodigo ? (
+          <fieldset className="triage-bags" aria-describedby={bagError ? 'triage-bags-error' : undefined}>
+            <legend>Bolsas con síntomas visibles · {affectedBags} de {elegibles.length}</legend>
+            {elegibles.length === 0 && <p>Todas las bolsas del lote ya están contaminadas o descartadas.</p>}
+            <div className="triage-bags__list">
+              {elegibles.map(b => (
+                <label key={b.id} className={bagIds.includes(b.id) ? 'is-selected' : ''}>
+                  <input type="checkbox" checked={bagIds.includes(b.id)} aria-label={`Bolsa ${b.codigo}`}
+                    onChange={e => { const on = e.target.checked; setBagError(''); setBagIds(prev => on ? [...prev, b.id] : prev.filter(id => id !== b.id)); }} />
+                  <span>{b.num ? `B${String(b.num).padStart(2, '0')}` : b.codigo}</span>
+                </label>
+              ))}
+            </div>
+            {bagError && <span id="triage-bags-error" role="alert">{bagError}</span>}
+          </fieldset>
+        ) : (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--paper-1)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--sim-radius-sm)', padding: '10px 14px' }}>
           <div>
             <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--ink-0)' }}>
@@ -251,6 +275,7 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
             </button>
           </div>
         </div>
+        )}
 
         <div className="triage-impact-grid">
           <div className="triage-impact-item">
@@ -262,13 +287,13 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
           <div className="triage-impact-item">
             <span className="triage-impact-label">Pérdida ($ COP)</span>
             <span className="triage-impact-val" style={{ color: 'var(--accent-terracotta)' }}>
-              ${lossCalc.lossCostCop.toLocaleString('es-CO')}
+              {costoTexto}
             </span>
           </div>
           <div className="triage-impact-item">
             <span className="triage-impact-label">Bolsas Sanas</span>
             <span className="triage-impact-val" style={{ color: 'var(--moss-800)' }}>
-              {lossCalc.healthyBags} / {totalBags}
+              {healthyBags} / {totalBags}
             </span>
           </div>
         </div>
@@ -287,7 +312,7 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
                 onChange={() => setTriageDecision('isolate_bags')}
               />
               <span>
-                <strong>Extracción Quirúrgica:</strong> Descartar las {triageAffectedBags} bolsas y mantener el resto del lote en {currentLote?.estado || 'producción'}.
+                <strong>Extracción Quirúrgica:</strong> Retirar {affectedBags === 1 ? 'la bolsa afectada' : `las ${affectedBags || ''} bolsas afectadas`} y mantener el resto del lote en su etapa.
               </span>
             </label>
             <label className={`triage-decision-option ${triageDecision === 'quarantine' ? 'is-selected' : ''}`}>
@@ -299,7 +324,7 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
                 onChange={() => setTriageDecision('quarantine')}
               />
               <span>
-                <strong>Traslado a Cuarentena:</strong> Mover el lote completo a Sala de Cuarentena (cambio formal a <code>quarantine</code>).
+                <strong>Traslado a Cuarentena:</strong> Mover el lote completo a Sala de Cuarentena.
               </span>
             </label>
             <label className={`triage-decision-option ${triageDecision === 'discard' ? 'is-selected' : ''}`}>
@@ -311,7 +336,7 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
                 onChange={() => setTriageDecision('discard')}
               />
               <span>
-                <strong>Descarte Total:</strong> Pérdida irreparable del lote (cambio formal a <code>discarded</code>).
+                <strong>Descarte Total:</strong> Pérdida irreparable del lote.
               </span>
             </label>
           </div>
@@ -362,7 +387,7 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
           >
             <AppIcon name="camera" size={14} style={{marginRight:6}} /> Diagnosticar con Cámara IA Gemini
           </button>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="inv-btn inv-btn-sec"

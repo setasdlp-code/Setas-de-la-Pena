@@ -693,11 +693,46 @@ const stockActual=(ingredienteId,lotes)=>
   lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId)
        .reduce((s,l)=>s+(l.cantidadKgDisponible||0),0);
 
+// Fecha civil de Tenjo. toISOString() da la de UTC, que desde las 7 p. m. ya es
+// la del día siguiente.
+const fechaHoy=()=>SetasBitacora.bogotaDate(Date.now());
+const {formatKg,METODOS_CONTEO,resumenBajas,historialEntradas,historialConteos,historialCorrecciones,historialReasignaciones,historialPrecios,resumenConsumos,ultimoConteo}=globalThis.SetasInventoryCount;
+// Nombre visible de lo que hay en Bodega: ingredientes, semilla y bolsas.
+const nombreInsumo=id=>INGS.find(i=>i.id===id)?.name||(id==='spawn_grano'?'Semilla (grano)':BAG_TYPES.find(b=>b.stockId===id)?.name)||id;
+const ajusteKg=dif=>!Number(dif)?'Igual':`${dif>0?'+':'−'}${formatKg(Math.abs(dif))} kg`;
+// Tabla de movimientos de Bodega en Historial. Muestra los 10 más recientes.
+function StockHistoryTable({id,titulo,columnas,filas}){
+  const [todas,setTodas]=useState(false);
+  if(!filas.length) return null;
+  const visibles=todas?filas:filas.slice(0,10);
+  return(
+    <section aria-labelledby={`${id}-titulo`} data-testid={id} style={{marginBottom:20}}>
+      <h3 id={`${id}-titulo`} className="inv-month-label" style={{margin:'0 0 8px'}}>{titulo}</h3>
+      <div role="region" aria-label={`Tabla: ${titulo}`} tabIndex={0} style={{overflowX:'auto'}}>
+        <table className="inv-table stock-history-table">
+          <thead><tr><th>Fecha</th><th>Ingrediente</th>{columnas.map(c=><th key={c}>{c}</th>)}</tr></thead>
+          <tbody>
+            {visibles.map(f=>(
+              <tr key={f.id}>
+                <td style={{whiteSpace:'nowrap'}}>{f.fecha||'Sin fecha'}</td>
+                <td style={{fontFamily:"var(--font-body)",fontSize:"var(--text-sm)"}}>{nombreInsumo(f.ingredienteId)}{f.detalle&&<small style={{display:'block'}}>{f.detalle}</small>}</td>
+                {f.valores.map((v,i)=><td key={i} style={{whiteSpace:'nowrap'}}>{v}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filas.length>10&&<button type="button" className="inv-btn inv-btn-sec inv-btn-sm" style={{marginTop:8}} aria-expanded={todas} onClick={()=>setTodas(v=>!v)}>{todas?'Ver solo las 10 más recientes':`Ver las ${filas.length}`}</button>}
+    </section>
+  );
+}
 const precioPonderado=(ingredienteId,lotes)=>{
   const active=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0);
-  const totalKg=active.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-  if(!totalKg) return null;
-  return active.reduce((s,l)=>s+l.precioPorKgCOP*l.cantidadKgDisponible,0)/totalKg;
+  if(!active.length) return null;
+  // Un lote sin precio registrado no es gratis: no entra al promedio.
+  const conPrecio=active.filter(l=>Number(l.precioPorKgCOP)>0);
+  const totalKg=conPrecio.reduce((s,l)=>s+l.cantidadKgDisponible,0);
+  return totalKg?conPrecio.reduce((s,l)=>s+l.precioPorKgCOP*l.cantidadKgDisponible,0)/totalKg:0;
 };
 // inventory-ledger.js (SetasInventoryLedger.availability) necesita
 // SetasInventario.stockActual para calcular el físico — no se carga
@@ -1043,32 +1078,29 @@ const {generateQrSvgDataUrl,THERMAL_WORDMARK_URL,loadThermalWordmark,formatTherm
 
 
 const FORM_DRAFT_KEY='setas_formulator_draft_v1';
+const parseFormDraft=raw=>{
+  const draft=JSON.parse(raw);
+  if(!draft||draft.version!==1||!Array.isArray(draft.recipe)||!draft.recipe.length||
+    !Object.hasOwn(SPP,draft.sKey)||typeof draft.sKey!=='string') throw Error('Formato incompatible');
+  const validIds=new Set(INGS.map(g=>g.id));
+  const recipeIds=new Set();
+  const recipe=draft.recipe.map(r=>{
+    if(!r||!validIds.has(r.id)||recipeIds.has(r.id)||!Number.isFinite(r.p)||r.p<0||r.p>100)
+      throw Error('Fila inválida');
+    recipeIds.add(r.id);
+    return {id:r.id,p:r.p};
+  });
+  return {recipe,sKey:draft.sKey,hasPickedSpecies:draft.hasPickedSpecies===true,
+    lockedIds:Array.isArray(draft.lockedIds)?draft.lockedIds.filter(id=>recipeIds.has(id)):[],
+    saveName:typeof draft.saveName==='string'?draft.saveName.slice(0,60):''};
+};
 const readFormDraft=()=>{
   try{
     const raw=localStorage.getItem(FORM_DRAFT_KEY);
-    if(!raw) return null;
-    const draft=JSON.parse(raw);
-    if(!draft||draft.version!==1||!Array.isArray(draft.recipe)) return null;
-    const validIds=new Set(INGS.map(g=>g.id));
-    const seenIds=new Set();
-    const recipe=draft.recipe
-      .filter(r=>{
-        if(!r||!validIds.has(r.id)||seenIds.has(r.id)||!Number.isFinite(Number(r.p))) return false;
-        seenIds.add(r.id);
-        return true;
-      })
-      .map(r=>({id:r.id,p:Math.max(0,Math.min(100,Number(r.p)))}));
-    if(!recipe.length) return null;
-    const sKey=SPP[draft.sKey]?draft.sKey:'p_ostreatus_gris';
-    const recipeIds=new Set(recipe.map(r=>r.id));
-    return{
-      recipe,
-      sKey,
-      hasPickedSpecies:draft.hasPickedSpecies===true&&!!SPP[draft.sKey],
-      lockedIds:Array.isArray(draft.lockedIds)?draft.lockedIds.filter(id=>recipeIds.has(id)):[],
-      saveName:typeof draft.saveName==='string'?draft.saveName.slice(0,60):'',
-    };
-  }catch(e){return null;}
+    if(raw===null) return {raw};
+    try{return {...parseFormDraft(raw),raw};}
+    catch{return {raw,error:'invalid'};}
+  }catch{return {error:'read'};}
 };
 
 /**
@@ -1295,6 +1327,35 @@ function SimuladorShell(props){
   const [showGuide,setShowGuide]=useState(false);
   const [showBatch,setShowBatch]=useState(false);
   const [saved,setSaved]=useState([]);
+  const book=useRef({raw:undefined,rows:saved});
+  function clearRecipeFailure(key){
+    if(lastLocalWriteFailure?.key===key) lastLocalWriteFailure=null;
+    setLocalWriteFailure(prev=>prev?.key===key?null:prev);
+  }
+  // A delayed dialog may have captured older rows, even within this tab.
+  const persistRecipes=(rows,base=saved)=>{
+    try{
+      if(book.current.raw===undefined) throw Error('No se pudo leer el Recetario. Revisa los datos locales antes de guardar.');
+      if(base!==book.current.rows||localStorage.getItem('setas_v6')!==book.current.raw)
+        throw Error('El Recetario cambió. Descarga tu borrador y recarga la página para ver la última versión.');
+      const raw=JSON.stringify(rows);
+      writeLocal('setas_v6',raw);
+      // recetario-model-bridge may attach modelSnapshot during setItem.
+      // Keep that exact revision for subsequent edits and Firestore callbacks.
+      const stored=localStorage.getItem('setas_v6');
+      const storedRows=stored===raw?rows:JSON.parse(stored);
+      if(!Array.isArray(storedRows)||storedRows.length!==rows.length||
+        storedRows.some((row,i)=>row.id!==rows[i].id))
+        throw Error('No se pudo verificar la copia local. Recarga para revisar el Recetario.');
+      book.current={raw:stored,rows:storedRows};
+      setSaved(storedRows);
+      clearRecipeFailure('setas_v6');
+      return true;
+    }catch(err){
+      setNoticeDlg({title:'No se guardó el cambio en el Recetario',msg:err.message});
+      return false;
+    }
+  };
   const [saveName,setSaveName]=useState(()=>initialFormDraft?.saveName||'');
   const [showSaved,setShowSaved]=useState(false);
   const [flash,setFlash]=useState(false);
@@ -1936,7 +1997,7 @@ const coberturaBadge = 'warn';
         taraSource: tare !== null ? harvestTareSource : 'unverified',
         flush: harvestFlush,
         ...harvestQuality,
-        fecha: new Date().toISOString().slice(0, 10),
+        fecha: fechaHoy(),
         createdAt: new Date().toISOString(),
         operador: uid,
       };
@@ -2278,20 +2339,70 @@ const coberturaBadge = 'warn';
       writeLocal('setas_workmode', mode === 'produccion' ? 'bodega' : 'catalogo');
     } catch(e) {}
   };
-  useEffect(()=>{
+  // Compare with the exact revision loaded by this tab before writing or clearing.
+  const draftRevision=useRef(initialFormDraft.raw);
+  const [draftError,setDraftError]=useState(initialFormDraft.error);
+  const [draftTime,setDraftTime]=useState(null);
+  const draftPayload=useMemo(()=>JSON.stringify({
+    version:1,recipe:recipe.map(r=>({id:r.id,p:Number(r.p)})),sKey,hasPickedSpecies,
+    lockedIds:lockedIds.filter(id=>recipe.some(r=>r.id===id)),saveName:saveName.slice(0,60),
+  }),[recipe,sKey,hasPickedSpecies,lockedIds,saveName]);
+  const lastPayload=useRef(initialFormDraft.recipe&&initialFormDraft.sKey===sKey&&
+    initialFormDraft.hasPickedSpecies===hasPickedSpecies?draftPayload:null);
+  const persistDraft=()=>{
+    if(initialFormDraft.error) return;
     try{
-      if(!recipe.length){removeLocal(FORM_DRAFT_KEY);return;}
-      writeLocal(FORM_DRAFT_KEY,JSON.stringify({
-        version:1,
-        savedAt:new Date().toISOString(),
-        recipe:recipe.map(r=>({id:r.id,p:Number(r.p)||0})),
-        sKey,
-        hasPickedSpecies,
-        lockedIds:lockedIds.filter(id=>recipe.some(r=>r.id===id)),
-        saveName:saveName.slice(0,60),
-      }));
-    }catch(e){}
-  },[recipe,sKey,hasPickedSpecies,lockedIds,saveName]);
+      if(localStorage.getItem(FORM_DRAFT_KEY)!==draftRevision.current){setDraftError('conflict');return;}
+      if(!recipe.length){
+        if(draftRevision.current!==null) removeLocal(FORM_DRAFT_KEY);
+        draftRevision.current=null;
+        setDraftTime(null);
+      }else{
+        const now=new Date();
+        const raw=JSON.stringify({...JSON.parse(draftPayload),savedAt:now.toISOString()});
+        writeLocal(FORM_DRAFT_KEY,raw);
+        draftRevision.current=raw;
+        setDraftTime(now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+      }
+      lastPayload.current=draftPayload;
+      setDraftError(null);
+      clearRecipeFailure(FORM_DRAFT_KEY);
+    }catch{setDraftError('write');}
+  };
+  useEffect(()=>{if(lastPayload.current!==draftPayload) persistDraft();},[draftPayload]);
+  useEffect(()=>{
+    const check=event=>{
+      if(initialFormDraft.error||(event.key!==null&&event.key!==FORM_DRAFT_KEY)) return;
+      try{
+        if(localStorage.getItem(FORM_DRAFT_KEY)!==draftRevision.current) setDraftError('conflict');
+      }catch{setDraftError('write');}
+    };
+    window.addEventListener('storage',check);
+    return ()=>window.removeEventListener('storage',check);
+  },[]);
+  const downloadDraft=(raw,filename)=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+    link.download=filename+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  const restoreDraft=async file=>{
+    if(!file) return;
+    try{
+      const next=parseFormDraft(await file.text());
+      const apply=()=>{
+        replaceDraft(next.recipe,{sKey:next.sKey});
+        setLockedIds(next.lockedIds);
+        setHasPickedSpecies(next.hasPickedSpecies);
+        setSaveName(next.saveName);
+        openBuilderSubTab('formular');
+      };
+      if(recipe.length||saveName){
+        setConfirmDlg({title:'Restaurar borrador',msg:'Se reemplazarán la receta, la especie, el nombre y los bloqueos actuales con la copia de '+file.name+'.',confirmLabel:'Restaurar copia',onConfirm:apply});
+      }else apply();
+    }catch{setNoticeDlg({title:'Copia incompatible',msg:'Usa un archivo de borrador del Formulador con especie e ingredientes vigentes. La receta actual sigue intacta.'});}
+  };
   const [isOnline, setIsOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -2431,6 +2542,7 @@ const coberturaBadge = 'warn';
   const [bitNuevoForm,setBitNuevoForm]=useCaptureDraft('bitNuevoForm',{});
   const [showBitCosecha,setShowBitCosecha]=useState(false);
   const [bitCosechaForm,setBitCosechaForm]=useCaptureDraft('bitCosechaForm',{});
+  const [colonizacionDlg,setColonizacionDlg]=useState(null);
   const [captureErrors,setCaptureErrors]=useState({});
   const [captureSaveError,setCaptureSaveError]=useState('');
   const captureFields={
@@ -2441,7 +2553,7 @@ const coberturaBadge = 'warn';
     'bit-ph':[bitNuevoForm.phMedido,{min:0,max:14}], 'bit-density':[bitNuevoForm.densidadKgL,{min:0,max:2}],
     'bit-steril-psig':[bitNuevoForm.esterilPsig,{min:0,max:30}], 'bit-steril-temp':[bitNuevoForm.esterilTempC,{min:0,max:135}],
     'bit-steril-min':[bitNuevoForm.esterilMin,{min:0,max:600,integer:true}], 'bit-dry-weight':[bitNuevoForm.peseSeco,{min:0}],
-    'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:'',{required:true},'text'],
+    'harvest-bag':[bitBolsas.some(b=>b.id===bitCosechaForm.bolsaId&&b.loteId===bitCosechaForm.loteId)?bitCosechaForm.bolsaId:(bitCosechaForm._corrige&&!bitCosechaForm.bolsaId?'sin bolsa':''),{required:true},'text'],
     'harvest-flush':[bitCosechaForm.flush,{required:true,min:1,integer:true}],
     'harvest-date':[bitCosechaForm.fecha,{required:true},'text'],
     'harvest-weight':[bitCosechaForm.pesoFresco,{required:true,min:0}],
@@ -2454,7 +2566,11 @@ const coberturaBadge = 'warn';
     'harvest-imm-before':[bitCosechaForm.inmersionMasaAntesG,{min:0,integer:true}],
     'harvest-imm-after':[bitCosechaForm.inmersionMasaDespuesG,{min:0,integer:true}]
   };
-  const captureFieldError=id=>{const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
+  const errorFechaCosecha=()=>{
+    const lote=bitLotes.find(l=>l.id===bitCosechaForm.loteId);
+    return SetasBitacora.errorFechaCosecha({fecha:bitCosechaForm.fecha,fechaInoculacion:lote?.fechaInoculacion,hoy:fechaHoy()});
+  };
+  const captureFieldError=id=>{if(id==='harvest-date')return errorFechaCosecha();const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
   const validateCaptureField=id=>setCaptureErrors(p=>({...p,[id]:captureFieldError(id)}));
   const captureErrorNode=id=>captureErrors[id]?<span id={id+'-error'} role="alert" style={{display:'block',color:'var(--coral-700)',fontSize:14}}>{captureErrors[id]}</span>:null;
   const validateCapture=kind=>{
@@ -2463,11 +2579,15 @@ const coberturaBadge = 'warn';
     setCaptureErrors(errors);const first=Object.keys(errors).find(id=>errors[id]);
     if(first){document.getElementById(first)?.focus();return false;}return true;
   };
-  const harvestDraftKey=form=>'setas_capture_v1:harvest:'+form.loteId+':'+(form.bolsaId||'batch');
+  const harvestDraftKey=form=>'setas_capture_v1:harvest:'+(form._corrige?'corrige:'+form._corrige:form.loteId+':'+(form.bolsaId||'batch'));
   useEffect(()=>{if(bitCosechaForm.loteId){try{sessionStorage.setItem(harvestDraftKey(bitCosechaForm),JSON.stringify(bitCosechaForm));}catch{}}},[bitCosechaForm]);
   const openHarvestCapture=form=>{
     setCaptureErrors({});
-    try{const saved=JSON.parse(sessionStorage.getItem(harvestDraftKey(form)));if(saved?.loteId===form.loteId){setBitCosechaForm(saved);return;}}catch{}
+    try{const saved=JSON.parse(sessionStorage.getItem(harvestDraftKey(form)));
+      // Un borrador sin datos capturados no se recupera: traería la fecha del día
+      // en que se abrió el formulario.
+      const conDatos=saved&&Object.keys(saved).some(k=>!['fecha','flush','bolsaId','codigo'].includes(k)&&JSON.stringify(saved[k])!==JSON.stringify(form[k])&&saved[k]!==''&&saved[k]!=null);
+      if(saved?.loteId===form.loteId&&conDatos){setBitCosechaForm(saved);return;}}catch{}
     setBitCosechaForm(form);
   };
   const clearHarvestCapture=()=>{try{sessionStorage.removeItem(harvestDraftKey(bitCosechaForm));}catch{}setBitCosechaForm({});};
@@ -2588,42 +2708,45 @@ const coberturaBadge = 'warn';
   },[confirmDlg,moveDlg,promptDlg,versionDlg,noticeDlg,loteBatchConfirm,showBitNuevo,showBitCosecha,showQrSheet,showThermalModal,showDiagModal,showTriageModal,showAIFormModal,showProvModal,catalogModalOpen,showProdLaunchModal,publicTraceModalLoteId,showIoTHub]);
   const [collapsedMonths,setCollapsedMonths]=useState({});
   const [editingRowId,setEditingRowId]=useState(null);
-  const [editingRowData,setEditingRowData]=useState({stock:'',precio:'',proveedorId:'',alertaMin:'',ingredienteNuevoId:''});
+  const [editingRowData,setEditingRowData]=useState({stock:'',precio:'',proveedorId:'',alertaMin:'',ingredienteNuevoId:'',metodo:'',error:'',inicial:{}});
   const [showAddStockForm,setShowAddStockForm]=useState(false);
   const [addStockId,setAddStockId]=useState('');
   const [addStockKg,setAddStockKg]=useState('');
   const [alertaConfig,setAlertaConfig]=useState({});
   const [provOverride,setProvOverride]=useState({});
   const saveRowEdit=(ingredienteId)=>{
-    const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId}=editingRowData;
-    const kg=Math.max(0,parseFloat(stock)||0);
-    const pr=Math.max(0,parseFloat(precio)||0);
+    const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId,metodo,inicial}=editingRowData;
+    const inv=window.SetasInventoryCount;
+    const kg=inv.parseCantidad(stock);
+    if(kg===null){setEditingRowData(p=>({...p,error:'Escribe los kg. Si no queda nada, escribe 0.'}));return;}
     const nuevoId=(ingredienteNuevoId&&ingredienteNuevoId!==ingredienteId)?ingredienteNuevoId:null;
+    if(nuevoId&&metodo){setEditingRowData(p=>({...p,error:'Cambia primero el ingrediente, guarda y registra el conteo después.'}));return;}
     const targetId=nuevoId||ingredienteId;
-    // Reasignar ingredienteId en lotes si cambió
-    setInvLotes(prev=>{
-      let updated=nuevoId?prev.map(l=>l.ingredienteId===ingredienteId?{...l,ingredienteId:nuevoId}:l):[...prev];
-      const activos=updated.filter(l=>l.activo&&l.ingredienteId===targetId);
-      if(activos.length===0){
-        const loteId='lote_manual_'+Date.now();
-        updated=[...updated,{id:loteId,compraId:'ajuste_manual',ingredienteId:targetId,cantidadKgTotal:kg,precioPorKgCOP:pr,fechaIngreso:new Date().toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
-      } else if(activos.length===1){
-        updated=updated.map(l=>l.id===activos[0].id?{...l,cantidadKgDisponible:kg,cantidadKgTotal:Math.max(l.cantidadKgTotal,kg),precioPorKgCOP:pr}:l);
-      } else {
-        const totalActual=activos.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-        updated=updated.map(l=>{
-          if(!l.activo||l.ingredienteId!==targetId) return l;
-          const fraccion=totalActual>0?l.cantidadKgDisponible/totalActual:1/activos.length;
-          const nuevoDisponible=Math.round(kg*fraccion*1000)/1000;
-          // Igual que la rama de un solo lote (arriba): cantidadKgTotal nunca
-          // puede quedar por debajo de lo disponible, o el invariante
-          // disponible<=total se rompe silenciosamente para este lote FIFO.
-          return{...l,cantidadKgDisponible:nuevoDisponible,cantidadKgTotal:Math.max(l.cantidadKgTotal,nuevoDisponible),precioPorKgCOP:pr};
-        });
-      }
-      try{writeLocal('sdp_lotes',JSON.stringify(updated));}catch(e){}
-      return updated;
-    });
+    const lotes=invLotesRef.current;
+    const kgAntes=stockActual(ingredienteId,lotes);
+    const ahora=new Date();
+    const fecha=fechaHoy();
+    // Solo se escribe lo que el operador cambió: el precio de la fila es un
+    // promedio y guardarlo sin querer igualaría el de todos los lotes.
+    const cambioStock=String(stock)!==String(inicial.stock);
+    const cambioPrecio=String(precio)!==String(inicial.precio);
+    if(cambioStock||cambioPrecio||nuevoId){
+      const updated=inv.corregirExistencias(lotes,ingredienteId,{
+        kg:cambioStock?kg:undefined,
+        precio:cambioPrecio?Math.max(0,parseFloat(precio)||0):undefined,
+        nuevoId,loteId:'lote_manual_'+ahora.getTime(),fecha,
+      });
+      invLotesRef.current=updated;
+      saveLotes(updated);
+    }
+    const at=ahora.getTime();
+    const movimiento=metodo
+      ?inv.movimientoConteo({ingredienteId,kgAntes,kgContado:cambioStock?kg:kgAntes,metodo,fecha,at})
+      :cambioStock?inv.movimientoCorreccion({ingredienteId,kgAntes,kgDespues:kg,fecha,at}):null;
+    const lotesConStock=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0).length;
+    const cambioDePrecio=cambioPrecio&&inv.movimientoPrecio({ingredienteId,precioAntes:inicial.precio,precioNuevo:Math.max(0,parseFloat(precio)||0),lotes:lotesConStock,fecha,at});
+    const nuevos=[movimiento,cambioDePrecio,nuevoId&&inv.movimientoReasignacion({ingredienteId,nuevoId,kg:cambioStock?kg:kgAntes,fecha,at})].filter(Boolean);
+    if(nuevos.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]);
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
       setInvCompras(prev=>{
@@ -2648,11 +2771,12 @@ const coberturaBadge = 'warn';
 
   const eliminarIngrediente=(ingredienteId,nombre)=>{
     const doDelete=()=>{
-      setInvLotes(prev=>{
-        const upd=prev.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
-        try{writeLocal('sdp_lotes',JSON.stringify(upd));}catch(e){}
-        return upd;
-      });
+      const lotes=invLotesRef.current;
+      const bajas=window.SetasInventoryCount.movimientosBaja(lotes,ingredienteId,{fecha:fechaHoy(),at:Date.now()});
+      const updated=lotes.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
+      invLotesRef.current=updated;
+      saveLotes(updated);
+      if(bajas.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]);
       // Limpiar pantry
       try{
         const pantry=JSON.parse(localStorage.getItem('sdp_pantry')||'{}');
@@ -2660,33 +2784,18 @@ const coberturaBadge = 'warn';
         writeLocal('sdp_pantry',JSON.stringify(pantry));
       }catch(e){}
     };
-    setConfirmDlg({title:'Eliminar stock',msg:`¿Eliminar todo el stock de "${nombre}"? Esto marcará los lotes como inactivos. Los movimientos e historial de compras se conservan.`,danger:true,confirmLabel:'Eliminar',onConfirm:doDelete});
+    setConfirmDlg({title:'Eliminar stock',msg:`¿Eliminar todo el stock de "${nombre}"? Esto marcará los lotes como inactivos. La baja quedará en Historial y las compras se conservan.`,danger:true,confirmLabel:'Eliminar',onConfirm:doDelete});
   };
-  // Compatibilidad legacy (usada en botón "Agregar ingrediente al stock")
-  const saveStockEdit=(ingredienteId,nuevoKg)=>{
-    const kg=Math.max(0,parseFloat(nuevoKg)||0);
-    setInvLotes(prev=>{
-      let updated=[...prev];
-      const activos=updated.filter(l=>l.activo&&l.ingredienteId===ingredienteId);
-      if(activos.length===0){
-        const loteId='lote_manual_'+Date.now();
-        updated=[...updated,{id:loteId,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:new Date().toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
-      } else if(activos.length===1){
-        updated=updated.map(l=>l.id===activos[0].id?{...l,cantidadKgDisponible:kg,cantidadKgTotal:Math.max(l.cantidadKgTotal,kg)}:l);
-      } else {
-        const totalActual=activos.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-        updated=updated.map(l=>{
-          if(!l.activo||l.ingredienteId!==ingredienteId) return l;
-          const fraccion=totalActual>0?l.cantidadKgDisponible/totalActual:1/activos.length;
-          return{...l,cantidadKgDisponible:Math.round(kg*fraccion*100)/100};
-        });
-      }
-      try{writeLocal('sdp_lotes',JSON.stringify(updated));}catch(e){}
-      return updated;
-    });
+  // «Agregar ingrediente al stock»: entra como lote nuevo, sin tocar los que ya
+  // había. Para corregir el total está «Editar».
+  const agregarStock=(ingredienteId,kg)=>{
+    const at=Date.now();
+    const lote={id:'lote_manual_'+at,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true};
+    const updated=[...invLotesRef.current,lote];
+    invLotesRef.current=updated;
+    saveLotes(updated);
+    saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]);
   };
-
-
 
   // ── v4: cargar / seed inventario
   useEffect(()=>{
@@ -3335,15 +3444,17 @@ const coberturaBadge = 'warn';
   useEffect(()=>{
     try{
       const s=localStorage.getItem('setas_v6');
-      if(!s) return;
+      if(s===null){book.current={raw:null,rows:saved};return;}
       const crudas=JSON.parse(s);
-      const lifecycle=typeof window!=='undefined'?window.SetasRecipeLifecycle:null;
-      if(!lifecycle){ setSaved(crudas); return; }
-      const migradas=crudas.map(r=>lifecycle.migrateLegacyRecipe(r));
+      if(!Array.isArray(crudas)||crudas.some(row=>!row||typeof row!=='object'||Array.isArray(row))) throw Error();
+      const lifecycle=window.SetasRecipeLifecycle;
+      const migradas=lifecycle?crudas.map(r=>lifecycle.migrateLegacyRecipe(r)):crudas;
+      book.current={raw:s,rows:migradas};
       setSaved(migradas);
-      const cambio=migradas.some((r,i)=>r!==crudas[i]);
-      if(cambio){ try{writeLocal('setas_v6',JSON.stringify(migradas));}catch(e2){} }
-    }catch(e){}
+      if(migradas.some((r,i)=>r!==crudas[i])) persistRecipes(migradas,migradas);
+    }catch{
+      setNoticeDlg({title:'Recetario no disponible',msg:'No se pudieron leer las recetas locales. Se conservan los datos originales y se pausa la escritura.'});
+    }
   },[]);
   useEffect(()=>{ if(props.onSavedChange) props.onSavedChange(saved); },[saved]);
   useEffect(()=>{try{const s=localStorage.getItem('setas_prices_v1');if(s) setPriceOverrides(JSON.parse(s));}catch(e){};},[]);
@@ -3376,6 +3487,16 @@ const coberturaBadge = 'warn';
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[bitTasks.length,bitLotes.length]);
 
+  // Un lote terminado o eliminado no deja trabajo pendiente en Hoy.
+  React.useEffect(()=>{
+    if(!taskEngine?.cancelForInactiveBatches||!bitLotesLoaded||!bitTasks.length) return;
+    const activos=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l))).map(l=>l.id);
+    const upd=taskEngine.cancelForInactiveBatches(bitTasks,activos);
+    if(upd===bitTasks) return;
+    try{writeLocal('sdp_bit_tasks',JSON.stringify(upd));}catch(e){bitQuotaWarn();return;}
+    setBitTasks(upd);
+  },[bitTasks,bitLotes,bitLotesLoaded]);
+
   /** Índice de objetos para que la cola resuelva código de lote y sala, no ids crudos. */
   const buildTaskIndex=(activeLotes)=>{
     const index={batches:{},rooms:ROOMS_CONFIG};
@@ -3396,10 +3517,10 @@ const coberturaBadge = 'warn';
   };
 
   const saveR=()=>{
-    const nm=saveName.trim();if(!nm||!recipe.length||!balanced||!hasPickedSpecies) return;
+    const nm=saveName.trim();if(!nm||!recipe.length||!readyForProduction) return;
     const trSave=an?calcTreatment(an, sKey, effectiveSPP):null;
     const e={id:Date.now(),name:nm,sKey,recipe:[...recipe],date:new Date().toLocaleDateString('es-CO'),eb:an?(compositionComparison?ebForecast.value:an.eb).toFixed(0):'—',cn:an?an.cn.toFixed(1):'—',score:opt.score,cost:an?Math.round(an.cost):0,treatCol:trSave?.col||null,energyCopKg:trSave?.energy?.cop_per_kg_seco||0,...(compositionComparison?{predictionSnapshot:captureCompositionPrediction()}:{} )};
-    const u=[e,...saved];setSaved(u);try{writeLocal('setas_v6',JSON.stringify(u));}catch(e2){}
+    const u=[e,...saved];if(!persistRecipes(u)) return;
     setSaveName('');setFlash(true);setSaveSyncErr('');setTimeout(()=>setFlash(false),1500);
     // Escritura en Firestore en segundo plano — localStorage ya guardó al instante,
     // así que un fallo de red no bloquea al operador; solo se avisa si no sincronizó.
@@ -3412,11 +3533,10 @@ const coberturaBadge = 'warn';
         cn:an?an.cn:null, eb:an?(e.predictionSnapshot?.workingPrediction?.eb??an.eb):null, cost:an?Math.round(an.cost):null, score:opt.score,
         ...(e.predictionSnapshot?{predictionSnapshot:e.predictionSnapshot}:{}),
       }).then(docRef=>{
-        setSaved(prev=>{
-          const upd=prev.map(r=>r.id===e.id?{...r,firestoreId:docRef.id}:r);
-          try{writeLocal('setas_v6',JSON.stringify(upd));}catch(e3){}
-          return upd;
-        });
+        const rows=book.current.rows;
+        if(!rows.some(r=>r.id===e.id)) return;
+        const upd=rows.map(r=>r.id===e.id?{...r,firestoreId:docRef.id}:r);
+        if(!persistRecipes(upd,rows)) setSaveSyncErr('La receta llegó al servidor pero falta guardar su referencia local.');
       }).catch(err=>setSaveSyncErr('No se sincronizó con el servidor: '+(err.message||err.code||'error desconocido')));
     }
   };
@@ -3440,12 +3560,11 @@ const coberturaBadge = 'warn';
     });
 
     const executePromotion=()=>{
-      setGlobalWorkMode('produccion');
       if(recetaObj&&recetaObj.id){
         const u=saved.map(s=>s.id===recetaObj.id?{...s,esProduccion:true,fechaPromocion:new Date().toLocaleDateString('es-CO')}:s);
-        setSaved(u);
-        try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+        if(!persistRecipes(u)) return;
       }
+      setGlobalWorkMode('produccion');
       replaceDraft(targetRecipe,{sKey:targetSKey});
       goTab('produccion');
       setNoticeDlg({
@@ -3487,8 +3606,7 @@ const coberturaBadge = 'warn';
     try{
       const nueva=lifecycle.newVersionFrom(newVersionFor,{},{actor:fieldOperatorRole,at:new Date().toISOString()});
       const u=[{...nueva,id:Date.now()},...saved];
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
       setNewVersionFor(null);
       replaceDraft(nueva.recipe,{sKey:nueva.sKey,lockedIds:[]});
       openBuilderSubTab('formular');goTab('formular');
@@ -3510,8 +3628,7 @@ const coberturaBadge = 'warn';
         at:new Date().toISOString(),
       });
       const u=saved.map(s=>s.id===receta.id?{...actualizada,id:receta.id}:s);
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
     }catch(err){ setNoticeDlg({title:'No se pudo cambiar el estado',msg:err.message}); }
   };
   // Protección de UI: solo evita el clic accidental de un operador de campo en
@@ -3526,7 +3643,7 @@ const coberturaBadge = 'warn';
   const delR=id=>{
     setConfirmDlg({title:'Eliminar receta',msg:'¿Eliminar esta receta guardada? Esta acción no se puede deshacer.',danger:true,confirmLabel:'Eliminar',onConfirm:()=>{
       const receta=saved.find(r=>r.id===id);
-      const u=saved.filter(r=>r.id!==id);setSaved(u);try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      const u=saved.filter(r=>r.id!==id);if(!persistRecipes(u)) return;
       // Sin esto el documento en recetas/ (Firestore) queda huérfano para
       // siempre: no hay UI ni proceso que lo purgue — igual que el bug de
       // Bitácora con public_lotes/. Si la receta se guardó antes de este fix
@@ -3551,8 +3668,7 @@ const coberturaBadge = 'warn';
       if(n==null) return;
       const ebReal=Math.round(n*10)/10;
       const u=saved.map(s=>s.id===id?{...s,ebReal,outcome:confirmedOutcome(ebReal)}:s);
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
     }});
   };
 
@@ -4143,7 +4259,7 @@ const coberturaBadge = 'warn';
     if(!el){setNoticeDlg({msg:'Generar la hoja primero (debe haber una receta activa).'});return;}
     el.querySelectorAll('input').forEach(inp=>inp.setAttribute('value',inp.value));
     const nombre=(an?.sp?.name||'Sustrato').replace(/\s+/g,'_');
-    const fecha=prodDate||new Date().toISOString().slice(0,10);
+    const fecha=prodDate||fechaHoy();
     const lote=prodLoteNum?'_'+prodLoteNum.replace(/\s+/g,'-'):'';
     const filename='HojaProd_'+nombre+lote+'_'+fecha;
     // Resolver variables CSS a valores concretos (evita color-mix/oklab en la ventana nueva)
@@ -4401,7 +4517,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   },[lotCodeDuplicates]);
   const buildBitNuevoForm=()=>{
     const sp=effectiveSPP[sKey];const tr=an?calcTreatment(an, sKey, effectiveSPP):null;
-    const today=new Date().toISOString().split('T')[0];
+    const today=fechaHoy();
     const nb=prodBags||6;const kb=prodKg||1.5;const hm=prodH||67;
     return{
       codigo:sugerirCodigoLote(sKey),
@@ -4435,7 +4551,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setThermalBagEnd(options.bagNum);
     } else {
       setThermalBagStart(1);
-      setThermalBagEnd(lote.numBolsas || 12);
+      setThermalBagEnd(SetasBitacora.totalBolsas(lote,bitBolsas) || 12);
     }
     setThermalCosechaItem(null);
     setShowThermalModal(true);
@@ -4620,7 +4736,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
       if (f.printQr) {
         setThermalLote(lote);
-        setThermalBagEnd(lote.numBolsas || 12);
+        setThermalBagEnd(SetasBitacora.totalBolsas(lote,bitBolsas) || 12);
         setThermalScope('all');
         setShowThermalModal(true);
       } else {
@@ -4829,6 +4945,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
         setNoticeDlg({title:'Fecha inválida',msg:'La fecha de colonización no puede ser anterior a la fecha de inoculación del lote ('+lote.fechaInoculacion+').'});
         return;
       }
+      if(fields[fechaKey]>fechaHoy()){
+        setNoticeDlg({title:'Fecha inválida',msg:'La fecha de colonización no puede ser posterior a hoy.'});
+        return;
+      }
     }
     if(!bitBolsasEditRef.current.some(b=>b.id===bolsaId)) return false;
     const upd=bitBolsasEditRef.current.map(b=>b.id===bolsaId?{...b,...fields}:b);
@@ -4922,12 +5042,35 @@ body{margin:0;padding:20px 24px;background:#fff;}
     });
     if(nuevos.length) pushRoomEvents(nuevos);
   },[bitLotes,bitBolsas,roomEvents]);
+  // Las tareas pendientes del lote se cierran con el registro que las cumple.
+  const cerrarTareasDe=(loteId,types,eventId,includeFuture=false)=>{
+    if(window.SetasTaskEngine?.fulfilledTaskIds) completeBitTasks(window.SetasTaskEngine.fulfilledTaskIds(bitTasks,{objectId:loteId,types,includeFuture}),eventId);
+  };
+  const corregirBitCosecha=({_corrige,...form})=>{
+    const original=bitCosechas.find(c=>c.id===_corrige);
+    if(!original){setCaptureSaveError('Esta cosecha ya no existe. Quizá se eliminó en otro equipo.');return false;}
+    const nueva=SetasBitacora.corregirCosecha(original,form,new Date().toISOString());
+    if(!nueva) return true;
+    const upd=bitCosechas.map(c=>c.id===nueva.id?nueva:c);
+    try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_cosechas',upd]]);}catch(err){setCaptureSaveError('No se pudo guardar. La corrección sigue aquí; liberar espacio y reintentar.');return false;}
+    setBitCosechas(upd);
+    encolarSync({type:'guardarCosecha',key:'cosecha:'+nueva.id,args:[nueva]});
+    const lote=bitLotes.find(l=>l.id===nueva.loteId);
+    if(lote?.codigo) window.SetasPublicTraceDB?.publicarCosecha(lote.codigo,nueva).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
+    return true;
+  };
+  const cosechaAvanza=lote=>!!lote&&['incubation','maturation','induction'].includes(loteLifecycleState(lote))
+    &&(!!window.SetasFirebase?.auth?.currentUser?.uid||!lote.lifecycleState);
   const addBitCosecha=(cosecha)=>{
-    const e={...cosecha,id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
+    if(cosecha._corrige) return corregirBitCosecha(cosecha);
+    const e={...cosecha,createdAt:cosecha.createdAt||new Date().toISOString(),id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
     try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_cosechas',[...bitCosechas,e]]]);}catch(err){setCaptureSaveError('No se pudo guardar. El borrador sigue aquí; liberar espacio y reintentar.');return false;}
     setBitCosechas([...bitCosechas,e]);
     encolarSync({type:'guardarCosecha',key:'cosecha:'+e.id,args:[e]});
+    cerrarTareasDe(e.loteId,['harvest'],e.id,true);
     const loteCosecha=bitLotes.find(l=>l.id===e.loteId);
+    // Si hubo cosecha, el lote ya fructificó aunque nadie registrara el cambio.
+    if(cosechaAvanza(loteCosecha)&&requestLotTransition(loteCosecha,'fruiting',{reason:'Cosecha registrada'})) cerrarTareasDe(e.loteId,['colonization_check'],e.id,true);
     if(loteCosecha?.codigo){
       window.SetasPublicTraceDB?.publicarCosecha(loteCosecha.codigo,e).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
     }
@@ -5201,7 +5344,6 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
   // ── Bandeja de correos de compra ──
   const inboxApi=typeof window!=='undefined'?window.SetasPurchaseEmailInbox:null;
-  const hoyBogota=()=>inboxApi?inboxApi.todayBogota():new Date().toISOString().split('T')[0];
   // Updater funcional: la suscripción de Firestore y un clic de "Descartar"
   // pueden escribir en el mismo tick.
   const saveCorreos=fn=>setInvCorreos(prev=>{
@@ -5546,9 +5688,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setNoticeDlg({title:'No se pudo registrar',msg:`No se pudo recibir la compra: ${err.message}`});
       return;
     }
-    saveCompras([...invCompras,rec.compra]);
-    saveLotes([...invLotes,...rec.lots]);
-    saveMovimientos([...invMovimientos,...rec.movements]);
+    // Se relee lo guardado: el aviso de líneas incompletas pudo quedar abierto
+    // mientras llegaban cambios de otro equipo.
+    try{
+      const compras=[...SetasPrototype.read(localStorage,'sdp_compras'),rec.compra];
+      const lotes=[...SetasPrototype.read(localStorage,'sdp_lotes'),...rec.lots];
+      const movimientos=[...SetasPrototype.read(localStorage,'sdp_movimientos'),...rec.movements];
+      SetasPrototype.persist(localStorage,[['sdp_compras',compras],['sdp_lotes',lotes],['sdp_movimientos',movimientos]]);
+      setInvCompras(compras);invLotesRef.current=lotes;setInvLotes(lotes);setInvMovimientos(movimientos);
+    }catch(err){
+      setNoticeDlg({title:'No se pudo registrar',msg:`No se guardó la compra: ${err.message}`});
+      return;
+    }
     enlazarCorreo();
     const resumen=valid.map(it=>{
       const g=INGS.find(x=>x.id===it.ingId);
@@ -5576,23 +5727,31 @@ body{margin:0;padding:20px 24px;background:#fff;}
           setNoticeDlg({title:'No se pudo recibir',msg:'Falta el módulo de compras (purchases.js). No se registró nada — recarga la página o avisa al equipo técnico.'});
           return;
         }
-        // Fecha en Bogotá: toISOString() da la de UTC, que después de las 7 pm ya es mañana.
-        const hoy=hoyBogota();
-        let rec;
+        // Se relee lo guardado: mientras el diálogo estaba abierto pudo llegar
+        // un consumo o la recepción de esta misma compra desde otro equipo.
+        let rec,compras,lotes,movimientos;
         try{
-          rec=window.SetasPurchases.receiveCompra(compra,{at:hoy});
+          compras=SetasPrototype.read(localStorage,'sdp_compras');
+          lotes=SetasPrototype.read(localStorage,'sdp_lotes');
+          movimientos=SetasPrototype.read(localStorage,'sdp_movimientos');
+          const actual=compras.find(c=>c.id===compraId);
+          if(!actual||!window.SetasPurchases.isPendiente(actual)){
+            setNoticeDlg({title:'Compra ya recibida',msg:'Esta compra ya no está por recibir (quizá se recibió desde otro equipo). No se sumó de nuevo.'});
+            return;
+          }
+          rec=window.SetasPurchases.receiveCompra(actual,{at:fechaHoy()});
+          compras=compras.map(c=>c.id===compraId?rec.compra:c);
+          lotes=[...lotes,...rec.lots];
+          movimientos=[...movimientos,...rec.movements];
+          SetasPrototype.persist(localStorage,[['sdp_compras',compras],['sdp_lotes',lotes],['sdp_movimientos',movimientos]]);
         }catch(err){
           setNoticeDlg({title:'No se pudo recibir',msg:`No se pudo recibir la compra: ${err.message}`});
           return;
         }
-        saveCompras(invCompras.map(c=>c.id===compraId?rec.compra:c));
-        saveLotes([...invLotes,...rec.lots]);
-        saveMovimientos([...invMovimientos,...rec.movements]);
+        setInvCompras(compras);invLotesRef.current=lotes;setInvLotes(lotes);setInvMovimientos(movimientos);
         const resumen=(compra.items||[]).map(it=>{
           const g=INGS.find(x=>x.id===it.ingredienteId);
-          const kg=Number(it.kg??it.cantidadKg)||0;
-          const stockPrevio=invLotes.filter(l=>l.activo&&l.ingredienteId===it.ingredienteId).reduce((s,l)=>s+l.cantidadKgDisponible,0);
-          return `${g?g.name:it.ingredienteId}: ${(stockPrevio+kg).toFixed(1)} kg`;
+          return `${g?g.name:it.ingredienteId}: ${stockActual(it.ingredienteId,lotes).toFixed(1)} kg`;
         }).join(' · ');
         setNoticeDlg({title:'Recepción registrada',msg:`Se recibieron ${kgTotal.toFixed(1)} kg de ${prov?prov.nombre:'proveedor'}. Stock nuevo — ${resumen}.`});
       },
@@ -5765,7 +5924,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       const dotColor=disponible<alertaMin?'var(--coral-500)':disponible<alertaAm?'var(--ochre-500)':'var(--accent-olive)';
                       const provId=provOverride[id]||(invProveedores.find(p=>p.id===invCompras.find(c=>c.id===invLotes.filter(l=>l.activo&&l.ingredienteId===id).sort((a,b)=>new Date(b.fechaIngreso)-new Date(a.fechaIngreso))[0]?.compraId)?.proveedorId)?.id)||'';
                       const prov=invProveedores.find(p=>p.id===provId);
-                      return{id,name:g?.name||id,stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId};
+                      return{id,name:nombreInsumo(id),stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId,conteo:ultimoConteo(id,invMovimientos)};
                     }).sort((a,b)=>b.disponible-a.disponible);
                     const INP={fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px solid var(--coral-500)',borderRadius:'var(--r-xs)',padding:'4px 6px',background:'var(--paper-50)',color:'var(--ink-900)',outline:'none',width:'100%',boxSizing:'border-box'};
                     return(
@@ -5832,22 +5991,31 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                     </td>
                                     {/* FÍSICO — lo que hay en bodega, editable */}
                                     <td data-label="Físico" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",fontWeight:600,minWidth:90}}>
-                                      {isEditing?(
-                                        <input name={`stockKg-${r.id}`} aria-label={`Stock de ${r.name} en kg`} type="number" min="0" step="0.5"
+                                      {isEditing?(<div>
+                                        <input name={`stockKg-${r.id}`} aria-label={`Stock de ${r.name} en kg`} type="number" min="0" step="0.001"
+                                          aria-invalid={!!editingRowData.error} aria-describedby={editingRowData.error?`stockError-${r.id}`:undefined}
                                           value={editingRowData.stock}
-                                          onChange={e=>setEditingRowData(p=>({...p,stock:e.target.value}))}
+                                          onChange={e=>setEditingRowData(p=>({...p,stock:e.target.value,error:''}))}
                                           onKeyDown={e=>{if(e.key==='Enter') saveRowEdit(r.id);if(e.key==='Escape') setEditingRowId(null);}}
-                                          style={{...INP,width:80,fontWeight:600}}
+                                          style={{...INP,width:90,fontWeight:600}}
                                         />
-                                      ):(
-                                        <span>{r.stock.toFixed(1)} kg</span>
+                                        <select name={`stockCount-${r.id}`} aria-label={`Cómo se contó ${r.name}`} value={editingRowData.metodo} onChange={e=>setEditingRowData(p=>({...p,metodo:e.target.value}))} style={{...INP,marginTop:4,minWidth:130}}>
+                                          <option value="">Sin conteo físico</option>
+                                          {Object.entries(METODOS_CONTEO).map(([k,m])=><option key={k} value={k}>{m.label}</option>)}
+                                        </select>
+                                        {editingRowData.error&&<span role="alert" id={`stockError-${r.id}`} style={{display:'block',marginTop:4,fontFamily:'var(--font-body)',fontSize:'var(--text-xs)',color:'var(--coral-700)'}}>{editingRowData.error}</span>}
+                                      </div>):(
+                                        <><span>{formatKg(r.stock)} kg</span>
+                                        <span style={{display:'block',fontFamily:'var(--font-body)',fontWeight:400,fontSize:'var(--text-xs)',color:'var(--ink-500)'}}>
+                                          {r.conteo?`Contado el ${r.conteo.fecha} ${METODOS_CONTEO[r.conteo.metodo].texto}${METODOS_CONTEO[r.conteo.metodo].provisional?' (provisional)':''}`:'Sin conteo físico'}
+                                        </span></>
                                       )}
                                     </td>
                                     <td data-label="Reservado" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",minWidth:90,color:r.reservado>0?'var(--coral-700)':'var(--ink-500)'}}>
-                                      {r.reservado>0?`${r.reservado.toFixed(1)} kg`:'—'}
+                                      {r.reservado>0?`${formatKg(r.reservado)} kg`:'—'}
                                     </td>
                                     <td data-label="Disponible" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",fontWeight:600,minWidth:90}}>
-                                      {r.disponible.toFixed(1)} kg
+                                      {formatKg(r.disponible)} kg
                                       {r.sobrereservado>0&&(
                                         <span title={`Hay ${r.sobrereservado.toFixed(1)} kg comprometidos por encima de lo que existe físicamente`} style={{display:'block',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--coral-700)'}}>
                                           sobrecomprometido {r.sobrereservado.toFixed(1)} kg
@@ -5916,7 +6084,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                       ):(
                                         <div style={{display:'flex',gap:4}}>
                                           <button className="inv-btn inv-btn-sec inv-btn-sm" title="Editar fila completa"
-                                            onClick={()=>{setEditingRowId(r.id);setEditingRowData({stock:r.stock.toFixed(1),precio:r.pp!=null?Math.round(r.pp):'',proveedorId:r.provId||'',alertaMin:r.alertaMin,ingredienteNuevoId:r.id});}}>
+                                            onClick={()=>{setEditingRowId(r.id);const inicial={stock:formatKg(r.stock),precio:r.pp!=null?Math.round(r.pp):''};setEditingRowData({...inicial,inicial,metodo:'',error:'',proveedorId:r.provId||'',alertaMin:r.alertaMin,ingredienteNuevoId:r.id});}}>
                                             <AppIcon name="edit" size={12} style={{marginRight:4}} /> Editar
                                           </button>
                                           <button className="inv-btn inv-btn-sm" title="Eliminar stock de este ingrediente" aria-label={`Eliminar ${r.name} del stock`}
@@ -5944,19 +6112,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           <option value="">Seleccionar ingrediente…</option>
                           {INGS.map(i=>(<option key={i.id} value={i.id}>{i.name}</option>))}
                         </select>
-                        <input name="newStockKg" aria-label="Cantidad que se agregará al stock, en kg" type="number" className="inv-input" style={{width:100,flex:'none'}} placeholder="kg" min="0" step="0.5" value={addStockKg} onChange={e=>setAddStockKg(e.target.value)}/>
+                        <input name="newStockKg" aria-label="Cantidad que se agregará al stock, en kg" type="number" className="inv-input" style={{width:100,flex:'none'}} placeholder="kg" min="0" step="0.001" value={addStockKg} onChange={e=>setAddStockKg(e.target.value)}/>
                         <button className="inv-btn inv-btn-pri inv-btn-sm" onClick={()=>{
                           if(!addStockId) return;
                           const kg=parseFloat(addStockKg)||0;
                           if(kg<=0) return;
-                          saveStockEdit(addStockId, kg);
+                          agregarStock(addStockId, kg);
                           setAddStockId(''); setAddStockKg(''); setShowAddStockForm(false);
                         }}>Guardar</button>
                         <button className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{setShowAddStockForm(false);setAddStockId('');setAddStockKg('');}}>Cancelar</button>
                       </div>
                     )}
                     <span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>
-                      ≥5 kg · 2–5 kg · &lt;2 kg — Clic en el número de kg para editar directamente. Enter para guardar, Esc para cancelar.
+                      Para corregir el stock, pulsa Editar. Si lo contaste, elige cómo. El cambio queda en Historial. Enter guarda, Esc cancela.
                     </span>
                   </div>
                 </div>
@@ -6190,7 +6358,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
                   <div style={{display:'flex',gap:10}}>
                     <button className="inv-btn inv-btn-pri" onClick={registrarCompra}>{cmpRecibida?'Registrar compra':'Registrar pedido'}</button>
-                    <button className="inv-btn inv-btn-sec" onClick={()=>{resetCmpForm();setCmpProvId('');setCmpFecha(hoyBogota());}}><AppIcon name="close" size={12} /> Limpiar</button>
+                    <button className="inv-btn inv-btn-sec" onClick={()=>{resetCmpForm();setCmpProvId('');setCmpFecha(fechaHoy());}}><AppIcon name="close" size={12} /> Limpiar</button>
                   </div>
                   </>}
                   </div>
@@ -6201,6 +6369,20 @@ body{margin:0;padding:20px 24px;background:#fff;}
               {/* ── HISTORIAL ─────────────────────────────────────────────── */}
               {invTab==='historial'&&(
                 <div>
+                  <StockHistoryTable id="entradas-stock" titulo="Entradas de stock" columnas={['Entró']} filas={historialEntradas(invMovimientos,invLotes).map(m=>{
+                    const compra=invCompras.find(c=>c.id===m.referencia);
+                    const prov=compra&&invProveedores.find(p=>p.id===compra.proveedorId)?.nombre;
+                    return{...m,detalle:m.referencia==='ajuste_manual'?'Agregado a mano':`Compra${prov?' · '+prov:''}`,valores:[`+${formatKg(m.cantidadKg)} kg`]};
+                  })} />
+                  <StockHistoryTable id="consumos-stock" titulo="Consumos de los lotes" columnas={['Salió']} filas={resumenConsumos(invMovimientos,invLotes).map(c=>({...c,detalle:c.lote?`Lote ${c.lote}`:'Lote sin identificar',valores:[`−${c.unidad==='ud'?c.cantidad:formatKg(c.cantidad)} ${c.unidad}`]}))} />
+                  <StockHistoryTable id="conteos-stock" titulo="Conteos físicos" columnas={['Contado','Ajuste']} filas={historialConteos(invMovimientos).map(c=>{
+                    const metodo=METODOS_CONTEO[c.metodo];
+                    return{...c,detalle:metodo.texto+(metodo.provisional?' · provisional':''),valores:[`${formatKg(c.kgContado)} kg`,ajusteKg(c.kgDiferencia)]};
+                  })} />
+                  <StockHistoryTable id="correcciones-stock" titulo="Correcciones sin conteo" columnas={['Quedó','Ajuste']} filas={historialCorrecciones(invMovimientos).map(c=>({...c,valores:[`${formatKg(c.kgDespues)} kg`,ajusteKg(c.kgDiferencia)]}))} />
+                  <StockHistoryTable id="precios-stock" titulo="Cambios de precio por kg" columnas={['Antes','Ahora']} filas={historialPrecios(invMovimientos).map(m=>({...m,detalle:m.lotes>1?`Promedio de ${m.lotes} lotes`:'',valores:[m.precioAntes,m.precioNuevo].map(v=>v==null?'Sin precio':`$${v.toLocaleString('es-CO')}`)}))} />
+                  <StockHistoryTable id="reasignaciones-stock" titulo="Cambios de ingrediente" columnas={['Cantidad']} filas={historialReasignaciones(invMovimientos).map(r=>({...r,ingredienteId:r.ingredienteNuevoId,detalle:`Antes: ${nombreInsumo(r.ingredienteId)}`,valores:[`${formatKg(r.kgMovidos)} kg`]}))} />
+                  <StockHistoryTable id="bajas-stock" titulo="Bajas de stock" columnas={['Retirado','Lotes']} filas={resumenBajas(invMovimientos).map(b=>({...b,valores:[`−${formatKg(b.kg)} kg`,b.lotes]}))} />
                   {invCompras.length===0
                     ?<div style={{textAlign:'center',padding:'32px 20px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--border-soft)',border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>
                         Sin compras registradas.
@@ -6617,16 +6799,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
     if (tipo === 'cosecha_parcial') {
       setBitActiveLoteId(lote.id);
-      openHarvestCapture({
-        loteId: lote.id,
-        bolsaId: bag ? bag.id : '',
-        codigo: bag ? bag.codigo : '',
-        flush: (bag ? (bitCosechas || []).filter(c => c.bolsaId === bag.id).length : 0) + 1,
-        fecha: new Date().toISOString().split('T')[0],
-        pesoFresco: '',
-        calidad: '',
-        observaciones: '',
-      });
+      openHarvestCapture(nuevaCosecha(lote.id,bag));
       setShowQrSheet(false);
       setShowFieldActionModal(false);
       setShowBitCosecha(true);
@@ -6889,6 +7062,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
     });
   },[bitLotes]);
 
+  // Lo que faltaba al planificar se reserva en cuanto hay stock libre, para que
+  // otro lote no lo tome antes de preparar la mezcla.
+  useEffect(()=>{
+    const ledgerApi=typeof window!=='undefined'?window.SetasInventoryLedger:null;
+    if(!ledgerApi?.coverShortfalls||!bitLotesLoaded||!peritoInventoryLoaded) return;
+    const lotes=bitLotes.filter(l=>loteLifecycleState(l)==='planned'&&(l.ingredientShortfalls||[]).length);
+    if(!lotes.length) return;
+    mergeReservas(ledgerApi.coverShortfalls({lotes,lots:invLotes,ledger:invReservas,nowMs:Date.now(),at:new Date().toISOString()}));
+  },[bitLotes,invLotes,invReservas,bitLotesLoaded,peritoInventoryLoaded]);
+
   const enqueueContainerFieldTransition=async(bolsa,lote,from,to,reasonCode=null,notes=null)=>{
     const SHEET=typeof window!=='undefined'?window.SetasFieldActionSheet:null;
     const uid=window.SetasFirebase&&window.SetasFirebase.auth&&window.SetasFirebase.auth.currentUser
@@ -6915,6 +7098,47 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // las consecuencias con actionConsequences (evento, cambios de bolsa, parche
   // del lote, transición y follow-ups) y las aplica de una sola vez con
   // applyConsequences, en vez de encadenar llamadas sueltas a mano.
+  // Deja constancia en la actividad del lote sin cambiar su etapa. Devuelve el
+  // lote con el evento, para encadenar una transición sin perderlo.
+  const registrarEnActividad=(lote,action,payload)=>{
+    const lifecycleEvents=batchSheetApi.appendBatchEvent(lote.lifecycleEvents||[],{batchId:lote.id,action,operatorId:lote.operador||'operador-local',at:new Date().toISOString(),payload});
+    updateBitLote(lote.id,{lifecycleEvents});
+    return {...lote,lifecycleEvents};
+  };
+  // Cambiar el estado en la tabla de bolsas no dejaba rastro de cuándo se detectó.
+  const cambiarEstadoBolsa=(lote,bolsa,estado)=>{
+    if(!updateBitBolsa(bolsa.id,{estado})) return;
+    const nombre=e=>(batchSheetApi?.BAG_STATE_LABELS||{})[e]||'Sin evaluar';
+    registrarEnActividad(lote,'note',{nota:`Bolsa ${bolsa.codigo}: ${nombre(bolsa.estado)} → ${nombre(estado)}`});
+  };
+  const registrarColonizacion=(lote,{bolsaIds,pct,fecha,fructificar=false,primordios=false})=>{
+    const elegidas=bitBolsas.filter(b=>b.loteId===lote.id&&bolsaIds.includes(b.id));
+    if(!elegidas.length||!elegidas.every(b=>updateBitBolsa(b.id,SetasBitacora.camposColonizacion(b,pct,fecha)))) return false;
+    const n=elegidas.length;
+    const conEvento=registrarEnActividad(lote,'colonization',{porcentaje:pct,observacion:`${primordios?'Primordios visibles':`${pct} %`} · ${n} bolsa${n===1?'':'s'} · ${fecha}`});
+    // Revisar el micelio bolsa por bolsa cumple también la inspección de rutina.
+    const eventoId=conEvento.lifecycleEvents[conEvento.lifecycleEvents.length-1].id;
+    cerrarTareasDe(lote.id,['inspection'],eventoId);
+    cerrarTareasDe(lote.id,['colonization_check'],eventoId,pct>=100&&SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===lote.id)).every(b=>bolsaIds.includes(b.id)||SetasBitacora.pctColonizacion(b)>=100));
+    const avanzo=!!(fructificar&&workflow?.canTransition(loteLifecycleState(lote),'fruiting')&&requestLotTransition(conEvento,'fruiting'));
+    if(avanzo&&taskEngine) mergeIntoTasks(taskEngine.tasksFromTransition({batchId:lote.id,toState:'fruiting',at:new Date().toISOString()}));
+    return {n,avanzo};
+  };
+  const accionRapidaCultivo=(lote,act)=>{
+    if(act==='primordios'){
+      const bolsas=SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===lote.id));
+      if(!bolsas.length){setNoticeDlg({title:'Sin bolsas activas',msg:`${lote.codigo} no tiene bolsas en colonización.`});return;}
+      const r=registrarColonizacion(lote,{bolsaIds:bolsas.map(b=>b.id),pct:100,fecha:fechaHoy(),fructificar:true,primordios:true});
+      if(r) setNoticeDlg({title:'Primordios confirmados',msg:r.avanzo?`Lote ${lote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${lote.codigo}. La etapa no cambió.`});
+      return;
+    }
+    const riego=act==='riego';
+    registrarEnActividad(lote,'inspection',{observacion:riego?'Riego y humedad verificados':'Ventilación verificada'});
+    setNoticeDlg({title:riego?'Riego registrado':'Ventilación registrada',msg:`Quedó en la actividad de ${lote.codigo}.`});
+  };
+  const oleadaPara=(loteId,bolsaId)=>SetasBitacora.oleadaPropuesta({lote:bitLotes.find(l=>l.id===loteId),cosechas:bitCosechas,bolsaId});
+  const nuevaCosecha=(loteId,bolsa)=>({bolsaId:bolsa?.id||'',loteId,codigo:bolsa?.codigo||'',flush:oleadaPara(loteId,bolsa?.id).flush,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});
+
   const commitSheetAction=(sheet,lote,action,payload={})=>{
     if(!batchSheetApi||!sheet) return false;
     try{
@@ -7018,7 +7242,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
       const conSemilla={...lote,spawnLotId};
       const sheet=buildSheetFor(conSemilla);
       if(!sheet) return false;
-      if(spawnLotId!==lote.spawnLotId) updateBitLote(lote.id,{spawnLotId});
+      // La fecha del plan se sustituye por la primera que registró el operador:
+      // de ella salen los días de colonización, la edad del lote y la etiqueta.
+      const fechaInoculacion=traceApi.project(lote,bolsasDelLote).lots[0]?.fecha||lote.fechaInoculacion;
+      if(spawnLotId!==lote.spawnLotId||fechaInoculacion!==lote.fechaInoculacion) updateBitLote(lote.id,{spawnLotId,fechaInoculacion});
       const ok=commitSheetAction(sheet,conSemilla,'inoculate',{spawnLotId});
       if(ok){
         inoculationCloseRequestedRef.current.add(lote.id);
@@ -7114,7 +7341,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(lote&&lote.id!==bitActiveLoteId) setBitActiveLoteId(lote.id);
     if(action==='harvest'){
       const bolsa=bitBolsas.find(b=>b.loteId===lote.id&&b.estado==='sana');
-      openHarvestCapture({bolsaId:bolsa?.id||'',loteId:lote.id,codigo:bolsa?.codigo||'',flush:1,fecha:new Date().toISOString().split('T')[0],pesoFresco:'',calidad:'',observaciones:''});
+      openHarvestCapture(nuevaCosecha(lote.id,bolsa));
       setShowBitCosecha(true);return;
     }
     if(action==='advance_stage'){
@@ -7161,7 +7388,14 @@ body{margin:0;padding:20px 24px;background:#fff;}
     }
     if(action==='close'){requestLotTransition(lote,'closed');return;}
     if(action==='discard'){
-      requestLotTransition(lote,'discarded',{reason:'Descarte manual de lote'});
+      // Descartar es terminal: pide el motivo y dice qué pasa con los insumos.
+      const reservado=invReservas.some(r=>r.batchId===lote.id&&r.status==='held');
+      setPromptDlg({
+        title:'Descartar lote',danger:true,confirmLabel:'Descartar lote',
+        msg:`${lote.codigo||lote.id} queda descartado y no se puede reactivar. ${reservado?'Los insumos reservados vuelven a estar disponibles en Bodega.':'Los insumos ya consumidos no vuelven a Bodega.'}`,
+        label:'Motivo del descarte',placeholder:'Ej. mezcla con exceso de agua',
+        onSubmit:motivo=>requestLotTransition(lote,'discarded',{reason:motivo}),
+      });
       return;
     }
     if(action==='move'){
@@ -7183,11 +7417,32 @@ body{margin:0;padding:20px 24px;background:#fff;}
       });
       return;
     }
-    // Inspección, colonización y evidencia fotográfica se capturan sobre la
-    // bolsa, que es donde viven el %, la fecha y la foto.
-    if(action==='inspection'||action==='colonization'||action==='photo'){goBitTab('bit_bolsas',true);return;}
+    // La foto se guarda en la bolsa; la inspección es del lote completo.
+    if(action==='colonization'){setColonizacionDlg({loteId:lote.id});return;}
+    if(action==='inspection'){
+      const activeSheet=sheet||buildSheetFor(lote);
+      setPromptDlg({
+        title:'Registrar inspección',confirmLabel:'Guardar inspección',
+        label:`Qué observaste · ${lote.codigo||lote.id}`,placeholder:'Ej. sin olores extraños, racimos parejos',
+        onSubmit:texto=>commitSheetAction(activeSheet,lote,'inspection',{observacion:texto,
+          taskIds:taskEngine?.fulfilledTaskIds?.(bitTasks,{objectId:lote.id,types:['inspection','reinspection']})||[]}),
+      });
+      return;
+    }
+    if(action==='photo'){goBitTab('bit_bolsas',true);return;}
     if(action==='contamination'){
       openContaminationTriage(lote.id);
+      return;
+    }
+    if(action==='note'||action==='report_problem'){
+      const activeSheet=sheet||buildSheetFor(lote);
+      const nota=action==='note';
+      setPromptDlg({
+        title:nota?'Nota de campo':'Reportar problema',confirmLabel:nota?'Guardar nota':'Registrar problema',
+        label:`${nota?'Nota':'Qué pasó'} · ${lote.codigo||lote.id}`,
+        placeholder:nota?'Ej. bolsas movidas al estante 2':'Ej. la autoclave se detuvo a los 40 minutos',
+        onSubmit:texto=>commitSheetAction(activeSheet,lote,action,nota?{nota:texto}:{observacion:texto}),
+      });
       return;
     }
     setNoticeDlg({title:actionLabel[action]||'Acción de lote',msg:'Esta captura conserva el flujo operativo existente del lote.'});
@@ -7473,6 +7728,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     goBitTab={goBitTab}
     setShowBitCosecha={setShowBitCosecha}
     openHarvestCapture={openHarvestCapture}
+    nuevaCosecha={nuevaCosecha}
     setPublicTraceModalLoteId={setPublicTraceModalLoteId}
     roomCycles={roomCycles}
     remoteSyncNote={remoteSyncNote}
@@ -8367,8 +8623,24 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {tab==='formular'&&(
           <div className="formular-mode-wrapper">
             <header className="formulator-heading">
-              <p>Editar la mezcla, explorar alternativas y revisar con Perito antes de preparar.</p>
-              <span className="formulator-draft-status">{recipe.length?`${recipe.length} ingredientes · Borrador autoguardado`:'Comenzar una receta'}</span>
+              <div>
+                <strong>{saveName.trim()||'Borrador de receta'}</strong>
+                <p className="formulator-draft-status" role="status">{draftError?'Autoguardado en pausa':recipe.length?
+                  (draftTime?'Guardado en este navegador · '+draftTime:'Recuperado de este navegador'):'Comenzar una receta'}</p>
+              </div>
+              <div className="draft-actions no-print">
+                {recipe.length>0&&<button className="btn" onClick={()=>downloadDraft(draftPayload,'borrador-setas')}>Descargar borrador</button>}
+                <button className="btn" onClick={()=>document.getElementById('form-draft-file').click()}>Restaurar borrador</button>
+                <input hidden id="form-draft-file" type="file" accept=".json" onChange={e=>{restoreDraft(e.target.files[0]);e.target.value='';}}/>
+              </div>
+              {draftError&&<div className="draft-warning" role="alert">
+                <span>{{write:'No se guardó el último cambio. Libera espacio y vuelve a intentar.',
+                  conflict:'Otra pestaña cambió el borrador. Descarga tu copia antes de recargar para ver los cambios.',
+                  read:'No se pudo leer el borrador. Habilita el almacenamiento y recarga tras descargar tus cambios.',
+                  invalid:'La copia local es incompatible. Se conserva intacta. Descarga los cambios antes de salir.'}[draftError]}</span>
+                {draftError==='write'&&<button className="btn" onClick={persistDraft}>Reintentar guardado</button>}
+                {draftError==='invalid'&&<button className="btn" onClick={()=>downloadDraft(initialFormDraft.raw,'original-setas')}>Descargar original</button>}
+              </div>}
             </header>
           <section className={`form-species-context ${recipe.length>0?'has-recipe':'is-empty'}`} aria-labelledby="form-species-context-title">
             <div className="form-species-identity">
@@ -8519,7 +8791,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}`}>
               <span>Ruta de producción</span>
               <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
-              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta · Autoguardado`}</em>
+              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
             </button>
             <button
               type="button"
@@ -8539,10 +8811,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
 
-          {hasPickedSpecies&&<MejorConBodegaPanel
+          {hasPickedSpecies&&<MejorConBodegaPanel histRows={histRows} recipe={recipe} lockedIds={lockedIds}
             sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={bestInventory.invLotes} stockMap={bestInventory.stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
-            onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds:[]});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
+            onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
 
           {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock}/>}
@@ -8747,7 +9019,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               showBatch={showBatch}
               setShowBatch={setShowBatch}
               saved={saved}
-              setSaved={setSaved}
+              persistRecipes={persistRecipes}
               saveName={saveName}
               setSaveName={setSaveName}
               flash={flash}
@@ -9144,6 +9416,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {tab==='metricas'&&<OperationalMetrics data={metricsData} loaded={bitLotesLoaded} error={metricsLoadError} role={fieldOperatorRole} onReview={saveMetricsReview} onBitacora={()=>goTab('bitacora')}/>}
         {tab==='bitacora'&&<BitacoraSection
+          nuevaCosecha={nuevaCosecha}
+          setColonizacionDlg={setColonizacionDlg}
+          accionRapidaCultivo={accionRapidaCultivo}
           isMobileViewport={isMobileViewport}
           setHasPickedSpecies={setHasPickedSpecies}
           sKey={sKey}
@@ -9172,6 +9447,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
           setBitNuevoForm={setBitNuevoForm}
           setShowBitCosecha={setShowBitCosecha}
           openHarvestCapture={openHarvestCapture}
+          cambiarEstadoBolsa={cambiarEstadoBolsa}
           setPublicTraceModalLoteId={setPublicTraceModalLoteId}
           remoteSyncNote={remoteSyncNote}
           requireAdmin={requireAdmin}
@@ -9257,7 +9533,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   </tbody>
                 </table>
               </div>
-              {loteBatchConfirm.preview.some(r=>!r.ok)&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--coral-700)',background:'color-mix(in oklab,var(--coral-100) 60%,var(--paper-50))',border:'1px solid var(--coral-200)',borderRadius:4,padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6}}><AppIcon name="alert" size={13} color="var(--coral-700)" /> Uno o más ingredientes no tienen stock suficiente — se reservará lo disponible y el faltante quedará a 0.</div>}
+              {loteBatchConfirm.preview.some(r=>!r.ok)&&<div style={{fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",color:'var(--coral-700)',background:'color-mix(in oklab,var(--coral-100) 60%,var(--paper-50))',border:'1px solid var(--coral-200)',borderRadius:4,padding:'8px 12px',marginBottom:12,display:'flex',alignItems:'center',gap:6}}><AppIcon name="alert" size={13} color="var(--coral-700)" /> Uno o más ingredientes no tienen stock suficiente — se reservará lo disponible. La mezcla se podrá preparar cuando llegue lo que falta.</div>}
               <div className="inv-modal-actions">
                 <button onClick={()=>setLoteBatchConfirm(null)} disabled={ejecutandoLote} className="inv-btn inv-btn-sec">Cancelar</button>
                 <button onClick={confirmarEjecucion} disabled={ejecutandoLote} className="inv-btn inv-btn-pri">{ejecutandoLote?'Reservando…':'Confirmar y reservar'}</button>
@@ -9324,6 +9600,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {/* MODAL NUEVA COSECHA */}
         {showBitCosecha&&(
           <HarvestCaptureModal
+            oleadaPara={oleadaPara}
             isOnline={isOnline}
             bitLotes={bitLotes}
             bitBolsas={bitBolsas}
@@ -9341,6 +9618,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
             remoteSyncNote={remoteSyncNote}
             openThermalForCosecha={openThermalForCosecha}
             addBitCosecha={addBitCosecha}
+            cosechaAvanza={cosechaAvanza}
+            sinInocular={lote=>!!lote&&!lote.fechaInoculacion&&['planned','mix_prepared','thermal_treatment','cooling'].includes(loteLifecycleState(lote))}
           />
         )}
         {/* MODAL DE CIERRE DE JORNADA — vive en el árbol principal, junto a los
@@ -9350,22 +9629,28 @@ body{margin:0;padding:20px 24px;background:#fff;}
           if(!dayCloseApi) return null;
           const now=Date.now();
           const activeLotes=bitLotes.filter(l=>!['completado','descartado'].includes(l.estado));
-          const shiftStartMs=new Date(new Date(now).toDateString()).getTime();
-          const allEvents=bitLotes.flatMap(l=>l.lifecycleEvents||[]);
+          const shiftStartMs=Date.parse(SetasBitacora.bogotaDate(now)+'T00:00:00-05:00');
+          // Las cosechas viven aparte de la actividad del lote; sin sumarlas el
+          // turno que cosechó salía con cero eventos.
+          const allEvents=[...bitLotes.flatMap(l=>l.lifecycleEvents||[]).map(ev=>({...ev,type:ev.action||ev.type})),
+            ...bitCosechas.filter(c=>c.createdAt).map(c=>({id:c.id,type:'harvest',at:c.createdAt,kg:(Number(c.pesoFresco)||0)/1000}))];
+          const operador=props.operatorName||null;
+          let ultimo=null;try{ultimo=JSON.parse(localStorage.getItem('sdp_ultimo_cierre')||'null');}catch(e){}
           const sheets=activeLotes.map(l=>buildSheetFor(l)).filter(Boolean);
           const syncQueueApi=typeof window!=='undefined'?window.SetasSyncQueue:null;
           const syncStats=syncQueueApi?syncQueueApi.stats(syncQueue,now):{pending:0,stuck:0};
           const pendingSyncCount=syncStats.pending+syncStats.stuck;
           const report=dayCloseApi.buildDayCloseReport({
             events:allEvents,tasks:bitTasks,sheets,pendingSyncCount,
-            shiftStartMs,nowMs:now,operatorId:null,
+            shiftStartMs,nowMs:now,operatorId:operador,
           });
           return <AccessibleModal onClose={()=>{setShowDayClose(false);setDayCloseNote(null);}} label="Cerrar jornada" dialogStyle={{width:560,maxWidth:'calc(100vw - 32px)',maxHeight:'calc(100vh - 100px)',overflowY:'auto'}}>
             <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-2xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)',color:'var(--ink-2)'}}>Cierre de jornada</div>
             <h2 style={{fontFamily:'var(--font-serif)',fontWeight:700,fontSize:'var(--sim-text-xl)',margin:'2px 0 12px'}}>Reporte del turno</h2>
             <div data-testid="day-close-report" style={{display:'flex',flexDirection:'column',gap:4,fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)'}}>
               <div>Eventos registrados: {report.eventsLogged}</div>
-              <div>Tareas completadas: {report.tasksCompleted}</div>
+              {report.harvestedKg>0&&<div>Peso cosechado: {report.harvestedKg.toLocaleString('es-CO',{maximumFractionDigits:3})} kg</div>}
+              <div>Tareas completadas en el turno: {report.tasksCompleted}</div>
               <div>Tareas pendientes: {report.tasksPending} ({report.tasksOverdue} vencidas)</div>
               <div>Incidentes abiertos: {report.openIncidents.length}</div>
               <div>Trabajo de mañana: {report.tomorrow.length} tipo(s)</div>
@@ -9381,12 +9666,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <button type="button" style={{marginTop:14,cursor:report.readyToClose?'pointer':'not-allowed',opacity:report.readyToClose?1:0.5,minHeight:44,padding:'0 18px',background:'var(--accent-olive)',color:'var(--paper-0)',border:'none',borderRadius:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)'}}
               disabled={!report.readyToClose} onClick={()=>{
                 try{
-                  const closed=dayCloseApi.closeDay(report,{operatorId:null,at:now});
-                  setDayCloseNote(dayCloseApi.buildHandoffNote(closed.report));
+                  const closed=dayCloseApi.closeDay(report,{operatorId:operador,at:now});
+                  const nota=dayCloseApi.buildHandoffNote(closed.report);
+                  try{writeLocal('sdp_ultimo_cierre',JSON.stringify({at:closed.closedAt,nota}));}catch(e){bitQuotaWarn();}
+                  setDayCloseNote(nota);
                 }catch(err){setNoticeDlg({title:'No se pudo cerrar el turno',msg:err.message});}
               }}>Confirmar cierre</button>
-            {dayCloseNote&&<textarea readOnly value={dayCloseNote} data-testid="day-close-handoff-note"
-              onClick={e=>e.target.select()} style={{width:'100%',minHeight:220,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
+            {dayCloseNote&&<textarea readOnly aria-label="Nota de relevo" rows={14} value={dayCloseNote} data-testid="day-close-handoff-note"
+              onClick={e=>e.target.select()} style={{width:'100%',height:280,flexShrink:0,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
+            {!dayCloseNote&&ultimo?.nota&&<details data-testid="day-close-last" style={{marginTop:14}}>
+              <summary style={{cursor:'pointer',minHeight:44,display:'flex',alignItems:'center'}}>Último cierre en este equipo · {SetasBitacora.bogotaMoment(ultimo.at)}</summary>
+              <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}>{ultimo.nota}</pre>
+            </details>}
           </AccessibleModal>;
         })()}
         {/* HOJA DE ACCIÓN DE CAMPO (MODAL DE TRANSICIÓN OFFLINE QR) */}
@@ -9948,47 +10239,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         en enfriamiento o en descanso este control no significa nada. */}
                     <div style={{marginBottom:12,display:(!currentSheet||currentSheet.actions.some(a=>a.action==='colonization'))?'block':'none'}}>
                       <ColonizationScaleSelector
-                        value={(()=>{
-                          const b=bitBolsas.filter(x=>x.loteId===currentLote.id);
-                          if(!b.length) return 0;
-                          const avgPct=b.reduce((acc,cur)=>acc+(cur.colonizationPct||(cur.col100?100:cur.col50?50:cur.col25?25:0)),0)/b.length;
-                          return Math.round(avgPct/10)*10 || (b.some(x=>x.col100)?100:b.some(x=>x.col50)?50:b.some(x=>x.col25)?25:10);
-                        })()}
-                        onChange={pct=>{
-                          const today=new Date().toISOString().split('T')[0];
-                          const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);
-                          if(!loteBolsas.every(b=>{
-                            const up={};
-                            if(pct>=25&&!b.col25) up.col25=today;
-                            if(pct>=50&&!b.col50) up.col50=today;
-                            if(pct>=100&&!b.col100) up.col100=today;
-                            up.colonizationPct=pct;
-                            return updateBitBolsa(b.id,up);
-                          })) return;
-                          if(pct>=100&&workflow?.canTransition(loteLifecycleState(currentLote),'fruiting')){
-                            requestLotTransition(currentLote,'fruiting');
-                          }
-                          setNoticeDlg({
-                            title:'Avance registrado',
-                            msg:`Se registró ${pct}% de colonización en las bolsas del lote ${currentLote.codigo}.`
-                          });
-                        }}
-                        onQuickAction={act=>{
-                          const today=new Date().toISOString().split('T')[0];
-                          if(act==='primordios'){
-
-                            const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);
-                            if(!loteBolsas.every(b=>{
-                              return updateBitBolsa(b.id,{col100:b.col100||today,colonizationPct:100});
-                            })) return;
-                            const aFruct=workflow?.canTransition(loteLifecycleState(currentLote),'fruiting')&&requestLotTransition(currentLote,'fruiting');
-                            setNoticeDlg({title:'Primordios confirmados',msg:aFruct?`Lote ${currentLote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${currentLote.codigo}. La etapa no cambió.`});
-                          } else if(act==='riego'){
-                            setNoticeDlg({title:'Riego y Humedad OK',msg:`Verificación de humedad y niebla registrada para ${currentLote.codigo}.`});
-                          } else if(act==='ventilacion'){
-                            setNoticeDlg({title:'Ventilación activada',msg:`Ciclo de extracción y renovación de aire verificado para ${currentLote.codigo}.`});
-                          }
-                        }}
+                        value={SetasBitacora.avanceColonizacion(bitBolsas.filter(b=>b.loteId===currentLote.id))}
+                        onChange={pct=>setColonizacionDlg({loteId:currentLote.id,pct})}
+                        onQuickAction={act=>accionRapidaCultivo(currentLote,act)}
                       />
                     </div>
 
@@ -10053,7 +10306,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         style={{minHeight:44,cursor:'pointer',background:'var(--paper-0)',color:'var(--ink-0)',border:'1px solid var(--border-hairline)',borderRadius:'var(--radius-md,3px)',fontFamily:'var(--font-sans)',fontSize:12,fontWeight:600,display:'flex',alignItems:'center',justifyContent:'center',gap:8}}
                         onClick={()=>{
                           setThermalLote(currentLote);
-                          setThermalBagEnd(currentLote.numBolsas||12);
+                          setThermalBagEnd(SetasBitacora.totalBolsas(currentLote,bitBolsas)||12);
                           setThermalScope('all');
                           setShowQrSheet(false);
                           setShowThermalModal(true);
@@ -10083,6 +10336,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         })()}
 
         {showThermalModal && thermalLote && <ThermalLabelModal
+          bitBolsas={bitBolsas}
           setShowThermalModal={setShowThermalModal}
           thermalLote={thermalLote}
           thermalSize={thermalSize}
@@ -10099,7 +10353,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         />}
 
         {selectedTrial&&<aside className="prototype-panel" aria-label="Ensayo seleccionado"><p>Próximo lote: {selectedTrial.title} · {selectedTrial.label}. La receta debe coincidir con la copia del plan.</p><button type="button" className="inv-btn inv-btn-sec" onClick={()=>setSelectedTrial(null)}>Desvincular próximo lote</button></aside>}
-        {releaseBatchId&&bitLotes.find(l=>l.id===releaseBatchId)&&<PrototypeReleaseDialog lote={bitLotes.find(l=>l.id===releaseBatchId)} onClose={()=>setReleaseBatchId(null)} onAuthorize={authorizePrototypePreparation}/>}
+        {releaseBatchId&&bitLotes.find(l=>l.id===releaseBatchId)&&<PrototypeReleaseDialog stock={SetasPrototype.preparationStock(bitLotes.find(l=>l.id===releaseBatchId),{lotes:invLotes,reservas:invReservas})} lote={bitLotes.find(l=>l.id===releaseBatchId)} onClose={()=>setReleaseBatchId(null)} onAuthorize={authorizePrototypePreparation}/>}
         {showProdLaunchModal && prodLaunchForm && <ProductionLaunchModal
           ROOMS_CONFIG={ROOMS_CONFIG}
           setShowProdLaunchModal={setShowProdLaunchModal}
@@ -10189,6 +10443,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
           lifecycleLabel={lifecycleLabel}
           requestLotTransition={requestLotTransition}
         />}
+
+        {colonizacionDlg&&bitLotes.some(l=>l.id===colonizacionDlg.loteId)&&(()=>{const lote=bitLotes.find(l=>l.id===colonizacionDlg.loteId);return <ColonizationModal
+          key={lote.id}
+          lote={lote}
+          bolsas={bitBolsas.filter(b=>b.loteId===lote.id)}
+          pctInicial={colonizacionDlg.pct}
+          puedeFructificar={!!workflow?.canTransition(loteLifecycleState(lote),'fruiting')}
+          onClose={()=>setColonizacionDlg(null)}
+          onSave={datos=>{const r=registrarColonizacion(lote,datos);if(!r)return;setColonizacionDlg(null);setNoticeDlg({title:'Avance registrado',msg:`${datos.pct} % en ${r.n} bolsa${r.n===1?'':'s'} de ${lote.codigo}.${r.avanzo?' Paso a fructificación registrado.':''}`});}}
+        />;})()}
 
         {showBatchSheetModal && batchSheetModalLote && (
           <BatchSheetModal

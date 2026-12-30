@@ -2,7 +2,6 @@
  * Formulador — "Mejor con Bodega" (diseño 2026-11-05, PR 2).
  *
  * Convierte el pool de candidatas seguras de searchScenarios en dos recetas:
- * Primero se exige cobertura del lote o, si ninguna alcanza, la mayor cobertura.
  *   - Más producción: mayor EB estimada; si dos empatan (< 1 pt) gana la de
  *     menor costo por kg de seta fresca.
  *   - Más barata por kg de seta: menor costo de insumos por kg de seta fresca.
@@ -42,27 +41,14 @@
     return Number(evaluation?.dimensions?.safety?.score ?? 0);
   };
 
-  const dryKg = batch => {
-    const h = Math.min(0.95, Math.max(0, (Number(batch.moisturePct) || 0) / 100));
-    return Number(batch.numBags) * Number(batch.kgPerBag) * (1 - h) || 0;
-  };
-
-  const priceForBatch = ({ recipe, eb }, ingredients, invLotes, batch) => {
-    const fifo = scenarios().calculateFifoRecipeCost(recipe, ingredients, invLotes, { batchDryKg: dryKg(batch) || 1 });
-    const unpricedIds = [...new Set(fifo.unpricedIds || [])];
-    return {
-      costPerDryKg: fifo.cost,
-      costPerKgSeta: unpricedIds.length ? null : economy().costPerKgFreshMushroom(fifo.cost, eb),
-      unpricedIds,
-      costProvenance: fifo.costProvenance,
-    };
-  };
-
-  const annotateCandidate = (c, { ingredients = [], invLotes = [], batch = {}, ebOptimal = null, calcTreatment = null, sKey = null, spp = {} } = {}) => {
+  const annotateCandidate = (c, { ingredients = [], invLotes = [], ebOptimal = null, calcTreatment = null, sKey = null, spp = {} } = {}) => {
     const evaluation = c?.evaluation || {};
     const an = evaluation.analysis || {};
     const eb = Number(an.eb);
     const ue = evaluation.uncertainty?.eb || {};
+    const fifo = scenarios().calculateFifoRecipeCost(c.recipe || [], ingredients, invLotes);
+    const unpricedIds = [...new Set(fifo.unpricedIds || [])];
+    const costPerKgSeta = unpricedIds.length ? null : economy().costPerKgFreshMushroom(fifo.cost, eb);
     let requiresAutoclave = false;
     if (typeof calcTreatment === 'function') {
       try {
@@ -78,7 +64,10 @@
         high: Number.isFinite(ue.high) ? ue.high : Math.round(eb),
         confidence: ue.confidence || 'low',
       },
-      ...priceForBatch({ recipe: c.recipe || [], eb }, ingredients, invLotes, batch),
+      costPerDryKg: fifo.cost,
+      costPerKgSeta,
+      unpricedIds,
+      costProvenance: fifo.costProvenance,
       requiresAutoclave,
       atModelCap: Number.isFinite(Number(ebOptimal)) && eb >= Number(ebOptimal) - 0.05,
       safe: evaluation.allowed === true && safetyOf(evaluation) >= SAFETY_MIN && Number.isFinite(eb),
@@ -170,7 +159,8 @@
   // tal cual se recibe (corregido por su humedad). El spawn no entra.
   const kgPerBagById = (recipe = [], ingredients = [], { kgPerBag, moisturePct } = {}) => {
     const byId = new Map((ingredients || []).map(g => [g.id, g]));
-    const dryPerBag = dryKg({ numBags: 1, kgPerBag, moisturePct });
+    const h = Math.min(0.95, Math.max(0, (Number(moisturePct) || 0) / 100));
+    const dryPerBag = (Number(kgPerBag) || 0) * (1 - h);
     const out = {};
     (recipe || []).forEach(r => {
       const p = Number(r.p) || 0;
@@ -236,55 +226,78 @@
     return out;
   };
 
-  const selectForBatch = (candidates, ingredients, stockKg, batch) => {
-    const safe = candidates.filter(a => a.safe);
-    const target = dryKg(batch) > 0 ? Number(batch.numBags) : 0;
-    const capacity = safe.map(a => bagsCovered(a.recipe, ingredients, stockKg, batch));
-    const covered = Math.min(target, Math.max(0, ...capacity));
-    const eligible = safe.filter((_, i) => capacity[i] >= covered);
-    const picks = selectPicks(eligible);
-    const bagsOf = p => p ? bagsCovered(p.recipe, ingredients, stockKg, batch) : null;
-    const shortOf = p => p ? shortfall(p.recipe, ingredients, stockKg, batch) : [];
-    return {
-      ...picks,
-      safeCount: safe.length,
-      eligibleCount: eligible.length,
-      covered,
-      bags: { produccion: bagsOf(picks.produccion), barata: bagsOf(picks.barata) },
-      short: { produccion: shortOf(picks.produccion), barata: shortOf(picks.barata) },
-      unpricedIds: [...new Set(eligible.flatMap(a => a.unpricedIds))],
-    };
+  // A igual costo queda la EB más alta. Al avanzar en costo sólo se
+  // conservan mejoras estrictas: ninguna opción domina a otra.
+  const costFrontier = pool => {
+    const ordered = pool.filter(a => a.safe && Number.isFinite(a.costPerKgSeta))
+      .sort((a,b) => byCost(a,b) || b.eb - a.eb || byKey(a,b));
+    const frontier = [];
+    for (const a of ordered) {
+      if (!frontier.length || a.eb > frontier[frontier.length-1].eb) frontier.push(a);
+    }
+    return frontier;
   };
 
-  // Reutilizar los análisis al editar el lote. El precio FIFO puede cambiar
-  // incluso si las mismas recetas siguen cubriendo todas las bolsas.
-  const forBatch = (result, ingredients, invLotes, batch) => {
-    const reprice = a => ({ ...a, ...priceForBatch(a, ingredients, invLotes, batch) });
-    const stockAnnotated = result.stockAnnotated.map(reprice);
-    const catalogAnnotated = result.catalogAnnotated.map(reprice);
-    const stock = selectForBatch(stockAnnotated, ingredients, result.stockKg, batch);
+  // La búsqueda depende de la especie y del inventario. El consumo FIFO,
+  // la cobertura y los intercambios costo/EB dependen además del lote.
+  const planBatch = ({stockAnnotated = [], catalogAnnotated = [], ingredients, invLotes, stockKg, batch}) => {
+    const dry = batch.numBags * batch.kgPerBag * (1 - (batch.moisturePct ?? 0) / 100);
+    const price = a => {
+      const fifo = scenarios().calculateFifoRecipeCost(a.recipe, ingredients, invLotes, {batchDryKg:dry});
+      const unpricedIds = [...new Set(fifo.unpricedIds || [])];
+      const costAt = eb => unpricedIds.length ? null : economy().costPerKgFreshMushroom(fifo.cost, eb);
+      // Más EB reparte el mismo costo entre más kg de seta. Son escenarios
+      // de sensibilidad del modelo, sin asignar probabilidades a los extremos.
+      const low = costAt(a.band.high), high = costAt(a.band.low);
+      return {
+        ...a, costPerDryKg:fifo.cost, costProvenance:fifo.costProvenance, unpricedIds,
+        costPerKgSeta:costAt(a.eb),
+        batchCost:unpricedIds.length || !(dry > 0) ? null : Math.round((fifo.physicalCost + fifo.procurementEstimate) * dry),
+        costRange:low != null && high != null && low < high ? {low,high} : null,
+      };
+    };
+    const covered = stockAnnotated.filter(a => a.safe).map(a => ({
+      ...a, bags:bagsCovered(a.recipe, ingredients, stockKg, batch),
+    }));
+    const maxBags = covered.reduce((n,a) => Math.max(n,a.bags),0);
+    const full = covered.filter(a => a.bags >= batch.numBags && dry > 0);
+    const eligible = (full.length ? full : covered.filter(a => a.bags === maxBags)).map(price);
+    const picks = selectPicks(eligible);
+    const bagsOf = p => p ? p.bags : null;
+    const shortOf = p => p ? shortfall(p.recipe, ingredients, stockKg, batch) : [];
+    const catalog = catalogAnnotated.filter(a => a.safe).map(price);
     return {
-      ...result, stock, stockAnnotated, catalogAnnotated,
-      improvements: improvements({ stockPicks: stock, catalogAnnotated, stockKg: result.stockKg, ingredients, batch }),
+      stock: {
+        ...picks, fullCount:full.length, maxBags, totalCount:covered.length,
+        frontier:costFrontier(eligible),
+        bags:{produccion:bagsOf(picks.produccion), barata:bagsOf(picks.barata)},
+        short:{produccion:shortOf(picks.produccion), barata:shortOf(picks.barata)},
+        unpricedIds:[...new Set(eligible.flatMap(a => a.unpricedIds))],
+      },
+      catalogAnnotated:catalog,
+      improvements:improvements({stockPicks:picks, catalogAnnotated:catalog, stockKg, ingredients, batch}),
     };
   };
 
   // ── Dos búsquedas: solo Bodega y catálogo ──
   // `search` es runHybridRecipeSearch en la app (con includePool). Ambas
   // corridas usan los mismos lotes, así que el costo tiene una sola base.
-  const computeBestWithBodega = ({ search, sKey, spp = {}, ingredients = [], invLotes = [], stockMap = {}, calcTreatment = null, batch = {} } = {}) => {
+  const computeBestWithBodega = ({ search, recipe = [], lockedIds = [], sKey, spp = {}, ingredients = [], invLotes = [], stockMap = {}, calcTreatment = null, batch = {} } = {}) => {
     if (typeof search !== 'function') throw new Error('computeBestWithBodega requiere search()');
     const stockKg = stockKgById(invLotes, stockMap);
     const ebOptimal = Number(spp?.[sKey]?.eb_optimal);
-    const opts = { ingredients, invLotes, batch, ebOptimal, calcTreatment, sKey, spp };
-    const annotate = res => (res?.pool || []).map(c => annotateCandidate(c, opts));
-    const base = { targetKey: sKey, invLotes, stockMap, ingredients, spp, includePool: true };
+    const opts = { ingredients, invLotes, ebOptimal, calcTreatment, sKey, spp };
+    const locks = lockedIds.map(id => ({id, p:recipe.find(r => r.id === id)?.p}));
+    const annotate = res => (res?.pool || [])
+      .filter(c => locks.every(l => c.recipe.some(r => r.id === l.id && Number(r.p) === Number(l.p))))
+      .map(c => annotateCandidate(c, opts));
+    const base = { ...(locks.length ? {recipe, lockedIds} : {}), targetKey: sKey, invLotes, stockMap, ingredients, spp, includePool: true };
 
     const hasStock = Object.keys(stockKg).length > 0;
     const stockRes = hasStock ? search({ ...base, useStock: true }) : null;
-    const stockAnnotated = stockRes && !stockRes.noStock ? annotate(stockRes) : [];
+    const stockAnnotated = stockRes ? annotate(stockRes) : [];
     const noStock = !hasStock || !!stockRes?.noStock;
-    const picks = selectForBatch(stockAnnotated, ingredients, stockKg, batch);
+    const picks = noStock ? { produccion: null, barata: null, same: false, safeCount: 0 } : selectPicks(stockAnnotated);
 
     const catalogRes = search({ ...base, useStock: false });
     // La búsqueda desde cero rara vez prueba "la receta de Bodega + un insumo";
@@ -292,12 +305,10 @@
     const seededRes = picks.produccion ? search({ ...base, useStock: false, recipe: picks.produccion.recipe }) : null;
     const seen = new Set();
     const catalogAnnotated = [...annotate(catalogRes), ...annotate(seededRes)].filter(a => (seen.has(a.key) ? false : seen.add(a.key)));
-
+    const pool = noStock ? [] : stockAnnotated;
     return {
-      stock: picks,
-      stockAnnotated,
-      catalogAnnotated,
-      improvements: improvements({ stockPicks: picks, catalogAnnotated, stockKg, ingredients, batch }),
+      ...planBatch({stockAnnotated:pool, catalogAnnotated, ingredients, invLotes, stockKg, batch}),
+      stockAnnotated:pool,
       noStock,
       stockKg,
       explored: { stock: stockRes?.explored ?? 0, catalog: (catalogRes?.explored ?? 0) + (seededRes?.explored ?? 0) },
@@ -318,7 +329,8 @@
     bagsCovered,
     shortfall,
     improvements,
-    forBatch,
+    costFrontier,
+    planBatch,
     computeBestWithBodega,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -5,8 +5,9 @@
 # vez eligen el mismo número y la colisión solo aparece al fusionar, cuando ya
 # hay referencias escritas. En diciembre de 2026 los mismos dos documentos
 # chocaron dos veces seguidas (DOC-0171/0172, luego DOC-0175/0176) y hubo que
-# renumerarlos con todas sus referencias, contra §11.2 del estándar de
-# identificadores.
+# renumerarlos con todas sus referencias. Aquello se anotó como infracción de
+# §11.2; con §11.2 tal como está hoy no lo era, porque los números de los que se
+# los movió ya tenían otro dueño y nunca fueron suyos (DEC-037).
 #
 # Desde DOC-0180 cada rama reserva un bloque antes de escribir, y toma sus ids de
 # ahí. Dos ramas simultáneas trabajan en rangos distintos, así que sus documentos
@@ -41,4 +42,9 @@ blocks:
   end: 199
   branch: claude/youthful-einstein-9i7izn
   reserved_on: '2026-12-24'
+  status: active
+- start: 200
+  end: 219
+  branch: claude/corregir-doc-0179-duplicado
+  reserved_on: '2026-12-30'
   status: active

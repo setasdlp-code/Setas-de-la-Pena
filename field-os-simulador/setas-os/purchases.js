@@ -131,7 +131,9 @@
    * que va en `fechaIngreso`: el FIFO de `inventario.js` ordena por ella, y lo
    * que manda para el FIFO es cuándo llegó, no cuándo se encargó.
    *
-   * `idSeed` permite ids deterministas en pruebas; por defecto usa `Date.now()`.
+   * Los ids salen de la compra, no de la hora: si dos equipos reciben la misma
+   * compra sin verse, crean el mismo lote y los kilos cuentan una sola vez.
+   * `idSeed` los fija en pruebas.
    */
   const receiveCompra = (compra, { at, idSeed } = {}) => {
     if (!compra || !compra.id) throw new Error('receiveCompra requiere una compra con id');
@@ -139,7 +141,7 @@
     const fechaRecepcion = at || compra.fechaEsperada || compra.fecha || null;
     if (!fechaRecepcion) throw new Error('receiveCompra requiere una fecha de recepción');
 
-    const seed = idSeed != null ? idSeed : Date.now();
+    const seed = idSeed != null ? idSeed : compra.id;
     const items = (compra.items || []).filter(it => it.ingredienteId && (Number(it.kg ?? it.cantidadKg) || 0) > 0);
     if (!items.length) throw new Error(`La compra ${compra.id} no tiene ítems con cantidad para recibir`);
 

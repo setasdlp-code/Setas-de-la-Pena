@@ -161,3 +161,94 @@ test('harvestQualityError bloquea pesos por grado negativos o con decimales y fi
   assert.match(harvestQualityError({ firmeza: 7 }), /irmeza/);
   assert.match(harvestQualityError({ firmeza: 2.5 }), /irmeza/);
 });
+
+test('calcLoteStats: un lote creado desde el Formulador usa el precio y la EB de su receta', () => {
+  const { buildLaunchPlan, buildLoteRecords } = require('./launch-plan.js');
+  const recipe = [{ id: 'a', p: 100 }];
+  const plan = buildLaunchPlan({ recipe, bags: 6, kgPerBag: 1.5, moistureTarget: 60, ingredients: [{ id: 'a', name: 'A', moisture: 10, cost: 1000 }] });
+  const { lote, bolsas } = buildLoteRecords({ form: { codigo: 'X', especie: 'Shiitake', numBolsas: 6, pesoHumedo: 1.5, humedad: 60 }, plan, analysis: { cost: 1000, cn: 40, eb: 75 }, recipe, sKey: 'shiitake', now: 1 });
+  const { calcLoteStats } = require('./bitacora-model.js');
+  const antes = calcLoteStats(lote, bolsas, []);
+  assert.equal(antes.precioVentaKg, 38000);
+  assert.equal(antes.varianzaEB, null, 'sin cosecha no hay diferencia que mostrar');
+  const despues = calcLoteStats(lote, bolsas, [{ pesoFresco: 2700 }]);
+  assert.equal(despues.ebEstimada, 75);
+  assert.equal(Math.round(despues.varianzaEB), 0);
+  // El rendimiento bajo solo es anomalía con el ciclo cerrado.
+  const { buildBatchSheet } = require('./batch-sheet.js');
+  const anomalias = estado => buildBatchSheet({ lote: { ...lote, lifecycleState: estado }, bolsas, cosechas: [{ loteId: lote.id, bolsaId: bolsas[0].id, pesoFresco: 500 }], nowMs: Date.parse('2027-03-01T12:00:00Z') }).anomalies.filter(a => a.kind === 'yield').length;
+  assert.equal(anomalias('fruiting'), 0);
+  assert.equal(anomalias('closed'), 1);
+});
+
+test('bogotaMoment muestra los instantes en hora de Tenjo y deja igual las fechas', () => {
+  const { bogotaMoment } = require('./bitacora-model.js');
+  assert.equal(bogotaMoment('2026-12-31T01:30:00.000Z'), '2026-12-30 20:30');
+  assert.equal(bogotaMoment(Date.parse('2026-12-31T05:00:00Z')), '2026-12-31 00:00');
+  assert.equal(bogotaMoment('2026-12-30'), '2026-12-30');
+  assert.deepEqual([bogotaMoment(null), bogotaMoment(''), bogotaMoment('sin fecha')], ['', '', 'sin fecha']);
+});
+
+test('avance de colonización: excluye bolsas contaminadas y conserva fechas ya registradas', () => {
+  const m = require('./bitacora-model.js');
+  const bolsas = [{ colonizationPct: 50, estado: 'sana' }, { col100: '2026-12-01', estado: null }, { estado: 'contaminada' }, { estado: 'descartada', col100: '2026-12-01' }];
+  assert.equal(m.avanceColonizacion(bolsas), 80);
+  assert.equal(m.avanceColonizacion([{ estado: 'sana' }]), 0);
+  assert.equal(m.avanceColonizacion([]), 0);
+  assert.deepEqual(m.camposColonizacion({ col25: '2026-12-01' }, 50, '2026-12-10'), { colonizationPct: 50, col50: '2026-12-10' });
+  assert.deepEqual(m.camposColonizacion({ col25: '2026-12-01', col50: '2026-12-05', col100: '2026-12-10' }, 60, '2026-12-11'), { colonizationPct: 60, col100: null });
+});
+test('oleadaPropuesta: días seguidos son la misma oleada; un descanso posterior abre la siguiente', () => {
+  const { oleadaPropuesta } = require('./bitacora-model.js');
+  const cosechas = [{ bolsaId: 'b', flush: 1, fecha: '2026-12-10' }, { bolsaId: 'b', flush: '1', fecha: '2026-12-11' }, { bolsaId: 'otra', flush: 3, fecha: '2026-12-12' }];
+  const descanso = at => ({ lifecycleEvents: [{ type: 'batch_state_transition', payload: { from: 'fruiting', to: 'resting' }, at }] });
+  assert.deepEqual(oleadaPropuesta({ lote: {}, cosechas, bolsaId: 'b' }), { flush: 1, previa: { flush: 1, fecha: '2026-12-11' } });
+  assert.equal(oleadaPropuesta({ lote: descanso('2026-12-12T15:00:00Z'), cosechas, bolsaId: 'b' }).flush, 2);
+  // 02:00 UTC del 11 todavía es el 10 en Tenjo: descanso anterior a la última cosecha.
+  assert.equal(oleadaPropuesta({ lote: descanso('2026-12-11T02:00:00Z'), cosechas, bolsaId: 'b' }).flush, 1);
+  assert.deepEqual(oleadaPropuesta({ lote: descanso('2026-12-12T15:00:00Z'), cosechas, bolsaId: 'nueva' }), { flush: 1, previa: null });
+});
+
+test('corregirCosecha conserva el id y los valores anteriores; sin cambios devuelve null', () => {
+  const { corregirCosecha, normalizeHarvestCapture } = require('./bitacora-model.js');
+  const at = '2026-12-30T12:00:00.000Z';
+  const original = { ...normalizeHarvestCapture({ loteId: 'L', bolsaId: 'B1', codigo: 'B1', flush: 2, fecha: '2026-12-20', pesoFresco: 200 }), id: 'c1' };
+  assert.equal(corregirCosecha(original, { ...original, flush: '2' }, at), null);
+  const una = corregirCosecha(original, { ...original, flush: '1', pesoFresco: '250' }, at);
+  assert.equal(una.id, 'c1');
+  assert.equal(una.flush, 1);
+  assert.equal(una.pesoFrescoGramos, 250);
+  assert.deepEqual(una.correcciones, [{ at, antes: { pesoFresco: 200, pesoFrescoGramos: 200, flush: 2 } }]);
+  const dos = corregirCosecha(una, { ...una, bolsaId: 'B2', codigo: 'B2' }, at);
+  assert.equal(dos.bagId, 'B2');
+  assert.equal(dos.correcciones.length, 2);
+  // Registro antiguo, sin los campos que hoy añade la captura.
+  const viejo = { id: 'v', loteId: 'L', bolsaId: 'B1', flush: 1, fecha: '2026-12-01', pesoFresco: 90 };
+  assert.deepEqual(corregirCosecha(viejo, { ...viejo, fecha: '2026-12-02' }, at).correcciones[0].antes, { fecha: '2026-12-01' });
+  // Pesada en canastilla: el neto corregido a mano reemplaza a bruto − tara.
+  const canastilla = { ...normalizeHarvestCapture({ loteId: 'L', crateId: 'K', pesoBrutoGramos: 1200, taraGramos: 200, flush: 1, fecha: '2026-12-20' }), id: 'k' };
+  assert.equal(corregirCosecha({ ...original, createdAt: at }, { ...original, flush: 3 }, at).createdAt, at);
+  const k = corregirCosecha(canastilla, { ...canastilla, pesoFresco: '900' }, at);
+  assert.equal(k.pesoFresco, 900);
+  assert.equal(k.pesoBrutoGramos, null);
+  assert.equal(k.correcciones[0].antes.pesoBrutoGramos, 1200);
+});
+
+test('errorFechaCosecha rechaza fechas futuras o anteriores a la inoculación', () => {
+  const { errorFechaCosecha } = require('./bitacora-model.js');
+  const base = { fechaInoculacion: '2026-12-02', hoy: '2026-12-30' };
+  assert.equal(errorFechaCosecha({ ...base, fecha: '2026-12-30' }), '');
+  assert.equal(errorFechaCosecha({ ...base, fecha: '2026-12-02' }), '');
+  assert.match(errorFechaCosecha({ ...base, fecha: '2026-12-31' }), /posterior a hoy/);
+  assert.match(errorFechaCosecha({ ...base, fecha: '2026-12-01' }), /2026-12-02/);
+  assert.equal(errorFechaCosecha({ fecha: '2026-12-01', hoy: '2026-12-30' }), '');
+  assert.match(errorFechaCosecha({ ...base, fecha: '' }), /obligatorio/);
+});
+
+test('agregarObservacion conserva lo escrito y totalBolsas usa las bolsas registradas', () => {
+  const { agregarObservacion, totalBolsas } = require('./bitacora-model.js');
+  assert.equal(agregarObservacion({ observaciones: 'Condensación' }, 'Mancha '), 'Condensación · Mancha');
+  assert.equal(agregarObservacion({}, 'Mancha'), 'Mancha');
+  assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, [1, 2, 3, 4].map(n => ({ id: n, loteId: 'L' }))), 4);
+  assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, []), 3);
+});

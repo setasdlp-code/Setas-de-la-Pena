@@ -67,11 +67,10 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
     if (!currentBolsa || !diagResult) return;
     const nuevoEstado = diagResult.estado_bolsa_sugerido || 'contaminada';
     const anotacion = `[IA Gemini] ${diagResult.patogeno} (${diagResult.urgencia}): ${diagResult.accion_recomendada}`;
-    const obsFinal = currentBolsa.obs ? `${currentBolsa.obs} · ${anotacion}` : anotacion;
 
     updateBitBolsa(currentBolsa.id, {
       estado: nuevoEstado,
-      obs: obsFinal
+      observaciones: SetasBitacora.agregarObservacion(currentBolsa, anotacion)
     });
 
     if (workflow && currentLote) {

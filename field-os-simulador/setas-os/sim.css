@@ -1770,7 +1770,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .spin{animation:spin 0.8s linear infinite;display:inline-block;}
 
 /* ── v4 INVENTARIO & COMPRAS ─────────────────────────────────────── */
-.sim-root .inv-section{background:var(--paper-50);border:1px solid var(--border-soft);border-radius:var(--sim-radius-sm);overflow:hidden;margin-bottom:14px;}
+.sim-root .inv-section{position:relative;background:var(--paper-50);border:1px solid var(--border-soft);border-radius:var(--sim-radius-sm);overflow:hidden;margin-bottom:14px;}
 @media(max-width:768px){.sim-root .inv-section:has(.inv-table){overflow-x:auto;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}}
 /* ── Tabla de bolsas (bitácora): es un formulario de captura, no solo lectura —
    en móvil se apila como tarjetas en vez de depender del scroll horizontal,
@@ -1790,6 +1790,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .inv-table{width:100%;border-collapse:collapse;}
 .sim-root .inv-table th{font-family:var(--font-body);font-weight:800;font-size:var(--text-sm);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-800);padding:var(--space-1) 12px;background:var(--paper-200);border-bottom:1px solid var(--border-soft);text-align:left;}
 .sim-root .inv-table td{font-family:var(--font-mono);font-size:var(--text-sm);color:var(--ink-900);padding:var(--space-1) 12px;border-bottom:1px solid var(--paper-300);vertical-align:middle;}
+@media (max-width:640px){.sim-root .stock-history-table th,.sim-root .stock-history-table td{padding-inline:4px;letter-spacing:0}}
 .sim-root .inv-table tr:last-child td{border-bottom:none;}
 .sim-root .inv-table tr:hover td{background:var(--paper-100);}
 .sim-root .inv-table-link{border:0;background:transparent;padding:var(--space-half) 2px;color:var(--coral-700);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
@@ -6440,14 +6441,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 
 /* ── Bioseguridad & Triaje de Contaminaciones (FOS Architecture v2) ────────── */
 .sim-root .biosecurity-triage-modal {
-  width: min(640px, calc(100vw - 24px));
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  background: var(--paper-0);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md, 4px);
-  padding: var(--space-3);
-  box-shadow: var(--shadow-lg);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -7571,3 +7565,45 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
   .sim-root .pi-actions:has(.pi-spacer){display:none}
   .sim-root .pi-actions button,.sim-root .pi-apply{min-height:44px;max-width:100%;white-space:normal}
 }
+
+.sim-root .best-coverage,.sim-root .best-frontier{margin:var(--sp-6) 0;font-size:var(--text-sm);line-height:1.5}
+.sim-root .best-frontier{border-block:1px solid var(--border-soft);padding-block:var(--sp-6)}
+.sim-root .best-frontier summary{cursor:pointer;font-weight:700}
+.sim-root .best-frontier input[type=range]{display:block;width:100%;margin:0;min-height:44px;touch-action:pan-y;background:linear-gradient(var(--line-1),var(--line-1)) center/100% 4px no-repeat}
+.sim-root .best-frontier input[type=range]::-webkit-slider-thumb{width:22px;height:22px;background:var(--accent-olive)}
+.sim-root .best-frontier input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--accent-olive)}
+.sim-root .best-frontier > p{max-width:none;margin:var(--sp-4) 0}
+.sim-root .best-scale{display:flex;justify-content:space-between;gap:var(--sp-4);font-size:var(--text-xs);color:var(--text-secondary)}
+
+.sim-root .proposal-analysis{overflow-wrap:anywhere}
+.sim-root .proposal-analysis h4{font:700 var(--text-base)/1.25 var(--font-display);margin:var(--sp-6) 0 var(--sp-4)}
+.sim-root .proposal-analysis p{margin:var(--sp-4) 0}
+.sim-root .proposal-analysis label{display:grid;gap:4px;min-width:0;font-weight:600;margin-top:var(--sp-4)}
+.sim-root .proposal-analysis :is(select,input){width:100%;min-width:0;max-width:100%;min-height:44px;padding:6px 10px;background:var(--surface-page);color:inherit;border:1px solid var(--border-soft);font-size:var(--text-base)}
+.sim-root .proposal-grid,.sim-root .proposal-costs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--sp-6)}
+.sim-root .proposal-grid section{min-width:0;padding:0 var(--sp-6) var(--sp-6);background:var(--surface-page);border:1px solid var(--border-soft)}
+.sim-root .proposal-costs{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.sim-root .proposal-analysis dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-4);font-variant-numeric:tabular-nums}
+.sim-root .proposal-analysis dd{margin:0;text-align:right;font-weight:700}
+.sim-root .proposal-analysis small{display:block;font-weight:400;color:var(--text-secondary)}
+.sim-root .proposal-passport{padding:var(--sp-4) 0;border-top:1px solid var(--border-soft)}
+.sim-root .proposal-analysis ol{padding-inline-start:1.6em}
+.sim-root .proposal-costs input{align-self:end;scroll-margin-block:7rem}
+.sim-root .proposal-costs label{grid-template-rows:1fr auto}
+
+/* Triaje: elección de las bolsas afectadas por código. */
+.triage-bags{margin:0;padding:10px 14px;border:1px solid var(--border-hairline);background:var(--paper-1);min-width:0;}
+.triage-bags legend{padding:0 4px;font-family:var(--font-sans);font-size:var(--text-sm);font-weight:600;color:var(--ink-0);}
+.triage-bags p{margin:0;font-size:var(--text-sm);color:var(--ink-1);}
+.triage-bags__list{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;}
+.triage-bags__list label{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:1px solid var(--line-0);background:var(--paper-0);font-family:var(--font-mono);font-size:var(--text-sm);color:var(--ink-0);cursor:pointer;}
+.triage-bags__list label.is-selected{border-color:var(--accent-terracotta);background:var(--accent-terracotta-dim);}
+.triage-bags [role=alert]{display:block;margin-top:6px;font-size:var(--text-sm);color:var(--coral-700);}
+.bag-obs-previa{margin:0 0 4px;font-size:var(--text-sm);color:var(--ink-1);}
+
+/* Formulador · recuperación local */
+.sim-root .formulator-heading>div{min-width:0;overflow-wrap:anywhere}
+.sim-root .formulator-heading .draft-actions,.sim-root .formulator-heading .draft-warning{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sim-root .formulator-heading .draft-warning{flex:1 0 100%;box-sizing:border-box;padding:12px;background:var(--paper-50);border-left:4px solid var(--coral-700);color:var(--coral-700);font:var(--text-sm)/1.5 var(--font-body)}
+.sim-root .formulator-heading .btn{min-height:44px;white-space:normal}
+@media(max-width:540px){.sim-root .formulator-heading .draft-actions{width:100%}.sim-root .formulator-heading .btn{flex:1 1 115px}}

@@ -224,13 +224,38 @@
    * la cumple: no existe una vía para marcarla hecha "a mano" sin eventId,
    * porque eso rompería la trazabilidad tarea → evento.
    */
-  const completeTask = (tasks = [], taskId, eventId) => {
+  const completeTask = (tasks = [], taskId, eventId, at = new Date().toISOString()) => {
     if (!eventId) throw new Error('eventId es requerido para completar una tarea');
     const idx = tasks.findIndex(t => t.id === taskId);
     if (idx === -1) throw new Error(`Tarea no encontrada: ${taskId}`);
     const next = [...tasks];
-    next[idx] = Object.freeze({ ...tasks[idx], status: 'done', completedByEventId: eventId });
+    next[idx] = Object.freeze({ ...tasks[idx], status: 'done', completedByEventId: eventId, completedAt: at });
     return next;
+  };
+
+  // Día civil en Tenjo (UTC−5 fijo): una tarea «de hoy» no vence a las 7 p. m.
+  const bogotaDay = ms => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+
+  /**
+   * Tareas pendientes que cumple un registro de campo: las de esos tipos que
+   * ya tocaban, hoy incluido. Con `includeFuture` cierra también las futuras
+   * (una cosecha hecha un día antes cumple la cosecha programada).
+   */
+  const fulfilledTaskIds = (tasks = [], { objectId, types = [], atMs = Date.now(), includeFuture = false } = {}) => tasks
+    .filter(t => t.status === 'pending' && t.objectId === objectId && types.includes(t.type)
+      && (includeFuture || bogotaDay(Date.parse(t.dueAt)) <= bogotaDay(atMs)))
+    .map(t => t.id);
+
+  /**
+   * Cancela lo pendiente de lotes que ya terminaron o que no existen. Devuelve
+   * el mismo arreglo si no hay nada que cancelar.
+   */
+  const cancelForInactiveBatches = (tasks = [], activeBatchIds = []) => {
+    const activos = new Set(activeBatchIds);
+    const sobra = t => t.status === 'pending' && t.objectType === 'batch' && !activos.has(t.objectId);
+    return tasks.some(sobra)
+      ? tasks.map(t => sobra(t) ? Object.freeze({ ...t, status: 'cancelled', cancelReason: 'El lote terminó o se eliminó' }) : t)
+      : tasks;
   };
 
   /** Cancela una tarea (p.ej. porque el lote fue descartado). */
@@ -356,6 +381,8 @@
     tasksFromFollowUps,
     mergeTasks,
     completeTask,
+    fulfilledTaskIds,
+    cancelForInactiveBatches,
     cancelTask,
     openTasksFor,
     buildTodayFromTasks,

@@ -191,24 +191,49 @@ test('improvements: con Bodega, no sugiere recetas que piden más de 2 insumos n
   assert.equal(empty.length, 1);
 });
 
-test('al cambiar el lote se recalculan FIFO, cobertura y faltantes sin repetir la búsqueda', () => {
-  const ingredients = ['a','b'].map(id => ({ id, moisture: 0, cost: 800 }));
-  const invLotes = [['a',1,100],['a',2,700],['b',5,300]].map(([ingredienteId,cantidadKgDisponible,precioPorKgCOP],i) =>
-    ({ id: String(i), ingredienteId, cantidadKgDisponible, precioPorKgCOP, fechaIngreso: '2026-01-0'+(i+1) }));
-  const pool = ['a','b'].map(id => cand([{id,p:100}],100));
-  const batch = { numBags:1, kgPerBag:2, moisturePct:50 };
-  const first = B.computeBestWithBodega({ search:()=>({pool}), ingredients, invLotes, batch });
-  const resize = numBags => B.forBatch(first, ingredients, invLotes, {...batch,numBags});
-  assert.equal(first.stock.barata.costPerDryKg,100);
-  assert.equal(resize(3).stock.barata.costPerDryKg,300);
-  assert.equal(resize(3).stock.eligibleCount,2);
-  const partial = resize(6);
-  assert.equal(partial.stock.covered,5);
-  assert.equal(partial.stock.eligibleCount,1);
-  assert.equal(partial.stock.produccion.recipe[0].id,'b');
-  assert.equal(partial.stock.barata.costProvenance,'mixed');
-  assert.deepEqual(partial.stock.short.produccion,[{id:'b',kg:1}]);
-  assert.equal(first.stock.barata.costPerDryKg,100);
+test('el lote cambia la selección y el precio FIFO sin repetir la búsqueda', () => {
+  const ingredients = ['a','b'].map(id => ({id, moisture:0, cost:900}));
+  const invLotes = [['a',2,100],['b',1,200],['b',3,600]].map(([ingredienteId,cantidadKgDisponible,precioPorKgCOP],i) =>
+    ({id:String(i), ingredienteId, cantidadKgDisponible, precioPorKgCOP, activo:true, fechaIngreso:'2026-01-0'+(i+1)}));
+  const stockAnnotated = [ann('a',120,83),ann('b',100,200),ann('c',150,1,{safe:false})];
+  const plan = numBags => B.planBatch({stockAnnotated, ingredients, invLotes, stockKg:B.stockKgById(invLotes),
+    batch:{numBags,kgPerBag:2,moisturePct:50}});
+  assert.equal(plan(2).stock.produccion.key,'a');
+  const large = plan(4);
+  assert.equal(large.stock.fullCount,1);
+  assert.equal(large.stock.produccion.key,'b');
+  assert.equal(large.stock.barata.costPerKgSeta,500);
+  assert.deepEqual(large.stock.barata.costRange,{low:417,high:625});
+  assert.equal(large.stock.barata.batchCost,2000);
+  const missing = B.planBatch({stockAnnotated,ingredients,stockKg:{b:4},
+    invLotes:invLotes.map(l=>({...l,precioPorKgCOP:0})),batch:{numBags:4,kgPerBag:2,moisturePct:50}});
+  assert.equal(missing.stock.produccion.costRange,null);
+  assert.equal(missing.stock.produccion.batchCost,null);
+  assert.equal(plan(5).stock.fullCount,0);
+  assert.equal(plan(5).stock.produccion.key,'b');
+  assert.equal(stockAnnotated[1].costPerKgSeta,200);
+});
+
+test('frontera de costo y EB elimina dominadas, empates y precios desconocidos', () => {
+  const pool = [ann('a',70,100),ann('b',80,120),ann('c',75,130),ann('d',95,null),
+    ann('e',80,120),ann('f',75,120),ann('g',90,80,{safe:false})];
+  for(const list of [pool,pool.slice().reverse()]){
+    assert.deepEqual(B.costFrontier(list).map(p=>p.key),['a','b']);
+  }
+});
+
+test('los porcentajes fijados se conservan en Bodega, catálogo y mejoras', () => {
+  const recipe = [{id:'aserrin_eucalipto',p:80},{id:'salvado_trigo',p:20}];
+  const lockedIds = ['salvado_trigo'];
+  const search = params => {
+    assert.deepEqual(params.lockedIds,lockedIds);
+    return {pool:[cand(recipe,90),cand([{id:'aserrin_eucalipto',p:100}],110)]};
+  };
+  const result = B.computeBestWithBodega({...opts(), recipe, lockedIds, search, batch:BATCH,
+    stockMap:{aserrin_eucalipto:100,salvado_trigo:50}});
+  assert.deepEqual(result.stock.produccion.recipe,recipe);
+  assert.deepEqual(result.catalogAnnotated.map(a=>a.recipe),[recipe]);
+  assert.deepEqual(result.improvements,[]);
 });
 
 test('la cobertura usa solo kg libres y conserva el orden FIFO del lanzamiento', () => {

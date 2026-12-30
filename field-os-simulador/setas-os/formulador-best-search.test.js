@@ -50,14 +50,18 @@ test('Gris con Bodega: las dos recetas salen de Bodega y cumplen su criterio', (
   for (const p of [produccion, barata]) assert.ok(p.recipe.every(r => stockIds.has(r.id)), `fuera de Bodega: ${p.key}`);
 
   const pool = search({ targetKey: 'p_ostreatus_gris', useStock: true, invLotes: GRIS_LOTS, ingredients: cat.INGS, spp: cat.SPP, includePool: true }).pool
-    .map(c => B.annotateCandidate(c, { ingredients: cat.INGS, invLotes: GRIS_LOTS, batch: BATCH, ebOptimal: cat.SPP.p_ostreatus_gris.eb_optimal, calcTreatment: RO.calcTreatment, sKey: 'p_ostreatus_gris', spp: cat.SPP }))
+    .map(c => B.annotateCandidate(c, { ingredients: cat.INGS, invLotes: GRIS_LOTS, ebOptimal: cat.SPP.p_ostreatus_gris.eb_optimal, calcTreatment: RO.calcTreatment, sKey: 'p_ostreatus_gris', spp: cat.SPP }))
     .filter(a => a.safe);
-  const eligible = pool.filter(a => B.bagsCovered(a.recipe, cat.INGS, out.stockKg, BATCH) >= BATCH.numBags);
-  assert.ok(eligible.length > 0 && eligible.length < pool.length);
-  assert.equal(out.stock.eligibleCount, eligible.length);
-  assert.ok(out.stock.bags.produccion >= BATCH.numBags && out.stock.bags.barata >= BATCH.numBags);
-  assert.ok(eligible.every(a => produccion.eb >= a.eb - B.EB_TIE_PTS));
-  assert.ok(eligible.filter(a => a.costPerKgSeta != null).every(a => barata.costPerKgSeta <= a.costPerKgSeta));
+  const feasible = pool.filter(a => B.bagsCovered(a.recipe,cat.INGS,out.stockKg,BATCH) >= BATCH.numBags);
+  assert.equal(out.stock.fullCount,feasible.length);
+  assert.ok(feasible.some(a => a.key === produccion.key));
+  assert.ok(feasible.some(a => a.key === barata.key));
+  assert.ok(feasible.every(a => produccion.eb >= a.eb - B.EB_TIE_PTS));
+  const costs = feasible.map(a => {
+    const fifo = S.calculateFifoRecipeCost(a.recipe,cat.INGS,GRIS_LOTS,{batchDryKg:17.5});
+    return require('./perito-economy.js').costPerKgFreshMushroom(fifo.cost,a.eb);
+  });
+  assert.equal(barata.costPerKgSeta,Math.min(...costs));
   assert.ok(Number.isInteger(out.stock.bags.produccion) && out.stock.bags.produccion >= 0);
 
   assert.ok(out.improvements.length <= 3);

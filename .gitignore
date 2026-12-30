@@ -50,7 +50,11 @@ knowledge_base/09_research/source_pdfs/
 # autorun); no versionar binarios/config específicos de máquina ni reportes
 # de una corrida puntual.
 # ─────────────────────────────────────────────
-node_modules/
+# Sin barra final: con ella el patrón solo casa con un directorio, y un
+# enlace simbólico llamado node_modules —el atajo habitual para construir
+# en un worktree sin reinstalar— quedaba sin ignorar, a un `git add -A` de
+# entrar al repositorio.
+node_modules
 .netlify/
 .lighthouseci/
 .firebase/

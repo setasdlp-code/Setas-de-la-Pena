@@ -2,9 +2,9 @@
 // El estado vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermalSize,thermalScope,setThermalScope,thermalBagStart,setThermalBagStart,thermalBagEnd,setThermalBagEnd,thermalCosechaItem,setNoticeDlg,SPP_CODE})=>{
+const ThermalLabelModal=({bitBolsas,setShowThermalModal,thermalLote,thermalSize,setThermalSize,thermalScope,setThermalScope,thermalBagStart,setThermalBagStart,thermalBagEnd,setThermalBagEnd,thermalCosechaItem,setNoticeDlg,SPP_CODE})=>{
   const lote = thermalLote;
-  const totalBags = Math.max(1, lote.numBolsas || 12);
+  const totalBags = Math.max(1, SetasBitacora.totalBolsas(lote, bitBolsas) || 12);
   const items = [];
 
   if (thermalScope === 'crate') {
@@ -15,7 +15,7 @@ const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermal
       eyebrow: 'SETAS DE LA PEÑA',
       bagCode: 'CANASTILLA REUTILIZABLE',
       species: 'Canastilla Grado Alimentario',
-      date: new Date().toISOString().split('T')[0],
+      date: fechaHoy(),
       recipe: 'Báscula continua · Cosecha y pesaje',
       bagsText: `Tara fija 420 g · ${crateCode}`,
       qrUrl: `${PUBLIC_TRACE_BASE_URL}?crate=${encodeURIComponent(crateCode)}`
@@ -28,7 +28,7 @@ const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermal
       eyebrow: 'COSECHA · TENJO',
       bagCode: `CANASTILLA · FLUSH #${c.flush || 1}`,
       species: lote.especie || 'Seta Fresca',
-      date: c.fecha || new Date().toISOString().split('T')[0],
+      date: c.fecha || fechaHoy(),
       recipe: `${c.pesoFresco} g (${(parseFloat(c.pesoFresco || 0) / 1000).toFixed(2)} kg) · Calidad ${c.calidad || 4}/5`,
       bagsText: `Lote ${lote.codigo} · Bolsa ${c.codigo || 'General'}`,
       qrUrl: `${PUBLIC_TRACE_BASE_URL}?codigo=${encodeURIComponent(lote.codigo)}&flush=${c.flush || 1}`
@@ -40,7 +40,7 @@ const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermal
       eyebrow: 'SETAS DE LA PEÑA · TENJO',
       bagCode: 'LOTE MAESTRO',
       species: lote.especie || 'Sustrato colonizado',
-      date: lote.fechaInoculacion || new Date().toISOString().split('T')[0],
+      date: lote.fechaInoculacion || fechaHoy(),
       dateLabel: lote.fechaInoculacion ? 'INOCULACIÓN' : '',
       lotCode: lote.codigo,
       recipe: SPP_CODE[lote.recipeRef?.sKey] || lote.recipeRef?.name || 'Receta Estándar',
@@ -59,7 +59,7 @@ const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermal
         eyebrow: 'SDP · TENJO',
         bagCode: `BOLSA #${bagNum} de ${totalBags}`,
         species: lote.especie || 'Sustrato colonizado',
-        date: lote.fechaInoculacion || new Date().toISOString().split('T')[0],
+        date: lote.fechaInoculacion || fechaHoy(),
       dateLabel: lote.fechaInoculacion ? 'INOCULACIÓN' : '',
       lotCode: lote.codigo,
         recipe: SPP_CODE[lote.recipeRef?.sKey] || lote.recipeRef?.name || 'Receta Estándar',

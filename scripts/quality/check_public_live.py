@@ -17,8 +17,12 @@ from urllib.parse import urlsplit, parse_qs
 RETRYABLE = lambda status: status == 404 or status >= 500
 
 
-def fetch_with_retry(fetch, path, attempts=5, wait=15, sleep=time.sleep):
-    """Retry a fetch while it answers 404/5xx or the connection fails; the last answer is returned/raised."""
+def fetch_with_retry(fetch, path, attempts=5, wait=15, sleep=time.sleep, fresh=lambda body: True):
+    """Retry while it answers 404/5xx, the connection fails or a 200 still carries the previous deploy.
+
+    `fresh(body)` says whether a 200 is the expected content (c45d7c57 failed 3 s after publishing
+    because the edge still served the old 404.html). The last answer is returned/raised.
+    """
     for attempt in range(1, attempts + 1):
         try:
             result = fetch(path)
@@ -26,7 +30,8 @@ def fetch_with_retry(fetch, path, attempts=5, wait=15, sleep=time.sleep):
             if attempt == attempts:
                 raise
         else:
-            if not RETRYABLE(result[0]) or attempt == attempts:
+            stale = result[0] == 200 and not fresh(result[2])
+            if not (RETRYABLE(result[0]) or stale) or attempt == attempts:
                 return result
         sleep(wait)
 
@@ -55,11 +60,11 @@ def main():
             body = response.read()
             return response.status, dict((k.lower(), v) for k, v in response.headers.items()), body, response.url
 
-    def fetch_live(path):
-        return fetch_with_retry(fetch, path, args.attempts, args.wait)
+    def fetch_live(path, fresh):
+        return fetch_with_retry(fetch, path, args.attempts, args.wait, fresh=fresh)
 
     def check_file(entry):
-        status, headers, body, url = fetch_live(entry['file'])
+        status, headers, body, url = fetch_live(entry['file'], lambda body: hashlib.sha256(body).hexdigest() == entry['sha256'])
         assert status == 200, (entry['file'], status)
         assert hashlib.sha256(body).hexdigest() == entry['sha256'], f"SHA mismatch: {entry['file']}"
         expected_robots = 'noindex, nofollow'  # identidad comercial §5: Gaya licence before indexing
@@ -79,11 +84,12 @@ def main():
                       if route in {'/', '/home', '/shiitake', '/recetas', '/recetas-melena', '/recetas-eryngii', '/setas', '/cocina', '/tecnicas', '/cultivo', '/restaurantes', '/mundo-micelar', '/mundos', '/cuaderno'}
                       or route.startswith('/especies/')]
     for route, file in product_routes:
-        status, headers, body, url = fetch_live(route)
+        expected = (args.artifact / file).read_bytes()
+        status, headers, body, url = fetch_live(route, lambda body: body == expected)
         assert status == 200, route
         expected_robots = 'noindex, nofollow'
         assert headers.get('x-robots-tag') == expected_robots, (route, headers.get('x-robots-tag'))
-        assert body == (args.artifact / file).read_bytes(), route
+        assert body == expected, route
         assert 'immutable' not in headers.get('cache-control', ''), route
         if route:
             text = body.decode()

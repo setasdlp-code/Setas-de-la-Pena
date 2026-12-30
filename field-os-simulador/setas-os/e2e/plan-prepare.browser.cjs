@@ -115,6 +115,13 @@ const reservas=async page=>page.evaluate(()=>JSON.parse(localStorage.getItem('sd
   await card.waitFor({state:'visible'});
   await card.click();
   await page.locator('[data-testid="ux-v2-batch-detail-mobile"]').waitFor({state:'visible'});
+  // Entre planificar y mezclar, un conteo dejó casi vacío el lote de paja del
+  // plan y llegó otro: la mezcla se completa con los dos.
+  await page.evaluate(()=>{
+    const lotes=JSON.parse(localStorage.getItem('sdp_lotes'));
+    const paja=lotes.find(l=>l.ingredienteId==='paja_trigo');
+    localStorage.setItem('sdp_lotes',JSON.stringify([...lotes.map(l=>l===paja?{...l,cantidadKgDisponible:0.5}:l),{...paja,id:'fx-paja-2',cantidadKgDisponible:199.5,fechaIngreso:'2026-02-01'}]));
+  });
   const preparar=page.getByRole('button',{name:/Preparar mezcla/i}).first();
   await preparar.waitFor({state:'visible'});
   await preparar.click();
@@ -129,11 +136,33 @@ const reservas=async page=>page.evaluate(()=>JSON.parse(localStorage.getItem('sd
 
   // Ahora sí se movió la bodega.
   await expect.poll(async()=>await stockDe(page,'paja_trigo')).toBeLessThan(pajaAntes);
+  const deDonde=await page.evaluate(id=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id===id).ingredientLots.filter(a=>a.ingredientId==='paja_trigo').map(a=>a.lotId),lote.id);
+  assert.deepEqual(deDonde,['fx-0','fx-paja-2'],'el lote apunta a los lotes de Bodega que se usaron');
   // Y la reserva quedó consumida, no colgada.
   await expect.poll(async()=>(await reservas(page)).filter(r=>r.batchId===lote.id&&r.status==='held').length).toBe(0);
   const consumidas=(await reservas(page)).filter(r=>r.batchId===lote.id&&r.status==='consumed');
   assert.ok(consumidas.length>0,'la reserva no se marcó consumida');
   assert.ok(consumidas.every(r=>r.consumedByEventId),'una reserva consumida sin el evento que la cerró');
+
+  // Historial de Bodega enseña qué lote consumió los kilos.
+  const pajaGastada=pajaAntes-await stockDe(page,'paja_trigo');
+  await navegar('inventario');
+  const avisoAbierto=page.locator('.inv-modal-bg');
+  if(await avisoAbierto.count()){
+    if(process.env.SHOT_AVISO) console.log('aviso:',await avisoAbierto.first().innerText());
+    await avisoAbierto.first().getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  }
+  await page.getByRole('button',{name:'Historial',exact:true}).click();
+  const consumos=page.getByTestId('consumos-stock');
+  const filaPaja=consumos.locator('tbody tr').filter({hasText:'Paja de trigo'});
+  await expect(filaPaja).toHaveCount(1);
+  await expect(filaPaja).toContainText(`Lote ${lote.codigo||lote.id}`);
+  await expect(consumos).toContainText('Semilla (grano)');
+  await expect(consumos).not.toContainText(/spawn_grano|bolsa_unicorn/);
+  const kgMostrados=Number((await filaPaja.innerText()).match(/−([\d.]+) kg/)[1]);
+  assert.ok(Math.abs(kgMostrados-pajaGastada)<0.001,`Historial dice ${kgMostrados} kg y salieron ${pajaGastada}`);
+  assert.ok(await consumos.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de consumos cabe en teléfono');
+  if(process.env.SHOT_CONSUMOS) await page.screenshot({path:process.env.SHOT_CONSUMOS});
 
   // El lote avanzó a mezcla preparada en su bitácora.
   const ev=await page.evaluate(id=>{

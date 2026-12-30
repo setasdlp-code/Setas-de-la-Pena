@@ -778,3 +778,26 @@ test('eventos creados en paralelo sobre el mismo historial sobreviven a la fusi�
   const merged = merge.unionList(devA, devB);
   assert.deepEqual(merged.map(e => e.payload.nota).sort(), ['A', 'B', 'inicio']);
 });
+
+test('la actividad no da por hechas la mezcla ni la inoculación de un lote planificado', () => {
+  const titulos = (extra, events = []) => sheetApi.buildBatchSheet({
+    lote: { id: 'P1', codigo: 'P-1', fechaMezcla: '2026-12-30', fechaInoculacion: '2026-12-31', ...extra }, events,
+  }).timeline.map(e => e.title);
+  assert.deepEqual(titulos({ estado: 'planificado' }), []);
+  assert.deepEqual(titulos({ estado: 'enfriamiento' }), ['Mezcla preparada']);
+  assert.deepEqual(titulos({ estado: 'inoculado' }), ['Inoculación', 'Mezcla preparada']);
+  const salida = from => [{ type: 'batch_state_transition', at: '2026-12-31T12:00:00Z', payload: { from, to: 'discarded', reason: 'x' } }];
+  assert.equal(titulos({ estado: 'descartado' }, salida('planned')).includes('Mezcla preparada'), false);
+  assert.equal(titulos({ estado: 'descartado' }, salida('mix_prepared')).includes('Mezcla preparada'), true);
+});
+
+test('la actividad muestra el texto de notas y problemas, y los insumos traen sus kilos', () => {
+  const base = { id: 'P2', codigo: 'P-2', estado: 'enfriamiento' };
+  let log = sheetApi.appendBatchEvent([], { batchId: 'P2', action: 'note', operatorId: 'o', payload: { nota: 'estante 2' } });
+  log = sheetApi.appendBatchEvent(log, { batchId: 'P2', action: 'report_problem', operatorId: 'o', payload: { observacion: 'autoclave detenida' } });
+  const s = sheetApi.buildBatchSheet({
+    lote: { ...base, ingredientLots: [{ ingredientId: 'yeso', lotId: 'l1', quantity: 2, unidad: 'kg' }, { ingredientId: 'bolsa', lotId: 'l2', quantity: 10, unidad: 'ud' }] }, events: log,
+  });
+  assert.deepEqual(s.timeline.map(e => e.meta).sort(), ['autoclave detenida', 'estante 2']);
+  assert.deepEqual(s.consumedInventory.map(i => i.kg), [2, null]);
+});

@@ -62,7 +62,8 @@
     const costoIncurridoPorBolsa = bolsas.length > 0 ? costoIncurridoTotal / bolsas.length : 0;
 
     // Ingresos de cosecha y margen real en COP
-    const sKey = lote.sKey || 'p_ostreatus_gris';
+    // Los lotes creados desde el Formulador guardan la especie en recipeRef.
+    const sKey = lote.sKey || lote.recipeRef?.sKey || 'p_ostreatus_gris';
     const precioVentaKg = knownNumber(lote.precioVentaKg) ?? DEFAULT_FRESH_PRICES[sKey] ?? 22000;
     const ingresoRealTotal = totalFresco * precioVentaKg;
     const margenRealTotal = totalFresco > 0 ? ingresoRealTotal - costoIncurridoTotal : 0;
@@ -70,8 +71,9 @@
     const costoRealPorKgCosechado = totalFresco > 0 ? costoIncurridoTotal / totalFresco : null;
 
     // Comparativa vs Estimación teórica de la receta
-    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb) || null;
-    const varianzaEB = (be != null && ebEstimada != null) ? be - ebEstimada : null;
+    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb || lote.recipeRef?.eb) || null;
+    // Sin cosecha registrada no hay rendimiento que comparar.
+    const varianzaEB = (be != null && totalFresco > 0 && ebEstimada != null) ? be - ebEstimada : null;
     const kgEstimados = (peseSeco > 0 && ebEstimada != null) ? peseSeco * (ebEstimada / 100) : null;
     const varianzaKg = (totalFresco != null && kgEstimados != null) ? totalFresco - kgEstimados : null;
 
@@ -133,6 +135,54 @@
     const dIno = new Date(fechaInoculacion);
     if (isNaN(dCol.getTime()) || isNaN(dIno.getTime())) return false;
     return dCol.getTime() >= dIno.getTime();
+  };
+
+  // Agrega una nota a las observaciones de una bolsa sin borrar las anteriores.
+  const agregarObservacion = (bolsa, nota) => [bolsa?.observaciones, nota]
+    .map(t => String(t || '').trim()).filter(Boolean).join(' · ');
+
+  // Bolsas del lote: las registradas mandan sobre el número declarado.
+  const totalBolsas = (lote, bolsas = []) => bolsas.filter(b => b.loteId === lote?.id).length || Number(lote?.numBolsas) || 0;
+
+  // Una cosecha no puede ser futura ni anterior a la inoculación. Devuelve ''
+  // si la fecha es posible.
+  const errorFechaCosecha = ({ fecha, fechaInoculacion = null, hoy }) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return 'Campo obligatorio.';
+    if (hoy && fecha > hoy) return 'La fecha no puede ser posterior a hoy.';
+    const inoc = String(fechaInoculacion || '').slice(0, 10);
+    if (inoc && fecha < inoc) return `El lote se inoculó el ${inoc}; la cosecha no puede ser anterior.`;
+    return '';
+  };
+
+  // Avance de colonización. Las bolsas contaminadas o descartadas no cuentan:
+  // su micelio no va a fructificar y desplazarían el promedio del lote.
+  const bolsasEnColonizacion = (bolsas = []) => bolsas.filter(b => b.estado !== 'contaminada' && b.estado !== 'descartada');
+  const pctColonizacion = b => Math.max(Number(b.colonizationPct) || 0, b.col100 ? 100 : b.col50 ? 50 : b.col25 ? 25 : 0);
+  const avanceColonizacion = (bolsas = []) => {
+    const activas = bolsasEnColonizacion(bolsas);
+    return activas.length ? Math.round(activas.reduce((s, b) => s + pctColonizacion(b), 0) / activas.length / 10) * 10 : 0;
+  };
+  // Una fecha ya registrada se conserva; bajar el avance es una corrección y
+  // borra las fechas de los hitos que dejan de estar alcanzados.
+  const camposColonizacion = (bolsa, pct, fecha) => {
+    const campos = { colonizationPct: pct };
+    [['col25', 25], ['col50', 50], ['col100', 100]].forEach(([k, min]) => {
+      const valor = pct >= min ? (bolsa[k] || fecha) : null;
+      if ((bolsa[k] || null) !== valor) campos[k] = valor;
+    });
+    return campos;
+  };
+  // Número de oleada que se propone para una cosecha nueva de la bolsa. Varias
+  // cosechas en días seguidos son la misma oleada: solo cambia si el lote pasó
+  // a descanso después de la última. `previa` permite mostrar en qué se basa.
+  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId } = {}) => {
+    const previas = cosechas.filter(c => bolsaId && c.bolsaId === bolsaId);
+    if (!previas.length) return { flush: 1, previa: null };
+    const ultima = Math.max(...previas.map(c => Number(c.flush) || 1));
+    const fecha = previas.filter(c => (Number(c.flush) || 1) === ultima).map(c => String(c.fecha || '')).sort().pop();
+    const descanso = (lote?.lifecycleEvents || []).some(e =>
+      (e.payload?.to ?? e.to) === 'resting' && (bogotaDate(e.at) || '') >= fecha);
+    return { flush: descanso ? ultima + 1 : ultima, previa: { flush: ultima, fecha } };
   };
 
   // Capture boundaries: legacy pesoFresco is grams; peseSeco/pesoHumedo are kg.
@@ -308,6 +358,30 @@
   };
   // Both local collections must persist before UI state changes. Roll back the
   // first key if the second write fails; callers keep their draft on failure.
+  // Corrige una cosecha ya guardada sin perder lo anterior: conserva el id y
+  // anota en `correcciones` los valores que cambian. Devuelve null si no cambia
+  // nada. Un peso corregido a mano invalida la pesada bruto − tara de la que salía.
+  const corregirCosecha = (original, form, at) => {
+    const datos = { ...original, ...form, bagId: null };
+    delete datos.correcciones;
+    if (captureNumber(form.pesoFresco) !== captureNumber(original.pesoFresco)) {
+      ['pesoBrutoGramos', 'pesoBruto', 'taraGramos', 'tara'].forEach(k => { if (datos[k] != null) datos[k] = null; });
+      delete datos.taraSource;
+      delete datos.netCalculationStatus;
+    }
+    const nueva = normalizeHarvestCapture(datos);
+    // Los campos derivados que el registro antiguo no tenía no son correcciones.
+    const base = normalizeHarvestCapture({ ...original });
+    const vacio = v => v === undefined || v === '' ? null : v;
+    const antes = {};
+    Object.keys(nueva).filter(k => k !== 'correcciones').forEach(k => {
+      if (JSON.stringify(vacio(base[k])) !== JSON.stringify(vacio(nueva[k]))) antes[k] = vacio(base[k]);
+    });
+    if (!Object.keys(antes).length) return null;
+    // Lo que la captura no normaliza (fecha de alta, operador…) se conserva.
+    const extras = Object.fromEntries(Object.entries(original).filter(([k]) => !(k in base)));
+    return { ...extras, ...nueva, id: original.id, correcciones: [...(original.correcciones || []), { at, antes }] };
+  };
   const persistCapture = (storage, entries) => {
     const before=entries.map(([key])=>[key,storage.getItem(key)]);
     try { entries.forEach(([key,value])=>storage.setItem(key,JSON.stringify(value))); }
@@ -396,6 +470,14 @@
     if (!Number.isFinite(ms)) return null;
     return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 10);
   };
+  // Para mostrar cuándo pasó algo: un instante sale como 'AAAA-MM-DD HH:mm' en
+  // hora de Tenjo; una fecha de calendario, o un texto que no es fecha, igual.
+  const bogotaMoment = input => {
+    if (typeof input === 'string' && !/^\d{4}-\d{2}-\d{2}T/.test(input)) return input;
+    const ms = input instanceof Date ? input.getTime() : (typeof input === 'number' ? input : Date.parse(input));
+    if (!Number.isFinite(ms)) return input == null ? '' : String(input);
+    return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 16).replace('T', ' ');
+  };
   const parseLotCode = codigo => {
     const m = LOT_CODE_RE.exec(normalizeLotCode(codigo));
     return m ? { fecha: m[1], especie: m[2], seq: Number(m[3]) } : null;
@@ -448,7 +530,7 @@
     });
   };
 
-  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, agregarObservacion, totalBolsas, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

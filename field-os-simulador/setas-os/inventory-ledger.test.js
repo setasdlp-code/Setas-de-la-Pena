@@ -227,3 +227,21 @@ test('ledgerStats cuenta por estado y lotes de producción con alguna reserva ac
   assert.equal(stats.released, 0);
   assert.equal(stats.batchesConReserva, 1); // sólo LOTE_A tiene una held vigente
 });
+
+test('coverShortfalls reserva lo que faltaba cuando hay stock libre, por orden de creación y sin repetir', () => {
+  const L = require('./inventory-ledger.js');
+  const at = '2026-12-30T12:00:00.000Z';
+  const lote = (id, createdAt, asignado, missing) => ({ id, createdAt, ingredientLots: asignado ? [{ ingredientId: 'paja', quantity: asignado }] : [], ingredientShortfalls: [{ ingredientId: 'paja', missing, unidad: 'kg' }] });
+  const lotes = [lote('B', '2026-12-29', 0, 2), lote('A', '2026-12-28', 1, 2)];
+  const ledger = [L.reserve({ ingredienteId: 'paja', kg: 1, batchId: 'A', at })];
+  const stock = kg => [{ id: 's', ingredienteId: 'paja', activo: true, cantidadKgDisponible: kg }];
+  const cubrir = (kg, libro) => L.coverShortfalls({ lotes, lots: stock(kg), ledger: libro, at, nowMs: Date.parse(at) });
+  assert.deepEqual(cubrir(1, ledger), []);
+  const parcial = cubrir(4, ledger);
+  assert.deepEqual(parcial.map(r => [r.batchId, r.kg]), [['A', 3], ['B', 1]]);
+  const libro = L.addReservations(ledger, parcial);
+  assert.deepEqual(cubrir(4, libro), []);
+  assert.deepEqual(cubrir(9, libro).map(r => [r.batchId, r.kg]), [['B', 2]]);
+  const liberada = L.releaseForBatch(libro, 'A', { at });
+  assert.ok(!cubrir(9, liberada).some(r => r.batchId === 'A'));
+});

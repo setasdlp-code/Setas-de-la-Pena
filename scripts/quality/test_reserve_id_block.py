@@ -127,6 +127,22 @@ class ReservaDeBloques(unittest.TestCase):
         problemas = blocks.validate(blocks.load_registry(), {})
         self.assertTrue(any("antes del epoch" in p for p in problemas))
 
+    def test_un_documento_nuevo_con_numero_bajo_el_epoch_queda_fuera(self) -> None:
+        # El agujero que dejo DOC-0179 duplicado: un documento escrito el
+        # 2026-12-25 tomo un numero publicado en main el dia anterior, y ni la
+        # compuerta ni --verify lo vieron, porque ambos saltaban todo numero
+        # por debajo del epoch. Un documento que la rama ANADE es nuevo: su id
+        # sale de un bloque, valga lo que valga el numero (estandar 11.9).
+        bloque = self.reservar("claude/rama-a")
+        registry = blocks.load_registry()
+        fuera = blocks.outside_block(registry, bloque, {179: "kb/nuevo.md"})
+        self.assertEqual(fuera, {179: "kb/nuevo.md"})
+
+    def test_un_documento_nuevo_dentro_del_bloque_pasa(self) -> None:
+        bloque = self.reservar("claude/rama-a")
+        registry = blocks.load_registry()
+        self.assertEqual(blocks.outside_block(registry, bloque, {181: "kb/nuevo.md"}), {})
+
     def test_main_no_reserva_bloques(self) -> None:
         self.assertEqual(blocks.main(["--branch", "main"]), 1)
 
