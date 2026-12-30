@@ -15,6 +15,9 @@ const LotMeasurementPanel=({lote,cosechas,onOpen,onClearZero,mobile=false})=>{
   const missing=status.steps.filter(s=>!s.done).length;
   return <section className="os-detail-panel hq-panel" data-testid="lot-measurement" data-category={status.category} style={{marginTop:mobile?14:0,marginBottom:12}}>
     <h2>Medición del Perito</h2>
+    {status.evaluation?.forecast&&<p className="hq-note" style={{overflowWrap:'anywhere'}}>
+      Modelo {String(status.evaluation.forecast.modelVersion||'sin versión')} · Compilación {String(status.evaluation.forecast.build||'sin registrar')}
+    </p>}
     <p className="hq-note">{missing?`Faltan ${missing} de ${status.steps.length} registros para comparar el pronóstico con el resultado.`:'Registros completos para comparar el pronóstico con el resultado.'}</p>
     <ul className="hq-lines">
       {status.steps.map(s=><li key={s.code} data-step={s.code} data-done={s.done}><strong>{s.done?'Listo':'Falta'} · {s.label}.</strong> {s.detail}</li>)}

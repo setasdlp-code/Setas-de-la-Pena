@@ -8817,7 +8817,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
 
-          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock}/>}
+          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock} prices={effectiveINGS} priceSource={priceSourceOf} loaded={peritoInventoryLoaded}/>}
+          <CatalogQualityPanel now={cycleClock} lots={bitLotesLoaded?bitLotes:null} harvests={bitCosechas}/>
           {/* ── STICKY LIVE MINI DASHBOARD (ULTRA-COMPACT SINGLE-LINE & COLLAPSIBLE TRAY) ──
               Decisión de diseño:
               El dashboard pegajoso superior (sim-live-dashboard) centraliza en tiempo real:
