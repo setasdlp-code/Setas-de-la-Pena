@@ -422,6 +422,9 @@
     // Fecha base de inoculación
     const inocDateInput = l.fechaInoculacion || l.inocDate || opts.inocDate || new Date();
     const inocBase = parseDateSafe(inocDateInput) || new Date();
+    // Sin fecha de inoculación las fechas suponen que se inocula hoy: quien las
+    // muestre debe decirlo.
+    const inocAsumida = !parseDateSafe(l.fechaInoculacion || l.inocDate || opts.inocDate);
 
     // Desglose por oleadas y soporte de estado de avance
     const currentFlush = parseInt(l.currentFlush ?? opts.currentFlush ?? 0, 10);
@@ -480,6 +483,7 @@
       thermalArrest: thermal.thermalArrest,
       isHeatStressed: thermal.isHeatStressed,
       currentFlush,
+      inocAsumida,
       flushes,
       remainingFlushes: flushes.filter(f => !f.isHarvested),
       remainingExpectedKg: round2(flushes.filter(f => !f.isHarvested).reduce((acc, f) => acc + f.kg, 0)),

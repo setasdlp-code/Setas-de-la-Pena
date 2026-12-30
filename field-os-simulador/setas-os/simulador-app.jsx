@@ -4974,7 +4974,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
   };
   const addBitCosecha=(cosecha)=>{
     if(cosecha._corrige) return corregirBitCosecha(cosecha);
-    const e={...cosecha,id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
+    const e={...cosecha,createdAt:cosecha.createdAt||new Date().toISOString(),id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
     try{SetasBitacora.persistCapture(localStorage,[['sdp_bit_cosechas',[...bitCosechas,e]]]);}catch(err){setCaptureSaveError('No se pudo guardar. El borrador sigue aquí; liberar espacio y reintentar.');return false;}
     setBitCosechas([...bitCosechas,e]);
     encolarSync({type:'guardarCosecha',key:'cosecha:'+e.id,args:[e]});
@@ -9511,22 +9511,28 @@ body{margin:0;padding:20px 24px;background:#fff;}
           if(!dayCloseApi) return null;
           const now=Date.now();
           const activeLotes=bitLotes.filter(l=>!['completado','descartado'].includes(l.estado));
-          const shiftStartMs=new Date(new Date(now).toDateString()).getTime();
-          const allEvents=bitLotes.flatMap(l=>l.lifecycleEvents||[]);
+          const shiftStartMs=Date.parse(SetasBitacora.bogotaDate(now)+'T00:00:00-05:00');
+          // Las cosechas viven aparte de la actividad del lote; sin sumarlas el
+          // turno que cosechó salía con cero eventos.
+          const allEvents=[...bitLotes.flatMap(l=>l.lifecycleEvents||[]).map(ev=>({...ev,type:ev.action||ev.type})),
+            ...bitCosechas.filter(c=>c.createdAt).map(c=>({id:c.id,type:'harvest',at:c.createdAt,kg:(Number(c.pesoFresco)||0)/1000}))];
+          const operador=props.operatorName||null;
+          let ultimo=null;try{ultimo=JSON.parse(localStorage.getItem('sdp_ultimo_cierre')||'null');}catch(e){}
           const sheets=activeLotes.map(l=>buildSheetFor(l)).filter(Boolean);
           const syncQueueApi=typeof window!=='undefined'?window.SetasSyncQueue:null;
           const syncStats=syncQueueApi?syncQueueApi.stats(syncQueue,now):{pending:0,stuck:0};
           const pendingSyncCount=syncStats.pending+syncStats.stuck;
           const report=dayCloseApi.buildDayCloseReport({
             events:allEvents,tasks:bitTasks,sheets,pendingSyncCount,
-            shiftStartMs,nowMs:now,operatorId:null,
+            shiftStartMs,nowMs:now,operatorId:operador,
           });
           return <AccessibleModal onClose={()=>{setShowDayClose(false);setDayCloseNote(null);}} label="Cerrar jornada" dialogStyle={{width:560,maxWidth:'calc(100vw - 32px)',maxHeight:'calc(100vh - 100px)',overflowY:'auto'}}>
             <div style={{fontFamily:'var(--font-mono)',fontSize:'var(--text-2xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)',color:'var(--ink-2)'}}>Cierre de jornada</div>
             <h2 style={{fontFamily:'var(--font-serif)',fontWeight:700,fontSize:'var(--sim-text-xl)',margin:'2px 0 12px'}}>Reporte del turno</h2>
             <div data-testid="day-close-report" style={{display:'flex',flexDirection:'column',gap:4,fontFamily:'var(--font-mono)',fontSize:'var(--text-sm)'}}>
               <div>Eventos registrados: {report.eventsLogged}</div>
-              <div>Tareas completadas: {report.tasksCompleted}</div>
+              {report.harvestedKg>0&&<div>Peso cosechado: {report.harvestedKg.toLocaleString('es-CO',{maximumFractionDigits:3})} kg</div>}
+              <div>Tareas completadas en el turno: {report.tasksCompleted}</div>
               <div>Tareas pendientes: {report.tasksPending} ({report.tasksOverdue} vencidas)</div>
               <div>Incidentes abiertos: {report.openIncidents.length}</div>
               <div>Trabajo de mañana: {report.tomorrow.length} tipo(s)</div>
@@ -9542,12 +9548,18 @@ body{margin:0;padding:20px 24px;background:#fff;}
             <button type="button" style={{marginTop:14,cursor:report.readyToClose?'pointer':'not-allowed',opacity:report.readyToClose?1:0.5,minHeight:44,padding:'0 18px',background:'var(--accent-olive)',color:'var(--paper-0)',border:'none',borderRadius:0,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',fontWeight:700,textTransform:'uppercase',letterSpacing:'var(--tracking-button)'}}
               disabled={!report.readyToClose} onClick={()=>{
                 try{
-                  const closed=dayCloseApi.closeDay(report,{operatorId:null,at:now});
-                  setDayCloseNote(dayCloseApi.buildHandoffNote(closed.report));
+                  const closed=dayCloseApi.closeDay(report,{operatorId:operador,at:now});
+                  const nota=dayCloseApi.buildHandoffNote(closed.report);
+                  try{writeLocal('sdp_ultimo_cierre',JSON.stringify({at:closed.closedAt,nota}));}catch(e){bitQuotaWarn();}
+                  setDayCloseNote(nota);
                 }catch(err){setNoticeDlg({title:'No se pudo cerrar el turno',msg:err.message});}
               }}>Confirmar cierre</button>
-            {dayCloseNote&&<textarea readOnly value={dayCloseNote} data-testid="day-close-handoff-note"
-              onClick={e=>e.target.select()} style={{width:'100%',minHeight:220,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
+            {dayCloseNote&&<textarea readOnly aria-label="Nota de relevo" rows={14} value={dayCloseNote} data-testid="day-close-handoff-note"
+              onClick={e=>e.target.select()} style={{width:'100%',height:280,flexShrink:0,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
+            {!dayCloseNote&&ultimo?.nota&&<details data-testid="day-close-last" style={{marginTop:14}}>
+              <summary style={{cursor:'pointer',minHeight:44,display:'flex',alignItems:'center'}}>Último cierre en este equipo · {SetasBitacora.bogotaMoment(ultimo.at)}</summary>
+              <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}>{ultimo.nota}</pre>
+            </details>}
           </AccessibleModal>;
         })()}
         {/* HOJA DE ACCIÓN DE CAMPO (MODAL DE TRANSICIÓN OFFLINE QR) */}

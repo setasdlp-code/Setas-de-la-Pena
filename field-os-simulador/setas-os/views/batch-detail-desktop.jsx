@@ -156,7 +156,8 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
                 })
               : null)
       );
-      if (!flushesForecast) return null;
+      // Un lote terminado no tiene oleadas por venir.
+      if (!flushesForecast || ['closed','discarded','failed'].includes(loteLifecycleState(lote))) return null;
       return (
         <section className="os-finance-panel" data-testid="batch-harvest-forecast" style={{marginBottom:12}}>
           <div className="os-finance-header">
@@ -171,6 +172,7 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
             </span>
           </div>
 
+          {flushesForecast.inocAsumida&&<p data-testid="forecast-sin-inoculacion" style={{margin:'0 0 10px',fontSize:'var(--text-sm)',color:'var(--ink-1)'}}>Este lote no tiene fecha de inoculación: las fechas suponen que se inocula hoy.</p>}
           <div className="os-finance-grid" style={{marginBottom:12}}>
             <div className="econ-metric-box">
               <span className="econ-metric-label">Rendimiento Proyectado</span>

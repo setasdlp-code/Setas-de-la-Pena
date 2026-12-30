@@ -361,7 +361,9 @@
       if (JSON.stringify(vacio(base[k])) !== JSON.stringify(vacio(nueva[k]))) antes[k] = vacio(base[k]);
     });
     if (!Object.keys(antes).length) return null;
-    return { ...nueva, id: original.id, correcciones: [...(original.correcciones || []), { at, antes }] };
+    // Lo que la captura no normaliza (fecha de alta, operador…) se conserva.
+    const extras = Object.fromEntries(Object.entries(original).filter(([k]) => !(k in base)));
+    return { ...extras, ...nueva, id: original.id, correcciones: [...(original.correcciones || []), { at, antes }] };
   };
   const persistCapture = (storage, entries) => {
     const before=entries.map(([key])=>[key,storage.getItem(key)]);

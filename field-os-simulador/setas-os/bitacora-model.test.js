@@ -227,6 +227,7 @@ test('corregirCosecha conserva el id y los valores anteriores; sin cambios devue
   assert.deepEqual(corregirCosecha(viejo, { ...viejo, fecha: '2026-12-02' }, at).correcciones[0].antes, { fecha: '2026-12-01' });
   // Pesada en canastilla: el neto corregido a mano reemplaza a bruto − tara.
   const canastilla = { ...normalizeHarvestCapture({ loteId: 'L', crateId: 'K', pesoBrutoGramos: 1200, taraGramos: 200, flush: 1, fecha: '2026-12-20' }), id: 'k' };
+  assert.equal(corregirCosecha({ ...original, createdAt: at }, { ...original, flush: 3 }, at).createdAt, at);
   const k = corregirCosecha(canastilla, { ...canastilla, pesoFresco: '900' }, at);
   assert.equal(k.pesoFresco, 900);
   assert.equal(k.pesoBrutoGramos, null);

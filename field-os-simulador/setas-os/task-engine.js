@@ -224,12 +224,12 @@
    * la cumple: no existe una vía para marcarla hecha "a mano" sin eventId,
    * porque eso rompería la trazabilidad tarea → evento.
    */
-  const completeTask = (tasks = [], taskId, eventId) => {
+  const completeTask = (tasks = [], taskId, eventId, at = new Date().toISOString()) => {
     if (!eventId) throw new Error('eventId es requerido para completar una tarea');
     const idx = tasks.findIndex(t => t.id === taskId);
     if (idx === -1) throw new Error(`Tarea no encontrada: ${taskId}`);
     const next = [...tasks];
-    next[idx] = Object.freeze({ ...tasks[idx], status: 'done', completedByEventId: eventId });
+    next[idx] = Object.freeze({ ...tasks[idx], status: 'done', completedByEventId: eventId, completedAt: at });
     return next;
   };
 

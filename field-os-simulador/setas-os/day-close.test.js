@@ -58,7 +58,8 @@ const baseEvents = () => ([
 ]);
 
 const baseTasks = () => ([
-  { id: 't1', type: 'riego', status: 'done', dueAt: '2026-09-19T08:00:00-05:00', objectId: 'LOTE_OK' },
+  { id: 't0', type: 'riego', status: 'done', completedAt: '2026-09-18T10:00:00-05:00', dueAt: '2026-09-18T08:00:00-05:00', objectId: 'LOTE_OK' },
+  { id: 't1', type: 'riego', status: 'done', completedAt: '2026-09-19T08:30:00-05:00', dueAt: '2026-09-19T08:00:00-05:00', objectId: 'LOTE_OK' },
   { id: 't2', type: 'colonization_check', status: 'pending', dueAt: '2026-09-20T07:00:00-05:00', objectId: 'LOTE_OK' },
   { id: 't3', type: 'colonization_check', status: 'pending', dueAt: '2026-09-20T09:00:00-05:00', objectId: 'LOTE_CRIT' },
   // Vencida: pending con dueAt < nowMs.
@@ -157,4 +158,21 @@ test('la nota de relevo contiene los incidentes abiertos y dice Ninguno cuando n
 test('el objeto de reporte queda congelado', () => {
   const report = buildReport();
   assert.throws(() => { report.operatorId = 'otro'; }, TypeError);
+});
+
+test('la nota de relevo usa hora de Tenjo, nombres en español, códigos de lote y kilos cosechados', () => {
+  const report = buildReport({ events: [...baseEvents(), { id: 'c1', type: 'harvest', at: '2026-09-19T11:00:00-05:00', kg: 1.25 }] });
+  const nota = dayClose.buildHandoffNote(report);
+  assert.match(nota, /Turno: 2026-09-19 06:00 a 2026-09-19/);
+  assert.match(nota, /Inspección: 2/);
+  assert.match(nota, /Cosecha: 2/);
+  assert.match(nota, /Peso cosechado: 1,250 kg/);
+  assert.match(nota, /Vencidas:\n {2}Inspección: 1 \(/);
+  assert.match(nota, /Verificar colonización: 2 \(.*OYS-260701-02/);
+  assert.doesNotMatch(nota, /inspection|colonization_check|\[critical\]|LOTE_CRIT/);
+});
+test('una tarea antigua sin completedAt se ubica por el evento que la cerró', () => {
+  const tasks = [{ id: 'a', type: 'note', status: 'done', completedByEventId: 'hoy' }, { id: 'b', type: 'note', status: 'done', completedByEventId: 'ayer' }, { id: 'c', type: 'note', status: 'done' }];
+  const events = [{ id: 'hoy', type: 'note', at: '2026-09-19T07:00:00-05:00' }, { id: 'ayer', type: 'note', at: '2026-09-18T07:00:00-05:00' }];
+  assert.equal(buildReport({ tasks, events }).tasksCompleted, 1);
 });
