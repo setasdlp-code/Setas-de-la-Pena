@@ -5,7 +5,16 @@ const {readFileSync} = require('node:fs');
 const {isDeepStrictEqual: same} = require('node:util');
 const {auditQuality, SENSITIVE_FIELDS} = require('../ingredient-provenance.js');
 
+function collections(doc) {
+  const root = doc?.data ?? doc;
+  if (!root) return null;
+  const lotes = root.lotes ?? root.bitLotes ?? root.collections?.sdp_bit_lotes;
+  return {...root, ...(lotes != null ? {lotes} : {})};
+}
+
 function auditImport(before, after, asOf) {
+  before = collections(before);
+  after = collections(after);
   const now = new Date(asOf);
   if (!Number.isFinite(now.getTime()) || now.toISOString().slice(0,10) !== asOf)
     throw Error('Usa una fecha válida AAAA-MM-DD');
@@ -18,9 +27,9 @@ function auditImport(before, after, asOf) {
       if (!Array.isArray(doc[collection])) throw Error('Falta la lista ' + collection + ' en ' + side);
       const rows = new Map();
       for (const row of doc[collection]) {
-        if (typeof row?.id !== 'string' || !row.id.trim()) throw Error('ID ausente en ' + side + ' · ' + collection);
-        if (rows.has(row.id)) report(row.id,collection + '.' + side,'duplicate-id');
-        rows.set(row.id,row);
+        if (!(collection === 'lotes' && Number.isSafeInteger(row?.id)) && (typeof row?.id !== 'string' || !row.id.trim())) throw Error('ID ausente en ' + side + ' · ' + collection);
+        if (rows.has(String(row.id))) report(row.id,collection + '.' + side,'duplicate-id');
+        rows.set(String(row.id),row);
       }
       return rows;
     }
@@ -43,8 +52,8 @@ function auditImport(before, after, asOf) {
   });
   compare('lotes',(id,a,b) => {
     // No comparar el estado operativo mutable de un lote con su identidad original.
-    for (const key of ['createdAt','forecastSnapshot','recipeRef']) {
-      if (!same(a[key],b[key])) report(id,key,'history-changed');
+    for (const key of ['id','createdAt','forecastSnapshot','recipeRef','forecastRecordedAt','firstOutcomeAt','outcomeAvailableAt']) {
+      if ((a[key] != null || ['id','createdAt','forecastSnapshot','recipeRef'].includes(key)) && !same(a[key],b[key])) report(id,key,'history-changed');
     }
     if (a.dryWeightProvenance != null && a.dryWeightProvenance !== b.dryWeightProvenance)
       report(id,'dryWeightProvenance','provenance-changed');

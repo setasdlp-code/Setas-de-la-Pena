@@ -308,3 +308,22 @@ test('calificación del autoclave y mapa térmico: lo registrado en un equipo ll
   assert.equal(A.read(AQ.KEY).length, events.length + 1);
   assert.ok(A.read(AQ.KEY).some((e) => e.id === 'EV-B-1'));
 });
+
+test('dos dispositivos conservan pronóstico y fuentes al sincronizar cambios operativos', () => {
+  const server = new Server();
+  const a = new Device('A',server), b = new Device('B',server);
+  const original = { id:'BIT_42', forecastSnapshot:{modelVersion:'test',shown:{central:61}},
+    recipeRef:{sKey:'test',recipe:[{id:'i',p:100}],catalogReview:{asOf:'2026-01-01',items:[]}} };
+  server.set('bitacora_lotes',original.id,original);
+  a.sync(); b.sync();
+  a.store.sdp_bit_lotes[0].notas = 'ejemplo';
+  b.store.sdp_bit_lotes[0].peseSeco = 4;
+  a.sync(); b.sync(); a.sync();
+  for (const rows of [a.read('sdp_bit_lotes'), b.read('sdp_bit_lotes'), server.docs('bitacora_lotes')]) {
+    assert.equal(rows.length,1);
+    assert.deepEqual(rows[0].forecastSnapshot,original.forecastSnapshot);
+    assert.deepEqual(rows[0].recipeRef,original.recipeRef);
+    assert.equal(rows[0].notas,'ejemplo');
+    assert.equal(rows[0].peseSeco,4);
+  }
+});

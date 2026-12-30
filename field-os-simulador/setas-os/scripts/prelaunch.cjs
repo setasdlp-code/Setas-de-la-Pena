@@ -5,9 +5,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const units = (...names) => ['--test', ...names.map(n => n + '.test.js')];
 const groups = [
-  ['Catálogo', units('ingredient-catalog-integrity','ingredient-provenance','ingredient-market-costs')],
+  ['Catálogo', units('catalog-quality','ingredient-catalog-integrity','ingredient-provenance','ingredient-market-costs')],
   ['Recomendaciones', units('formulador-best','formulador-best-search','perito-scenarios','perito-fifo-costing')],
-  ['Expediente', units('recetario-model-bridge','eb-forecast-record','launch-lote-records','perito-lot-report')],
+  ['Expediente', units('prospective-census','build-ground-truth-corpus','recetario-model-bridge','eb-forecast-record','launch-lote-records','perito-lot-report')],
   ['Inventario y preparación', units('inventory-ledger','launch-plan','production-readiness')],
   ['Recuperación y sincronización', units('prototype-readiness','sync-queue-no-loss','device-sync','sync-merge')],
   ['Deriva de referencia', ['perito-drift-report.js']],

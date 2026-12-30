@@ -70,3 +70,10 @@ test('importación conserva registros antiguos sin instantáneas y detecta corte
   assert.throws(()=>auditImport(before,{},asOf),/Falta/);
   assert.throws(()=>auditImport(before,before,'2026-04-31'),/fecha/);
 });
+
+test('compara respaldos descargados con lotes numéricos y protege fechas previas',()=>{
+  const old = {id:2,forecastRecordedAt:'2026-01-01T00:00:00Z'};
+  const backup = {data:{collections:{sdp_bit_lotes:[old]}}};
+  assert.deepEqual(auditImport(backup,{bitLotes:[old]},asOf).issues,[]);
+  assert.equal(auditImport(backup,{lotes:[{id:2}]},asOf).issues[0].field,'forecastRecordedAt');
+});
