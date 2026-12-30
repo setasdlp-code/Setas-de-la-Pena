@@ -146,10 +146,11 @@ const stockDe=async(page,id)=>page.evaluate(ing=>{
 
   // El historial refleja el estado final "Recibida".
   await page.locator('.inv-subtab-bar button',{hasText:'Historial'}).click();
-  const filaHistorial=page.locator('.inv-table tbody tr').first();
+  const filaHistorial=page.locator('.inv-month-group .inv-table tbody tr').first();
   await filaHistorial.waitFor({state:'visible'});
   const textoHistorial=await filaHistorial.innerText();
   assert.match(textoHistorial,/Recibida/i,`el historial no marca la compra como Recibida: ${textoHistorial}`);
+  await expect(page.getByTestId('entradas-stock').locator('tbody tr').first()).toContainText('Compra · Proveedor de Prueba');
 
   // Importar evidencia histórica no acredita kilos, precio ni saldo actual.
   // Probar la UI real también evita confundir el total parcial del mes con

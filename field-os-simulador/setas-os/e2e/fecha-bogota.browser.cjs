@@ -54,6 +54,19 @@ const HOY='2026-12-30';
   await page.getByRole('button',{name:'Ver tabla de bolsas',exact:true}).click();
   await page.getByRole('button',{name:/Registrar cosecha para la bolsa/}).first().click();
   await expect(page.getByRole('dialog',{name:'Registrar cosecha',exact:true}).locator('input[type="date"]')).toHaveValue(HOY);
+
+  // Abrir y cancelar no deja la fecha pegada para el día siguiente; un peso ya
+  // escrito sí se conserva.
+  const dialogo=page.getByRole('dialog',{name:'Registrar cosecha',exact:true});
+  const abrir=()=>page.getByRole('button',{name:/Registrar cosecha para la bolsa/}).first().click();
+  await dialogo.getByRole('button',{name:'Cancelar',exact:true}).click();
+  await page.clock.setFixedTime(new Date('2027-01-01T01:30:00Z'));
+  await abrir();
+  await expect(dialogo.locator('input[type="date"]')).toHaveValue('2026-12-31');
+  await dialogo.getByLabel('Peso fresco (g)',{exact:true}).fill('430');
+  await dialogo.getByRole('button',{name:'Cancelar',exact:true}).click();
+  await abrir();
+  await expect(dialogo.getByLabel('Peso fresco (g)',{exact:true})).toHaveValue('430');
   assert.deepEqual(errors,[]);
   console.log('PASS fecha de Bogotá: conteo, ingreso de stock y cosecha registrados de noche llevan la fecha del día.');
  }finally{if(browser)await browser.close();server.close();}

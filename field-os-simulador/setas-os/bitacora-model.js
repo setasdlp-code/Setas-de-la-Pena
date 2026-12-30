@@ -62,7 +62,8 @@
     const costoIncurridoPorBolsa = bolsas.length > 0 ? costoIncurridoTotal / bolsas.length : 0;
 
     // Ingresos de cosecha y margen real en COP
-    const sKey = lote.sKey || 'p_ostreatus_gris';
+    // Los lotes creados desde el Formulador guardan la especie en recipeRef.
+    const sKey = lote.sKey || lote.recipeRef?.sKey || 'p_ostreatus_gris';
     const precioVentaKg = knownNumber(lote.precioVentaKg) ?? DEFAULT_FRESH_PRICES[sKey] ?? 22000;
     const ingresoRealTotal = totalFresco * precioVentaKg;
     const margenRealTotal = totalFresco > 0 ? ingresoRealTotal - costoIncurridoTotal : 0;
@@ -70,8 +71,9 @@
     const costoRealPorKgCosechado = totalFresco > 0 ? costoIncurridoTotal / totalFresco : null;
 
     // Comparativa vs Estimación teórica de la receta
-    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb) || null;
-    const varianzaEB = (be != null && ebEstimada != null) ? be - ebEstimada : null;
+    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb || lote.recipeRef?.eb) || null;
+    // Sin cosecha registrada no hay rendimiento que comparar.
+    const varianzaEB = (be != null && totalFresco > 0 && ebEstimada != null) ? be - ebEstimada : null;
     const kgEstimados = (peseSeco > 0 && ebEstimada != null) ? peseSeco * (ebEstimada / 100) : null;
     const varianzaKg = (totalFresco != null && kgEstimados != null) ? totalFresco - kgEstimados : null;
 

@@ -228,6 +228,7 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
   await esperarEtapa('mix_prepared','mezcla_preparada');
 
   // ── 3. Avanzar etapa por etapa desde la ficha ─────────────────────────────
+  let fechaInoculada=null;
   const etiqueta={thermal_treatment:'Tratamiento térmico',cooling:'Enfriamiento',inoculated:'Inoculado',incubation:'Incubación',fruiting:'Fructificación'};
   const recorrido=[['thermal_treatment','tratamiento_termico'],['cooling','enfriamiento'],['inoculated','inoculado'],['incubation','incubacion'],['maturation','maduracion'],['induction','induccion'],['fruiting','fructificacion']];
   for(const [to,estado] of recorrido){
@@ -243,6 +244,10 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
     // el lote sigue en enfriamiento, y al completar las activas se cierra.
     const boxes=panel.locator('fieldset input[type=checkbox]');
     await boxes.first().check();
+    // La primera bolsa se inoculó el día anterior al planificado.
+    const ayer=new Date(Date.now()-86400000).toLocaleDateString('en-CA',{timeZone:'America/Bogota'});
+    await panel.getByLabel('Fecha',{exact:true}).fill(ayer);
+    fechaInoculada=ayer;
     await panel.getByRole('button',{name:'Guardar registro',exact:true}).click();
     await expect(panel).toContainText('1 de 2 inoculadas');
     await page.waitForTimeout(500);
@@ -253,6 +258,7 @@ const loteLocal=(page,id)=>page.evaluate(i=>(JSON.parse(localStorage.getItem('sd
     await panel.getByRole('button',{name:'Guardar registro',exact:true}).click();
    }
    await esperarEtapa(to,estado);
+   if(to==='inoculated') assert.equal((await loteLocal(page,loteId)).fechaInoculacion,fechaInoculada,'el lote toma la fecha real de inoculación');
    if(to==='inoculated') assert.ok((await loteLocal(page,loteId)).traceEvents?.some(e=>e.type==='inoculacion'),'se conserva la fecha por bolsa tras avanzar');
    assert.notEqual(antes,to);
    if(etiqueta[to])await expect(page.locator('body')).toContainText(etiqueta[to]);

@@ -78,6 +78,12 @@ test('planning atomically reserves without consumption; preparation validates th
  assert.equal(p.read(storage,'sdp_movimientos').length,1);
  assert.equal(p.read(storage,'sdp_bit_lotes')[0].lifecycleState,undefined);
 });
+test('la mezcla registrada de noche queda con la fecha real de Tenjo, no la del plan ni la de UTC',()=>{
+ const {storage,args}=preparationFixture();
+ p.prepareBatch(storage,{...args,at:'2026-09-29T01:30:00.000Z'});
+ assert.equal(p.read(storage,'sdp_bit_lotes')[0].fechaMezcla,'2026-09-28');
+ assert.equal(p.read(storage,'sdp_movimientos')[0].fecha,'2026-09-28');
+});
 test('restored preparation resumes without double deduction or automatic outbox replay',async()=>{
  const {storage,args}=preparationFixture();p.prepareBatch(storage,args);
  const data=await p.backup(storage),restored=memory();p.restore(restored,data);

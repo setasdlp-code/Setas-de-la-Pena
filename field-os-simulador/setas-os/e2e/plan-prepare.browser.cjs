@@ -135,6 +135,26 @@ const reservas=async page=>page.evaluate(()=>JSON.parse(localStorage.getItem('sd
   assert.ok(consumidas.length>0,'la reserva no se marcó consumida');
   assert.ok(consumidas.every(r=>r.consumedByEventId),'una reserva consumida sin el evento que la cerró');
 
+  // Historial de Bodega enseña qué lote consumió los kilos.
+  const pajaGastada=pajaAntes-await stockDe(page,'paja_trigo');
+  await navegar('inventario');
+  const avisoAbierto=page.locator('.inv-modal-bg');
+  if(await avisoAbierto.count()){
+    if(process.env.SHOT_AVISO) console.log('aviso:',await avisoAbierto.first().innerText());
+    await avisoAbierto.first().getByRole('button',{name:/^(Aceptar|Entendido|Cerrar)$/i}).first().click();
+  }
+  await page.getByRole('button',{name:'Historial',exact:true}).click();
+  const consumos=page.getByTestId('consumos-stock');
+  const filaPaja=consumos.locator('tbody tr').filter({hasText:'Paja de trigo'});
+  await expect(filaPaja).toHaveCount(1);
+  await expect(filaPaja).toContainText(`Lote ${lote.codigo||lote.id}`);
+  await expect(consumos).toContainText('Semilla (grano)');
+  await expect(consumos).not.toContainText(/spawn_grano|bolsa_unicorn/);
+  const kgMostrados=Number((await filaPaja.innerText()).match(/−([\d.]+) kg/)[1]);
+  assert.ok(Math.abs(kgMostrados-pajaGastada)<0.001,`Historial dice ${kgMostrados} kg y salieron ${pajaGastada}`);
+  assert.ok(await consumos.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de consumos cabe en teléfono');
+  if(process.env.SHOT_CONSUMOS) await page.screenshot({path:process.env.SHOT_CONSUMOS});
+
   // El lote avanzó a mezcla preparada en su bitácora.
   const ev=await page.evaluate(id=>{
     const l=(JSON.parse(localStorage.getItem('sdp_bit_lotes')||'[]')).find(x=>x.id===id)||{};

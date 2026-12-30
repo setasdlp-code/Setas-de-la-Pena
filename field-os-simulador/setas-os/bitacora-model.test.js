@@ -161,3 +161,22 @@ test('harvestQualityError bloquea pesos por grado negativos o con decimales y fi
   assert.match(harvestQualityError({ firmeza: 7 }), /irmeza/);
   assert.match(harvestQualityError({ firmeza: 2.5 }), /irmeza/);
 });
+
+test('calcLoteStats: un lote creado desde el Formulador usa el precio y la EB de su receta', () => {
+  const { buildLaunchPlan, buildLoteRecords } = require('./launch-plan.js');
+  const recipe = [{ id: 'a', p: 100 }];
+  const plan = buildLaunchPlan({ recipe, bags: 6, kgPerBag: 1.5, moistureTarget: 60, ingredients: [{ id: 'a', name: 'A', moisture: 10, cost: 1000 }] });
+  const { lote, bolsas } = buildLoteRecords({ form: { codigo: 'X', especie: 'Shiitake', numBolsas: 6, pesoHumedo: 1.5, humedad: 60 }, plan, analysis: { cost: 1000, cn: 40, eb: 75 }, recipe, sKey: 'shiitake', now: 1 });
+  const { calcLoteStats } = require('./bitacora-model.js');
+  const antes = calcLoteStats(lote, bolsas, []);
+  assert.equal(antes.precioVentaKg, 38000);
+  assert.equal(antes.varianzaEB, null, 'sin cosecha no hay diferencia que mostrar');
+  const despues = calcLoteStats(lote, bolsas, [{ pesoFresco: 2700 }]);
+  assert.equal(despues.ebEstimada, 75);
+  assert.equal(Math.round(despues.varianzaEB), 0);
+  // El rendimiento bajo solo es anomalía con el ciclo cerrado.
+  const { buildBatchSheet } = require('./batch-sheet.js');
+  const anomalias = estado => buildBatchSheet({ lote: { ...lote, lifecycleState: estado }, bolsas, cosechas: [{ loteId: lote.id, bolsaId: bolsas[0].id, pesoFresco: 500 }], nowMs: Date.parse('2027-03-01T12:00:00Z') }).anomalies.filter(a => a.kind === 'yield').length;
+  assert.equal(anomalias('fruiting'), 0);
+  assert.equal(anomalias('closed'), 1);
+});

@@ -589,7 +589,8 @@
     loteIncidencias.forEach(inc => {
       anomalies.push({ kind: 'environment', severity: inc.severity || 'warning', detail: inc.title || inc.msg || inc.detail || 'Incidencia ambiental', incidentId: inc.id || null });
     });
-    if (stats && stats.varianzaEB != null && stats.varianzaEB <= -15) {
+    // La estimada es del ciclo completo: compararla a mitad de cosecha alarmaría siempre.
+    if (state === 'closed' && stats && stats.varianzaEB != null && stats.varianzaEB <= -15) {
       anomalies.push({ kind: 'yield', severity: 'warning', detail: `EB real ${stats.be.toFixed(0)}% vs ${stats.ebEstimada}% estimada de la receta` });
     }
 
