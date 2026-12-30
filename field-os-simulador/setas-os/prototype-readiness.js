@@ -5,6 +5,10 @@
   const PLANS='sdp_experiments_v1';
   const ARCHIVE='sdp_recovery_archive_v1';
   const KEYS=Object.freeze(['sdp_proveedores','sdp_compras','sdp_lotes','sdp_movimientos','sdp_bit_lotes','sdp_bit_bolsas','sdp_bit_cosechas','sdp_bit_tasks','sdp_room_events','sdp_inv_reservas','sdp_sync_queue','sdp_inventory_ops','setas_v6',PLANS,'sdp_room_cycles','sdp_telemetry_v1','sdp_cycle_evidence_v1','sdp_inv_ledger','sdp_sync_base_v1','sdp_production_readiness','sdp_autoclave_qualification_v1','sdp_thermal_mapping_v1']);
+  // Ajustes del equipo: objetos sueltos, no colecciones de registros.
+  const SETTINGS=Object.freeze(['setas_prices_v1','sdp_alertas','sdp_prov_override']);
+  const isPlain=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  const readSettings=storage=>Object.fromEntries(SETTINGS.flatMap(k=>{try{const v=JSON.parse(storage.getItem(k)||'null');return isPlain(v)&&Object.keys(v).length?[[k,v]]:[];}catch{return [];}}));
   const clone=x=>JSON.parse(JSON.stringify(x));
   const read=(storage,key)=>{
     const raw=storage.getItem(key);
@@ -94,6 +98,7 @@
       const ids=rows.map(r=>r.id??r.opId).filter(v=>v!=null);
       if(new Set(ids).size!==ids.length)throw Error(`Identidades duplicadas: ${key}`);
     }
+    if(data.settings!==undefined&&(!isPlain(data.settings)||Object.entries(data.settings).some(([k,v])=>!SETTINGS.includes(k)||!isPlain(v))))throw Error('Ajustes del respaldo inválidos.');
     const lots=data.collections.sdp_bit_lotes||[],bags=data.collections.sdp_bit_bolsas||[],harvests=data.collections.sdp_bit_cosechas||[];
     const lotIds=new Set(lots.map(l=>l.id)),bagIds=new Set(bags.map(b=>b.id));
     if(lots.some(l=>!l.id)||bags.some(b=>!b.id||!lotIds.has(b.loteId))||harvests.some(c=>!lotIds.has(c.loteId)||(c.bolsaId&&!bagIds.has(c.bolsaId))))throw Error('Referencias de lote/bolsa incompletas.');
@@ -107,7 +112,7 @@
       tx.objectStore('field_events').getAll().onsuccess=e=>{events=e.target.result;};tx.objectStore('queue_entries').getAll().onsuccess=e=>{queue=e.target.result;};
       tx.oncomplete=()=>{const records=queue.filter(q=>q.accountId===accountId).map(q=>({event:events.find(e=>e.id===q.eventId),delivery:q}));if(records.some(r=>!r.event)){reject(Error('Hay envíos de campo sin su evento original. Conservar este equipo para recuperar la evidencia.'));return;}resolve(records);};tx.onerror=()=>reject(tx.error);
     });}
-    const data={schema:'setas.prototype-backup.v1',at,archive:validateArchive(JSON.parse(storage.getItem('sdp_recovery_archive_v1')||'null')||emptyArchive()),collections:Object.fromEntries(KEYS.map(k=>[k,read(storage,k)])),fieldEvents};validateBackup(data);return data;
+    const data={schema:'setas.prototype-backup.v1',at,archive:validateArchive(JSON.parse(storage.getItem('sdp_recovery_archive_v1')||'null')||emptyArchive()),collections:Object.fromEntries(KEYS.map(k=>[k,read(storage,k)])),settings:readSettings(storage),fieldEvents};validateBackup(data);return data;
   }
   function restore(storage,data){
     const preview=validateBackup(data);recover(storage);
@@ -122,6 +127,9 @@
     // the server as deleted there (ADR-0009); without it they are re-sent.
     collections.sdp_sync_base_v1=[];
     persist(storage,[...Object.entries(collections),[ARCHIVE,archive]]);
+    // Un ajuste que ya existe en este equipo no se reemplaza.
+    const current=readSettings(storage);
+    for(const [k,v]of Object.entries(data.settings||{}))if(!current[k])storage.setItem(k,JSON.stringify(v));
     return preview;
   }
   const dependency=(name,file)=>typeof module!=='undefined'&&module.exports?require(file):globalThis[name];

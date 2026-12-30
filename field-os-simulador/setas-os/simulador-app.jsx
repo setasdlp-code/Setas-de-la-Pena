@@ -2490,7 +2490,11 @@ const coberturaBadge = 'warn';
     'harvest-imm-before':[bitCosechaForm.inmersionMasaAntesG,{min:0,integer:true}],
     'harvest-imm-after':[bitCosechaForm.inmersionMasaDespuesG,{min:0,integer:true}]
   };
-  const captureFieldError=id=>{const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
+  const errorFechaCosecha=()=>{
+    const lote=bitLotes.find(l=>l.id===bitCosechaForm.loteId);
+    return SetasBitacora.errorFechaCosecha({fecha:bitCosechaForm.fecha,fechaInoculacion:lote?.fechaInoculacion,hoy:fechaHoy()});
+  };
+  const captureFieldError=id=>{if(id==='harvest-date')return errorFechaCosecha();const f=captureFields[id];return !f?'':f[2]==='text'?(!String(f[0]??'').trim()?'Campo obligatorio.':''):SetasBitacora.captureError(f[0],f[1]);};
   const validateCaptureField=id=>setCaptureErrors(p=>({...p,[id]:captureFieldError(id)}));
   const captureErrorNode=id=>captureErrors[id]?<span id={id+'-error'} role="alert" style={{display:'block',color:'var(--coral-700)',fontSize:14}}>{captureErrors[id]}</span>:null;
   const validateCapture=kind=>{
@@ -4862,6 +4866,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
         setNoticeDlg({title:'Fecha inválida',msg:'La fecha de colonización no puede ser anterior a la fecha de inoculación del lote ('+lote.fechaInoculacion+').'});
         return;
       }
+      if(fields[fechaKey]>fechaHoy()){
+        setNoticeDlg({title:'Fecha inválida',msg:'La fecha de colonización no puede ser posterior a hoy.'});
+        return;
+      }
     }
     if(!bitBolsasEditRef.current.some(b=>b.id===bolsaId)) return false;
     const upd=bitBolsasEditRef.current.map(b=>b.id===bolsaId?{...b,...fields}:b);
@@ -4972,6 +4980,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(lote?.codigo) window.SetasPublicTraceDB?.publicarCosecha(lote.codigo,nueva).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
     return true;
   };
+  const cosechaAvanza=lote=>!!lote&&['incubation','maturation','induction'].includes(loteLifecycleState(lote))
+    &&(!!window.SetasFirebase?.auth?.currentUser?.uid||!lote.lifecycleState);
   const addBitCosecha=(cosecha)=>{
     if(cosecha._corrige) return corregirBitCosecha(cosecha);
     const e={...cosecha,createdAt:cosecha.createdAt||new Date().toISOString(),id:cosecha.id||('COS_'+Date.now()+'_'+Math.random().toString(36).slice(2,8))};
@@ -4980,6 +4990,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
     encolarSync({type:'guardarCosecha',key:'cosecha:'+e.id,args:[e]});
     cerrarTareasDe(e.loteId,['harvest'],e.id,true);
     const loteCosecha=bitLotes.find(l=>l.id===e.loteId);
+    // Si hubo cosecha, el lote ya fructificó aunque nadie registrara el cambio.
+    if(cosechaAvanza(loteCosecha)&&requestLotTransition(loteCosecha,'fruiting',{reason:'Cosecha registrada'})) cerrarTareasDe(e.loteId,['colonization_check'],e.id,true);
     if(loteCosecha?.codigo){
       window.SetasPublicTraceDB?.publicarCosecha(loteCosecha.codigo,e).catch(err=>console.warn('No se publicó la cosecha en la ficha pública:',err));
     }
@@ -7013,6 +7025,12 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const lifecycleEvents=batchSheetApi.appendBatchEvent(lote.lifecycleEvents||[],{batchId:lote.id,action,operatorId:lote.operador||'operador-local',at:new Date().toISOString(),payload});
     updateBitLote(lote.id,{lifecycleEvents});
     return {...lote,lifecycleEvents};
+  };
+  // Cambiar el estado en la tabla de bolsas no dejaba rastro de cuándo se detectó.
+  const cambiarEstadoBolsa=(lote,bolsa,estado)=>{
+    if(!updateBitBolsa(bolsa.id,{estado})) return;
+    const nombre=e=>(batchSheetApi?.BAG_STATE_LABELS||{})[e]||'Sin evaluar';
+    registrarEnActividad(lote,'note',{nota:`Bolsa ${bolsa.codigo}: ${nombre(bolsa.estado)} → ${nombre(estado)}`});
   };
   const registrarColonizacion=(lote,{bolsaIds,pct,fecha,fructificar=false,primordios=false})=>{
     const elegidas=bitBolsas.filter(b=>b.loteId===lote.id&&bolsaIds.includes(b.id));
@@ -9332,6 +9350,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
           setBitNuevoForm={setBitNuevoForm}
           setShowBitCosecha={setShowBitCosecha}
           openHarvestCapture={openHarvestCapture}
+          cambiarEstadoBolsa={cambiarEstadoBolsa}
           setPublicTraceModalLoteId={setPublicTraceModalLoteId}
           remoteSyncNote={remoteSyncNote}
           requireAdmin={requireAdmin}
@@ -9502,6 +9521,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
             remoteSyncNote={remoteSyncNote}
             openThermalForCosecha={openThermalForCosecha}
             addBitCosecha={addBitCosecha}
+            cosechaAvanza={cosechaAvanza}
+            sinInocular={lote=>!!lote&&!lote.fechaInoculacion&&['planned','mix_prepared','thermal_treatment','cooling'].includes(loteLifecycleState(lote))}
           />
         )}
         {/* MODAL DE CIERRE DE JORNADA — vive en el árbol principal, junto a los
