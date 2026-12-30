@@ -60,6 +60,8 @@ if [ -z "$PY" ]; then
 fi
 
 "$PY" -m compileall -q mcp scripts/quality build_offline.py fetch_gmail.py
+# La verificación de la web publicada reintenta 404/5xx y páginas del despliegue anterior.
+"$PY" scripts/quality/test_check_public_live_retry.py
 node --check recipe-recommender.js
 # Resolución del ejecutable de Chromium, compartida por los nueve verificadores
 # de este directorio. Antes cada uno la resolvía a su manera y fallaban con el

@@ -121,6 +121,33 @@ jobs:
           sh scripts/ci-corpus-gate.sh "$code"
         continue-on-error: false
 
+      # Paridad de flujos: ¿cambió el ranking que ve el usuario? Corre las dos
+      # rutas de producción de esta revisión y de la base sobre 64 corridas
+      # (catálogo y bodega, historial vacío y simulado) y diffea el conjunto
+      # recomendado, su orden, los descartes, el tratamiento y el score de cada
+      # Escenario. perito:regression mide si el EB acierta más; esto mide si el
+      # ranking se movió. No es validación contra campo.
+      #
+      # La deriva informa sin bloquear (ver scripts/ci-flow-parity-gate.sh):
+      # mover el ranking a propósito es trabajo legítimo, y lo que faltaba era
+      # verlo, no prohibirlo. Para exigir que se declare, basta poner
+      # FLOW_PARITY_BLOCK_ON_DRIFT en "1" aquí.
+      #
+      # El bundle al día lo garantiza build.test.js, que ya corrió en test:unit;
+      # el flujo A lo ejecuta desde simulador-app.js.
+      - name: Perito flow parity against base
+        env:
+          FLOW_PARITY_BLOCK_ON_DRIFT: "0"
+        run: |
+          out="$RUNNER_TEMP/flow-parity.txt"
+          set +e
+          node flow-parity-report.js --baseline=origin/${{ github.base_ref || 'main' }} > "$out" 2>&1
+          code=$?
+          set -e
+          cat "$out"
+          sh scripts/ci-flow-parity-gate.sh "$code" "$out"
+        continue-on-error: false
+
       - name: Release Status Check (Post-merge audit)
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

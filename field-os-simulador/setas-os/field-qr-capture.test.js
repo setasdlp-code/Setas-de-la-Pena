@@ -13,6 +13,7 @@ const harness=({failLocal=false,actions=['inspection'],eventWrite=async()=>{},lo
   setQrEventoStatuses:fn=>{statuses=fn(statuses)},setBitLotes:()=>{},setQrEventoObsAbierta:()=>{},setQrEventoObsNota:()=>{},setNoticeDlg:n=>notices.push(n),
   setDiagLoteId:()=>{},setDiagBolsaId:()=>{},setDiagImageBase64:()=>{},setDiagResult:()=>{},setDiagError:()=>{},setDiagNotes:()=>{},setShowQrSheet:()=>{},setShowFieldActionModal:()=>{},setShowDiagModal:()=>{},bitBolsas:[],
   setBitActiveLoteId:()=>{},openHarvestCapture:()=>{},setShowBitCosecha:()=>{},console,
+  fechaHoy:()=>require('./bitacora-model.js').bogotaDate(Date.now()),
  };
  context.writeLocal=(key,value)=>context.localStorage.setItem(key,value);
  const run=vm.runInNewContext(`${jsx.slice(start,end)};reportarEventoCultivo`,context);

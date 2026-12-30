@@ -62,7 +62,8 @@
     const costoIncurridoPorBolsa = bolsas.length > 0 ? costoIncurridoTotal / bolsas.length : 0;
 
     // Ingresos de cosecha y margen real en COP
-    const sKey = lote.sKey || 'p_ostreatus_gris';
+    // Los lotes creados desde el Formulador guardan la especie en recipeRef.
+    const sKey = lote.sKey || lote.recipeRef?.sKey || 'p_ostreatus_gris';
     const precioVentaKg = knownNumber(lote.precioVentaKg) ?? DEFAULT_FRESH_PRICES[sKey] ?? 22000;
     const ingresoRealTotal = totalFresco * precioVentaKg;
     const margenRealTotal = totalFresco > 0 ? ingresoRealTotal - costoIncurridoTotal : 0;
@@ -70,8 +71,9 @@
     const costoRealPorKgCosechado = totalFresco > 0 ? costoIncurridoTotal / totalFresco : null;
 
     // Comparativa vs Estimación teórica de la receta
-    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb) || null;
-    const varianzaEB = (be != null && ebEstimada != null) ? be - ebEstimada : null;
+    const ebEstimada = parseFloat(lote.ebEstimada || lote.eb || lote.recipeRef?.eb) || null;
+    // Sin cosecha registrada no hay rendimiento que comparar.
+    const varianzaEB = (be != null && totalFresco > 0 && ebEstimada != null) ? be - ebEstimada : null;
     const kgEstimados = (peseSeco > 0 && ebEstimada != null) ? peseSeco * (ebEstimada / 100) : null;
     const varianzaKg = (totalFresco != null && kgEstimados != null) ? totalFresco - kgEstimados : null;
 
@@ -396,6 +398,14 @@
     if (!Number.isFinite(ms)) return null;
     return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 10);
   };
+  // Para mostrar cuándo pasó algo: un instante sale como 'AAAA-MM-DD HH:mm' en
+  // hora de Tenjo; una fecha de calendario, o un texto que no es fecha, igual.
+  const bogotaMoment = input => {
+    if (typeof input === 'string' && !/^\d{4}-\d{2}-\d{2}T/.test(input)) return input;
+    const ms = input instanceof Date ? input.getTime() : (typeof input === 'number' ? input : Date.parse(input));
+    if (!Number.isFinite(ms)) return input == null ? '' : String(input);
+    return new Date(ms + BOGOTA_OFFSET_MS).toISOString().slice(0, 16).replace('T', ' ');
+  };
   const parseLotCode = codigo => {
     const m = LOT_CODE_RE.exec(normalizeLotCode(codigo));
     return m ? { fecha: m[1], especie: m[2], seq: Number(m[3]) } : null;
@@ -448,7 +458,7 @@
     });
   };
 
-  const api = { bogotaDate, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

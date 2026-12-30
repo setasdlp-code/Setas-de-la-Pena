@@ -165,8 +165,41 @@ const stockDe=(page,ing)=>page.evaluate(id=>JSON.parse(localStorage.getItem('sdp
   await expect(A.locator('[data-testid="inventory-overdraw"]')).toHaveCount(0);
   await expect(B.locator('[data-testid="inventory-overdraw"]')).toHaveCount(0);
 
+  // ── 4. Los dos reciben la misma compra sin verse: los kilos cuentan una vez ──
+  const pedido=id=>({id,fecha:'2026-11-01',fechaEsperada:'2026-11-01',proveedorId:'prov_test',estado:'pendiente',items:[{ingredienteId:'paja_trigo',kg:10,precio:1200}]});
+  const abrirRecepcion=async page=>{
+   await page.locator('.inv-subtab-bar button',{hasText:'Compra'}).click();
+   await page.locator('[data-testid="pending-purchase"]').getByRole('button',{name:/Registrar recepción/}).click();
+  };
+  const confirmar=page=>page.getByRole('button',{name:'Confirmar recepción'}).click();
+  db.set('inventario_compras','compra_doble',pedido('compra_doble'));
+  await broadcast(['inventario_compras']);
+  for(const p of [A,B]) await abrirRecepcion(p);
+  hold=true;
+  const antes4=db.cols.inventario_asientos.size;
+  await confirmar(A);await confirmar(B);
+  for(const p of [A,B]) await expect.poll(()=>stockDe(p,'paja_trigo')).toBe(13);
+  await drenarHasta(A,async()=>db.cols.inventario_asientos.size>antes4&&db.cols.inventario_compras.get('compra_doble').estado==='recibida','A no subió la recepción');
+  await drenarHasta(B,async()=>B.evaluate(()=>JSON.parse(localStorage.getItem('sdp_sync_queue')||'[]').filter(o=>o.status!=='synced'&&o.status!=='done').length===0),'B no subió la recepción');
+  hold=false;
+  await broadcast(COLECCIONES);
+  for(const p of [A,B]) await expect.poll(()=>stockDe(p,'paja_trigo')).toBe(13);
+  for(const p of [A,B]) await expect.poll(()=>p.evaluate(()=>JSON.parse(localStorage.getItem('sdp_movimientos')||'[]').filter(m=>m.referencia==='compra_doble').length)).toBe(1);
+
+  // ── 5. Con el diálogo abierto en A, B consume: recibir no lo deshace ──────
+  for(const p of [A,B]) await p.getByRole('button',{name:/Entendido|Cerrar|Aceptar/}).first().click();
+  db.set('inventario_compras','compra_tarde',pedido('compra_tarde'));
+  await broadcast(['inventario_compras']);
+  await abrirRecepcion(A);
+  await B.locator('.inv-subtab-bar button',{hasText:'Stock'}).click();
+  await editar(B,9);   // −4
+  await drenarHasta(B,async()=>(await stockDe(A,'paja_trigo'))===9,'el consumo de B no llegó a A');
+  await confirmar(A);
+  await expect.poll(()=>stockDe(A,'paja_trigo')).toBe(19);
+  await drenarHasta(A,async()=>(await stockDe(B,'paja_trigo'))===19,'la recepción de A no llegó a B');
+
   assert.deepEqual(errores,[],`errores de página: ${errores.join(' | ')}`);
-  console.log('PASS multi-device: Bodega/proveedor/Bitácora/revisiones de requisitos de A llegan a B; ajustes simultáneos se suman; sobregiro visible y recuento lo resuelve en ambos equipos.');
+  console.log('PASS multi-device: Bodega/proveedor/Bitácora/revisiones de requisitos de A llegan a B; ajustes simultáneos se suman; sobregiro visible y recuento lo resuelve en ambos equipos; una compra recibida dos veces cuenta una; recibir no deshace consumos ajenos.');
  }finally{
   if(browser)await browser.close();
   server.close();

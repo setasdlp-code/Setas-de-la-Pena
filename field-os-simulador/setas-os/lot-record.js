@@ -124,7 +124,7 @@
     const spawnLotId = String(lote.spawnLotId || lote.spawnLot?.id || '').trim() || null;
     const supplierNote = String(lote.cepa || '').trim() || null;
     return {
-      speciesKey: lote.sKey || null,
+      speciesKey: lote.sKey || lote.recipeRef?.sKey || null,
       strainId,
       spawnLotId,
       supplierNote,
@@ -308,7 +308,7 @@
         schema: 'setas.room-cycle.v1',
         id: `${lote.id}:${entry.to}:${i}`,
         roomId: room || '',
-        speciesId: lote.sKey || '',
+        speciesId: lote.sKey || lote.recipeRef?.sKey || '',
         batchIds: [lote.id],
         stage: entry.to,
         state: endAt ? 'closed' : 'active',

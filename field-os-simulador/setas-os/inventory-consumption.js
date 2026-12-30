@@ -21,6 +21,48 @@ function buildConsumptionOp({ loteId, codigo = null, plan, createdAt }) {
   };
 }
 
+// El plan fija de qué lotes de Bodega sale cada insumo, pero entre planificar y
+// mezclar un conteo, una baja o un cambio de ingrediente puede dejar esos lotes
+// sin kilos o con otro insumo. Reparte de nuevo cada cantidad contra el stock
+// recibido: primero el lote planificado, si sigue sirviendo, y después el resto
+// por antigüedad. Lo que no alcanza queda en `faltantes`, por insumo.
+function reassignAllocations(lotes = [], allocations = []) {
+  const EPS = 0.0001;
+  const libre = new Map(lotes.map(l => [l.id, l.activo === false ? 0 : Math.max(0, Number(l.cantidadKgDisponible) || 0)]));
+  const ingreso = l => new Date(l.fechaIngreso || l.fechaCompra || 0).getTime() || 0;
+  const sirve = (l, a) => (l.ingredienteId == null ? l.id === a.lotId : l.ingredienteId === a.ingredientId)
+    && (!l.unidad || !a.unidad || l.unidad === a.unidad);
+  const tomas = new Map();
+  const faltantes = new Map();
+  const pendientes = allocations.map(a => ({ a, resta: Number(a.quantity) || 0 }));
+  const tomar = (p, lote) => {
+    const kg = round3(Math.min(p.resta, libre.get(lote.id)));
+    if (kg <= EPS) return;
+    libre.set(lote.id, round3(libre.get(lote.id) - kg));
+    p.resta = round3(p.resta - kg);
+    const key = JSON.stringify([p.a.ingredientId, lote.id]);
+    const previa = tomas.get(key);
+    tomas.set(key, { ...p.a, lotId: lote.id, quantity: round3((previa?.quantity || 0) + kg) });
+  };
+  // Dos pasadas: ningún insumo toma de un lote que otra línea del plan ya tenía.
+  for (const p of pendientes) {
+    const planificado = lotes.find(l => l.id === p.a.lotId);
+    if (planificado && sirve(planificado, p.a)) tomar(p, planificado);
+  }
+  const porAntiguedad = [...lotes].sort((x, y) => ingreso(x) - ingreso(y));
+  for (const p of pendientes) {
+    for (const l of porAntiguedad) {
+      if (p.resta <= EPS) break;
+      if (sirve(l, p.a)) tomar(p, l);
+    }
+    if (p.resta > EPS) {
+      const previo = faltantes.get(p.a.ingredientId);
+      faltantes.set(p.a.ingredientId, { ingredientId: p.a.ingredientId, unidad: p.a.unidad || 'kg', faltante: round3((previo?.faltante || 0) + p.resta) });
+    }
+  }
+  return { allocations: [...tomas.values()], faltantes: [...faltantes.values()] };
+}
+
 function enqueue(queue = [], op) {
   if (queue.some(o => o.opId === op.opId)) return { queue, added: false };
   return { queue: [...queue, op], added: true };
@@ -109,7 +151,7 @@ function mergeSyncResults(latestQueue = [], syncedQueue = []) {
 const isPendingForLote = (queue = [], loteId) => queue.some(o => o.loteId === loteId && o.status !== 'synced');
 const failuresForBanner = (queue = []) => queue.filter(o => o.status === 'failed' && o.attempts >= BANNER_AFTER_FAILURES);
 
-const api = { QUEUE_KEY, SCHEMA, BANNER_AFTER_FAILURES, buildConsumptionOp, enqueue, applyLocal, toRecord, syncDue, mergeSyncResults, backoffMs, isPendingForLote, failuresForBanner };
+const api = { QUEUE_KEY, SCHEMA, BANNER_AFTER_FAILURES, buildConsumptionOp, reassignAllocations, enqueue, applyLocal, toRecord, syncDue, mergeSyncResults, backoffMs, isPendingForLote, failuresForBanner };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;
