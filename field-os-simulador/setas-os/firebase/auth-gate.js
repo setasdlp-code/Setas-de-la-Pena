@@ -141,6 +141,11 @@ const PROTECTED_APP_SCRIPTS = [
   // Vista "Mejor con Bodega" del Formulador; lee SetasPeritoScenarios y
   // SetasEconomy en cada llamada, no al cargar.
   "../formulador-best.js",
+  "../formulation-passport.js",
+  "../formulation-sensitivity.js",
+  "../formulation-margin.js",
+  "../formulation-priorities.js",
+  "../formulation-history.js",
   // Cuaderno de campo offline. setas-os-workflow.js llega después, en
   // DC_RUNTIME_SCRIPTS, así que field-events-model.js resuelve ese global de
   // forma perezosa en cada llamada en vez de capturarlo al cargarse.
