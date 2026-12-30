@@ -7580,3 +7580,19 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .best-frontier input[type=range]::-moz-range-thumb{width:22px;height:22px;background:var(--accent-olive)}
 .sim-root .best-frontier > p{max-width:none;margin:var(--sp-4) 0}
 .sim-root .best-scale{display:flex;justify-content:space-between;gap:var(--sp-4);font-size:var(--text-xs);color:var(--text-secondary)}
+
+.sim-root .proposal-analysis{overflow-wrap:anywhere}
+.sim-root .proposal-analysis h4{font:700 var(--text-base)/1.25 var(--font-display);margin:var(--sp-6) 0 var(--sp-4)}
+.sim-root .proposal-analysis p{margin:var(--sp-4) 0}
+.sim-root .proposal-analysis label{display:grid;gap:4px;min-width:0;font-weight:600;margin-top:var(--sp-4)}
+.sim-root .proposal-analysis :is(select,input){width:100%;min-width:0;max-width:100%;min-height:44px;padding:6px 10px;background:var(--surface-page);color:inherit;border:1px solid var(--border-soft);font-size:var(--text-base)}
+.sim-root .proposal-grid,.sim-root .proposal-costs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--sp-6)}
+.sim-root .proposal-grid section{min-width:0;padding:0 var(--sp-6) var(--sp-6);background:var(--surface-page);border:1px solid var(--border-soft)}
+.sim-root .proposal-costs{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+.sim-root .proposal-analysis dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-4);font-variant-numeric:tabular-nums}
+.sim-root .proposal-analysis dd{margin:0;text-align:right;font-weight:700}
+.sim-root .proposal-analysis small{display:block;font-weight:400;color:var(--text-secondary)}
+.sim-root .proposal-passport{padding:var(--sp-4) 0;border-top:1px solid var(--border-soft)}
+.sim-root .proposal-analysis ol{padding-inline-start:1.6em}
+.sim-root .proposal-costs input{align-self:end;scroll-margin-block:7rem}
+.sim-root .proposal-costs label{grid-template-rows:1fr auto}

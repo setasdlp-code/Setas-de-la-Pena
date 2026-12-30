@@ -58,7 +58,7 @@ const BestFrontier=({options,nameOf,api,batch,stockKg,onUse})=>{
     </details>
   );
 };
-const MejorConBodegaPanel=({recipe,lockedIds,sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag,hObj,onUse,startOpen=true})=>{
+const MejorConBodegaPanel=({histRows,recipe,lockedIds,sKey,spp,ingredients,invLotes,stockMap,numBags,kgBag,hObj,onUse,startOpen=true})=>{
   // Abierto sin receta; con receta cargada arranca plegado para dejar la Mesa a la vista.
   const [open,setOpen]=useState(startOpen);
   const [state,setState]=useState({status:'idle',sKey:null,result:null,error:''});
@@ -130,6 +130,8 @@ const MejorConBodegaPanel=({recipe,lockedIds,sKey,spp,ingredients,invLotes,stock
           </div>}
         {s.frontier.length>1&&<BestFrontier key={JSON.stringify([sKey,batch.numBags,batch.kgPerBag,batch.moisturePct])}
           options={s.frontier} nameOf={nameOf} api={api} batch={batch} stockKg={r.stockKg} onUse={onUse}/>}
+        {s.produccion&&<ProposalAnalysis key={JSON.stringify(["analysis",sKey,batch.numBags,batch.kgPerBag,batch.moisturePct])}
+          stock={s} sKey={sKey} spp={spp} ingredients={ingredients} invLotes={invLotes} histRows={histRows} batch={batch}/>}
         {improvementsNow.length>0&&(
           <div className="best-improvements" data-testid="best-improvements">
             <h4>Para mejorar, conseguir…</h4>
