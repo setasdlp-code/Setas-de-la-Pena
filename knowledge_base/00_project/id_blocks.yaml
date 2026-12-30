@@ -42,3 +42,8 @@ blocks:
   branch: claude/youthful-einstein-9i7izn
   reserved_on: '2026-12-24'
   status: active
+- start: 200
+  end: 219
+  branch: claude/corregir-doc-0179-duplicado
+  reserved_on: '2026-12-30'
+  status: active
