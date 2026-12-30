@@ -225,12 +225,13 @@ test('mobile production flow resets scroll and exposes one progressive next acti
 
 test('Formular persists and validates the active draft for reload recovery', () => {
   assert.match(jsx, /const FORM_DRAFT_KEY='setas_formulator_draft_v1'/);
-  assert.match(jsx, /const readFormDraft=\(\)=>\{[\s\S]*draft\.version!==1[\s\S]*validIds\.has\(r\.id\)[\s\S]*recipeIds\.has\(id\)/);
+  assert.match(jsx, /const parseFormDraft=raw=>\{[\s\S]*draft\.version!==1[\s\S]*validIds\.has\(r\.id\)[\s\S]*recipeIds\.has\(id\)/);
   assert.match(jsx, /const initialFormDraft=useMemo\(\(\)=>readFormDraft\(\),\[\]\)/);
   assert.match(jsx, /const \[recipe,setRecipe\]=useState\(\(\)=>initialFormDraft\?\.recipe\|\|\[\]\)/);
-  assert.match(jsx, /writeLocal\(FORM_DRAFT_KEY,JSON\.stringify\(\{[\s\S]*version:1[\s\S]*hasPickedSpecies[\s\S]*lockedIds[\s\S]*saveName/);
-  assert.match(jsx, /if\(!recipe\.length\)\{removeLocal\(FORM_DRAFT_KEY\);return;\}/);
-  assert.match(jsx, /Revisar receta · Autoguardado/);
+  assert.match(jsx, /localStorage.getItem\(FORM_DRAFT_KEY\)!==draftRevision.current/);
+  assert.match(jsx, /writeLocal\(FORM_DRAFT_KEY,raw\)/);
+  assert.match(jsx, /removeLocal\(FORM_DRAFT_KEY\)/);
+  assert.match(jsx, /Autoguardado en pausa/);
 });
 
 test('Control remains the visual reference and Formular overrides stay locally scoped', () => {
