@@ -34,6 +34,21 @@
   };
 
   const SEVERITY_RANK = Object.freeze({ critical: 0, warning: 1 });
+  // Nombres para la nota de relevo: la lee una persona, no el sistema.
+  const TIPOS = Object.freeze({
+    inspection: 'Inspección', reinspection: 'Reinspección', colonization: 'Colonización',
+    colonization_check: 'Verificar colonización', contamination: 'Contaminación', harvest: 'Cosecha',
+    move: 'Cambio de sala', note: 'Nota de campo', photo: 'Foto', riego: 'Riego', cleaning: 'Limpieza',
+    unblock: 'Desbloquear', advance_stage: 'Avance de etapa', close_batch: 'Cierre de lote',
+    discard: 'Descarte de lote', report_problem: 'Problema reportado', prepare_mix: 'Mezcla preparada',
+    start_thermal_treatment: 'Inicio de tratamiento térmico', complete_thermal_treatment: 'Fin de tratamiento térmico',
+    inoculate: 'Inoculación', desconocido: 'Otro',
+  });
+  const nombreTipo = type => TIPOS[type] || type;
+  const GRAVEDAD = Object.freeze({ critical: 'crítico', warning: 'aviso' });
+  // Tenjo es UTC−5 fijo.
+  const horaTenjo = iso => new Date(Date.parse(iso) - 5 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+
   const severityRank = sev => (SEVERITY_RANK[sev] != null ? SEVERITY_RANK[sev] : 2);
 
   /**
@@ -79,13 +94,36 @@
 
     // 'done' es el vocabulario canónico de task-engine.js (TASK_STATUSES): no se
     // inventa aquí un estado 'completed' que task-engine nunca produce.
-    const tasksCompleted = tasks.filter(t => t && t.status === 'done').length;
+    // Solo cuenta las cerradas en este turno; una tarea antigua sin `completedAt`
+    // se ubica por el evento que la cerró.
+    const eventAt = new Map(events.filter(ev => ev && ev.id).map(ev => [ev.id, ev.at]));
+    const tasksCompleted = tasks.filter(t => {
+      if (!t || t.status !== 'done') return false;
+      const at = toMs(t.completedAt || eventAt.get(t.completedByEventId));
+      return at != null && at >= shiftStartMs && at <= nowMs;
+    }).length;
     const pendingTasks = tasks.filter(t => t && t.status === 'pending');
     const tasksPending = pendingTasks.length;
-    const tasksOverdue = pendingTasks.filter(t => {
+    const agrupar = lista => {
+      const grupos = new Map();
+      lista.forEach(t => {
+        const type = t.type || 'tarea';
+        if (!grupos.has(type)) grupos.set(type, { type, count: 0, objectIds: [] });
+        const grupo = grupos.get(type);
+        grupo.count += 1;
+        if (t.objectId != null) grupo.objectIds.push(t.objectId);
+      });
+      return [...grupos.values()];
+    };
+    const vencidas = pendingTasks.filter(t => {
       const due = toMs(t.dueAt);
       return due != null && due < nowMs;
-    }).length;
+    });
+    const tasksOverdue = vencidas.length;
+    const overdue = agrupar(vencidas);
+    const codigos = {};
+    sheets.forEach(sheet => { if (sheet && sheet.batchId && sheet.code) codigos[sheet.batchId] = sheet.code; });
+    const harvestedKg = shiftEvents.reduce((s, ev) => s + ((ev && ev.type === 'harvest' && Number(ev.kg)) || 0), 0);
 
     // Incidentes abiertos: se derivan de las fichas de lote ya construidas, no se
     // recalculan aquí. Un lote con anomalía crítica encabeza la lista.
@@ -106,17 +144,10 @@
     // Trabajo previsto: tareas pendientes cuyo vencimiento cae en las próximas 24h
     // desde el cierre, agrupadas por tipo para que el relevo sepa qué se viene.
     const tomorrowWindowEnd = nowMs + DAY_MS;
-    const tomorrowGroups = new Map();
-    pendingTasks.forEach(t => {
+    const tomorrow = agrupar(pendingTasks.filter(t => {
       const due = toMs(t.dueAt);
-      if (due == null || due < nowMs || due > tomorrowWindowEnd) return;
-      const type = t.type || 'tarea';
-      if (!tomorrowGroups.has(type)) tomorrowGroups.set(type, { type, count: 0, objectIds: [] });
-      const group = tomorrowGroups.get(type);
-      group.count += 1;
-      if (t.objectId != null) group.objectIds.push(t.objectId);
-    });
-    const tomorrow = [...tomorrowGroups.values()];
+      return due != null && due >= nowMs && due <= tomorrowWindowEnd;
+    }));
 
     const pendingSync = pendingSyncCount || 0;
     const blockers = [];
@@ -134,6 +165,9 @@
       tasksCompleted,
       tasksPending,
       tasksOverdue,
+      overdue,
+      harvestedKg,
+      codigos,
       openIncidents,
       tomorrow,
       pendingSync,
@@ -154,23 +188,29 @@
   const buildHandoffNote = report => {
     const lines = [];
     lines.push('RELEVO DE TURNO');
-    lines.push(`Turno: ${report.shiftStart} a ${report.shiftEnd}`);
+    lines.push(`Turno: ${horaTenjo(report.shiftStart)} a ${horaTenjo(report.shiftEnd)}`);
     lines.push(`Operador: ${report.operatorId || 'sin identificar'}`);
     lines.push('');
     lines.push('EVENTOS REGISTRADOS');
     lines.push(`Total: ${report.eventsLogged}`);
     Object.keys(report.eventsByType).forEach(type => {
-      lines.push(`  ${type}: ${report.eventsByType[type]}`);
+      lines.push(`  ${nombreTipo(type)}: ${report.eventsByType[type]}`);
     });
+    if (report.harvestedKg > 0) lines.push(`Peso cosechado: ${report.harvestedKg.toFixed(3).replace('.', ',')} kg`);
     lines.push('');
     lines.push('TAREAS');
     lines.push(`Completadas: ${report.tasksCompleted}`);
     lines.push(`Pendientes: ${report.tasksPending} (${report.tasksOverdue} vencidas)`);
+    const linea = g => `  ${nombreTipo(g.type)}: ${g.count} (${g.objectIds.map(id => (report.codigos && report.codigos[id]) || id).join(', ') || 'sin lote asociado'})`;
+    if (report.overdue && report.overdue.length) {
+      lines.push('Vencidas:');
+      report.overdue.forEach(g => lines.push(linea(g)));
+    }
     lines.push('');
     lines.push('INCIDENTES ABIERTOS');
     if (report.openIncidents.length) {
       report.openIncidents.forEach(inc => {
-        lines.push(`  [${inc.severity}] ${inc.label}: ${inc.detail}`);
+        lines.push(`  [${GRAVEDAD[inc.severity] || inc.severity}] ${inc.label}: ${inc.detail}`);
       });
     } else {
       lines.push('Ninguno');
@@ -179,7 +219,7 @@
     lines.push('PARA MAÑANA');
     if (report.tomorrow.length) {
       report.tomorrow.forEach(g => {
-        lines.push(`  ${g.type}: ${g.count} (${g.objectIds.join(', ') || 'sin lote asociado'})`);
+        lines.push(linea(g));
       });
     } else {
       lines.push('Sin tareas previstas en 24 h');
