@@ -2,9 +2,9 @@
 // El estado vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const ThermalLabelModal=({setShowThermalModal,thermalLote,thermalSize,setThermalSize,thermalScope,setThermalScope,thermalBagStart,setThermalBagStart,thermalBagEnd,setThermalBagEnd,thermalCosechaItem,setNoticeDlg,SPP_CODE})=>{
+const ThermalLabelModal=({bitBolsas,setShowThermalModal,thermalLote,thermalSize,setThermalSize,thermalScope,setThermalScope,thermalBagStart,setThermalBagStart,thermalBagEnd,setThermalBagEnd,thermalCosechaItem,setNoticeDlg,SPP_CODE})=>{
   const lote = thermalLote;
-  const totalBags = Math.max(1, lote.numBolsas || 12);
+  const totalBags = Math.max(1, SetasBitacora.totalBolsas(lote, bitBolsas) || 12);
   const items = [];
 
   if (thermalScope === 'crate') {

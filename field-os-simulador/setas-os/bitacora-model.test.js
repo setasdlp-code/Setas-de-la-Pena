@@ -244,3 +244,11 @@ test('errorFechaCosecha rechaza fechas futuras o anteriores a la inoculación', 
   assert.equal(errorFechaCosecha({ fecha: '2026-12-01', hoy: '2026-12-30' }), '');
   assert.match(errorFechaCosecha({ ...base, fecha: '' }), /obligatorio/);
 });
+
+test('agregarObservacion conserva lo escrito y totalBolsas usa las bolsas registradas', () => {
+  const { agregarObservacion, totalBolsas } = require('./bitacora-model.js');
+  assert.equal(agregarObservacion({ observaciones: 'Condensación' }, 'Mancha '), 'Condensación · Mancha');
+  assert.equal(agregarObservacion({}, 'Mancha'), 'Mancha');
+  assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, [1, 2, 3, 4].map(n => ({ id: n, loteId: 'L' }))), 4);
+  assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, []), 3);
+});

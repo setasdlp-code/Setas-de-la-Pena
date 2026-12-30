@@ -163,7 +163,7 @@ const BitacoraSection=({cambiarEstadoBolsa,nuevaCosecha,setColonizacionDlg,accio
                         style={{display:'flex',alignItems:'center',gap:6,fontSize:"var(--text-sm)",padding:'6px 12px'}}
                         title="Imprimir rollo completo de etiquetas térmicas con QR"
                       >
-                        <AppIcon name="print" size={12} style={{marginRight:4}} /> Imprimir Rollo QR ({lote.numBolsas||12} bolsas)
+                        <AppIcon name="print" size={12} style={{marginRight:4}} /> Imprimir Rollo QR ({SetasBitacora.totalBolsas(lote,bitBolsas)||12} bolsas)
                       </button>
                       <select name={`loteVerdict-${lote.id}`} aria-label={`Veredicto del lote ${lote.codigo}`} value={lote.veredicto||''} onChange={e=>updateBitLote(lote.id,{veredicto:e.target.value})} className="inv-input" style={{width:'auto',fontSize:"var(--text-sm)",padding:'6px 10px'}}>
                         <option value="">— veredicto —</option>
@@ -208,7 +208,7 @@ const BitacoraSection=({cambiarEstadoBolsa,nuevaCosecha,setColonizacionDlg,accio
                               </td>
                             ))}
                             <td data-label="Observaciones">
-                              <BagObservationEditor bolsa={bolsa} onSave={updateBitBolsa}/>
+                              {bolsa.obs&&<p className="bag-obs-previa">{bolsa.obs}</p>}<BagObservationEditor bolsa={bolsa} onSave={updateBitBolsa}/>
                             </td>
                             <td data-label="Superficie (infrarrojo)">
                               <BagSurfaceEditor bolsa={bolsa} onSave={updateBitBolsa} operador={window.SetasFirebase?.auth?.currentUser?.uid||'operario_local'}/>

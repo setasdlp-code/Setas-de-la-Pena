@@ -137,6 +137,13 @@
     return dCol.getTime() >= dIno.getTime();
   };
 
+  // Agrega una nota a las observaciones de una bolsa sin borrar las anteriores.
+  const agregarObservacion = (bolsa, nota) => [bolsa?.observaciones, nota]
+    .map(t => String(t || '').trim()).filter(Boolean).join(' · ');
+
+  // Bolsas del lote: las registradas mandan sobre el número declarado.
+  const totalBolsas = (lote, bolsas = []) => bolsas.filter(b => b.loteId === lote?.id).length || Number(lote?.numBolsas) || 0;
+
   // Una cosecha no puede ser futura ni anterior a la inoculación. Devuelve ''
   // si la fecha es posible.
   const errorFechaCosecha = ({ fecha, fechaInoculacion = null, hoy }) => {
@@ -523,7 +530,7 @@
     });
   };
 
-  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, agregarObservacion, totalBolsas, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

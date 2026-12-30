@@ -193,7 +193,16 @@ test('el triaje marca las bolsas afectadas como contaminadas, también al descar
   const jsx = require('./test-support/jsx-source.js').readJsxSource();
   const start = jsx.indexOf('const handleConfirmTriage = () => {');
   assert.ok(start > 0, 'handleConfirmTriage debe existir');
-  const marking = jsx.slice(jsx.indexOf('bagsToMark.forEach', start), jsx.indexOf('const updatedEvents', start));
+  const marking = jsx.slice(jsx.indexOf('elegidas.forEach', start), jsx.indexOf('const updatedEvents', start));
   assert.match(marking, /estado:\s*'contaminada'/);
   assert.doesNotMatch(marking, /'descartada'/);
+});
+
+test('Sin costo registrado la pérdida queda sin dato, no en una cifra de relleno', () => {
+  const loss = contamination.calculateContaminationLoss({ batch: { numBolsas: 10 }, affectedBags: 2, totalBags: 10 });
+  assert.equal(loss.lossCostCop, null);
+  assert.equal(loss.lossPct, 20);
+  const event = contamination.buildContaminationEvent({ batchId: 'L', pathogenKey: 'cobweb', affectedBags: 1, totalBags: 4, bagCodes: ['L-B03'] });
+  assert.equal(event.lossCostCop, null);
+  assert.deepEqual(event.bagCodes, ['L-B03']);
 });

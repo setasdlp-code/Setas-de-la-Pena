@@ -4472,7 +4472,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       setThermalBagEnd(options.bagNum);
     } else {
       setThermalBagStart(1);
-      setThermalBagEnd(lote.numBolsas || 12);
+      setThermalBagEnd(SetasBitacora.totalBolsas(lote,bitBolsas) || 12);
     }
     setThermalCosechaItem(null);
     setShowThermalModal(true);
@@ -4657,7 +4657,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
       if (f.printQr) {
         setThermalLote(lote);
-        setThermalBagEnd(lote.numBolsas || 12);
+        setThermalBagEnd(SetasBitacora.totalBolsas(lote,bitBolsas) || 12);
         setThermalScope('all');
         setShowThermalModal(true);
       } else {
@@ -10209,7 +10209,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         style={{minHeight:44,cursor:'pointer',background:'var(--paper-0)',color:'var(--ink-0)',border:'1px solid var(--border-hairline)',borderRadius:'var(--radius-md,3px)',fontFamily:'var(--font-sans)',fontSize:12,fontWeight:600,display:'flex',alignItems:'center',justifyContent:'center',gap:8}}
                         onClick={()=>{
                           setThermalLote(currentLote);
-                          setThermalBagEnd(currentLote.numBolsas||12);
+                          setThermalBagEnd(SetasBitacora.totalBolsas(currentLote,bitBolsas)||12);
                           setThermalScope('all');
                           setShowQrSheet(false);
                           setShowThermalModal(true);
@@ -10239,6 +10239,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         })()}
 
         {showThermalModal && thermalLote && <ThermalLabelModal
+          bitBolsas={bitBolsas}
           setShowThermalModal={setShowThermalModal}
           thermalLote={thermalLote}
           thermalSize={thermalSize}

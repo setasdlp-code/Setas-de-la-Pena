@@ -111,6 +111,9 @@ const TYPES={'.js':'application/javascript','.css':'text/css','.html':'text/html
   await openLot();
   await report.click();
   await button(triage,/Confirmar/).click();
+  await expect(triage.getByRole('alert')).toContainText('Seleccionar las bolsas');
+  await triage.getByRole('checkbox').first().check();
+  await button(triage,/Confirmar/).click();
   await expect(triage).toHaveCount(0);
   assert.equal((await stored('sdp_bit_bolsas')).filter(b=>b.estado==='contaminada').length,2);
   dump.push(['bolsas tras triaje',JSON.stringify(await stored('sdp_bit_bolsas'))]);

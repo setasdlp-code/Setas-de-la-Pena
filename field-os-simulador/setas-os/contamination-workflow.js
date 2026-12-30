@@ -112,8 +112,9 @@
     const lossPct = Math.round((aff / tot) * 100);
     const healthyBags = Math.max(0, tot - aff);
 
-    // Costo por bolsa estimado a partir de la receta, costoIngKg y pesoHumedo, con fallback realista de $3.500 COP
-    let unitCost = 3500;
+    // Costo por bolsa a partir de la receta. Sin costo registrado queda en null:
+    // una cifra de relleno se leería como una pérdida medida.
+    let unitCost = null;
     if (costPerBagOverride != null && Number(costPerBagOverride) > 0) {
       unitCost = Number(costPerBagOverride);
     } else if (batch?.costoBolsa && Number(batch.costoBolsa) > 0) {
@@ -122,7 +123,7 @@
       unitCost = Math.round(Number(batch.costoIngKg) * Number(batch.pesoHumedo));
     }
 
-    const lossCostCop = aff * unitCost;
+    const lossCostCop = unitCost == null ? null : aff * unitCost;
 
     let suggestedAction = 'isolate_bags';
     if (lossPct >= 50) {
@@ -172,7 +173,8 @@
     decision = 'isolate_bags',
     operatorId = 'operador-local',
     notes = '',
-    lossCostCop = 0,
+    lossCostCop = null,
+    bagCodes = [],
     at = null
   }) {
     if (!batchId) throw new Error('batchId is required for contamination event');
@@ -195,7 +197,8 @@
       affectedBags: Number(affectedBags) || 0,
       totalBags: Number(totalBags) || 0,
       lossPct,
-      lossCostCop: Number(lossCostCop) || 0,
+      lossCostCop: lossCostCop == null ? null : Number(lossCostCop) || 0,
+      bagCodes: [...bagCodes],
       location,
       decision,
       operatorId,
