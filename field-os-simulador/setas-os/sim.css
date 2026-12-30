@@ -6441,14 +6441,7 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 
 /* ── Bioseguridad & Triaje de Contaminaciones (FOS Architecture v2) ────────── */
 .sim-root .biosecurity-triage-modal {
-  width: min(640px, calc(100vw - 24px));
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-  background: var(--paper-0);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md, 4px);
-  padding: var(--space-3);
-  box-shadow: var(--shadow-lg);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -7597,6 +7590,16 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .proposal-analysis ol{padding-inline-start:1.6em}
 .sim-root .proposal-costs input{align-self:end;scroll-margin-block:7rem}
 .sim-root .proposal-costs label{grid-template-rows:1fr auto}
+
+/* Triaje: elección de las bolsas afectadas por código. */
+.triage-bags{margin:0;padding:10px 14px;border:1px solid var(--border-hairline);background:var(--paper-1);min-width:0;}
+.triage-bags legend{padding:0 4px;font-family:var(--font-sans);font-size:var(--text-sm);font-weight:600;color:var(--ink-0);}
+.triage-bags p{margin:0;font-size:var(--text-sm);color:var(--ink-1);}
+.triage-bags__list{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;}
+.triage-bags__list label{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:1px solid var(--line-0);background:var(--paper-0);font-family:var(--font-mono);font-size:var(--text-sm);color:var(--ink-0);cursor:pointer;}
+.triage-bags__list label.is-selected{border-color:var(--accent-terracotta);background:var(--accent-terracotta-dim);}
+.triage-bags [role=alert]{display:block;margin-top:6px;font-size:var(--text-sm);color:var(--coral-700);}
+.bag-obs-previa{margin:0 0 4px;font-size:var(--text-sm);color:var(--ink-1);}
 
 /* Formulador · recuperación local */
 .sim-root .formulator-heading>div{min-width:0;overflow-wrap:anywhere}

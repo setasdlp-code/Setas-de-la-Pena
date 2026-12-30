@@ -15,6 +15,9 @@ function BagObservationEditor({bolsa,onSave}) {
   const key='setas_bag_observation_draft:'+bolsa.id;
   const [text,setText]=useState(()=>{try{return sessionStorage.getItem(key)??(bolsa.observaciones||'');}catch{return bolsa.observaciones||'';}});
   const [error,setError]=useState('');
+  // Si el triaje o el diagnóstico agregan una nota y no hay borrador, se muestra.
+  const anterior=useRef(bolsa.observaciones||'');
+  useEffect(()=>{const previo=anterior.current,actual=bolsa.observaciones||'';anterior.current=actual;setText(t=>t===previo?actual:t);},[bolsa.observaciones]);
   const dirty=text!==(bolsa.observaciones||'');
   const discard=()=>{try{sessionStorage.removeItem(key);}catch{setError('No se pudo eliminar el borrador. El texto se conserva; reintentar la cancelación.');return;}setText(bolsa.observaciones||'');setError('');};
   const save=()=>{
