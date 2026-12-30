@@ -1,0 +1,4224 @@
+{
+  "schema": "setas.bibliography.v1",
+  "status": "discovery_only",
+  "scope": "knowledge_base (líneas desde 1, índices YAML desde 0). Sin cotejo primario.",
+  "records": [
+    {
+      "at": "09_research/source_manifest_2026-08-03.yaml#records/0",
+      "id": "paper_007",
+      "gaps": [
+        "authors",
+        "title",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_2026-08-03.yaml#records/1",
+      "id": "book_004",
+      "gaps": [
+        "authors",
+        "title",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_2026-08-03.yaml#records/2",
+      "id": "guide_002",
+      "gaps": [
+        "authors",
+        "title",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_2026-08-03.yaml#records/3",
+      "id": "guide_004",
+      "gaps": [
+        "authors",
+        "title",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_2026-08-03.yaml#records/4",
+      "id": "book_007",
+      "gaps": [
+        "authors",
+        "title",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#verified_or_context_sources/0",
+      "id": "climate_screening_001",
+      "title": "El clima y el tiempo promedio en todo el año en Tenjo",
+      "url": "https://es.weatherspark.com/y/23341/Clima-promedio-en-Tenjo-Colombia-durante-todo-el-a%C3%B1o",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#verified_or_context_sources/1",
+      "id": "climate_method_001",
+      "title": "MERRA-2 system characteristics and meteorological methodology",
+      "url": "https://gmao.gsfc.nasa.gov/gmao-products/merra-2/system-characteristics_merra-2/",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#verified_or_context_sources/2",
+      "id": "climate_local_001",
+      "title": "Ecología — Municipio de Tenjo",
+      "url": "https://www.tenjo-cundinamarca.gov.co/MiMunicipio/Paginas/Ecologia.aspx",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#verified_or_context_sources/3",
+      "id": "pathology_001",
+      "title": "Identification and control of bacterial blotch on mushrooms",
+      "url": "https://archive.ahdb.org.uk/knowledge-library/identification-and-control-of-bacterial-blotch-on-mushrooms",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#verified_or_context_sources/4",
+      "id": "pathology_002",
+      "title": "Biochemical and physiological aspects of brown blotch disease of Agaricus bisporus",
+      "doi": "10.1111/j.1574-6976.1999.tb00415.x",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_climate_tenjo_tabio_2026-08-05.yaml#submitted_artifact/0",
+      "id": "submitted_climate_synthesis_001",
+      "title": "Análisis Climatológico y Evaluación de Aptitud Agroecológica para el Cultivo Industrial de Setas en Tenjo y Tabio",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/0",
+      "id": "facility_001",
+      "title": "Research progress on indoor environment of mushroom factory",
+      "doi": "10.25165/j.ijabe.20221501.6872",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/1",
+      "id": "facility_002",
+      "title": "The Actual Culture Environment Conditions of a Culture and Ripening Room of Mushroom Factories",
+      "doi": "10.2525/jshita.10.70",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/2",
+      "id": "facility_003",
+      "title": "Structural Design and Thermal Performance Simulation of Shade Roof of Double-Slope Greenhouse for Mushroom-Vegetable Cultivation",
+      "doi": "10.25165/j.ijabe.20191203.4852",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/3",
+      "id": "facility_004",
+      "title": "Technology for Improving the Uniformity of the Environment in the Oyster Mushroom Cultivation House by Using Multi-layered Shelves",
+      "doi": "10.12791/ksbec.2015.24.2.128",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/4",
+      "id": "facility_005",
+      "title": "The Study on Enhanced Micro Climate of the Oyster Mushroom Cultivation House with Multi-layered Shelves by Using CFD Analysis",
+      "doi": "10.14480/jm.2017.15.1.14",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/5",
+      "id": "facility_006",
+      "title": "Indoor Production; Cultivating Indoors vs Outdoors",
+      "url": "https://smallfarms.cornell.edu/resources/indoor-production/",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/6",
+      "id": "facility_007",
+      "title": "Insights into the specialty mushrooms production in China — Key takeaways to Indian farmers",
+      "doi": "10.36036/mr.30.2.2021.119990",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/7",
+      "id": "facility_008",
+      "title": "Development of the SMA (Speaking Mushroom Approach) Environmental Control System",
+      "doi": "10.2525/ecb.53.55",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/8",
+      "id": "facility_009",
+      "title": "Development of Energy-saving Ventilation System Considering Inside and Outside Temperatures of a Sawdust-based Shiitake Cultivation Facility",
+      "doi": "10.11274/bimi.16.2_4",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/9",
+      "id": "facility_010",
+      "title": "Energy Saving Effects of Ground Source Ventilation System for Mushroom Cultivation Facilities",
+      "doi": "10.3130/aijt.31.346",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/10",
+      "id": "facility_011",
+      "title": "Effects of Cultivation Temperature and CO2 Concentration on Yield in Sawdust-based Shiitake Cultivation",
+      "doi": "10.11274/bimi.15.1_5",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/11",
+      "id": "facility_012",
+      "title": "Computer Simulated Facility Investment Plan Part 1 — Development of Software and Elucidation of Mushroom Cultivation Environment",
+      "doi": "10.2525/jshita.12.126",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/12",
+      "id": "facility_013",
+      "title": "Practical Environmental Control by Reduction of Operating Costs",
+      "doi": "10.2525/jshita.15.33",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/13",
+      "id": "facility_014",
+      "title": "Optimization of Shiitake Mushroom Cultivation Techniques Based on Robust Quality Engineering",
+      "doi": "10.18890/qes.20.3_96",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/14",
+      "id": "facility_015",
+      "title": "Assessment of influence of indoor environmental conditions on the growth of Chamsong-I mushroom (Lentinula edodes)",
+      "doi": "10.37221/eaef.18.2_92",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/15",
+      "id": "facility_016",
+      "title": "Energy-Saving Control Method for Factory Mushroom Room Air Conditioning Based on MPC",
+      "doi": "10.3390/en16227623",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/16",
+      "id": "facility_017",
+      "title": "Research on Energy-Saving Optimization of Mushroom Growing Control Room Based on Neural Network Model Predictive Control",
+      "doi": "10.3390/en18205550",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/17",
+      "id": "facility_018",
+      "title": "Energy-saving control method for air conditioning in mushroom room based on a simplified PINN model",
+      "doi": "10.1016/j.egyr.2025.108970",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/18",
+      "id": "facility_019",
+      "title": "Financial analysis of shipping container-based mushroom cultivation",
+      "doi": "10.1039/d6fb00006a",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/19",
+      "id": "facility_020",
+      "title": "Environmental uniformity using reversible circulation fans in an oyster mushroom cultivation house",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/20",
+      "id": "facility_021",
+      "title": "Air circulation direction and mushroom quality in a multi-layer cultivation house",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/21",
+      "id": "facility_022",
+      "title": "CFD analysis of supply and return arrangements in a mushroom cultivation room",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/22",
+      "id": "facility_023",
+      "title": "Internet of Things (IoT)-based environmental monitoring and control system for home-based mushroom cultivation",
+      "doi": "10.3390/bios13010098",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/23",
+      "id": "facility_024",
+      "title": "Design and implementation of a cost-aware and smart oyster mushroom cultivation system",
+      "doi": "10.1016/j.atech.2024.100439",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/24",
+      "id": "facility_025",
+      "title": "Computation fluid dynamics simulation of airflow ventilation system in 3D indoor mushroom cultivation house model",
+      "doi": "10.1007/978-981-16-0866-7_61",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/25",
+      "id": "facility_026",
+      "title": "A novel dataset of annotated oyster mushroom images with environmental context for machine learning applications",
+      "doi": "10.1016/j.dib.2024.111074",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/26",
+      "id": "adjacent_001",
+      "title": "Utilization of Snow and Geothermal Cold Heat for Temperature Control and Head Production in Witloof Chicory Hydroponic Forcing Culture in Summer",
+      "doi": "10.2525/ecb.59.125",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/27",
+      "id": "safety_001",
+      "title": "Occupational asthma and hypersensitivity pneumonitis caused by shiitake spores",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/28",
+      "id": "safety_002",
+      "title": "Health Hazard Evaluation in an Indoor Shiitake Mushroom Farm",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/29",
+      "id": "safety_003",
+      "title": "Occupational asthma due to spores of Pleurotus ostreatus",
+      "doi": "10.1111/j.1398-9995.2006.01286.x",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/30",
+      "id": "safety_004",
+      "title": "Fungal bioaerosol exposure and its effects on the health of mushroom and vegetable farm workers in Taiwan",
+      "doi": "10.4209/aaqr.2016.09.0401",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/31",
+      "id": "regulation_001",
+      "title": "Resolución 2674 de 2013",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/32",
+      "id": "regulation_002",
+      "title": "Buenas Prácticas Agrícolas",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/33",
+      "id": "regulation_003",
+      "title": "General Principles of Food Hygiene CXC 1-1969",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/34",
+      "id": "climate_001",
+      "title": "Informe técnico diario de condiciones hidrometeorológicas",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/35",
+      "id": "technical_001",
+      "title": "What is a MERV rating?",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_facility_2026-08-05.yaml#records/36",
+      "id": "biosecurity_001",
+      "title": "Survey of Mycetophilidae pests in mushroom facilities",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/0",
+      "id": "intake_greenhouse_001",
+      "title": "Diseño de Envolvente Térmica y Optimización Microclimática para Cultivos Protegidos en Tenjo, Cundinamarca",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/1",
+      "id": "local_002",
+      "title": "Ecología — Municipio de Tenjo",
+      "url": "https://www.tenjo-cundinamarca.gov.co/MiMunicipio/Paginas/Ecologia.aspx",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/2",
+      "id": "greenhouse_023",
+      "authors": "Marín-Benítez, A. C.; Marín-Escobar, J. C.; Maury-Mena, S. C.; Maury, A.",
+      "year": "2023",
+      "title": "Caracterización e inventario ambiental de cultivos bajo invernadero en Tenjo, Colombia",
+      "doi": "10.18273/revion.v36n1-2023006"
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/3",
+      "id": "greenhouse_024",
+      "authors": "Duarte-Gualdrón, A. R.; Mahecha-Fernández, D. C.; Osorio-Hernández, R.",
+      "year": "2022",
+      "title": "Simulación climática de un invernadero para rosas",
+      "doi": "10.33571/rpolitec.v18n36a8"
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/4",
+      "id": "greenhouse_025",
+      "authors": "Villagrán, E. A.; Gil, R.; Acuña, J. F.; Bojacá, C. R.",
+      "year": "2012",
+      "title": "Optimization of ventilation and its effect on the microclimate of a Colombian multispan greenhouse",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/5",
+      "id": "greenhouse_026",
+      "authors": "Villagrán Munar, E. A.",
+      "year": "2016",
+      "title": "Diseño y evaluación climática de un invernadero para condiciones de clima intertropical de montaña",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/6",
+      "id": "screen_001",
+      "authors": "Bailey, B. J.",
+      "year": "1981",
+      "title": "The reduction of thermal radiation in glasshouses by thermal screens",
+      "doi": "10.1016/0021-8634(81)90106-2"
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/7",
+      "id": "screen_002",
+      "authors": "Kittas, C.; Katsoulas, N.; Baille, A.",
+      "year": "2003",
+      "title": "Influence of aluminized thermal screens on greenhouse microclimate and night transpiration",
+      "doi": "10.17660/actahortic.2003.614.58"
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/8",
+      "id": "screen_003",
+      "authors": "Teitel, M.; Barak, M.; Antler, A.",
+      "year": "2009",
+      "title": "Effect of cyclic heating and a thermal screen on the nocturnal heat loss and microclimate of a greenhouse",
+      "doi": "10.1016/j.biosystemseng.2008.11.013"
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/9",
+      "id": "screen_004",
+      "authors": "Hemming, S.; Baeza Romero, E. J.; Mohammadkhani, V.; van Breugel, B.",
+      "year": "2017",
+      "title": "Energy saving screen materials — measurement method of radiation exchange, air permeability and humidity transport",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/10",
+      "id": "screen_user_001",
+      "title": "Evaluación del uso de pantallas termoreflectoras en cultivo de rosa para exportación en Colombia",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/11",
+      "id": "climate_002",
+      "year": "2024",
+      "title": "Helada — glosario",
+      "url": "https://ideam.gov.co/atencion-y-servicios-a-la-ciudadania/glosario/helada-alertas-hidrologicas",
+      "gaps": [
+        "authors"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/0",
+      "id": "altitude_001",
+      "title": "Earth Atmosphere Equation — Metric",
+      "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/earth-atmosphere-equation-metric/",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/1",
+      "id": "gas_001",
+      "title": "Ideal Gases under Constant Volume, Constant Pressure, Constant Temperature, and Adiabatic Conditions",
+      "url": "https://www.grc.nasa.gov/WWW/K-12/Numbers/Math/Mathematical_Thinking/ideal_gases_under_constant.htm",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/2",
+      "id": "sensor_001",
+      "title": "SCD30 product page and interface description",
+      "url": "https://sensirion.com/products/catalog/SCD30",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/3",
+      "id": "ventilation_001",
+      "title": "Ventilation to eliminate oxygen deficiency in a confined space — Part III: heavier-than-air characteristics",
+      "url": "https://stacks.cdc.gov/view/cdc/205873",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/4",
+      "id": "ventilation_002",
+      "title": "Ventilation for Work in Confined Spaces",
+      "url": "https://stacks.cdc.gov/view/cdc/217803",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/5",
+      "id": "ventilation_003",
+      "title": "Research progress on indoor environment of mushroom factory",
+      "doi": "10.25165/j.ijabe.20221501.6872",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/6",
+      "id": "shiitake_001",
+      "year": "2004",
+      "title": "Mushrooms — Cultivation, Nutritional Value, Medicinal Effect, and Environmental Impact",
+      "gaps": [
+        "authors",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/7",
+      "id": "shiitake_002",
+      "year": "2005",
+      "title": "Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera",
+      "gaps": [
+        "authors",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/8",
+      "id": "shiitake_003",
+      "title": "Mixing oak and eucalyptus sawdusts improves shiitake yield and nutritional value",
+      "doi": "10.1371/journal.pone.0309787",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/9",
+      "id": "hericium_001",
+      "title": "The effect of different fruiting temperatures on the yield and nutritional parameters of some wild and hybrid Hericium isolates",
+      "doi": "10.1016/j.scienta.2021.109915",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/10",
+      "id": "hericium_002",
+      "title": "Optimization of substrate formulation for Hericium erinaceus by replacing wood by straw and their effect on enzyme activities",
+      "doi": "10.3389/fpls.2024.1436385",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/11",
+      "id": "hericium_003",
+      "title": "Chemistry, Nutrition, and Health-Promoting Properties of Hericium erinaceus",
+      "doi": "10.1021/acs.jafc.5b02914",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/12",
+      "id": "climate_001",
+      "title": "Normales climáticas estándar 1991–2020",
+      "url": "https://www.ideam.gov.co/sala-de-prensa/informes/Normales%20clim%C3%A1ticas%20est%C3%A1ndar",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/13",
+      "id": "climate_002",
+      "title": "Helada — glosario meteorológico",
+      "url": "https://www.ideam.gov.co/atencion-y-servicios-a-la-ciudadania/glosario/helada-alertas-hidrologicas",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/14",
+      "id": "climate_003",
+      "title": "Condiciones climáticas en Cundinamarca y Boyacá durante el mes de febrero",
+      "url": "https://www.agrosavia.co/noticias/investigadores-de-tibaitat%C3%A1-presentan-una-predicci%C3%B3n-del-comportamiento-que-tendr%C3%A1n-las-condiciones-clim%C3%A1ticas-en-cundinamarca-y-boyac%C3%A1-durante-el-mes-de-febrero",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/15",
+      "id": "forestry_001",
+      "title": "Permiso y autorización de aprovechamiento forestal de bosques naturales",
+      "url": "https://www.anla.gov.co/01_anla/index.php/permiso-y-autorizacion-aprovechamiento-florestal-bosques-naturales",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/16",
+      "id": "forestry_002",
+      "title": "Resolución 316 de 1974",
+      "gaps": [
+        "authors",
+        "year",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/source_manifest_microclimate_2026-08-05.yaml#records/17",
+      "id": "postharvest_001",
+      "title": "Storage Temperature Effect on Quality and Shelf-Life of Hericium erinaceus Mushroom",
+      "doi": "10.3390/horticulturae11020158",
+      "gaps": [
+        "authors",
+        "year"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:28",
+      "id": "paper_001",
+      "authors": "Zurbano, L.Y., Bellere, A.D. & Savilla, L.C.",
+      "year": "2017",
+      "title": "Mycelial Growth, Fruiting Body Production and Proximate Composition of Pleurotus djamor on Different Substrate",
+      "doi": "10.22137/ijst.2017.v2n1.03"
+    },
+    {
+      "at": "09_research/literature_database.md:64",
+      "id": "paper_002",
+      "authors": "Mori, K., Inatomi, S., Ouchi, K., Azumi, Y. & Tuchida, T.",
+      "year": "2009",
+      "title": "Improving effects of the mushroom Yamabushitake (Hericium erinaceus) on mild cognitive impairment: a double-blind placebo-controlled clinical trial",
+      "doi": "10.1002/ptr.2634"
+    },
+    {
+      "at": "09_research/literature_database.md:97",
+      "id": "paper_003",
+      "authors": "Friedman, M.",
+      "year": "2015",
+      "title": "Chemistry, Nutrition, and Health-Promoting Properties of Hericium erinaceus  (Lion's Mane) Mushroom Fruiting Bodies and Mycelia and Their Bioactive Compounds",
+      "doi": "10.1021/acs.jafc.5b02914"
+    },
+    {
+      "at": "09_research/literature_database.md:134",
+      "id": "paper_004",
+      "authors": "Stamets, P.",
+      "year": "2000",
+      "title": "Pleurotus djamor (Rumph. ex Fr.) Boedijn",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:155",
+      "id": "paper_005",
+      "authors": "Wachtel-Galor, S., Yuen, J., Buswell, J.A., Benzie, I.F.F.",
+      "year": "2011",
+      "title": "Ganoderma lucidum (Lingzhi or Reishi): A Medicinal Mushroom",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:184",
+      "id": "paper_006",
+      "authors": "Rodríguez Valencia, N., Jaramillo López, C.",
+      "year": "2005",
+      "title": "Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:219",
+      "id": "paper_007",
+      "authors": "Salmones, D.",
+      "year": "2017",
+      "title": "Pleurotus djamor, un hongo con potencial aplicación biotecnológica para el neotrópico",
+      "doi": "10.33885/sf.2017.46.1177"
+    },
+    {
+      "at": "09_research/literature_database.md:259",
+      "id": "guide_002",
+      "authors": "ICAR-Directorate of Mushroom Research (DMR)",
+      "year": "2020",
+      "title": "Growing Oyster Mushroom (Technical Bulletin)",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:291",
+      "id": "guide_003",
+      "authors": "MushWorld (ed.) — múltiples autores/colaboradores internacionales",
+      "year": "2004",
+      "title": "Mushroom Growers' Handbook 1 — Oyster Mushroom Cultivation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:319",
+      "id": "guide_004",
+      "authors": "Chang, Shu-Ting",
+      "year": "ca. 2010 (cita fuentes hasta 2008; sin fecha de publicación explícita en portada)",
+      "title": "Training Manual on Mushroom Cultivation Technology",
+      "gaps": [
+        "exactYear",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_database.md:530",
+      "id": "paper_008",
+      "authors": "Desisa, B.; Muleta, D.; Dejene, T.; Jida, M.; Goshu, A.; & Martin-Pinto, P.",
+      "year": "2023",
+      "title": "Substrate Optimization for Shiitake (Lentinula edodes (Berk.) Pegler) Mushroom Production in Ethiopia",
+      "doi": "10.3390/jof9080811"
+    },
+    {
+      "at": "09_research/literature_database.md:557",
+      "id": "paper_009",
+      "authors": "Castro, C. P. de; Abreu, C. G. de; Moraes, T. S. J. de; Zied, D. C.; Siqueira, F. G. de; & Dias, E. S.",
+      "year": "2024",
+      "title": "Shiitake mushroom cultivation in composted substrate: Is it possible?",
+      "doi": "10.1590/1413-7054202448013224"
+    },
+    {
+      "at": "09_research/literature_database.md:584",
+      "id": "paper_010",
+      "authors": "Dawadi, E.; Magar, P. B.; Bhandari, S.; Subedi, S.; Shrestha, S.; & Shrestha, J.",
+      "year": "2022",
+      "title": "Nutritional and post-harvest quality preservation of mushrooms: A review",
+      "doi": "10.1016/j.heliyon.2022.e12093"
+    },
+    {
+      "at": "09_research/literature_database.md:610",
+      "id": "paper_011",
+      "authors": "Kim, Y.; Lee, U.; & Eo, H. J.",
+      "year": "2023",
+      "title": "Influence of Storage Temperature on Levels of Bioactive Compounds in Shiitake Mushrooms (Lentinula edodes)",
+      "doi": "10.1080/12298093.2023.2273028"
+    },
+    {
+      "at": "09_research/literature_database.md:636",
+      "id": "paper_012",
+      "authors": "Villalobos-Pezos, M. et al.",
+      "year": "2024",
+      "title": "Optimization of Phenolic Content Extraction and Effects of Drying Treatments on Physicochemical Characteristics and Antioxidant Properties of Edible Mushroom Pleurotus ostreatus (Jacq.) P. Kumm (Oyster Mushroom)",
+      "doi": "10.3390/antiox13121581"
+    },
+    {
+      "at": "09_research/literature_database.md:666",
+      "id": "paper_013",
+      "authors": "Royse, D. J.; & Bahler, C. C.",
+      "year": "1986",
+      "title": "Effects of Genotype, Spawn Run Time, and Substrate Formulation on Biological Efficiency of Shiitake",
+      "doi": "10.1128/aem.52.6.1425-1427.1986"
+    },
+    {
+      "at": "09_research/literature_database.md:693",
+      "id": "paper_014",
+      "authors": "Shen, Q.; Liu, P.; Wang, X.; & Royse, D. J.",
+      "year": "2008",
+      "title": "Effects of Substrate Moisture Content, Log Weight and Filter Porosity on Shiitake (Lentinula edodes) Yield",
+      "doi": "10.1016/j.biortech.2008.03.067"
+    },
+    {
+      "at": "09_research/literature_database.md:721",
+      "id": "paper_015",
+      "authors": "Alberti, M. M.; Jaramillo Mejía, S.; Pérez-Chávez, A. M.; Lio, V.; & Albertó, E.",
+      "year": "2022",
+      "title": "Effects of Incubation Time and “Browning” on Yield and Proximate Composition of the Edible Mushroom Lentinula edodes",
+      "doi": "10.1590/1678-4324-2022210246"
+    },
+    {
+      "at": "09_research/literature_database.md:749",
+      "id": "paper_016",
+      "authors": "Ye, J.-J.; Li, J.-R.; Han, X.-X.; Zhang, L.; Jiang, T.-J.; & Xia, M.",
+      "year": "2012",
+      "title": "Effects of Active Modified Atmosphere Packaging on Postharvest Quality of Shiitake Mushrooms (Lentinula edodes) Stored at Cold Storage",
+      "doi": "10.1016/s2095-3119(12)60033-1"
+    },
+    {
+      "at": "09_research/literature_database.md:776",
+      "id": "paper_021",
+      "authors": "Ho, Quyen Bao Thuy; & Suzuki, Akira",
+      "year": "2019",
+      "title": "Technology of Mushroom Cultivation",
+      "doi": "10.15625/2525-2518/57/3/12954"
+    },
+    {
+      "at": "09_research/literature_database.md:807",
+      "id": "paper_019",
+      "authors": "Lu, Y.; et al.",
+      "year": "2024",
+      "title": "Optimization of substrate formulation for Hericium erinaceus by replacing wood by straw and their effect on enzyme activities",
+      "doi": "10.3389/fpls.2024.1436385"
+    },
+    {
+      "at": "09_research/literature_database.md:834",
+      "id": "paper_022",
+      "authors": "Rocha, B. S.; Vieira Junior, W. G.; Paula, A. T. C. de; Santana, A. B.; & Zied, D. C.",
+      "year": "2025",
+      "title": "Impact of Substrate Amount and Fruiting Induction Methods in Lentinula edodes Cultivation",
+      "doi": "10.3390/horticulturae11080915"
+    },
+    {
+      "at": "09_research/literature_database.md:861",
+      "id": "paper_027",
+      "authors": "Furlan, R. Z.; Tomaz, R. S.; Janegitz, M. S. B.; Vieira Junior, W. G.; Caldeira, L. U.; de Paula, A. T. C.; & Zied, D. C.",
+      "year": "2026",
+      "title": "Effects of Different Calcium Sources and Doses on Shiitake (Lentinula edodes) Production in Eucalyptus Sawdust-Based Substrates",
+      "doi": "10.3390/agronomy16050509"
+    },
+    {
+      "at": "09_research/literature_database.md:888",
+      "id": "paper_028",
+      "authors": "Xu, H.; Han, G.; Li, Y.; Meng, Q.; Zhang, Y.; Wang, Y.; & Li, S.",
+      "year": "2025",
+      "title": "Enhancing yield and quality: research and practice of agro-forest waste for Lentinus edodes (shiitake mushroom) cultivation",
+      "doi": "10.3389/fnut.2025.1538039"
+    },
+    {
+      "at": "09_research/literature_database.md:917",
+      "id": "paper_029",
+      "authors": "Cao, Z.-J.; et al.",
+      "year": "2024",
+      "title": "Diversity of Trichoderma species associated with green mold contamination in Lentinula edodes cultivation",
+      "doi": "10.3389/fmicb.2023.1288585"
+    },
+    {
+      "at": "09_research/literature_database.md:940",
+      "id": "paper_030",
+      "authors": "Xu, Y.; Zhao, Y.; Zhang, Y.; & Shi, Q.",
+      "year": "2024",
+      "title": "Effect of postharvest storage time on quality characteristics of explosion puffing dried whole shiitake mushroom (Lentinula edodes) crisps",
+      "doi": "10.1002/jsfa.12947"
+    },
+    {
+      "at": "09_research/literature_database.md:963",
+      "id": "paper_031",
+      "authors": "Qiu, Y.; Lin, G.; Liu, W.; Zhang, F.; Linhardt, R. J.; Wang, X.; & Zhang, A.",
+      "year": "2024",
+      "title": "Bioactive compounds in Hericium erinaceus and their biological properties: a review",
+      "doi": "10.26599/fshw.2022.9250152"
+    },
+    {
+      "at": "09_research/literature_database.md:986",
+      "id": "paper_032",
+      "authors": "Han, Y.; Deng, R.; Zhang, S.; & Wang, Y.",
+      "year": "2026",
+      "title": "UV-C Irradiation Delays the Quality Deterioration of Postharvest Shiitake Mushrooms (Lentinula edodes)",
+      "doi": "10.1016/j.heliyon.2024.e25115"
+    },
+    {
+      "at": "09_research/literature_database.md:1010",
+      "id": "paper_033",
+      "authors": "Dong, H. R.; et al.",
+      "year": "2025",
+      "title": "Research Progress and Prospect of Substrate Alternatives for Edible Fungi Based on the Cycle Production of Plants, Animals, and Fungi",
+      "doi": "10.3390/jof11110790"
+    },
+    {
+      "at": "09_research/literature_database.md:1033",
+      "id": "paper_034",
+      "authors": "Silva, M.; et al.",
+      "year": "2024",
+      "title": "Pre- and Postharvest Strategies for Pleurotus ostreatus Mushroom in a Circular Economy Approach",
+      "doi": "10.3390/foods13101464"
+    },
+    {
+      "at": "09_research/literature_database.md:1056",
+      "id": "paper_035",
+      "authors": "Cao, Y.; et al.",
+      "year": "2024",
+      "title": "Novel Post-Harvest Preservation Techniques for Edible Fungi: A Review",
+      "doi": "10.3390/foods13101554"
+    },
+    {
+      "at": "09_research/literature_database.md:1079",
+      "id": "paper_036",
+      "authors": "Duan, J.; et al.",
+      "year": "2025",
+      "title": "A Critical Review of Dehydrated Edible Mushroom: Effects of Drying Methods on Nutritional Composition, Sensorial Quality, and Health Benefits",
+      "url": "https://www.sciencedirect.com/science/article/pii/S266683352500320X"
+    },
+    {
+      "at": "09_research/literature_database.md:1102",
+      "id": "paper_037",
+      "authors": "Phosarith, N.; et al.",
+      "year": "2025",
+      "title": "Comparison of the Conventional, Chemical, and Ultrasound-Assisted Extraction Methods for Extraction of Crude Beta-Glucan from Mushrooms",
+      "doi": "10.3390/foods14142428"
+    },
+    {
+      "at": "09_research/literature_database.md:1125",
+      "id": "paper_038",
+      "authors": "Lazić, V.; et al.",
+      "year": "2024",
+      "title": "The Effect of Green Extraction Technologies on the Chemical Composition of Medicinal Chaga Mushroom Extracts",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10971126/"
+    },
+    {
+      "at": "09_research/literature_database.md:1148",
+      "id": "paper_039",
+      "authors": "Silva, M.; et al.",
+      "year": "2025",
+      "title": "Storage Temperature Effect on Quality and Shelf-Life of Hericium erinaceus Mushroom",
+      "doi": "10.3390/horticulturae11020158"
+    },
+    {
+      "at": "09_research/literature_index.md:48",
+      "id": "paper_001",
+      "authors": "Zurbano, Bellere & Savilla",
+      "year": "2017",
+      "title": "Growth and production of P. djamor on different substrates",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:49",
+      "id": "paper_002",
+      "authors": "Mori et al.",
+      "year": "2008",
+      "title": "NGF-inducing activity in vitro / preclínica",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:50",
+      "id": "paper_003",
+      "authors": "Friedman",
+      "year": "2015",
+      "title": "Chemistry and health properties of H. erinaceus",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:51",
+      "id": "paper_004",
+      "authors": "Stamets",
+      "year": "2000",
+      "title": "P. djamor cultivation parameters",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:52",
+      "id": "paper_005",
+      "authors": "Wachtel-Galor et al.",
+      "year": "2011",
+      "title": "G. lucidum medicinal properties",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:53",
+      "id": "paper_006",
+      "authors": "Rodríguez Valencia & Jaramillo López",
+      "year": "2005",
+      "title": "Hongos medicinales en residuos de zona cafetera",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:54",
+      "id": "paper_007",
+      "authors": "Mori et al.",
+      "year": "2009",
+      "title": "Yamabushitake and mild cognitive impairment",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:55",
+      "id": "paper_008",
+      "authors": "Desisa et al.",
+      "year": "2023",
+      "title": "Substrate optimization for shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:56",
+      "id": "paper_009",
+      "authors": "Castro et al.",
+      "year": "2024",
+      "title": "Shiitake on composted substrate",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:57",
+      "id": "paper_010",
+      "authors": "Dawadi et al.",
+      "year": "2022",
+      "title": "Mushroom post-harvest preservation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:58",
+      "id": "paper_011",
+      "authors": "Kim, Lee & Eo",
+      "year": "2023",
+      "title": "Storage temperature and shiitake bioactives",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:59",
+      "id": "paper_012",
+      "authors": "Villalobos-Pezos et al.",
+      "year": "2024",
+      "title": "Drying/extraction of P. ostreatus",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:60",
+      "id": "paper_013",
+      "authors": "Royse & Bahler",
+      "year": "1986",
+      "title": "Genotype, spawn run and formulation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:61",
+      "id": "paper_014",
+      "authors": "Shen et al.",
+      "year": "2008",
+      "title": "Moisture, log weight and filter porosity",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:62",
+      "id": "paper_015",
+      "authors": "Alberti et al.",
+      "year": "2022",
+      "title": "Incubation time and browning",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:63",
+      "id": "paper_016",
+      "authors": "Ye et al.",
+      "year": "2012",
+      "title": "Active MAP during cold storage",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:64",
+      "id": "paper_017",
+      "authors": "Atila et al. [verificado por Crossref, 2026-12-14]",
+      "year": "2021",
+      "title": "Fruiting temperature of Hericium isolates",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:65",
+      "id": "paper_018",
+      "authors": "El Sebaaly et al.",
+      "year": "2024",
+      "title": "Oak/eucalyptus mixtures for shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:66",
+      "id": "paper_019",
+      "authors": "Lu et al.",
+      "year": "2024",
+      "title": "Replacing wood with straw in Hericium",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:67",
+      "id": "paper_020",
+      "authors": "Silva et al.",
+      "year": "2025",
+      "title": "Storage temperature/shelf-life of Hericium",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:68",
+      "id": "paper_021",
+      "authors": "Ho & Suzuki",
+      "year": "2019",
+      "title": "Technology of Mushroom Cultivation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:69",
+      "id": "paper_022",
+      "authors": "Rocha et al.",
+      "year": "2025",
+      "title": "Substrate amount × fruiting induction",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:70",
+      "id": "paper_023",
+      "authors": "Gaitán-Hernández, Cortés & Mata",
+      "year": "2014",
+      "title": "Supplemented spawn on pasteurized wheat straw",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:71",
+      "id": "paper_024",
+      "authors": "Atila [PENDIENTE DE VERIFICAR CONTRA PDF: revista/volumen Sci. Hortic. 254:185–194 no encontrados]",
+      "year": "2019",
+      "title": "Phenolic-rich wastes for Hericium and shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:72",
+      "id": "paper_025",
+      "authors": "Holgado-Rojas et al.",
+      "year": "2019",
+      "title": "Andean artisanal cultivation in Cusco",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:73",
+      "id": "paper_026",
+      "authors": "Shi et al.",
+      "year": "2026",
+      "title": "Physics-guided mushroom-bag temperature",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:74",
+      "id": "paper_027",
+      "authors": "Furlan et al.",
+      "year": "2026",
+      "title": "Calcium source and dose in eucalyptus substrate",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:75",
+      "id": "paper_028",
+      "authors": "Xu et al.",
+      "year": "2025",
+      "title": "Agro-forest pruning waste for shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:76",
+      "id": "paper_029",
+      "authors": "Cao et al.",
+      "year": "2024",
+      "title": "Trichoderma diversity in shiitake green mold",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:77",
+      "id": "paper_030",
+      "authors": "Xu et al.",
+      "year": "2024",
+      "title": "Storage time before puffing-dried crisps",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:78",
+      "id": "paper_031",
+      "authors": "Qiu et al.",
+      "year": "2024",
+      "title": "Hericium bioactive compounds",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:79",
+      "id": "paper_032",
+      "authors": "Han et al.",
+      "year": "2026",
+      "title": "UV-C for postharvest shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:139",
+      "id": "book_001",
+      "authors": "Stamets",
+      "year": "2000",
+      "title": "Growing Gourmet and Medicinal Mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:140",
+      "id": "book_002",
+      "authors": "Cotter",
+      "year": "2014",
+      "title": "Organic Mushroom Farming and Mycoremediation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:141",
+      "id": "book_003",
+      "authors": "Zied & Pardo-Giménez",
+      "year": "2017",
+      "title": "Edible and Medicinal Mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:142",
+      "id": "book_004",
+      "authors": "Stamets",
+      "year": "2005",
+      "title": "Mycelium Running",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:143",
+      "id": "book_005",
+      "authors": "Piepenbring",
+      "year": "2015",
+      "title": "Introducción a la Micología en los Trópicos",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:144",
+      "id": "book_006",
+      "authors": "Chang, Buswell & Miles",
+      "year": "1993",
+      "title": "Genetics and Breeding of Edible Mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:145",
+      "id": "book_007",
+      "authors": "Chang & Miles",
+      "year": "2004",
+      "title": "Mushrooms: Cultivation...",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:151",
+      "id": "guide_001",
+      "authors": "Grassi, Álvarez & Restelli / IMiBio",
+      "year": "2019",
+      "title": "Guía producción hongos comestibles",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:152",
+      "id": "guide_002",
+      "authors": "ICAR-DMR",
+      "year": "2020",
+      "title": "Growing Oyster Mushroom",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:153",
+      "id": "guide_003",
+      "authors": "MushWorld",
+      "year": "2004",
+      "title": "Oyster Mushroom Cultivation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:154",
+      "id": "guide_004",
+      "authors": "Chang / UNAPCAEM",
+      "year": "ca. 2010",
+      "title": "Training Manual",
+      "gaps": [
+        "exactYear",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:237",
+      "id": "paper_033",
+      "authors": "Dong et al.",
+      "year": "2025",
+      "title": "Substrate alternatives based on circular production",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:238",
+      "id": "paper_034",
+      "authors": "Silva et al.",
+      "year": "2024",
+      "title": "Pre- and postharvest strategies for P. ostreatus",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:239",
+      "id": "paper_035",
+      "authors": "Cao et al.",
+      "year": "2024",
+      "title": "Novel post-harvest preservation techniques",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:240",
+      "id": "paper_036",
+      "authors": "Duan et al.",
+      "year": "2025",
+      "title": "Critical review of dehydrated edible mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:241",
+      "id": "paper_037",
+      "authors": "Phosarith et al.",
+      "year": "2025",
+      "title": "Conventional, chemical and ultrasound beta-glucan extraction",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:242",
+      "id": "paper_038",
+      "authors": "Lazić et al.",
+      "year": "2024",
+      "title": "Green extraction technologies for Chaga",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "09_research/literature_index.md:243",
+      "id": "paper_039",
+      "authors": "Silva et al.",
+      "year": "2025",
+      "title": "Storage temperature and shelf-life of H. erinaceus",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:23",
+      "id": "paper_015",
+      "authors": "Alberti, M. M., Jaramillo Mejía, S., Pérez-Chávez, A. M., Lio, V., & Albertó, E.",
+      "year": "2022",
+      "title": "Effects of incubation time and “browning” on yield and proximate composition of the edible mushroom *Lentinula edodes",
+      "doi": "10.1590/1678-4324-2022210246",
+      "url": "https://doi.org/10.1590/1678-4324-2022210246"
+    },
+    {
+      "at": "references/bibliography.md:25",
+      "id": "paper_041",
+      "authors": "Maki, C. S., Teixeira, F. F., Paiva, E., & Paccola-Meirelles, L. D.",
+      "year": "2001",
+      "title": "Analyses of genetic variability in *Lentinula edodes* through mycelia responses to different abiotic conditions and RAPD molecular markers",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:27",
+      "id": "paper_043",
+      "authors": "Park, Y. A., Seo, S., & Ka, K. H.",
+      "year": "2018",
+      "title": "Cultural characteristics and morphological comparison of the wild mushroom *Lentinula edodes* cultivated on sawdust substrate",
+      "doi": "10.4489/kjm.20180020",
+      "url": "https://doi.org/10.4489/KJM.20180020"
+    },
+    {
+      "at": "references/bibliography.md:29",
+      "id": "paper_042",
+      "authors": "Zăgrean, A. V., Neață, G., & Stănciulescu, B.",
+      "year": "2017",
+      "title": "Influence of temperature on mycelial growth of some *Pleurotus eryngii* and *Lentinula edodes* strains in vitro",
+      "doi": "10.15835/buasvmcn-hort:12353",
+      "url": "https://doi.org/10.15835/buasvmcn-hort:12353"
+    },
+    {
+      "at": "references/bibliography.md:31",
+      "id": "paper_009",
+      "authors": "Castro, C. P. de, Abreu, C. G. de, Moraes, T. S. J. de, Zied, D. C., Siqueira, F. G. de, & Dias, E. S.",
+      "year": "2024",
+      "title": "Shiitake mushroom cultivation in composted substrate: Is it possible? *Ciência e Agrotecnologia, 48*, e013224",
+      "doi": "10.1590/1413-7054202448013224",
+      "url": "https://doi.org/10.1590/1413-7054202448013224"
+    },
+    {
+      "at": "references/bibliography.md:33",
+      "id": "paper_040",
+      "authors": "Zhang, X., Zeng, X., Wei, Y., Zheng, W., & Wang, M.",
+      "year": "2024",
+      "title": "A non-destructive measurement approach for the internal temperature of shiitake mushroom sticks based on a data–physics hybrid-driven model",
+      "doi": "10.3390/agriculture14101841",
+      "url": "https://doi.org/10.3390/agriculture14101841"
+    },
+    {
+      "at": "references/bibliography.md:35",
+      "id": "paper_024",
+      "authors": "Atila, F.",
+      "year": "2019",
+      "title": "The use of phenolic-rich agricultural wastes for *Hericium erinaceus* and *Lentinula edodes* cultivation",
+      "doi": "10.20289/zfdergi.528957",
+      "url": "https://doi.org/10.20289/zfdergi.528957"
+    },
+    {
+      "at": "references/bibliography.md:37",
+      "id": "paper_023",
+      "authors": "Gaitán-Hernández, R., Cortés, N., & Mata, G.",
+      "year": "2014",
+      "title": "Improvement of yield of the edible and medicinal mushroom *Lentinula edodes* on wheat straw by use of supplemented spawn",
+      "doi": "10.1590/s1517-83822014000200013",
+      "url": "https://doi.org/10.1590/S1517-83822014000200013"
+    },
+    {
+      "at": "references/bibliography.md:39",
+      "id": "paper_010",
+      "authors": "Dawadi, E., Magar, P. B., Bhandari, S., Subedi, S., Shrestha, S., & Shrestha, J.",
+      "year": "2022",
+      "title": "Nutritional and post-harvest quality preservation of mushrooms: A review",
+      "doi": "10.1016/j.heliyon.2022.e12093",
+      "url": "https://doi.org/10.1016/j.heliyon.2022.e12093"
+    },
+    {
+      "at": "references/bibliography.md:41",
+      "id": "paper_008",
+      "authors": "Desisa, B., Muleta, D., Dejene, T., Jida, M., Goshu, A., & Martin-Pinto, P.",
+      "year": "2023",
+      "title": "Substrate optimization for shiitake (*Lentinula edodes* (Berk.) Pegler) mushroom production in Ethiopia",
+      "doi": "10.3390/jof9080811",
+      "url": "https://doi.org/10.3390/jof9080811"
+    },
+    {
+      "at": "references/bibliography.md:43",
+      "authors": "Friedman, M.",
+      "year": "2015",
+      "title": "Chemistry, nutrition, and health-promoting properties of *Hericium erinaceus* (Lion's Mane) mushroom fruiting bodies and mycelia and their bioactive compounds",
+      "doi": "10.1021/acs.jafc.5b02914",
+      "url": "https://doi.org/10.1021/acs.jafc.5b02914"
+    },
+    {
+      "at": "references/bibliography.md:45",
+      "id": "paper_011",
+      "authors": "Kim, Y., Lee, U., & Eo, H. J.",
+      "year": "2023",
+      "title": "Influence of storage temperature on levels of bioactive compounds in shiitake mushrooms (*Lentinula edodes*)",
+      "doi": "10.1080/12298093.2023.2273028",
+      "url": "https://doi.org/10.1080/12298093.2023.2273028"
+    },
+    {
+      "at": "references/bibliography.md:47",
+      "id": "paper_002",
+      "authors": "Mori, K., Inatomi, S., Ouchi, K., Azumi, Y., & Tuchida, T.",
+      "year": "2009",
+      "title": "Improving effects of the mushroom Yamabushitake (*Hericium erinaceus*) on mild cognitive impairment: A double-blind placebo-controlled clinical trial",
+      "doi": "10.1002/ptr.2634",
+      "url": "https://doi.org/10.1002/ptr.2634"
+    },
+    {
+      "at": "references/bibliography.md:49",
+      "id": "paper_013",
+      "authors": "Royse, D. J., & Bahler, C. C.",
+      "year": "1986",
+      "title": "Effects of genotype, spawn run time, and substrate formulation on biological efficiency of shiitake",
+      "doi": "10.1128/aem.52.6.1425-1427.1986",
+      "url": "https://doi.org/10.1128/aem.52.6.1425-1427.1986"
+    },
+    {
+      "at": "references/bibliography.md:51",
+      "id": "paper_007",
+      "authors": "Salmones, D.",
+      "year": "2017",
+      "title": "Pleurotus djamor*, un hongo con potencial aplicación biotecnológica para el neotrópico",
+      "doi": "10.33885/sf.2017.46.1177",
+      "url": "https://doi.org/10.33885/sf.2017.46.1177"
+    },
+    {
+      "at": "references/bibliography.md:53",
+      "id": "paper_014",
+      "authors": "Shen, Q., Liu, P., Wang, X., & Royse, D. J.",
+      "year": "2008",
+      "title": "Effects of substrate moisture content, log weight and filter porosity on shiitake (*Lentinula edodes*) yield",
+      "doi": "10.1016/j.biortech.2008.03.067",
+      "url": "https://doi.org/10.1016/j.biortech.2008.03.067"
+    },
+    {
+      "at": "references/bibliography.md:55",
+      "id": "paper_012",
+      "authors": "Villalobos-Pezos, M., Muñoz-Fariña, O., Ah-Hen, K. S., Garrido-Figueroa, M. F., García-Figueroa, O., González-Esparza, A., González-Pérez de Medina, L., & Bastías-Montes, J. M.",
+      "year": "2024",
+      "title": "Optimization of phenolic content extraction and effects of drying treatments on physicochemical characteristics and antioxidant properties of edible mushroom *Pleurotus ostreatus* (Jacq.) P. Kumm (Oyster Mushroom)",
+      "doi": "10.3390/antiox13121581",
+      "url": "https://doi.org/10.3390/antiox13121581"
+    },
+    {
+      "at": "references/bibliography.md:57",
+      "authors": "Wachtel-Galor, S., Yuen, J., Buswell, J. A., & Benzie, I. F. F.",
+      "year": "2011",
+      "title": "Ganoderma lucidum* (Lingzhi or Reishi): A medicinal mushroom. En I. F. F. Benzie & S. Wachtel-Galor (Eds.), *Herbal medicine: Biomolecular and clinical aspects* (2nd ed., pp. 175–200). CRC Press/Taylor & Francis",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:59",
+      "id": "paper_016",
+      "authors": "Ye, J.-J., Li, J.-R., Han, X.-X., Zhang, L., Jiang, T.-J., & Xia, M.",
+      "year": "2012",
+      "title": "Effects of active modified atmosphere packaging on postharvest quality of shiitake mushrooms (*Lentinula edodes*) stored at cold storage",
+      "doi": "10.1016/s2095-3119(12)60033-1",
+      "url": "https://doi.org/10.1016/S2095-3119(12)60033-1"
+    },
+    {
+      "at": "references/bibliography.md:61",
+      "id": "paper_001",
+      "authors": "Zurbano, L. Y., Bellere, A. D., & Savilla, L. C.",
+      "year": "2017",
+      "title": "Mycelial growth, fruiting body production and proximate composition of *Pleurotus djamor* on different substrate",
+      "doi": "10.22137/ijst.2017.v2n1.03",
+      "url": "https://doi.org/10.22137/ijst.2017.v2n1.03"
+    },
+    {
+      "at": "references/bibliography.md:64",
+      "id": "paper_027",
+      "authors": "Furlan, R. Z., Tomaz, R. S., Janegitz, M. S. B., Vieira Junior, W. G., Caldeira, L. U., de Paula, A. T. C., & Zied, D. C.",
+      "year": "2026",
+      "title": "Effects of different calcium sources and doses on shiitake (*Lentinula edodes*) production in eucalyptus sawdust-based substrates",
+      "doi": "10.3390/agronomy16050509",
+      "url": "https://doi.org/10.3390/agronomy16050509"
+    },
+    {
+      "at": "references/bibliography.md:66",
+      "id": "paper_019",
+      "authors": "Lu, Y., et al.",
+      "year": "2024",
+      "title": "Optimization of substrate formulation for *Hericium erinaceus* by replacing wood by straw and their effect on enzyme activities",
+      "doi": "10.3389/fpls.2024.1436385",
+      "url": "https://doi.org/10.3389/fpls.2024.1436385"
+    },
+    {
+      "at": "references/bibliography.md:68",
+      "id": "paper_022",
+      "authors": "Rocha, B. S., Vieira Junior, W. G., Paula, A. T. C. de, Santana, A. B., & Zied, D. C.",
+      "year": "2025",
+      "title": "Impact of substrate amount and fruiting induction methods in *Lentinula edodes* cultivation",
+      "doi": "10.3390/horticulturae11080915",
+      "url": "https://doi.org/10.3390/horticulturae11080915"
+    },
+    {
+      "at": "references/bibliography.md:70",
+      "id": "paper_028",
+      "authors": "Xu, H., Han, G., Li, Y., Meng, Q., Zhang, Y., Wang, Y., & Li, S.",
+      "year": "2025",
+      "title": "Enhancing yield and quality: research and practice of agro-forest waste for *Lentinus edodes* (shiitake mushroom) cultivation",
+      "doi": "10.3389/fnut.2025.1538039",
+      "url": "https://doi.org/10.3389/fnut.2025.1538039"
+    },
+    {
+      "at": "references/bibliography.md:72",
+      "id": "paper_029",
+      "authors": "Cao, Z.-J., et al.",
+      "year": "2024",
+      "title": "Diversity of *Trichoderma* species associated with green mold contamination in *Lentinula edodes* cultivation",
+      "doi": "10.3389/fmicb.2023.1288585",
+      "url": "https://doi.org/10.3389/fmicb.2023.1288585"
+    },
+    {
+      "at": "references/bibliography.md:74",
+      "id": "paper_032",
+      "authors": "Han, Y., Deng, R., Zhang, S., & Wang, Y.",
+      "year": "2026",
+      "title": "UV-C irradiation delays the quality deterioration of postharvest shiitake mushrooms (*Lentinula edodes*)",
+      "doi": "10.1016/j.heliyon.2024.e25115",
+      "url": "https://doi.org/10.1016/j.heliyon.2024.e25115"
+    },
+    {
+      "at": "references/bibliography.md:76",
+      "id": "paper_031",
+      "authors": "Qiu, Y., Lin, G., Liu, W., Zhang, F., Linhardt, R. J., Wang, X., & Zhang, A.",
+      "year": "2024",
+      "title": "Bioactive compounds in *Hericium erinaceus* and their biological properties: a review",
+      "doi": "10.26599/fshw.2022.9250152",
+      "url": "https://doi.org/10.26599/FSHW.2022.9250152"
+    },
+    {
+      "at": "references/bibliography.md:78",
+      "id": "paper_030",
+      "authors": "Xu, Y., Zhao, Y., Zhang, Y., & Shi, Q.",
+      "year": "2024",
+      "title": "Effect of postharvest storage time on quality characteristics of explosion puffing dried whole shiitake mushroom (*Lentinula edodes*) crisps",
+      "doi": "10.1002/jsfa.12947",
+      "url": "https://doi.org/10.1002/jsfa.12947"
+    },
+    {
+      "at": "references/bibliography.md:83",
+      "id": "paper_033",
+      "authors": "Dong, H. R., et al.",
+      "year": "2025",
+      "title": "Research progress and prospect of substrate alternatives for edible fungi based on the cycle production of plants, animals, and fungi",
+      "doi": "10.3390/jof11110790",
+      "url": "https://doi.org/10.3390/jof11110790"
+    },
+    {
+      "at": "references/bibliography.md:85",
+      "id": "paper_034",
+      "authors": "Silva, M., et al.",
+      "year": "2024",
+      "title": "Pre- and postharvest strategies for *Pleurotus ostreatus* mushroom in a circular economy approach",
+      "doi": "10.3390/foods13101464",
+      "url": "https://doi.org/10.3390/foods13101464"
+    },
+    {
+      "at": "references/bibliography.md:87",
+      "id": "paper_035",
+      "authors": "Cao, Y., et al.",
+      "year": "2024",
+      "title": "Novel post-harvest preservation techniques for edible fungi: A review",
+      "doi": "10.3390/foods13101554",
+      "url": "https://doi.org/10.3390/foods13101554"
+    },
+    {
+      "at": "references/bibliography.md:89",
+      "id": "paper_036",
+      "authors": "Duan, J., et al.",
+      "year": "2025",
+      "title": "A critical review of dehydrated edible mushroom: Effects of drying methods on the nutritional composition, sensorial quality, and health benefits",
+      "url": "https://www.sciencedirect.com/science/article/pii/S266683352500320X"
+    },
+    {
+      "at": "references/bibliography.md:91",
+      "id": "paper_037",
+      "authors": "Phosarith, N., et al.",
+      "year": "2025",
+      "title": "Comparison of the conventional, chemical, and ultrasound-assisted extraction methods for extraction of crude beta-glucan from mushrooms",
+      "doi": "10.3390/foods14142428",
+      "url": "https://doi.org/10.3390/foods14142428"
+    },
+    {
+      "at": "references/bibliography.md:93",
+      "id": "paper_038",
+      "authors": "Lazić, V., et al.",
+      "year": "2024",
+      "title": "The effect of green extraction technologies on the chemical composition of medicinal Chaga mushroom extracts",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10971126/"
+    },
+    {
+      "at": "references/bibliography.md:95",
+      "id": "paper_039",
+      "authors": "Silva, M., et al.",
+      "year": "2025",
+      "title": "Storage temperature effect on quality and shelf-life of *Hericium erinaceus* mushroom",
+      "doi": "10.3390/horticulturae11020158",
+      "url": "https://doi.org/10.3390/horticulturae11020158"
+    },
+    {
+      "at": "references/bibliography.md:99",
+      "id": "paper_006",
+      "authors": "Rodríguez Valencia, N., & Jaramillo López, C.",
+      "year": "2005",
+      "title": "Cultivo de hongos medicinales en residuos agrícolas de la zona cafetera",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:103",
+      "id": "book_006",
+      "authors": "Chang, S.-T., Buswell, J. A., & Miles, P. G. (Eds.).",
+      "year": "1993",
+      "title": "Genetics and breeding of edible mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:105",
+      "id": "book_007",
+      "authors": "Chang, S.-T., & Miles, P. G.",
+      "year": "2004",
+      "title": "Mushrooms: Cultivation, nutritional value, medicinal effect, and environmental impact",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:107",
+      "authors": "Cotter, T.",
+      "year": "2014",
+      "title": "Organic mushroom farming and mycoremediation: Simple to advanced and experimental techniques for indoor and outdoor cultivation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:109",
+      "id": "book_005",
+      "authors": "Piepenbring, M.",
+      "year": "2015",
+      "title": "Introducción a la micología en los trópicos",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:111",
+      "authors": "Stamets, P.",
+      "year": "2000",
+      "title": "Growing gourmet and medicinal mushrooms",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:113",
+      "id": "book_004",
+      "authors": "Stamets, P.",
+      "year": "2005",
+      "title": "Mycelium running: How mushrooms can help save the world",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:115",
+      "authors": "Zied, D. C., & Pardo-Giménez, A. (Eds.).",
+      "year": "2017",
+      "title": "Edible and medicinal mushrooms: Technology and applications",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:119",
+      "id": "guide_004",
+      "authors": "Chang, S.-T.",
+      "year": "ca. 2010",
+      "title": "Training manual on mushroom cultivation technology",
+      "gaps": [
+        "exactYear",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:121",
+      "id": "guide_001",
+      "authors": "Grassi, E. M., Álvarez, P. F., & Restelli, M. F.",
+      "year": "2019",
+      "title": "Guía para la producción de hongos comestibles: Buenas prácticas de manejo y diseño de espacio de cultivo",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:123",
+      "id": "guide_002",
+      "authors": "ICAR-Directorate of Mushroom Research.",
+      "year": "2020",
+      "title": "Growing oyster mushroom",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:125",
+      "id": "guide_003",
+      "authors": "MushWorld.",
+      "year": "2004",
+      "title": "Mushroom growers' handbook 1: Oyster mushroom cultivation",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:129",
+      "authors": "Colorado Cultures LLC.",
+      "year": "n.d.",
+      "title": "Why humidity and airflow matter in mushroom cultivation",
+      "url": "https://www.coloradoculturesllc.com/post/why-humidity-and-airflow-matter",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:131",
+      "authors": "Cornell Mushroom Blog.",
+      "year": "n.d.",
+      "title": "Cornell University",
+      "url": "https://blog.mycology.cornell.edu",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:133",
+      "authors": "Cornell Small Farms Program.",
+      "year": "n.d.",
+      "title": "Methods of commercial mushroom cultivation in the northeastern United States: 2. Seven stages of cultivation",
+      "url": "https://smallfarms.cornell.edu/resources/methods-of-commercial-mushroom-cultivation-in-the-northeastern-united-states/2-seven-stages-of-cultivation/",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:135",
+      "authors": "Shroomery.",
+      "year": "n.d.",
+      "title": "Mushroom cultivation resources",
+      "url": "https://www.shroomery.org",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:137",
+      "authors": "Zombie Myco.",
+      "year": "n.d.",
+      "title": "Humidity in mushroom cultivation: Are you doing it wrong?",
+      "url": "https://zombiemyco.com/blogs/mushrooms/mushroom-humidity-are-you-doing-it-wrong",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:141",
+      "authors": "Asohofrucol.",
+      "year": "2023",
+      "title": "Panorama de la producción de hongos comestibles en Colombia",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:143",
+      "authors": "DANE.",
+      "year": "2026",
+      "title": "Índice de precios al consumidor — componente alimentos",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:145",
+      "authors": "INVIMA.",
+      "year": "n.d.",
+      "title": "Normativa para alimentos frescos y hongos comestibles en Colombia",
+      "gaps": [
+        "exactYear",
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:147",
+      "authors": "Ministerio de Agricultura y Desarrollo Rural.",
+      "year": "n.d.",
+      "title": "Observatorio Agrocadenas Colombia",
+      "url": "https://www.agronet.gov.co",
+      "gaps": [
+        "exactYear"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:151",
+      "authors": "AC Infinity.",
+      "year": "2026",
+      "title": "CLOUDLAB 844 grow tent specifications",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:153",
+      "authors": "AC Infinity.",
+      "year": "2026",
+      "title": "T7 inline fan VPD controller manual",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:155",
+      "authors": "Espressif Systems.",
+      "year": "2022",
+      "title": "ESP32-WROOM-32 technical reference manual",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:157",
+      "authors": "ESPHome.",
+      "year": "2024",
+      "title": "ESPHome documentation — SCD30 component",
+      "url": "https://esphome.io/components/sensor/scd30.html"
+    },
+    {
+      "at": "references/bibliography.md:159",
+      "authors": "Sensirion AG.",
+      "year": "2021",
+      "title": "SCD30 CO₂ and RH/T sensor module datasheet",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:161",
+      "authors": "Sensirion AG.",
+      "year": "2023",
+      "title": "SHT3x-DIS humidity and temperature sensor datasheet",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:165",
+      "authors": "Royse, D. J., & Bahler, B. D.",
+      "year": "1986",
+      "title": "Effects of genotype, spawn run time, and substrate formulation on biological efficiency of shiitake",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    },
+    {
+      "at": "references/bibliography.md:166",
+      "authors": "Philippoussis, A.",
+      "year": "2009",
+      "title": "Production of mushrooms using agro-industrial wastes as substrates. En A. Méndez-Vilas (Ed.), *Microorganisms in industry and environment*. World Scientific",
+      "gaps": [
+        "doiOrUrl"
+      ]
+    }
+  ],
+  "repeatedKeys": [
+    {
+      "by": "doi",
+      "value": "10.1002/jsfa.12947",
+      "occurrences": [
+        "09_research/literature_database.md:940",
+        "references/bibliography.md:78"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1002/ptr.2634",
+      "occurrences": [
+        "09_research/literature_database.md:64",
+        "references/bibliography.md:47"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1016/j.biortech.2008.03.067",
+      "occurrences": [
+        "09_research/literature_database.md:693",
+        "references/bibliography.md:53"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1016/j.heliyon.2022.e12093",
+      "occurrences": [
+        "09_research/literature_database.md:584",
+        "references/bibliography.md:39"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1016/j.heliyon.2024.e25115",
+      "occurrences": [
+        "09_research/literature_database.md:986",
+        "references/bibliography.md:74"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1016/s2095-3119(12)60033-1",
+      "occurrences": [
+        "09_research/literature_database.md:749",
+        "references/bibliography.md:59"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1021/acs.jafc.5b02914",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/11",
+        "09_research/literature_database.md:97",
+        "references/bibliography.md:43"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1080/12298093.2023.2273028",
+      "occurrences": [
+        "09_research/literature_database.md:610",
+        "references/bibliography.md:45"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1128/aem.52.6.1425-1427.1986",
+      "occurrences": [
+        "09_research/literature_database.md:666",
+        "references/bibliography.md:49"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1590/1413-7054202448013224",
+      "occurrences": [
+        "09_research/literature_database.md:557",
+        "references/bibliography.md:31"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.1590/1678-4324-2022210246",
+      "occurrences": [
+        "09_research/literature_database.md:721",
+        "references/bibliography.md:23"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.22137/ijst.2017.v2n1.03",
+      "occurrences": [
+        "09_research/literature_database.md:28",
+        "references/bibliography.md:61"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.25165/j.ijabe.20221501.6872",
+      "occurrences": [
+        "09_research/source_manifest_facility_2026-08-05.yaml#records/0",
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/5"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.26599/fshw.2022.9250152",
+      "occurrences": [
+        "09_research/literature_database.md:963",
+        "references/bibliography.md:76"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.33885/sf.2017.46.1177",
+      "occurrences": [
+        "09_research/literature_database.md:219",
+        "references/bibliography.md:51"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3389/fmicb.2023.1288585",
+      "occurrences": [
+        "09_research/literature_database.md:917",
+        "references/bibliography.md:72"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3389/fnut.2025.1538039",
+      "occurrences": [
+        "09_research/literature_database.md:888",
+        "references/bibliography.md:70"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3389/fpls.2024.1436385",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/10",
+        "09_research/literature_database.md:807",
+        "references/bibliography.md:66"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/agronomy16050509",
+      "occurrences": [
+        "09_research/literature_database.md:861",
+        "references/bibliography.md:64"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/antiox13121581",
+      "occurrences": [
+        "09_research/literature_database.md:636",
+        "references/bibliography.md:55"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/foods13101464",
+      "occurrences": [
+        "09_research/literature_database.md:1033",
+        "references/bibliography.md:85"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/foods13101554",
+      "occurrences": [
+        "09_research/literature_database.md:1056",
+        "references/bibliography.md:87"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/foods14142428",
+      "occurrences": [
+        "09_research/literature_database.md:1102",
+        "references/bibliography.md:91"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/horticulturae11020158",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/17",
+        "09_research/literature_database.md:1148",
+        "references/bibliography.md:95"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/horticulturae11080915",
+      "occurrences": [
+        "09_research/literature_database.md:834",
+        "references/bibliography.md:68"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/jof11110790",
+      "occurrences": [
+        "09_research/literature_database.md:1010",
+        "references/bibliography.md:83"
+      ],
+      "review": []
+    },
+    {
+      "by": "doi",
+      "value": "10.3390/jof9080811",
+      "occurrences": [
+        "09_research/literature_database.md:530",
+        "references/bibliography.md:41"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "book_004",
+      "occurrences": [
+        "09_research/source_manifest_2026-08-03.yaml#records/1",
+        "09_research/literature_index.md:142",
+        "references/bibliography.md:113"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "book_005",
+      "occurrences": [
+        "09_research/literature_index.md:143",
+        "references/bibliography.md:109"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "book_006",
+      "occurrences": [
+        "09_research/literature_index.md:144",
+        "references/bibliography.md:103"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "book_007",
+      "occurrences": [
+        "09_research/source_manifest_2026-08-03.yaml#records/4",
+        "09_research/literature_index.md:145",
+        "references/bibliography.md:105"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "climate_001",
+      "occurrences": [
+        "09_research/source_manifest_facility_2026-08-05.yaml#records/34",
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/12"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "climate_002",
+      "occurrences": [
+        "09_research/source_manifest_greenhouse_envelope_2026-08-06.yaml#records/11",
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/13"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "guide_001",
+      "occurrences": [
+        "09_research/literature_index.md:151",
+        "references/bibliography.md:121"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "guide_002",
+      "occurrences": [
+        "09_research/source_manifest_2026-08-03.yaml#records/2",
+        "09_research/literature_database.md:259",
+        "09_research/literature_index.md:152",
+        "references/bibliography.md:123"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "guide_003",
+      "occurrences": [
+        "09_research/literature_database.md:291",
+        "09_research/literature_index.md:153",
+        "references/bibliography.md:125"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "guide_004",
+      "occurrences": [
+        "09_research/source_manifest_2026-08-03.yaml#records/3",
+        "09_research/literature_database.md:319",
+        "09_research/literature_index.md:154",
+        "references/bibliography.md:119"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_001",
+      "occurrences": [
+        "09_research/literature_database.md:28",
+        "09_research/literature_index.md:48",
+        "references/bibliography.md:61"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_002",
+      "occurrences": [
+        "09_research/literature_database.md:64",
+        "09_research/literature_index.md:49",
+        "references/bibliography.md:47"
+      ],
+      "review": [
+        "year"
+      ]
+    },
+    {
+      "by": "id",
+      "value": "paper_003",
+      "occurrences": [
+        "09_research/literature_database.md:97",
+        "09_research/literature_index.md:50"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_004",
+      "occurrences": [
+        "09_research/literature_database.md:134",
+        "09_research/literature_index.md:51"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_005",
+      "occurrences": [
+        "09_research/literature_database.md:155",
+        "09_research/literature_index.md:52"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_006",
+      "occurrences": [
+        "09_research/literature_database.md:184",
+        "09_research/literature_index.md:53",
+        "references/bibliography.md:99"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_007",
+      "occurrences": [
+        "09_research/source_manifest_2026-08-03.yaml#records/0",
+        "09_research/literature_database.md:219",
+        "09_research/literature_index.md:54",
+        "references/bibliography.md:51"
+      ],
+      "review": [
+        "year"
+      ]
+    },
+    {
+      "by": "id",
+      "value": "paper_008",
+      "occurrences": [
+        "09_research/literature_database.md:530",
+        "09_research/literature_index.md:55",
+        "references/bibliography.md:41"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_009",
+      "occurrences": [
+        "09_research/literature_database.md:557",
+        "09_research/literature_index.md:56",
+        "references/bibliography.md:31"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_010",
+      "occurrences": [
+        "09_research/literature_database.md:584",
+        "09_research/literature_index.md:57",
+        "references/bibliography.md:39"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_011",
+      "occurrences": [
+        "09_research/literature_database.md:610",
+        "09_research/literature_index.md:58",
+        "references/bibliography.md:45"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_012",
+      "occurrences": [
+        "09_research/literature_database.md:636",
+        "09_research/literature_index.md:59",
+        "references/bibliography.md:55"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_013",
+      "occurrences": [
+        "09_research/literature_database.md:666",
+        "09_research/literature_index.md:60",
+        "references/bibliography.md:49"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_014",
+      "occurrences": [
+        "09_research/literature_database.md:693",
+        "09_research/literature_index.md:61",
+        "references/bibliography.md:53"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_015",
+      "occurrences": [
+        "09_research/literature_database.md:721",
+        "09_research/literature_index.md:62",
+        "references/bibliography.md:23"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_016",
+      "occurrences": [
+        "09_research/literature_database.md:749",
+        "09_research/literature_index.md:63",
+        "references/bibliography.md:59"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_019",
+      "occurrences": [
+        "09_research/literature_database.md:807",
+        "09_research/literature_index.md:66",
+        "references/bibliography.md:66"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_021",
+      "occurrences": [
+        "09_research/literature_database.md:776",
+        "09_research/literature_index.md:68"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_022",
+      "occurrences": [
+        "09_research/literature_database.md:834",
+        "09_research/literature_index.md:69",
+        "references/bibliography.md:68"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_023",
+      "occurrences": [
+        "09_research/literature_index.md:70",
+        "references/bibliography.md:37"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_024",
+      "occurrences": [
+        "09_research/literature_index.md:71",
+        "references/bibliography.md:35"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_027",
+      "occurrences": [
+        "09_research/literature_database.md:861",
+        "09_research/literature_index.md:74",
+        "references/bibliography.md:64"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_028",
+      "occurrences": [
+        "09_research/literature_database.md:888",
+        "09_research/literature_index.md:75",
+        "references/bibliography.md:70"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_029",
+      "occurrences": [
+        "09_research/literature_database.md:917",
+        "09_research/literature_index.md:76",
+        "references/bibliography.md:72"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_030",
+      "occurrences": [
+        "09_research/literature_database.md:940",
+        "09_research/literature_index.md:77",
+        "references/bibliography.md:78"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_031",
+      "occurrences": [
+        "09_research/literature_database.md:963",
+        "09_research/literature_index.md:78",
+        "references/bibliography.md:76"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_032",
+      "occurrences": [
+        "09_research/literature_database.md:986",
+        "09_research/literature_index.md:79",
+        "references/bibliography.md:74"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_033",
+      "occurrences": [
+        "09_research/literature_database.md:1010",
+        "09_research/literature_index.md:237",
+        "references/bibliography.md:83"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_034",
+      "occurrences": [
+        "09_research/literature_database.md:1033",
+        "09_research/literature_index.md:238",
+        "references/bibliography.md:85"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_035",
+      "occurrences": [
+        "09_research/literature_database.md:1056",
+        "09_research/literature_index.md:239",
+        "references/bibliography.md:87"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_036",
+      "occurrences": [
+        "09_research/literature_database.md:1079",
+        "09_research/literature_index.md:240",
+        "references/bibliography.md:89"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_037",
+      "occurrences": [
+        "09_research/literature_database.md:1102",
+        "09_research/literature_index.md:241",
+        "references/bibliography.md:91"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_038",
+      "occurrences": [
+        "09_research/literature_database.md:1125",
+        "09_research/literature_index.md:242",
+        "references/bibliography.md:93"
+      ],
+      "review": []
+    },
+    {
+      "by": "id",
+      "value": "paper_039",
+      "occurrences": [
+        "09_research/literature_database.md:1148",
+        "09_research/literature_index.md:243",
+        "references/bibliography.md:95"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "bioactivecompoundsinhericiumerinaceusandtheirbiologicalpropertiesareview",
+      "occurrences": [
+        "09_research/literature_database.md:963",
+        "references/bibliography.md:76"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "chemistrynutritionandhealthpromotingpropertiesofhericiumerinaceuslionsmanemushroomfruitingbodiesandmyceliaandtheirbioactivecompounds",
+      "occurrences": [
+        "09_research/literature_database.md:97",
+        "references/bibliography.md:43"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "comparisonoftheconventionalchemicalandultrasoundassistedextractionmethodsforextractionofcrudebetaglucanfrommushrooms",
+      "occurrences": [
+        "09_research/literature_database.md:1102",
+        "references/bibliography.md:91"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "cultivodehongosmedicinalesenresiduosagrícolasdelazonacafetera",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/7",
+        "09_research/literature_database.md:184",
+        "references/bibliography.md:99"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "diversityoftrichodermaspeciesassociatedwithgreenmoldcontaminationinlentinulaedodescultivation",
+      "occurrences": [
+        "09_research/literature_database.md:917",
+        "references/bibliography.md:72"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "effectofpostharveststoragetimeonqualitycharacteristicsofexplosionpuffingdriedwholeshiitakemushroomlentinulaedodescrisps",
+      "occurrences": [
+        "09_research/literature_database.md:940",
+        "references/bibliography.md:78"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "effectsofactivemodifiedatmospherepackagingonpostharvestqualityofshiitakemushroomslentinulaedodesstoredatcoldstorage",
+      "occurrences": [
+        "09_research/literature_database.md:749",
+        "references/bibliography.md:59"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "effectsofdifferentcalciumsourcesanddosesonshiitakelentinulaedodesproductionineucalyptussawdustbasedsubstrates",
+      "occurrences": [
+        "09_research/literature_database.md:861",
+        "references/bibliography.md:64"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "effectsofgenotypespawnruntimeandsubstrateformulationonbiologicalefficiencyofshiitake",
+      "occurrences": [
+        "09_research/literature_database.md:666",
+        "references/bibliography.md:49",
+        "references/bibliography.md:165"
+      ],
+      "review": [
+        "authorVariants"
+      ]
+    },
+    {
+      "by": "title",
+      "value": "effectsofincubationtimeandbrowningonyieldandproximatecompositionoftheediblemushroomlentinulaedodes",
+      "occurrences": [
+        "09_research/literature_database.md:721",
+        "references/bibliography.md:23"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "effectsofsubstratemoisturecontentlogweightandfilterporosityonshiitakelentinulaedodesyield",
+      "occurrences": [
+        "09_research/literature_database.md:693",
+        "references/bibliography.md:53"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "enhancingyieldandqualityresearchandpracticeofagroforestwasteforlentinusedodesshiitakemushroomcultivation",
+      "occurrences": [
+        "09_research/literature_database.md:888",
+        "references/bibliography.md:70"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "geneticsandbreedingofediblemushrooms",
+      "occurrences": [
+        "09_research/literature_index.md:144",
+        "references/bibliography.md:103"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "growinggourmetandmedicinalmushrooms",
+      "occurrences": [
+        "09_research/literature_index.md:139",
+        "references/bibliography.md:111"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "impactofsubstrateamountandfruitinginductionmethodsinlentinulaedodescultivation",
+      "occurrences": [
+        "09_research/literature_database.md:834",
+        "references/bibliography.md:68"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "improvingeffectsofthemushroomyamabushitakehericiumerinaceusonmildcognitiveimpairmentadoubleblindplacebocontrolledclinicaltrial",
+      "occurrences": [
+        "09_research/literature_database.md:64",
+        "references/bibliography.md:47"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "influenceofstoragetemperatureonlevelsofbioactivecompoundsinshiitakemushroomslentinulaedodes",
+      "occurrences": [
+        "09_research/literature_database.md:610",
+        "references/bibliography.md:45"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "introducciónalamicologíaenlostrópicos",
+      "occurrences": [
+        "09_research/literature_index.md:143",
+        "references/bibliography.md:109"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "mushroomgrowershandbook1oystermushroomcultivation",
+      "occurrences": [
+        "09_research/literature_database.md:291",
+        "references/bibliography.md:125"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "mushroomscultivationnutritionalvaluemedicinaleffectandenvironmentalimpact",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/6",
+        "references/bibliography.md:105"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "mycelialgrowthfruitingbodyproductionandproximatecompositionofpleurotusdjamorondifferentsubstrate",
+      "occurrences": [
+        "09_research/literature_database.md:28",
+        "references/bibliography.md:61"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "novelpostharvestpreservationtechniquesforediblefungiareview",
+      "occurrences": [
+        "09_research/literature_database.md:1056",
+        "references/bibliography.md:87"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "nutritionalandpostharvestqualitypreservationofmushroomsareview",
+      "occurrences": [
+        "09_research/literature_database.md:584",
+        "references/bibliography.md:39"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "optimizationofphenoliccontentextractionandeffectsofdryingtreatmentsonphysicochemicalcharacteristicsandantioxidantpropertiesofediblemushroompleurotusostreatusjacqpkummoystermushroom",
+      "occurrences": [
+        "09_research/literature_database.md:636",
+        "references/bibliography.md:55"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "optimizationofsubstrateformulationforhericiumerinaceusbyreplacingwoodbystrawandtheireffectonenzymeactivities",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/10",
+        "09_research/literature_database.md:807",
+        "references/bibliography.md:66"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "pleurotusdjamorunhongoconpotencialaplicaciónbiotecnológicaparaelneotrópico",
+      "occurrences": [
+        "09_research/literature_database.md:219",
+        "references/bibliography.md:51"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "preandpostharveststrategiesforpleurotusostreatusmushroominacirculareconomyapproach",
+      "occurrences": [
+        "09_research/literature_database.md:1033",
+        "references/bibliography.md:85"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "researchprogressandprospectofsubstratealternativesforediblefungibasedonthecycleproductionofplantsanimalsandfungi",
+      "occurrences": [
+        "09_research/literature_database.md:1010",
+        "references/bibliography.md:83"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "researchprogressonindoorenvironmentofmushroomfactory",
+      "occurrences": [
+        "09_research/source_manifest_facility_2026-08-05.yaml#records/0",
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/5"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "storagetemperatureeffectonqualityandshelflifeofhericiumerinaceusmushroom",
+      "occurrences": [
+        "09_research/source_manifest_microclimate_2026-08-05.yaml#records/17",
+        "09_research/literature_database.md:1148",
+        "references/bibliography.md:95"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "substrateoptimizationforshiitakelentinulaedodesberkpeglermushroomproductioninethiopia",
+      "occurrences": [
+        "09_research/literature_database.md:530",
+        "references/bibliography.md:41"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "technologyofmushroomcultivation",
+      "occurrences": [
+        "09_research/literature_database.md:776",
+        "09_research/literature_index.md:68"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "theeffectofgreenextractiontechnologiesonthechemicalcompositionofmedicinalchagamushroomextracts",
+      "occurrences": [
+        "09_research/literature_database.md:1125",
+        "references/bibliography.md:93"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "trainingmanualonmushroomcultivationtechnology",
+      "occurrences": [
+        "09_research/literature_database.md:319",
+        "references/bibliography.md:119"
+      ],
+      "review": []
+    },
+    {
+      "by": "title",
+      "value": "uvcirradiationdelaysthequalitydeteriorationofpostharvestshiitakemushroomslentinulaedodes",
+      "occurrences": [
+        "09_research/literature_database.md:986",
+        "references/bibliography.md:74"
+      ],
+      "review": []
+    }
+  ],
+  "scannedMarkdown": 116,
+  "withoutDetectedMarker": [
+    "03_spawn/agar.md",
+    "03_spawn/laboratory_roadmap.md",
+    "09_research/auditoria_eficiencia_biologica_shiitake_informe_2026-11-10.md",
+    "09_research/auditoria_termica_incubadora_placas_2026-11-01.md",
+    "09_research/canon_v1_7_propuesta_2026-12-29.md",
+    "09_research/climate_agroecology_tenjo_tabio_claim_audit_2026-08-05.md",
+    "09_research/corroboracion_2026-10/README.md",
+    "09_research/deep_research_synthesis_2026.md",
+    "09_research/environmental_morphology_customization_2026-08-28.md",
+    "09_research/environmental_recipe_schema_v0.1.md",
+    "09_research/greenhouse_envelope_transfer_tenjo_2026-08-06.md",
+    "09_research/high_altitude_microclimate_shiitake_hericium_2026-08-05.md",
+    "09_research/inventario_aprobaciones_2026-12-01.md",
+    "09_research/phenotype_dictionary_v0.1.md",
+    "09_research/preparacion_revision_canon_2026-12-29.md",
+    "09_research/propuesta_lote1_escalonado_2026-12-24.md",
+    "09_research/revision_estandares_00_project_2026-11-28.md"
+  ],
+  "catalogSources": {
+    "pellets_weber_hickory/weber_190002": {
+      "label": "Weber Colombia — Hickory 190002, 20lb/$120.000",
+      "url": "https://www.weber.com/CO/es/accesorios/accesorios-por-tipo-de-asador/accesorios-para-pellets-de-madera/pellets-de-madera-totalmente-naturales-nogal-/190002.html",
+      "matches": []
+    },
+    "pellets_weber_hickory/blend_hypothesis": {
+      "label": "Hipótesis de mezcla bibliográfica 60/40; no análisis Weber",
+      "url": null,
+      "matches": []
+    },
+    "aserrin_alamo/stolarski_src_willow": {
+      "label": "Stolarski et al. — sauce SRC (15 genotipos), análisis elemental",
+      "url": "https://jsite.uwm.edu.pl/index/getFile/695",
+      "matches": []
+    },
+    "aserrin_alamo/roggero_luque_2022": {
+      "label": "Roggero Luque, Rugolo y Barroetaveña 2022, Bonplandia 31(2): chips de sauce 0.43 % N",
+      "url": "https://www.scielo.org.ar/pdf/bonpi/v31n2/1853-8460-bonpi-31-02-115.pdf",
+      "matches": []
+    },
+    "cascarilla_arroz/tenjo_2026_08": {
+      "label": "Lombricultura de Tenjo — bulto 50kg",
+      "url": null,
+      "matches": []
+    },
+    "kikuyo/feedipedia_12233": {
+      "label": "Feedipedia/FAO — Kikuyu grass hay (ficha 12233)",
+      "url": "https://www.feedipedia.org/node/12233",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:54"
+      ]
+    },
+    "retamo_espinoso/pellets_2026_11_05": {
+      "label": "Precio informado por Sebastián — pellets LINUXPBX",
+      "url": "https://www.mercadolibre.com.co/pellets-madera-parrilla-fungicultura-1-kg/p/MCO2123989000?pdp_filters=item_id:MCO4083366706",
+      "matches": [
+        "09_research/retamo_espinoso_shiitake_2026-10-31.md:231"
+      ]
+    },
+    "retamo_espinoso/retamo_legacy": {
+      "label": "Ficha heredada sin informe analítico de este pellet",
+      "url": null,
+      "matches": []
+    },
+    "rastrojo_sorgo/gaitan_2020": {
+      "label": "Gaitán-Hernández et al. 2020, Emirates J. Food Agric. (EB, no composición)",
+      "url": "https://www.ejfa.me/index.php/journal/article/view/2076",
+      "matches": []
+    },
+    "rastrojo_sorgo/feedipedia_sorghum": {
+      "label": "Feedipedia — sorgo (proteína ~6,7 % MS); estovas 3,7–6,7 %",
+      "url": "https://feedipedia.org/node/12620",
+      "matches": []
+    },
+    "paja_soya/feedipedia_19916": {
+      "label": "Feedipedia/FAO — Soybean straw (ficha 19916)",
+      "url": "https://www.feedipedia.org/node/19916",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:55"
+      ]
+    },
+    "cascara_platano/pmc10681972": {
+      "label": "Revisión sobre valorización de residuos de banano/plátano (PMC10681972)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10681972/",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:58",
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:147",
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:196",
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:200"
+      ]
+    },
+    "hoja_platano/feedipedia_11813": {
+      "label": "Feedipedia/FAO — Banana leaves, dehydrated (ficha 11813)",
+      "url": "https://www.feedipedia.org/node/11813",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:60"
+      ]
+    },
+    "cascara_cacao/feedipedia_15454": {
+      "label": "Feedipedia/FAO — Cocoa pod husks (ficha 15454)",
+      "url": "https://www.feedipedia.org/node/15454",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:61"
+      ]
+    },
+    "salvado_trigo/ml_2026_08": {
+      "label": "Mercado Libre Colombia — presentación 5kg",
+      "url": null,
+      "matches": []
+    },
+    "estiercol_equino/extension_cn": {
+      "label": "Guías de extensión sobre estiércol equino (Maryland, UF/IFAS, Michigan State)",
+      "url": null,
+      "matches": []
+    },
+    "estiercol_equino/clemson_n": {
+      "label": "Clemson Extension — Equine manure and stall management",
+      "url": null,
+      "matches": []
+    },
+    "rastrojo_frijol/feedipedia_266": {
+      "label": "Feedipedia/FAO — Common bean straw and haulms (ficha 266)",
+      "url": "https://www.feedipedia.org/node/266",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:56"
+      ]
+    },
+    "sms/vieira2025": {
+      "label": "Vieira Junior et al. 2025, AgriEngineering 7, 342 — Evaluation of Reuse of Spent Mushroom Substrate for New Pleurotus ostreatus Crop Cycle",
+      "url": "https://doi.org/10.3390/agriengineering7100342",
+      "matches": [
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:9",
+        "09_research/composicion_ingredientes_placeholder_2026-12-22.md:66"
+      ]
+    },
+    "lombricompost/tenjo_2026_08": {
+      "label": "Lombricultura de Tenjo — humus sólido, tonelada con lona reciclada",
+      "url": null,
+      "matches": []
+    },
+    "cascarilla_girasol/conicet_sunflower_review": {
+      "label": "Revisión CONICET — cascarilla de girasol como sustrato (C:N 54 dato propio)",
+      "url": "https://ri.conicet.gov.ar/bitstream/11336/25163/2/CONICET_Digital_Nro.5e8aa37b-b8ad-4563-be0f-31b882b5b422_A.pdf",
+      "matches": []
+    },
+    "cascarilla_girasol/curvetto_2002": {
+      "label": "Curvetto et al. 2002, HortTechnology 12(4):652–655 (EB shiitake)",
+      "url": "https://journals.ashs.org/downloadpdf/view/journals/horttech/12/4/article-p652.pdf",
+      "matches": []
+    }
+  },
+  "catalogFields": [
+    {
+      "item": "pellets_weber_hickory",
+      "field": "cost",
+      "sources": [
+        "pellets_weber_hickory/weber_190002"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "pellets_weber_hickory",
+      "field": "cn",
+      "sources": [
+        "pellets_weber_hickory/blend_hypothesis"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "pellets_weber_hickory",
+      "field": "n",
+      "sources": [
+        "pellets_weber_hickory/blend_hypothesis"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "pellets_weber_hickory",
+      "field": "c",
+      "sources": [
+        "pellets_weber_hickory/blend_hypothesis"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "aserrin_alamo",
+      "field": "cn",
+      "sources": [
+        "aserrin_alamo/stolarski_src_willow"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "aserrin_alamo",
+      "field": "n",
+      "sources": [
+        "aserrin_alamo/stolarski_src_willow"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "aserrin_alamo",
+      "field": "c",
+      "sources": [
+        "aserrin_alamo/stolarski_src_willow"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "cascarilla_arroz",
+      "field": "cost",
+      "sources": [
+        "cascarilla_arroz/tenjo_2026_08"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "kikuyo",
+      "field": "cn",
+      "sources": [
+        "kikuyo/feedipedia_12233"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "kikuyo",
+      "field": "n",
+      "sources": [
+        "kikuyo/feedipedia_12233"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "retamo_espinoso",
+      "field": "cost",
+      "sources": [
+        "retamo_espinoso/pellets_2026_11_05"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "retamo_espinoso",
+      "field": "cn",
+      "sources": [
+        "retamo_espinoso/retamo_legacy"
+      ],
+      "methods": [
+        "legacy"
+      ]
+    },
+    {
+      "item": "retamo_espinoso",
+      "field": "n",
+      "sources": [
+        "retamo_espinoso/retamo_legacy"
+      ],
+      "methods": [
+        "legacy"
+      ]
+    },
+    {
+      "item": "retamo_espinoso",
+      "field": "c",
+      "sources": [
+        "retamo_espinoso/retamo_legacy"
+      ],
+      "methods": [
+        "legacy"
+      ]
+    },
+    {
+      "item": "rastrojo_sorgo",
+      "field": "cn",
+      "sources": [
+        "rastrojo_sorgo/feedipedia_sorghum"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "rastrojo_sorgo",
+      "field": "n",
+      "sources": [
+        "rastrojo_sorgo/feedipedia_sorghum"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "rastrojo_sorgo",
+      "field": "c",
+      "sources": [
+        "rastrojo_sorgo/feedipedia_sorghum"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "paja_soya",
+      "field": "cn",
+      "sources": [
+        "paja_soya/feedipedia_19916"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "paja_soya",
+      "field": "n",
+      "sources": [
+        "paja_soya/feedipedia_19916"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "cascara_platano",
+      "field": "cn",
+      "sources": [
+        "cascara_platano/pmc10681972"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "cascara_platano",
+      "field": "n",
+      "sources": [
+        "cascara_platano/pmc10681972"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "cascara_platano",
+      "field": "c",
+      "sources": [
+        "cascara_platano/pmc10681972"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "hoja_platano",
+      "field": "cn",
+      "sources": [
+        "hoja_platano/feedipedia_11813"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "hoja_platano",
+      "field": "n",
+      "sources": [
+        "hoja_platano/feedipedia_11813"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "cascara_cacao",
+      "field": "cn",
+      "sources": [
+        "cascara_cacao/feedipedia_15454"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "cascara_cacao",
+      "field": "n",
+      "sources": [
+        "cascara_cacao/feedipedia_15454"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "salvado_trigo",
+      "field": "cost",
+      "sources": [
+        "salvado_trigo/ml_2026_08"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "estiercol_equino",
+      "field": "cn",
+      "sources": [
+        "estiercol_equino/clemson_n",
+        "estiercol_equino/extension_cn"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "estiercol_equino",
+      "field": "n",
+      "sources": [
+        "estiercol_equino/clemson_n",
+        "estiercol_equino/extension_cn"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "estiercol_equino",
+      "field": "c",
+      "sources": [
+        "estiercol_equino/clemson_n",
+        "estiercol_equino/extension_cn"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "rastrojo_frijol",
+      "field": "cn",
+      "sources": [
+        "rastrojo_frijol/feedipedia_266"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "rastrojo_frijol",
+      "field": "n",
+      "sources": [
+        "rastrojo_frijol/feedipedia_266"
+      ],
+      "methods": [
+        "derived"
+      ]
+    },
+    {
+      "item": "sms",
+      "field": "cn",
+      "sources": [
+        "sms/vieira2025"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "sms",
+      "field": "n",
+      "sources": [
+        "sms/vieira2025"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "sms",
+      "field": "c",
+      "sources": [
+        "sms/vieira2025"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "lombricompost",
+      "field": "cost",
+      "sources": [
+        "lombricompost/tenjo_2026_08"
+      ],
+      "methods": [
+        "reported"
+      ]
+    },
+    {
+      "item": "cascarilla_girasol",
+      "field": "cn",
+      "sources": [
+        "cascarilla_girasol/conicet_sunflower_review"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "cascarilla_girasol",
+      "field": "n",
+      "sources": [
+        "cascarilla_girasol/conicet_sunflower_review"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    },
+    {
+      "item": "cascarilla_girasol",
+      "field": "c",
+      "sources": [
+        "cascarilla_girasol/conicet_sunflower_review"
+      ],
+      "methods": [
+        "estimated"
+      ]
+    }
+  ],
+  "fieldsWithLocatorMatch": [
+    "kikuyo/cn",
+    "kikuyo/n",
+    "retamo_espinoso/cost",
+    "paja_soya/cn",
+    "paja_soya/n",
+    "cascara_platano/cn",
+    "cascara_platano/n",
+    "cascara_platano/c",
+    "hoja_platano/cn",
+    "hoja_platano/n",
+    "cascara_cacao/cn",
+    "cascara_cacao/n",
+    "rastrojo_frijol/cn",
+    "rastrojo_frijol/n",
+    "sms/cn",
+    "sms/n",
+    "sms/c"
+  ],
+  "withoutStructuredClaim": {
+    "paja_trigo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "paja_cebada": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "paja_avena": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "paja_arroz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "bagazo_caña": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_roble": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_caucho": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_eucalipto": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_pino": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_pino_compostado": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "aserrin_alamo": [
+      "cost"
+    ],
+    "cascarilla_arroz": [
+      "cn",
+      "n",
+      "c"
+    ],
+    "tamo_trigo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascarilla_coco": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "turba_coco_buferizada": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "tusa_maiz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "rastrojo_maiz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "kikuyo": [
+      "cost",
+      "c"
+    ],
+    "hojarasca": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "guadua": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "heno_pangola": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "chips_poda_urbana": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "carton_corrugado": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "carton_huevo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "papel_periodico": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "pulpa_papel": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "fique_cabuya": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "tallo_girasol": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "rastrojo_sorgo": [
+      "cost"
+    ],
+    "paja_soya": [
+      "cost",
+      "c"
+    ],
+    "fibra_palma": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "pseudotallo_platano": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascara_platano": [
+      "cost"
+    ],
+    "hoja_platano": [
+      "cost",
+      "c"
+    ],
+    "cascara_aguacate": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "bagazo_lulo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascara_cacao": [
+      "cost",
+      "c"
+    ],
+    "pulpa_cacao": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "borra_cafe": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascara_cafe": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "pulpa_cafe": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "salvado_trigo": [
+      "cn",
+      "n",
+      "c"
+    ],
+    "salvado_arroz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "salvado_maiz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascarilla_soya": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "harina_soya": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "afrecho_cerveceria": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascarilla_quinua": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "torta_girasol": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "gallinaza": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "estiercol_equino": [
+      "cost"
+    ],
+    "capacho_uchuva": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascara_arveja": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "tallo_rosa": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "follaje_crisantemo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "residuo_clavel": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "rastrojo_papa": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "rastrojo_frijol": [
+      "cost",
+      "c"
+    ],
+    "cascara_maní": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascara_papa": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "sms": [
+      "cost"
+    ],
+    "lombricompost": [
+      "cn",
+      "n",
+      "c"
+    ],
+    "compost_maduro": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "carbonato_calcio": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cal_hidratada": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "yeso": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "sulfato_magnesio": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "melaza": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "ceniza_vegetal": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "zeolita": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "tiamina": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "harina_alfalfa": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascarilla_huevo_molida": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "polvo_hueso": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "corteza_molida": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "harina_trigo": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "harina_maiz": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "harina_pescado": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "salvado_avena": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "cascarilla_girasol": [
+      "cost"
+    ],
+    "algas_marinas": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "estierc_gallina_deshid": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "vermicompost": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "pulpa_alfalfa": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "tallo_floricultura": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "raices_hidroponicas": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ],
+    "hemp_hurds": [
+      "cost",
+      "cn",
+      "n",
+      "c"
+    ]
+  }
+}

@@ -70,6 +70,8 @@ node --test scripts/quality/chromium-path.test.cjs
 bash -n push_to_github.sh
 "$PY" scripts/quality/check_repository.py
 "$PY" scripts/quality/test_audit_kb.py
+"$PY" scripts/quality/test_index_bibliography.py
+"$PY" scripts/quality/index_bibliography.py --check
 "$PY" scripts/quality/test_reserve_id_block.py
 "$PY" scripts/quality/audit_kb.py
 # Structural incubator regressions; ESPHome validation remains optional with ESPHOME_BIN.
