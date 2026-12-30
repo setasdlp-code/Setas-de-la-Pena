@@ -201,6 +201,25 @@ def added_doc_ids(branch: str) -> dict[int, str]:
     return out
 
 
+def outside_block(registry: dict, block: dict | None, added: dict[int, str]) -> dict[int, str]:
+    """De los documentos que la rama añade, los que no salen de su bloque.
+
+    El epoch NO se consulta aquí, a diferencia de `validate()`, y la diferencia
+    es la regla de §11.9: `validate()` juzga ids que ya existen, entre los que
+    los anteriores al epoch son previos a DEC-036 y legítimos; esta función
+    juzga documentos que la rama crea ahora, y para esos no hay caso «previo».
+    Un número por debajo del epoch no está libre: está sin publicar todavía, y
+    la rama no puede ver lo que otra ya publicó ahí. Saltárselo es lo que dejó
+    que un documento del 2026-12-25 tomara DOC-0179, publicado en `main` el día
+    anterior.
+    """
+    return {
+        number: name
+        for number, name in added.items()
+        if not (block and int(block["start"]) <= number <= int(block["end"]))
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
@@ -245,12 +264,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.verify:
         block = block_of_branch(registry, branch)
         added = added_doc_ids(branch)
-        outside = {
-            number: name
-            for number, name in added.items()
-            if number >= registry["epoch"]
-            and not (block and int(block["start"]) <= number <= int(block["end"]))
-        }
+        outside = outside_block(registry, block, added)
         for number, name in sorted(outside.items()):
             print(f"ERROR: {name} usa DOC-{number:04d}, fuera del bloque de «{branch}»", file=sys.stderr)
         if outside:
