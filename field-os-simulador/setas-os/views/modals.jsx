@@ -67,11 +67,12 @@ const PromptModal=({dlg,onClose})=>{
     <div className="inv-modal-bg" onClick={e=>{if(e.target===e.currentTarget)onClose();}}>
       <div ref={dialogRef} tabIndex={-1} className="inv-modal" role="dialog" aria-modal="true" aria-label={dlg.title||'Nombre'} style={{width:'min(420px, calc(100vw - 24px))',boxSizing:'border-box'}}>
         <div className="inv-modal-title">{dlg.title||'Nombre'}</div>
+        {dlg.msg&&<p>{dlg.msg}</p>}
         {dlg.label&&<label className="inv-label" htmlFor="setas-prompt-input">{dlg.label}</label>}
         <input data-autofocus id="setas-prompt-input" name="promptValue" className="inv-input" value={val} placeholder={dlg.placeholder||''} autoComplete="off" onChange={e=>setVal(e.target.value)} onKeyDown={e=>e.key==='Enter'&&submit()} style={{marginBottom:18}}/>
         <div className="inv-modal-actions">
           <button onClick={onClose} className="inv-btn inv-btn-sec">Cancelar</button>
-          <button onClick={submit} disabled={!val.trim()} className="inv-btn inv-btn-pri">{dlg.confirmLabel||'Guardar'}</button>
+          <button onClick={submit} disabled={!val.trim()} className={`inv-btn ${dlg.danger?'inv-btn-danger':'inv-btn-pri'}`}>{dlg.confirmLabel||'Guardar'}</button>
         </div>
       </div>
     </div>

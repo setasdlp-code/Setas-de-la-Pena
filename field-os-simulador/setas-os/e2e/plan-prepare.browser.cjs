@@ -115,6 +115,13 @@ const reservas=async page=>page.evaluate(()=>JSON.parse(localStorage.getItem('sd
   await card.waitFor({state:'visible'});
   await card.click();
   await page.locator('[data-testid="ux-v2-batch-detail-mobile"]').waitFor({state:'visible'});
+  // Entre planificar y mezclar, un conteo dejó casi vacío el lote de paja del
+  // plan y llegó otro: la mezcla se completa con los dos.
+  await page.evaluate(()=>{
+    const lotes=JSON.parse(localStorage.getItem('sdp_lotes'));
+    const paja=lotes.find(l=>l.ingredienteId==='paja_trigo');
+    localStorage.setItem('sdp_lotes',JSON.stringify([...lotes.map(l=>l===paja?{...l,cantidadKgDisponible:0.5}:l),{...paja,id:'fx-paja-2',cantidadKgDisponible:199.5,fechaIngreso:'2026-02-01'}]));
+  });
   const preparar=page.getByRole('button',{name:/Preparar mezcla/i}).first();
   await preparar.waitFor({state:'visible'});
   await preparar.click();
@@ -129,6 +136,8 @@ const reservas=async page=>page.evaluate(()=>JSON.parse(localStorage.getItem('sd
 
   // Ahora sí se movió la bodega.
   await expect.poll(async()=>await stockDe(page,'paja_trigo')).toBeLessThan(pajaAntes);
+  const deDonde=await page.evaluate(id=>JSON.parse(localStorage.getItem('sdp_bit_lotes')).find(l=>l.id===id).ingredientLots.filter(a=>a.ingredientId==='paja_trigo').map(a=>a.lotId),lote.id);
+  assert.deepEqual(deDonde,['fx-0','fx-paja-2'],'el lote apunta a los lotes de Bodega que se usaron');
   // Y la reserva quedó consumida, no colgada.
   await expect.poll(async()=>(await reservas(page)).filter(r=>r.batchId===lote.id&&r.status==='held').length).toBe(0);
   const consumidas=(await reservas(page)).filter(r=>r.batchId===lote.id&&r.status==='consumed');
