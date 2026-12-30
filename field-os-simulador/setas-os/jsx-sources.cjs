@@ -36,6 +36,7 @@ module.exports = [
   'views/incubation-thermal-panel.jsx',
   'views/bolsa-trace-panel.jsx',
   'perito-draft.js',
+  'inventory-count.js',
   'views/perito-review.jsx',
   'views/icons.jsx',
   'views/modals.jsx',

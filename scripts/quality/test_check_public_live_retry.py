@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline proof that check_public_live retries a transient 404/5xx and still fails on a persistent one."""
+"""Offline proof that check_public_live retries a transient 404/5xx or stale page and still fails on a persistent one."""
 import importlib.util
 import urllib.error
 from pathlib import Path
@@ -49,4 +49,22 @@ try:
     raise SystemExit('persistent 404 must fail')
 except AssertionError:
     pass
-print('ok: transient 404 recovers, persistent 404 fails')
+# A 200 that still serves the previous deploy is retried; one that never updates is returned as is.
+def serving(bodies):
+    calls = []
+
+    def fetch(path):
+        calls.append(path)
+        return 200, {}, bodies[min(len(calls), len(bodies)) - 1], path
+    return fetch, calls
+
+
+is_new = lambda body: body == b'new'
+waits.clear()
+fetch, calls = serving([b'old', b'old', b'new'])
+assert live.fetch_with_retry(fetch, 'a', 5, 15, sleep, is_new)[2] == b'new' and len(calls) == 3 and waits == [15, 15], 'stale content must recover'
+
+fetch, calls = serving([b'old'])
+assert live.fetch_with_retry(fetch, 'a', 5, 15, sleep, is_new)[2] == b'old' and len(calls) == 5, 'persistent stale content must reach the SHA assert'
+
+print('ok: transient 404 and stale content recover, persistent ones fail')

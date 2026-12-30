@@ -693,6 +693,7 @@ const stockActual=(ingredienteId,lotes)=>
   lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId)
        .reduce((s,l)=>s+(l.cantidadKgDisponible||0),0);
 
+const {formatKg,METODOS_CONTEO,ultimoConteo}=globalThis.SetasInventoryCount;
 const precioPonderado=(ingredienteId,lotes)=>{
   const active=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0);
   const totalKg=active.reduce((s,l)=>s+l.cantidadKgDisponible,0);
@@ -2588,42 +2589,40 @@ const coberturaBadge = 'warn';
   },[confirmDlg,moveDlg,promptDlg,versionDlg,noticeDlg,loteBatchConfirm,showBitNuevo,showBitCosecha,showQrSheet,showThermalModal,showDiagModal,showTriageModal,showAIFormModal,showProvModal,catalogModalOpen,showProdLaunchModal,publicTraceModalLoteId,showIoTHub]);
   const [collapsedMonths,setCollapsedMonths]=useState({});
   const [editingRowId,setEditingRowId]=useState(null);
-  const [editingRowData,setEditingRowData]=useState({stock:'',precio:'',proveedorId:'',alertaMin:'',ingredienteNuevoId:''});
+  const [editingRowData,setEditingRowData]=useState({stock:'',precio:'',proveedorId:'',alertaMin:'',ingredienteNuevoId:'',metodo:'',error:'',inicial:{}});
   const [showAddStockForm,setShowAddStockForm]=useState(false);
   const [addStockId,setAddStockId]=useState('');
   const [addStockKg,setAddStockKg]=useState('');
   const [alertaConfig,setAlertaConfig]=useState({});
   const [provOverride,setProvOverride]=useState({});
   const saveRowEdit=(ingredienteId)=>{
-    const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId}=editingRowData;
-    const kg=Math.max(0,parseFloat(stock)||0);
-    const pr=Math.max(0,parseFloat(precio)||0);
+    const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId,metodo,inicial}=editingRowData;
+    const inv=window.SetasInventoryCount;
+    const kg=inv.parseCantidad(stock);
+    if(kg===null){setEditingRowData(p=>({...p,error:'Escribe los kg. Si no queda nada, escribe 0.'}));return;}
     const nuevoId=(ingredienteNuevoId&&ingredienteNuevoId!==ingredienteId)?ingredienteNuevoId:null;
+    if(nuevoId&&metodo){setEditingRowData(p=>({...p,error:'Cambia primero el ingrediente, guarda y registra el conteo después.'}));return;}
     const targetId=nuevoId||ingredienteId;
-    // Reasignar ingredienteId en lotes si cambió
-    setInvLotes(prev=>{
-      let updated=nuevoId?prev.map(l=>l.ingredienteId===ingredienteId?{...l,ingredienteId:nuevoId}:l):[...prev];
-      const activos=updated.filter(l=>l.activo&&l.ingredienteId===targetId);
-      if(activos.length===0){
-        const loteId='lote_manual_'+Date.now();
-        updated=[...updated,{id:loteId,compraId:'ajuste_manual',ingredienteId:targetId,cantidadKgTotal:kg,precioPorKgCOP:pr,fechaIngreso:new Date().toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
-      } else if(activos.length===1){
-        updated=updated.map(l=>l.id===activos[0].id?{...l,cantidadKgDisponible:kg,cantidadKgTotal:Math.max(l.cantidadKgTotal,kg),precioPorKgCOP:pr}:l);
-      } else {
-        const totalActual=activos.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-        updated=updated.map(l=>{
-          if(!l.activo||l.ingredienteId!==targetId) return l;
-          const fraccion=totalActual>0?l.cantidadKgDisponible/totalActual:1/activos.length;
-          const nuevoDisponible=Math.round(kg*fraccion*1000)/1000;
-          // Igual que la rama de un solo lote (arriba): cantidadKgTotal nunca
-          // puede quedar por debajo de lo disponible, o el invariante
-          // disponible<=total se rompe silenciosamente para este lote FIFO.
-          return{...l,cantidadKgDisponible:nuevoDisponible,cantidadKgTotal:Math.max(l.cantidadKgTotal,nuevoDisponible),precioPorKgCOP:pr};
-        });
-      }
-      try{writeLocal('sdp_lotes',JSON.stringify(updated));}catch(e){}
-      return updated;
-    });
+    const lotes=invLotesRef.current;
+    const kgAntes=stockActual(ingredienteId,lotes);
+    const ahora=new Date();
+    const fecha=ahora.toISOString().split('T')[0];
+    // Solo se escribe lo que el operador cambió: el precio de la fila es un
+    // promedio y guardarlo sin querer igualaría el de todos los lotes.
+    const cambioStock=String(stock)!==String(inicial.stock);
+    const cambioPrecio=String(precio)!==String(inicial.precio);
+    if(cambioStock||cambioPrecio||nuevoId){
+      const updated=inv.corregirExistencias(lotes,ingredienteId,{
+        kg:cambioStock?kg:undefined,
+        precio:cambioPrecio?Math.max(0,parseFloat(precio)||0):undefined,
+        nuevoId,loteId:'lote_manual_'+ahora.getTime(),fecha,
+      });
+      invLotesRef.current=updated;
+      saveLotes(updated);
+    }
+    if(metodo){
+      saveMovimientos([...invMovimientos,inv.movimientoConteo({ingredienteId,kgAntes,kgContado:cambioStock?kg:kgAntes,metodo,fecha,at:ahora.getTime()})]);
+    }
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
       setInvCompras(prev=>{
@@ -2662,31 +2661,14 @@ const coberturaBadge = 'warn';
     };
     setConfirmDlg({title:'Eliminar stock',msg:`¿Eliminar todo el stock de "${nombre}"? Esto marcará los lotes como inactivos. Los movimientos e historial de compras se conservan.`,danger:true,confirmLabel:'Eliminar',onConfirm:doDelete});
   };
-  // Compatibilidad legacy (usada en botón "Agregar ingrediente al stock")
-  const saveStockEdit=(ingredienteId,nuevoKg)=>{
-    const kg=Math.max(0,parseFloat(nuevoKg)||0);
-    setInvLotes(prev=>{
-      let updated=[...prev];
-      const activos=updated.filter(l=>l.activo&&l.ingredienteId===ingredienteId);
-      if(activos.length===0){
-        const loteId='lote_manual_'+Date.now();
-        updated=[...updated,{id:loteId,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:new Date().toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
-      } else if(activos.length===1){
-        updated=updated.map(l=>l.id===activos[0].id?{...l,cantidadKgDisponible:kg,cantidadKgTotal:Math.max(l.cantidadKgTotal,kg)}:l);
-      } else {
-        const totalActual=activos.reduce((s,l)=>s+l.cantidadKgDisponible,0);
-        updated=updated.map(l=>{
-          if(!l.activo||l.ingredienteId!==ingredienteId) return l;
-          const fraccion=totalActual>0?l.cantidadKgDisponible/totalActual:1/activos.length;
-          return{...l,cantidadKgDisponible:Math.round(kg*fraccion*100)/100};
-        });
-      }
-      try{writeLocal('sdp_lotes',JSON.stringify(updated));}catch(e){}
-      return updated;
-    });
+  // «Agregar ingrediente al stock»: entra como lote nuevo, sin tocar los que ya
+  // había. Para corregir el total está «Editar».
+  const agregarStock=(ingredienteId,kg)=>{
+    const ahora=new Date();
+    const updated=[...invLotesRef.current,{id:'lote_manual_'+ahora.getTime(),compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:ahora.toISOString().split('T')[0],cantidadKgDisponible:kg,activo:true}];
+    invLotesRef.current=updated;
+    saveLotes(updated);
   };
-
-
 
   // ── v4: cargar / seed inventario
   useEffect(()=>{
@@ -5759,7 +5741,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       const dotColor=disponible<alertaMin?'var(--coral-500)':disponible<alertaAm?'var(--ochre-500)':'var(--accent-olive)';
                       const provId=provOverride[id]||(invProveedores.find(p=>p.id===invCompras.find(c=>c.id===invLotes.filter(l=>l.activo&&l.ingredienteId===id).sort((a,b)=>new Date(b.fechaIngreso)-new Date(a.fechaIngreso))[0]?.compraId)?.proveedorId)?.id)||'';
                       const prov=invProveedores.find(p=>p.id===provId);
-                      return{id,name:g?.name||id,stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId};
+                      return{id,name:g?.name||id,stock,disponible,reservado,sobrereservado,entrante,pp,prov,dotColor,alertaMin,provId,conteo:ultimoConteo(id,invMovimientos)};
                     }).sort((a,b)=>b.disponible-a.disponible);
                     const INP={fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px solid var(--coral-500)',borderRadius:'var(--r-xs)',padding:'4px 6px',background:'var(--paper-50)',color:'var(--ink-900)',outline:'none',width:'100%',boxSizing:'border-box'};
                     return(
@@ -5826,22 +5808,31 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                     </td>
                                     {/* FÍSICO — lo que hay en bodega, editable */}
                                     <td data-label="Físico" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",fontWeight:600,minWidth:90}}>
-                                      {isEditing?(
-                                        <input name={`stockKg-${r.id}`} aria-label={`Stock de ${r.name} en kg`} type="number" min="0" step="0.5"
+                                      {isEditing?(<div>
+                                        <input name={`stockKg-${r.id}`} aria-label={`Stock de ${r.name} en kg`} type="number" min="0" step="0.001"
+                                          aria-invalid={!!editingRowData.error} aria-describedby={editingRowData.error?`stockError-${r.id}`:undefined}
                                           value={editingRowData.stock}
-                                          onChange={e=>setEditingRowData(p=>({...p,stock:e.target.value}))}
+                                          onChange={e=>setEditingRowData(p=>({...p,stock:e.target.value,error:''}))}
                                           onKeyDown={e=>{if(e.key==='Enter') saveRowEdit(r.id);if(e.key==='Escape') setEditingRowId(null);}}
-                                          style={{...INP,width:80,fontWeight:600}}
+                                          style={{...INP,width:90,fontWeight:600}}
                                         />
-                                      ):(
-                                        <span>{r.stock.toFixed(1)} kg</span>
+                                        <select name={`stockCount-${r.id}`} aria-label={`Cómo se contó ${r.name}`} value={editingRowData.metodo} onChange={e=>setEditingRowData(p=>({...p,metodo:e.target.value}))} style={{...INP,marginTop:4,minWidth:130}}>
+                                          <option value="">Sin conteo físico</option>
+                                          {Object.entries(METODOS_CONTEO).map(([k,m])=><option key={k} value={k}>{m.label}</option>)}
+                                        </select>
+                                        {editingRowData.error&&<span role="alert" id={`stockError-${r.id}`} style={{display:'block',marginTop:4,fontFamily:'var(--font-body)',fontSize:'var(--text-xs)',color:'var(--coral-700)'}}>{editingRowData.error}</span>}
+                                      </div>):(
+                                        <><span>{formatKg(r.stock)} kg</span>
+                                        <span style={{display:'block',fontFamily:'var(--font-body)',fontWeight:400,fontSize:'var(--text-xs)',color:'var(--ink-500)'}}>
+                                          {r.conteo?`Contado el ${r.conteo.fecha} ${METODOS_CONTEO[r.conteo.metodo].texto}${METODOS_CONTEO[r.conteo.metodo].provisional?' (provisional)':''}`:'Sin conteo físico'}
+                                        </span></>
                                       )}
                                     </td>
                                     <td data-label="Reservado" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",minWidth:90,color:r.reservado>0?'var(--coral-700)':'var(--ink-500)'}}>
-                                      {r.reservado>0?`${r.reservado.toFixed(1)} kg`:'—'}
+                                      {r.reservado>0?`${formatKg(r.reservado)} kg`:'—'}
                                     </td>
                                     <td data-label="Disponible" style={{fontFamily:"var(--font-num)",fontSize:"var(--text-md)",fontWeight:600,minWidth:90}}>
-                                      {r.disponible.toFixed(1)} kg
+                                      {formatKg(r.disponible)} kg
                                       {r.sobrereservado>0&&(
                                         <span title={`Hay ${r.sobrereservado.toFixed(1)} kg comprometidos por encima de lo que existe físicamente`} style={{display:'block',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)',color:'var(--coral-700)'}}>
                                           sobrecomprometido {r.sobrereservado.toFixed(1)} kg
@@ -5910,7 +5901,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                                       ):(
                                         <div style={{display:'flex',gap:4}}>
                                           <button className="inv-btn inv-btn-sec inv-btn-sm" title="Editar fila completa"
-                                            onClick={()=>{setEditingRowId(r.id);setEditingRowData({stock:r.stock.toFixed(1),precio:r.pp!=null?Math.round(r.pp):'',proveedorId:r.provId||'',alertaMin:r.alertaMin,ingredienteNuevoId:r.id});}}>
+                                            onClick={()=>{setEditingRowId(r.id);const inicial={stock:formatKg(r.stock),precio:r.pp!=null?Math.round(r.pp):''};setEditingRowData({...inicial,inicial,metodo:'',error:'',proveedorId:r.provId||'',alertaMin:r.alertaMin,ingredienteNuevoId:r.id});}}>
                                             <AppIcon name="edit" size={12} style={{marginRight:4}} /> Editar
                                           </button>
                                           <button className="inv-btn inv-btn-sm" title="Eliminar stock de este ingrediente" aria-label={`Eliminar ${r.name} del stock`}
@@ -5938,19 +5929,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           <option value="">Seleccionar ingrediente…</option>
                           {INGS.map(i=>(<option key={i.id} value={i.id}>{i.name}</option>))}
                         </select>
-                        <input name="newStockKg" aria-label="Cantidad que se agregará al stock, en kg" type="number" className="inv-input" style={{width:100,flex:'none'}} placeholder="kg" min="0" step="0.5" value={addStockKg} onChange={e=>setAddStockKg(e.target.value)}/>
+                        <input name="newStockKg" aria-label="Cantidad que se agregará al stock, en kg" type="number" className="inv-input" style={{width:100,flex:'none'}} placeholder="kg" min="0" step="0.001" value={addStockKg} onChange={e=>setAddStockKg(e.target.value)}/>
                         <button className="inv-btn inv-btn-pri inv-btn-sm" onClick={()=>{
                           if(!addStockId) return;
                           const kg=parseFloat(addStockKg)||0;
                           if(kg<=0) return;
-                          saveStockEdit(addStockId, kg);
+                          agregarStock(addStockId, kg);
                           setAddStockId(''); setAddStockKg(''); setShowAddStockForm(false);
                         }}>Guardar</button>
                         <button className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{setShowAddStockForm(false);setAddStockId('');setAddStockKg('');}}>Cancelar</button>
                       </div>
                     )}
                     <span style={{fontFamily:"var(--font-mono)",fontSize:"var(--text-xs)",color:'var(--ink-500)'}}>
-                      ≥5 kg · 2–5 kg · &lt;2 kg — Clic en el número de kg para editar directamente. Enter para guardar, Esc para cancelar.
+                      Para corregir el stock, pulsa Editar. Si lo contaste, elige cómo. Enter guarda, Esc cancela.
                     </span>
                   </div>
                 </div>
