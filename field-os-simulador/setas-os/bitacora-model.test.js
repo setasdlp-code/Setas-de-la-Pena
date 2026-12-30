@@ -233,3 +233,14 @@ test('corregirCosecha conserva el id y los valores anteriores; sin cambios devue
   assert.equal(k.pesoBrutoGramos, null);
   assert.equal(k.correcciones[0].antes.pesoBrutoGramos, 1200);
 });
+
+test('errorFechaCosecha rechaza fechas futuras o anteriores a la inoculación', () => {
+  const { errorFechaCosecha } = require('./bitacora-model.js');
+  const base = { fechaInoculacion: '2026-12-02', hoy: '2026-12-30' };
+  assert.equal(errorFechaCosecha({ ...base, fecha: '2026-12-30' }), '');
+  assert.equal(errorFechaCosecha({ ...base, fecha: '2026-12-02' }), '');
+  assert.match(errorFechaCosecha({ ...base, fecha: '2026-12-31' }), /posterior a hoy/);
+  assert.match(errorFechaCosecha({ ...base, fecha: '2026-12-01' }), /2026-12-02/);
+  assert.equal(errorFechaCosecha({ fecha: '2026-12-01', hoy: '2026-12-30' }), '');
+  assert.match(errorFechaCosecha({ ...base, fecha: '' }), /obligatorio/);
+});

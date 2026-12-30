@@ -3,6 +3,14 @@
 
 // Prototype plans and portable records. Suggestions never become observations.
 // Observation drafts are separate from durable bag records and survive panel remounts.
+// Al teclear el año el navegador emite fechas intermedias (0002, 0020…): solo se
+// guarda una fecha completa, y el borrado o una fecha rara al salir del campo.
+function BagDateInput({value,onSave,...rest}) {
+  const [text,setText]=useState(value);
+  useEffect(()=>{setText(value);},[value]);
+  const save=v=>{if(v!==value&&!onSave(v))setText(value);};
+  return <input {...rest} type="date" value={text} onChange={e=>{const v=e.target.value;setText(v);if(v>='2000')save(v);}} onBlur={e=>save(e.target.value)}/>;
+}
 function BagObservationEditor({bolsa,onSave}) {
   const key='setas_bag_observation_draft:'+bolsa.id;
   const [text,setText]=useState(()=>{try{return sessionStorage.getItem(key)??(bolsa.observaciones||'');}catch{return bolsa.observaciones||'';}});

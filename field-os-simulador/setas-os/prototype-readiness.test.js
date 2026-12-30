@@ -212,3 +212,15 @@ test('preparar no descuenta de un lote eliminado ni de uno que ahora es otro ins
   assert.equal(p.read(storage,'sdp_inv_reservas')[0].status,'held');
  }
 });
+
+test('el respaldo lleva precios, alertas y proveedores, y no reemplaza los del equipo',async()=>{
+ const storage=memory();
+ storage.setItem('setas_prices_v1','{"pellet":900}');storage.setItem('sdp_alertas','{"yeso":5}');storage.setItem('sdp_prov_override','roto');
+ const data=await p.backup(storage);
+ assert.deepEqual(data.settings,{setas_prices_v1:{pellet:900},sdp_alertas:{yeso:5}});
+ const target=memory();target.setItem('sdp_alertas','{"yeso":9}');p.restore(target,data);
+ assert.equal(target.getItem('setas_prices_v1'),'{"pellet":900}');assert.equal(target.getItem('sdp_alertas'),'{"yeso":9}');
+ const antiguo={...data};delete antiguo.settings;assert.doesNotThrow(()=>p.restore(memory(),antiguo));
+ assert.throws(()=>p.validateBackup({...data,settings:{otra:{}}}),/Ajustes/);
+ assert.throws(()=>p.validateBackup({...data,settings:{sdp_alertas:[]}}),/Ajustes/);
+});

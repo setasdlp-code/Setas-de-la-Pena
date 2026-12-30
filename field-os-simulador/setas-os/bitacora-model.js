@@ -137,6 +137,16 @@
     return dCol.getTime() >= dIno.getTime();
   };
 
+  // Una cosecha no puede ser futura ni anterior a la inoculación. Devuelve ''
+  // si la fecha es posible.
+  const errorFechaCosecha = ({ fecha, fechaInoculacion = null, hoy }) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha || '')) return 'Campo obligatorio.';
+    if (hoy && fecha > hoy) return 'La fecha no puede ser posterior a hoy.';
+    const inoc = String(fechaInoculacion || '').slice(0, 10);
+    if (inoc && fecha < inoc) return `El lote se inoculó el ${inoc}; la cosecha no puede ser anterior.`;
+    return '';
+  };
+
   // Avance de colonización. Las bolsas contaminadas o descartadas no cuentan:
   // su micelio no va a fructificar y desplazarían el promedio del lote.
   const bolsasEnColonizacion = (bolsas = []) => bolsas.filter(b => b.estado !== 'contaminada' && b.estado !== 'descartada');
@@ -513,7 +523,7 @@
     });
   };
 
-  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();
