@@ -144,6 +144,18 @@
   // Bolsas del lote: las registradas mandan sobre el número declarado.
   const totalBolsas = (lote, bolsas = []) => bolsas.filter(b => b.loteId === lote?.id).length || Number(lote?.numBolsas) || 0;
 
+  const cosechable = b => !['contaminada', 'descartada', 'aislada'].includes(b.estado);
+  // Bolsas en pie que no tienen ninguna cosecha registrada.
+  const bolsasSinCosechar = (bolsas = [], cosechas = []) => {
+    const con = new Set(cosechas.map(c => c.bolsaId));
+    return bolsas.filter(b => cosechable(b) && !con.has(b.id));
+  };
+  // Bolsa que se propone al registrar: la que lleva menos cosechas, por número.
+  const bolsaParaCosechar = (bolsas = [], cosechas = []) => {
+    const n = b => cosechas.filter(c => c.bolsaId === b.id).length;
+    return bolsas.filter(cosechable).sort((a, b) => n(a) - n(b) || (a.num || 0) - (b.num || 0))[0];
+  };
+
   // Una cosecha no puede ser futura ni anterior a la inoculación. Devuelve ''
   // si la fecha es posible.
   const errorFechaCosecha = ({ fecha, fechaInoculacion = null, hoy }) => {
@@ -175,8 +187,9 @@
   // Número de oleada que se propone para una cosecha nueva de la bolsa. Varias
   // cosechas en días seguidos son la misma oleada: solo cambia si el lote pasó
   // a descanso después de la última. `previa` permite mostrar en qué se basa.
-  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId } = {}) => {
-    const previas = cosechas.filter(c => bolsaId && c.bolsaId === bolsaId);
+  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId, porLote = false } = {}) => {
+    // Una canastilla junta varias bolsas: ahí la oleada sale de todo el lote.
+    const previas = cosechas.filter(c => porLote ? c.loteId === lote?.id : bolsaId && c.bolsaId === bolsaId);
     if (!previas.length) return { flush: 1, previa: null };
     const ultima = Math.max(...previas.map(c => Number(c.flush) || 1));
     const fecha = previas.filter(c => (Number(c.flush) || 1) === ultima).map(c => String(c.fecha || '')).sort().pop();
@@ -530,7 +543,7 @@
     });
   };
 
-  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, agregarObservacion, totalBolsas, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, corregirCosecha, errorFechaCosecha, agregarObservacion, totalBolsas, bolsasSinCosechar, bolsaParaCosechar, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();

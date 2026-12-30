@@ -174,3 +174,21 @@ test('applySweepOperation: records risk observation without mutating formal esta
   assert.equal(b1.riskNota, 'Crecimiento lento en tercio inferior');
   assert.equal(b1.revision, 3);
 });
+
+test('applySweepOperation: la fecha del 100% es la de Colombia, no la de UTC', () => {
+  const bag = { id: 'b1', loteId: 'L1', estado: 'sana', colonizacion: 50, revision: 0 };
+  const run = now => sweepJournal.applySweepOperation({ allBolsas: [bag], sweepQueue: [sweepJournal.createSweepEntry(bag)], targetColonizacion: 100, now: Date.parse(now) }).updatedBolsas[0].col100;
+  assert.equal(run('2026-09-16T01:30:00Z'), '2026-09-15'); // 8:30 p. m. del 15
+  assert.equal(run('2026-09-16T05:00:00Z'), '2026-09-16');
+});
+
+test('applySweepOperation: no toca bolsas descartadas y describe lo omitido', () => {
+  const bags = [
+    { id: 'b1', estado: 'descartada', colonizacion: 50 }, { id: 'b2', estado: 'contaminada' },
+    { id: 'b3', estado: 'contaminada' }, { id: 'b4', estado: 'sana', colonizacion: 100 },
+  ];
+  const res = sweepJournal.applySweepOperation({ allBolsas: bags, sweepQueue: bags.map(b => sweepJournal.createSweepEntry(b)), targetColonizacion: 75 });
+  assert.equal(res.status, 'failed');
+  assert.deepEqual(res.updatedBolsas, bags);
+  assert.equal(sweepJournal.describeSkipped(res.results), '1 descartada, 2 contaminadas, 1 con un porcentaje mayor ya registrado');
+});

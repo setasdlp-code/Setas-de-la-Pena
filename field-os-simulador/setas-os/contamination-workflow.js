@@ -119,8 +119,12 @@
       unitCost = Number(costPerBagOverride);
     } else if (batch?.costoBolsa && Number(batch.costoBolsa) > 0) {
       unitCost = Number(batch.costoBolsa);
-    } else if (batch?.costoIngKg && batch?.pesoHumedo && Number(batch.costoIngKg) > 0) {
-      unitCost = Math.round(Number(batch.costoIngKg) * Number(batch.pesoHumedo));
+    } else if (Number(batch?.costoIngKg) > 0) {
+      // costoIngKg es por kg SECO: con el peso húmedo la pérdida salía ~3 veces mayor.
+      const humedad = Number(batch.humedad);
+      const secoPorBolsa = Number(batch.peseSeco) > 0 ? Number(batch.peseSeco) / tot
+        : Number(batch.pesoHumedo) > 0 && humedad > 0 && humedad < 100 ? Number(batch.pesoHumedo) * (1 - humedad / 100) : 0;
+      if (secoPorBolsa > 0) unitCost = Math.round(Number(batch.costoIngKg) * secoPorBolsa);
     }
 
     const lossCostCop = unitCost == null ? null : aff * unitCost;

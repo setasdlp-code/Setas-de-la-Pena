@@ -27,6 +27,33 @@
     'general'
   ]);
 
+  const RISK_LABELS = Object.freeze({
+    micelio_debil: 'Micelio débil o lento',
+    humedad_baja: 'Sustrato seco / Humedad baja',
+    humedad_excesiva: 'Condensación / Humedad excesiva',
+    posible_contaminacion: 'Sospecha de contaminación',
+    fuga_filtro: 'Fuga o daño en filtro',
+    deformidad_primordio: 'Deformidad en primordios',
+    general: 'Otro riesgo',
+  });
+
+  // Fecha de Colombia (UTC-5): en UTC, lo marcado tras las 7 p. m. quedaba al día siguiente.
+  const fechaBogota = ms => new Date(ms - 5 * 3600000).toISOString().slice(0, 10);
+
+  const MOTIVOS = {
+    contaminated_bag_protected: ['contaminada', 'contaminadas'],
+    discarded_bag_protected: ['descartada', 'descartadas'],
+    regression_requires_structured_reason: ['con un porcentaje mayor ya registrado', 'con un porcentaje mayor ya registrado'],
+    revision_conflict: ['cambió después de escanearla', 'cambiaron después de escanearlas'],
+    bag_not_found: ['ya no existe', 'ya no existen'],
+  };
+  // «2 contaminadas, 1 descartada»: por qué quedaron bolsas sin actualizar.
+  const describeSkipped = (results = []) => {
+    const n = {};
+    results.filter(r => !r.updated).forEach(r => { n[r.reason] = (n[r.reason] || 0) + 1; });
+    return Object.entries(n).map(([k, c]) => `${c} ${(MOTIVOS[k] || ['sin aplicar', 'sin aplicar'])[c === 1 ? 0 : 1]}`).join(', ');
+  };
+
   /**
    * Crea una entrada de bolsa para la cola temporal de barrido.
    */
@@ -106,6 +133,11 @@
         continue;
       }
 
+      if (currentBag.estado === 'descartada') {
+        results.push({ bagId, updated: false, reason: 'discarded_bag_protected', estado: 'descartada' });
+        continue;
+      }
+
       // 3. Caso: Observación de riesgo sin mutar a cuarentena destructivamente
       if (isRiskObservation) {
         const resolvedRiskType = VALID_RISK_TYPES.includes(riskType) ? riskType : 'general';
@@ -156,7 +188,7 @@
       let col100 = currentBag.col100 || null;
       if (targetPct === 100) {
         if (!col100) {
-          col100 = isoNow.slice(0, 10);
+          col100 = fechaBogota(now);
         }
         // Si ya tenía fecha col100, se preserva intacta la original
       }
@@ -206,6 +238,8 @@
   const api = {
     VALID_REGRESSION_REASONS,
     VALID_RISK_TYPES,
+    RISK_LABELS,
+    describeSkipped,
     createSweepEntry,
     applySweepOperation,
   };

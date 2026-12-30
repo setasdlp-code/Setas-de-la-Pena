@@ -1866,9 +1866,12 @@ const coberturaBadge = 'warn';
         targetBag = bitBolsas.find(b => b.codigo === rawStr || b.id === rawStr);
         if (!targetBag) {
           const bagMatch = rawStr.match(/(?:-|_)(B\d+)(?:&|\/|\?|$)/i);
-          if (bagMatch) {
-            const suffix = bagMatch[1].toUpperCase();
-            targetBag = bitBolsas.find(b => (b.codigo?.endsWith(suffix) || b.id?.endsWith(suffix)) && (!qrSelectedLoteId || b.loteId === qrSelectedLoteId));
+          // Solo dentro del lote que dice la etiqueta. Con otro lote, «B03»
+          // marcaba la bolsa 3 del lote elegido, que no es la escaneada.
+          const loteEtiqueta = resolved.batchId || (/^[-_]?B\d+$/i.test(rawStr) ? qrSelectedLoteId : null);
+          const suffix = bagMatch?.[1] || rawStr.match(/^B\d+$/i)?.[0];
+          if (suffix && loteEtiqueta) {
+            targetBag = bitBolsas.find(b => b.loteId === loteEtiqueta && (b.codigo?.endsWith(suffix.toUpperCase()) || b.id?.endsWith(suffix.toUpperCase())));
           }
         }
       }
@@ -1904,7 +1907,7 @@ const coberturaBadge = 'warn';
       if (resolved.kind === 'batch' && resolved.batchId) {
         setQrSelectedLoteId(resolved.batchId);
         playSweepBeep(700, 80);
-        setScanMiss(`Lote fijado a ${resolved.batchCode || resolved.batchId}. Seguir escaneando las bolsas de la hilera.`);
+        setScanMiss(resolved.reason === 'resolved_by_prefix' ? `La bolsa "${String(raw).slice(0, 30)}" no está registrada en ${resolved.batchCode || resolved.batchId}.` : `Lote fijado a ${resolved.batchCode || resolved.batchId}. Seguir escaneando las bolsas de la hilera.`);
         return;
       }
 
@@ -1952,7 +1955,8 @@ const coberturaBadge = 'warn';
     setSweepQueue([]);
     setSweepStatusBanner('');
     const firstActive = bitLotes.find(l => !['completado','descartado'].includes(l.estado));
-    setQrSelectedLoteId(bitActiveLoteId || firstActive?.id || bitLotes[0]?.id || '');
+    const abierto = bitLotes.find(l => l.id === bitActiveLoteId && !['completado','descartado'].includes(l.estado));
+    setQrSelectedLoteId(abierto?.id || firstActive?.id || bitActiveLoteId || bitLotes[0]?.id || '');
     setQrScannedBagId('');
     setScanMiss('');
     setCameraError('');
@@ -1981,6 +1985,10 @@ const coberturaBadge = 'warn';
     const activeLot = bitLotes.find(l => l.id === (qrSelectedLoteId || bitActiveLoteId)) || bitLotes[0];
     if (!activeLot) {
       setHarvestError('No hay un lote seleccionado para registrar la cosecha.');
+      return;
+    }
+    if (['completado','descartado'].includes(activeLot.estado)) {
+      setHarvestError(`El lote ${activeLot.codigo || activeLot.id} está cerrado. Cancelar y elegir un lote abierto.`);
       return;
     }
 
@@ -2023,121 +2031,76 @@ const coberturaBadge = 'warn';
     }
   };
 
-  const handleApplySweepColonizacion = (targetPct) => {
-    if (!sweepQueue.length) return;
-    const activeLot = bitLotes.find(l => l.id === (qrSelectedLoteId || bitActiveLoteId)) || bitLotes[0];
-    const uid = window.SetasFirebase?.auth?.currentUser?.uid || activeLot?.operador || 'operario_local';
+  // Aplica el barrido y deja el registro en la actividad de CADA lote escaneado.
+  // Todo se guarda junto: si no cabe en el equipo, no cambia nada.
+  const aplicarBarrido = (params, notaDe) => {
     const journalApi = window.SetasSweepJournal;
-    if (!journalApi) {
-      setScanMiss('Módulo SetasSweepJournal no disponible.');
-      return;
+    const sheetApi = window.SetasBatchSheet;
+    if (!sweepQueue.length) return null;
+    if (!journalApi || !sheetApi) {
+      setSweepStatusBanner('El módulo de barrido no está disponible. Recargar la página.');
+      return null;
     }
-
-    const opResult = journalApi.applySweepOperation({
-      allBolsas: bitBolsas,
-      sweepQueue,
-      targetColonizacion: targetPct,
-      operator: uid,
-      now: Date.now(),
-    });
-
-    if (opResult.status !== 'failed') {
-      setBitBolsas(opResult.updatedBolsas);
-      try {
-        writeLocal('sdp_bit_bolsas', JSON.stringify(opResult.updatedBolsas));
-      } catch (e) {
-        bitQuotaWarn();
-      }
-
-      for (const [bId, updatedBag] of opResult.appliedMap.entries()) {
-        encolarSync({type:'actualizarBolsa',key:'bolsa:'+bId,args:[bId,updatedBag]});
-      }
-
-      const sheetApi = window.SetasBatchSheet;
-      if (sheetApi && activeLot) {
-        const prevLog = activeLot.lifecycleEvents || [];
-        const nextLog = sheetApi.appendBatchEvent(prevLog, {
-          id: opResult.operationId,
-          batchId: activeLot.id,
-          action: 'note',
-          operatorId: uid,
-          at: new Date().toISOString(),
-          payload: {
-            nota: `Barrido de sala: ${opResult.totalUpdated} de ${opResult.totalScanned} bolsas actualizadas al ${targetPct}%.`,
-            operationId: opResult.operationId,
-          },
-        });
-        const updLotes = bitLotes.map(l => l.id === activeLot.id ? { ...l, lifecycleEvents: nextLog } : l);
-        setBitLotes(updLotes);
-        try {
-          writeLocal('sdp_bit_lotes', JSON.stringify(updLotes));
-        } catch (e) {}
-        encolarSync({type:'actualizarLote',key:'lote:'+activeLot.id,args:[activeLot.id,{lifecycleEvents:nextLog}]});
-      }
-
-      playSweepBeep(1040, 120);
-      triggerHaptic([50, 60]);
-      setSweepStatusBanner(`Barrido aplicado: ${opResult.totalUpdated} bolsas actualizadas al ${targetPct}%${opResult.totalScanned > opResult.totalUpdated ? ` (${opResult.totalScanned - opResult.totalUpdated} protegidas)` : ''}.`);
-      setSweepQueue([]);
-    } else {
-      setSweepStatusBanner('No se pudo aplicar el barrido a las bolsas seleccionadas.');
+    const uid = window.SetasFirebase?.auth?.currentUser?.uid || 'operario_local';
+    const opResult = journalApi.applySweepOperation({ allBolsas: bitBolsas, sweepQueue, operator: uid, now: Date.now(), ...params });
+    const omitidas = journalApi.describeSkipped(opResult.results);
+    if (opResult.status === 'failed') {
+      setSweepStatusBanner(`No se actualizó ninguna bolsa: ${omitidas}.`);
+      return null;
     }
+    const porLote = {};
+    for (const bag of opResult.appliedMap.values()) porLote[bag.loteId] = (porLote[bag.loteId] || 0) + 1;
+    const varios = Object.keys(porLote).length > 1;
+    const updLotes = bitLotes.map(l => !porLote[l.id] ? l : { ...l, lifecycleEvents: sheetApi.appendBatchEvent(l.lifecycleEvents || [], {
+      id: varios ? `${opResult.operationId}_${l.id}` : opResult.operationId,
+      batchId: l.id,
+      action: 'note',
+      operatorId: uid,
+      at: new Date().toISOString(),
+      payload: { nota: notaDe(porLote[l.id]), operationId: opResult.operationId },
+    }) });
+    try {
+      SetasBitacora.persistCapture(localStorage, [['sdp_bit_bolsas', opResult.updatedBolsas], ['sdp_bit_lotes', updLotes]]);
+    } catch (e) {
+      bitQuotaWarn();
+      setSweepStatusBanner('No se pudo guardar el barrido. La hilera sigue aquí; liberar espacio y reintentar.');
+      return null;
+    }
+    setBitBolsas(opResult.updatedBolsas);
+    setBitLotes(updLotes);
+    for (const [bId, updatedBag] of opResult.appliedMap.entries()) {
+      encolarSync({type:'actualizarBolsa',key:'bolsa:'+bId,args:[bId,updatedBag]});
+    }
+    updLotes.filter(l => porLote[l.id]).forEach(l => encolarSync({type:'actualizarLote',key:'lote:'+l.id,args:[l.id,{lifecycleEvents:l.lifecycleEvents}]}));
+    setSweepQueue([]);
+    return { total: opResult.totalUpdated, omitidas };
+  };
+  const nBolsas = n => `${n} bolsa${n === 1 ? '' : 's'}`;
+
+  const handleApplySweepColonizacion = (targetPct) => {
+    const hecho = aplicarBarrido({ targetColonizacion: targetPct }, n => `Barrido de sala: ${nBolsas(n)} al ${targetPct}%.`);
+    if (!hecho) return;
+    playSweepBeep(1040, 120);
+    triggerHaptic([50, 60]);
+    setSweepStatusBanner(`Barrido aplicado: ${nBolsas(hecho.total)} al ${targetPct}%.${hecho.omitidas ? ` Sin cambios: ${hecho.omitidas}.` : ''}`);
   };
 
   const handleApplySweepRisk = (riskType, riskNota) => {
-    if (!sweepQueue.length) return;
-    const activeLot = bitLotes.find(l => l.id === (qrSelectedLoteId || bitActiveLoteId)) || bitLotes[0];
-    const uid = window.SetasFirebase?.auth?.currentUser?.uid || activeLot?.operador || 'operario_local';
-    const journalApi = window.SetasSweepJournal;
-    if (!journalApi) return;
-
-    const opResult = journalApi.applySweepOperation({
-      allBolsas: bitBolsas,
-      sweepQueue,
-      isRiskObservation: true,
-      riskType,
-      riskNota,
-      operator: uid,
-      now: Date.now(),
-    });
-
-    if (opResult.status !== 'failed') {
-      setBitBolsas(opResult.updatedBolsas);
-      try {
-        writeLocal('sdp_bit_bolsas', JSON.stringify(opResult.updatedBolsas));
-      } catch (e) {
-        bitQuotaWarn();
-      }
-
-      const sheetApi = window.SetasBatchSheet;
-      if (sheetApi && activeLot) {
-        const prevLog = activeLot.lifecycleEvents || [];
-        const nextLog = sheetApi.appendBatchEvent(prevLog, {
-          id: opResult.operationId,
-          batchId: activeLot.id,
-          action: 'note',
-          operatorId: uid,
-          at: new Date().toISOString(),
-          payload: {
-            nota: `Observación de riesgo en barrido (${riskType}): ${riskNota || 'sin nota adicional'} en ${opResult.totalUpdated} bolsas.`,
-            operationId: opResult.operationId,
-          },
-        });
-        const updLotes = bitLotes.map(l => l.id === activeLot.id ? { ...l, lifecycleEvents: nextLog } : l);
-        setBitLotes(updLotes);
-        try {
-          writeLocal('sdp_bit_lotes', JSON.stringify(updLotes));
-        } catch (e) {}
-      }
-
-      playSweepBeep(660, 150);
-      triggerHaptic([60, 40]);
-      setSweepStatusBanner(`Observación de riesgo registrada para ${opResult.totalUpdated} bolsas.`);
-      setSweepQueue([]);
-      setSweepRiskModalOpen(false);
-      setSweepRiskNota('');
-    }
+    const etiqueta = window.SetasSweepJournal?.RISK_LABELS[riskType] || riskType;
+    const detalle = (riskNota || '').trim();
+    const hecho = aplicarBarrido({ isRiskObservation: true, riskType, riskNota }, n => `Observación de riesgo en ${nBolsas(n)}: ${etiqueta}${detalle ? `. ${detalle}` : ''}`);
+    if (!hecho) return;
+    playSweepBeep(660, 150);
+    triggerHaptic([60, 40]);
+    setSweepStatusBanner(`Observación de riesgo registrada en ${nBolsas(hecho.total)}.${hecho.omitidas ? ` Sin cambios: ${hecho.omitidas}.` : ''}`);
+    setSweepRiskModalOpen(false);
+    setSweepRiskNota('');
   };
+
+  // Al abrir una canastilla o cambiar de lote se propone la oleada del lote.
+  useEffect(() => {
+    if (harvestActiveCrate) setHarvestFlush(oleadaCanastilla(qrSelectedLoteId || bitActiveLoteId));
+  }, [harvestActiveCrate?.harvestId, qrSelectedLoteId]);
 
   // El botón «Escanear» del shell no abre su propio escáner: sube el nonce y
   // esta hoja se abre aquí, donde están los lotes de verdad.
@@ -7137,6 +7100,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     setNoticeDlg({title:riego?'Riego registrado':'Ventilación registrada',msg:`Quedó en la actividad de ${lote.codigo}.`});
   };
   const oleadaPara=(loteId,bolsaId)=>SetasBitacora.oleadaPropuesta({lote:bitLotes.find(l=>l.id===loteId),cosechas:bitCosechas,bolsaId});
+  const oleadaCanastilla=loteId=>SetasBitacora.oleadaPropuesta({lote:bitLotes.find(l=>l.id===loteId),cosechas:bitCosechas,porLote:true}).flush;
   const nuevaCosecha=(loteId,bolsa)=>({bolsaId:bolsa?.id||'',loteId,codigo:bolsa?.codigo||'',flush:oleadaPara(loteId,bolsa?.id).flush,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});
 
   const commitSheetAction=(sheet,lote,action,payload={})=>{
@@ -7340,7 +7304,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     // que la captura aterrice en el lote que quedó abierto de la ronda anterior.
     if(lote&&lote.id!==bitActiveLoteId) setBitActiveLoteId(lote.id);
     if(action==='harvest'){
-      const bolsa=bitBolsas.find(b=>b.loteId===lote.id&&b.estado==='sana');
+      const bolsa=SetasBitacora.bolsaParaCosechar(bitBolsas.filter(b=>b.loteId===lote.id),bitCosechas);
       openHarvestCapture(nuevaCosecha(lote.id,bolsa));
       setShowBitCosecha(true);return;
     }
@@ -7361,12 +7325,14 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(action==='close_batch'){
       // Cerrar es terminal: 'closed' no tiene transiciones de salida. Se
       // confirma con las bolsas que aún están en pie a la vista, porque
-      // finalizar con bolsas sanas sin cosechar suele ser un error de dedo.
+      // finalizar con bolsas sin cosechar suele ser un error de dedo.
       const activeSheet=sheet||buildSheetFor(lote);
-      const enPie=bitBolsas.filter(b=>b.loteId===lote.id&&b.estado==='sana').length;
+      const cosechasLote=bitCosechas.filter(c=>c.loteId===lote.id);
+      // Con cosechas sin bolsa asignada no se sabe cuáles faltan.
+      const enPie=cosechasLote.some(c=>!c.bolsaId)?0:SetasBitacora.bolsasSinCosechar(bitBolsas.filter(b=>b.loteId===lote.id),cosechasLote).length;
       setConfirmDlg({
         title:'Finalizar lote',
-        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` Quedan ${enPie} bolsa${enPie===1?'':'s'} sana${enPie===1?'':'s'} sin cosechar.`:'')+(bitCosechas.some(c=>c.loteId===lote.id)?'':' No hay cosechas registradas. Si falta alguna, regístrala antes; si el lote no produjo, confírmalo después en «Medición del Perito».'),
+        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` ${enPie===1?'Queda 1 bolsa':`Quedan ${enPie} bolsas`} sin ninguna cosecha registrada.`:'')+(cosechasLote.length?'':' No hay cosechas registradas. Si falta alguna, regístrala antes; si el lote no produjo, confírmalo después en «Medición del Perito».'),
         danger:enPie>0,
         confirmLabel:'Finalizar',
         onConfirm:()=>{ if(activeSheet) commitSheetAction(activeSheet,lote,'close_batch'); },
@@ -9869,10 +9835,11 @@ body{margin:0;padding:20px 24px;background:#fff;}
                       <div>
                         <label style={{ display: 'block', fontSize: 11, fontWeight: 700, marginBottom: 2 }}>Oleada (Flush):</label>
                         <div style={{ display: 'flex', gap: 3 }}>
-                          {[1, 2, 3].map(f => (
+                          {Array.from({ length: Math.max(3, harvestFlush) }, (_, i) => i + 1).map(f => (
                             <button
                               key={f}
                               type="button"
+                              aria-pressed={harvestFlush === f}
                               className={`inv-btn inv-btn-sm ${harvestFlush === f ? 'inv-btn-pri' : 'inv-btn-sec'}`}
                               style={{ flex: 1, padding: '3px 0', fontSize: 11 }}
                               onClick={() => setHarvestFlush(f)}
@@ -10105,7 +10072,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         </button>
 
                         {sweepStatusBanner && (
-                          <div style={{ marginTop: 8, padding: '6px 8px', background: 'var(--paper-1)', borderLeft: '3px solid var(--accent-olive)', fontSize: 11, fontFamily: 'var(--font-sans)' }}>
+                          <div role="status" data-testid="sweep-status" style={{ marginTop: 8, padding: '6px 8px', background: 'var(--paper-1)', borderLeft: '3px solid var(--accent-olive)', fontSize: 11, fontFamily: 'var(--font-sans)' }}>
                             {sweepStatusBanner}
                           </div>
                         )}
@@ -10122,17 +10089,12 @@ body{margin:0;padding:20px 24px;background:#fff;}
                               value={sweepRiskType}
                               onChange={(e) => setSweepRiskType(e.target.value)}
                             >
-                              <option value="micelio_debil">Micelio débil o lento</option>
-                              <option value="humedad_baja">Sustrato seco / Humedad baja</option>
-                              <option value="humedad_excesiva">Condensación / Humedad excesiva</option>
-                              <option value="posible_contaminacion">Sospecha de contaminación</option>
-                              <option value="fuga_filtro">Fuga o daño en filtro</option>
-                              <option value="deformidad_primordio">Deformidad en primordios</option>
-                              <option value="general">Otro riesgo</option>
+                              {Object.entries(window.SetasSweepJournal?.RISK_LABELS || {}).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
                             </select>
                             <input
                               type="text"
                               className="inv-input"
+                              aria-label="Detalle de la observación"
                               placeholder="Detalle u observación..."
                               style={{ fontSize: 11, minHeight: 32, marginBottom: 8 }}
                               value={sweepRiskNota}
@@ -10490,6 +10452,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
           extraerJSON={extraerJSON}
           workflow={workflow}
           loteLifecycleState={loteLifecycleState}
+          registrarEnActividad={registrarEnActividad}
+          bagStateLabels={batchSheetApi?.BAG_STATE_LABELS||{}}
           requestLotTransition={requestLotTransition}
         />}
 

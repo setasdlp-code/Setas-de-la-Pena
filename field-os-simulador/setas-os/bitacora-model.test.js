@@ -252,3 +252,27 @@ test('agregarObservacion conserva lo escrito y totalBolsas usa las bolsas regist
   assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, [1, 2, 3, 4].map(n => ({ id: n, loteId: 'L' }))), 4);
   assert.equal(totalBolsas({ id: 'L', numBolsas: 3 }, []), 3);
 });
+
+test('bolsasSinCosechar y bolsaParaCosechar miran las cosechas, no solo el estado', () => {
+  const { bolsasSinCosechar, bolsaParaCosechar } = require('./bitacora-model.js');
+  const bolsas = [
+    { id: 'b1', num: 1, estado: 'sana' }, { id: 'b2', num: 2, estado: null },
+    { id: 'b3', num: 3, estado: 'contaminada' }, { id: 'b4', num: 4, estado: 'dudosa' },
+  ];
+  assert.deepEqual(bolsasSinCosechar(bolsas, [{ bolsaId: 'b1' }]).map(b => b.id), ['b2', 'b4']);
+  assert.equal(bolsaParaCosechar(bolsas, []).id, 'b1');
+  assert.equal(bolsaParaCosechar(bolsas, [{ bolsaId: 'b1' }]).id, 'b2');
+  assert.equal(bolsaParaCosechar(bolsas, ['b1', 'b2', 'b4'].map(bolsaId => ({ bolsaId }))).id, 'b1');
+  assert.equal(bolsaParaCosechar([bolsas[2]], []), undefined);
+});
+
+test('oleadaPropuesta por lote: la canastilla sigue la oleada del lote', () => {
+  const { oleadaPropuesta } = require('./bitacora-model.js');
+  const lote = { id: 'L1', lifecycleEvents: [] };
+  const cosechas = [{ loteId: 'L1', flush: 2, fecha: '2026-12-01' }, { loteId: 'L2', flush: 5, fecha: '2026-12-01' }];
+  assert.equal(oleadaPropuesta({ lote, cosechas: [], porLote: true }).flush, 1);
+  assert.equal(oleadaPropuesta({ lote, cosechas, porLote: true }).flush, 2);
+  const descanso = { ...lote, lifecycleEvents: [{ at: '2026-12-05T15:00:00Z', payload: { to: 'resting' } }] };
+  assert.equal(oleadaPropuesta({ lote: descanso, cosechas, porLote: true }).flush, 3);
+  assert.equal(oleadaPropuesta({ lote, cosechas }).flush, 1);
+});
