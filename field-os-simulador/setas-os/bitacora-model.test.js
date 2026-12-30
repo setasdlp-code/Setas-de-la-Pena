@@ -265,3 +265,14 @@ test('bolsasSinCosechar y bolsaParaCosechar miran las cosechas, no solo el estad
   assert.equal(bolsaParaCosechar(bolsas, ['b1', 'b2', 'b4'].map(bolsaId => ({ bolsaId }))).id, 'b1');
   assert.equal(bolsaParaCosechar([bolsas[2]], []), undefined);
 });
+
+test('oleadaPropuesta por lote: la canastilla sigue la oleada del lote', () => {
+  const { oleadaPropuesta } = require('./bitacora-model.js');
+  const lote = { id: 'L1', lifecycleEvents: [] };
+  const cosechas = [{ loteId: 'L1', flush: 2, fecha: '2026-12-01' }, { loteId: 'L2', flush: 5, fecha: '2026-12-01' }];
+  assert.equal(oleadaPropuesta({ lote, cosechas: [], porLote: true }).flush, 1);
+  assert.equal(oleadaPropuesta({ lote, cosechas, porLote: true }).flush, 2);
+  const descanso = { ...lote, lifecycleEvents: [{ at: '2026-12-05T15:00:00Z', payload: { to: 'resting' } }] };
+  assert.equal(oleadaPropuesta({ lote: descanso, cosechas, porLote: true }).flush, 3);
+  assert.equal(oleadaPropuesta({ lote, cosechas }).flush, 1);
+});

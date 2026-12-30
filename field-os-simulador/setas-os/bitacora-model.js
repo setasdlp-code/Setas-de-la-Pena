@@ -187,8 +187,9 @@
   // Número de oleada que se propone para una cosecha nueva de la bolsa. Varias
   // cosechas en días seguidos son la misma oleada: solo cambia si el lote pasó
   // a descanso después de la última. `previa` permite mostrar en qué se basa.
-  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId } = {}) => {
-    const previas = cosechas.filter(c => bolsaId && c.bolsaId === bolsaId);
+  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId, porLote = false } = {}) => {
+    // Una canastilla junta varias bolsas: ahí la oleada sale de todo el lote.
+    const previas = cosechas.filter(c => porLote ? c.loteId === lote?.id : bolsaId && c.bolsaId === bolsaId);
     if (!previas.length) return { flush: 1, previa: null };
     const ultima = Math.max(...previas.map(c => Number(c.flush) || 1));
     const fecha = previas.filter(c => (Number(c.flush) || 1) === ultima).map(c => String(c.fecha || '')).sort().pop();
