@@ -8533,7 +8533,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
 
-          {hasPickedSpecies&&<MejorConBodegaPanel recipe={recipe} lockedIds={lockedIds}
+          {hasPickedSpecies&&<MejorConBodegaPanel histRows={histRows} recipe={recipe} lockedIds={lockedIds}
             sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={invLotes} stockMap={stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
