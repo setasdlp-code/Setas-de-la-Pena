@@ -7597,3 +7597,10 @@ html[data-setas-auth-state="authenticated"] .fos-bg-mountain {
 .sim-root .proposal-analysis ol{padding-inline-start:1.6em}
 .sim-root .proposal-costs input{align-self:end;scroll-margin-block:7rem}
 .sim-root .proposal-costs label{grid-template-rows:1fr auto}
+
+/* Formulador · recuperación local */
+.sim-root .formulator-heading>div{min-width:0;overflow-wrap:anywhere}
+.sim-root .formulator-heading .draft-actions,.sim-root .formulator-heading .draft-warning{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sim-root .formulator-heading .draft-warning{flex:1 0 100%;box-sizing:border-box;padding:12px;background:var(--paper-50);border-left:4px solid var(--coral-700);color:var(--coral-700);font:var(--text-sm)/1.5 var(--font-body)}
+.sim-root .formulator-heading .btn{min-height:44px;white-space:normal}
+@media(max-width:540px){.sim-root .formulator-heading .draft-actions{width:100%}.sim-root .formulator-heading .btn{flex:1 1 115px}}
