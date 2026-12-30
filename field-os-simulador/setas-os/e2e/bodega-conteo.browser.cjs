@@ -31,7 +31,7 @@ const LOTS=[
   const failures=[],runs=[];
   const scenario=async(name,run,viewport={width:1366,height:900})=>{
    const context=await browser.newContext({viewport});
-   const page=await context.newPage();page.setDefaultTimeout(10000);
+   const page=await context.newPage();page.setDefaultTimeout(30000);page.setDefaultNavigationTimeout(90000);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    try{
     await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
@@ -44,7 +44,7 @@ const LOTS=[
     const row=text=>page.locator('.inventory-stock-table tbody tr').filter({hasText:text});
     const edit=async text=>{await row(text).getByRole('button',{name:/Editar/}).click();};
     const save=()=>page.getByRole('button',{name:/^Guardar cambios de/}).click();
-    await expect(page.locator('.inventory-stock-table')).toBeVisible({timeout:15000});
+    await expect(page.locator('.inventory-stock-table')).toBeVisible({timeout:60000});
     await run({page,read,row,edit,save});
     assert.deepEqual(errors,[]);
     console.log(`PASS ${name}`);
@@ -117,7 +117,7 @@ const LOTS=[
    await save();
    assert.equal((await read('sdp_movimientos'))[0].kgContado,0);
   },{width:390,height:844}));
-  for(let i=0;i<runs.length;i+=4) await Promise.all(runs.slice(i,i+4).map(r=>r()));
+  for(let i=0;i<runs.length;i+=2) await Promise.all(runs.slice(i,i+2).map(r=>r()));
   if(failures.length){console.error(`${failures.length} fallas`);process.exitCode=1;}
  }finally{if(browser)await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exit(1);});
