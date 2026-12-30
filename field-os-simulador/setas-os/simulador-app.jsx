@@ -1078,32 +1078,29 @@ const {generateQrSvgDataUrl,THERMAL_WORDMARK_URL,loadThermalWordmark,formatTherm
 
 
 const FORM_DRAFT_KEY='setas_formulator_draft_v1';
+const parseFormDraft=raw=>{
+  const draft=JSON.parse(raw);
+  if(!draft||draft.version!==1||!Array.isArray(draft.recipe)||!draft.recipe.length||
+    !Object.hasOwn(SPP,draft.sKey)||typeof draft.sKey!=='string') throw Error('Formato incompatible');
+  const validIds=new Set(INGS.map(g=>g.id));
+  const recipeIds=new Set();
+  const recipe=draft.recipe.map(r=>{
+    if(!r||!validIds.has(r.id)||recipeIds.has(r.id)||!Number.isFinite(r.p)||r.p<0||r.p>100)
+      throw Error('Fila inválida');
+    recipeIds.add(r.id);
+    return {id:r.id,p:r.p};
+  });
+  return {recipe,sKey:draft.sKey,hasPickedSpecies:draft.hasPickedSpecies===true,
+    lockedIds:Array.isArray(draft.lockedIds)?draft.lockedIds.filter(id=>recipeIds.has(id)):[],
+    saveName:typeof draft.saveName==='string'?draft.saveName.slice(0,60):''};
+};
 const readFormDraft=()=>{
   try{
     const raw=localStorage.getItem(FORM_DRAFT_KEY);
-    if(!raw) return null;
-    const draft=JSON.parse(raw);
-    if(!draft||draft.version!==1||!Array.isArray(draft.recipe)) return null;
-    const validIds=new Set(INGS.map(g=>g.id));
-    const seenIds=new Set();
-    const recipe=draft.recipe
-      .filter(r=>{
-        if(!r||!validIds.has(r.id)||seenIds.has(r.id)||!Number.isFinite(Number(r.p))) return false;
-        seenIds.add(r.id);
-        return true;
-      })
-      .map(r=>({id:r.id,p:Math.max(0,Math.min(100,Number(r.p)))}));
-    if(!recipe.length) return null;
-    const sKey=SPP[draft.sKey]?draft.sKey:'p_ostreatus_gris';
-    const recipeIds=new Set(recipe.map(r=>r.id));
-    return{
-      recipe,
-      sKey,
-      hasPickedSpecies:draft.hasPickedSpecies===true&&!!SPP[draft.sKey],
-      lockedIds:Array.isArray(draft.lockedIds)?draft.lockedIds.filter(id=>recipeIds.has(id)):[],
-      saveName:typeof draft.saveName==='string'?draft.saveName.slice(0,60):'',
-    };
-  }catch(e){return null;}
+    if(raw===null) return {raw};
+    try{return {...parseFormDraft(raw),raw};}
+    catch{return {raw,error:'invalid'};}
+  }catch{return {error:'read'};}
 };
 
 /**
@@ -1330,6 +1327,35 @@ function SimuladorShell(props){
   const [showGuide,setShowGuide]=useState(false);
   const [showBatch,setShowBatch]=useState(false);
   const [saved,setSaved]=useState([]);
+  const book=useRef({raw:undefined,rows:saved});
+  function clearRecipeFailure(key){
+    if(lastLocalWriteFailure?.key===key) lastLocalWriteFailure=null;
+    setLocalWriteFailure(prev=>prev?.key===key?null:prev);
+  }
+  // A delayed dialog may have captured older rows, even within this tab.
+  const persistRecipes=(rows,base=saved)=>{
+    try{
+      if(book.current.raw===undefined) throw Error('No se pudo leer el Recetario. Revisa los datos locales antes de guardar.');
+      if(base!==book.current.rows||localStorage.getItem('setas_v6')!==book.current.raw)
+        throw Error('El Recetario cambió. Descarga tu borrador y recarga la página para ver la última versión.');
+      const raw=JSON.stringify(rows);
+      writeLocal('setas_v6',raw);
+      // recetario-model-bridge may attach modelSnapshot during setItem.
+      // Keep that exact revision for subsequent edits and Firestore callbacks.
+      const stored=localStorage.getItem('setas_v6');
+      const storedRows=stored===raw?rows:JSON.parse(stored);
+      if(!Array.isArray(storedRows)||storedRows.length!==rows.length||
+        storedRows.some((row,i)=>row.id!==rows[i].id))
+        throw Error('No se pudo verificar la copia local. Recarga para revisar el Recetario.');
+      book.current={raw:stored,rows:storedRows};
+      setSaved(storedRows);
+      clearRecipeFailure('setas_v6');
+      return true;
+    }catch(err){
+      setNoticeDlg({title:'No se guardó el cambio en el Recetario',msg:err.message});
+      return false;
+    }
+  };
   const [saveName,setSaveName]=useState(()=>initialFormDraft?.saveName||'');
   const [showSaved,setShowSaved]=useState(false);
   const [flash,setFlash]=useState(false);
@@ -2313,20 +2339,70 @@ const coberturaBadge = 'warn';
       writeLocal('setas_workmode', mode === 'produccion' ? 'bodega' : 'catalogo');
     } catch(e) {}
   };
-  useEffect(()=>{
+  // Compare with the exact revision loaded by this tab before writing or clearing.
+  const draftRevision=useRef(initialFormDraft.raw);
+  const [draftError,setDraftError]=useState(initialFormDraft.error);
+  const [draftTime,setDraftTime]=useState(null);
+  const draftPayload=useMemo(()=>JSON.stringify({
+    version:1,recipe:recipe.map(r=>({id:r.id,p:Number(r.p)})),sKey,hasPickedSpecies,
+    lockedIds:lockedIds.filter(id=>recipe.some(r=>r.id===id)),saveName:saveName.slice(0,60),
+  }),[recipe,sKey,hasPickedSpecies,lockedIds,saveName]);
+  const lastPayload=useRef(initialFormDraft.recipe&&initialFormDraft.sKey===sKey&&
+    initialFormDraft.hasPickedSpecies===hasPickedSpecies?draftPayload:null);
+  const persistDraft=()=>{
+    if(initialFormDraft.error) return;
     try{
-      if(!recipe.length){removeLocal(FORM_DRAFT_KEY);return;}
-      writeLocal(FORM_DRAFT_KEY,JSON.stringify({
-        version:1,
-        savedAt:new Date().toISOString(),
-        recipe:recipe.map(r=>({id:r.id,p:Number(r.p)||0})),
-        sKey,
-        hasPickedSpecies,
-        lockedIds:lockedIds.filter(id=>recipe.some(r=>r.id===id)),
-        saveName:saveName.slice(0,60),
-      }));
-    }catch(e){}
-  },[recipe,sKey,hasPickedSpecies,lockedIds,saveName]);
+      if(localStorage.getItem(FORM_DRAFT_KEY)!==draftRevision.current){setDraftError('conflict');return;}
+      if(!recipe.length){
+        if(draftRevision.current!==null) removeLocal(FORM_DRAFT_KEY);
+        draftRevision.current=null;
+        setDraftTime(null);
+      }else{
+        const now=new Date();
+        const raw=JSON.stringify({...JSON.parse(draftPayload),savedAt:now.toISOString()});
+        writeLocal(FORM_DRAFT_KEY,raw);
+        draftRevision.current=raw;
+        setDraftTime(now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}));
+      }
+      lastPayload.current=draftPayload;
+      setDraftError(null);
+      clearRecipeFailure(FORM_DRAFT_KEY);
+    }catch{setDraftError('write');}
+  };
+  useEffect(()=>{if(lastPayload.current!==draftPayload) persistDraft();},[draftPayload]);
+  useEffect(()=>{
+    const check=event=>{
+      if(initialFormDraft.error||(event.key!==null&&event.key!==FORM_DRAFT_KEY)) return;
+      try{
+        if(localStorage.getItem(FORM_DRAFT_KEY)!==draftRevision.current) setDraftError('conflict');
+      }catch{setDraftError('write');}
+    };
+    window.addEventListener('storage',check);
+    return ()=>window.removeEventListener('storage',check);
+  },[]);
+  const downloadDraft=(raw,filename)=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+    link.download=filename+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  const restoreDraft=async file=>{
+    if(!file) return;
+    try{
+      const next=parseFormDraft(await file.text());
+      const apply=()=>{
+        replaceDraft(next.recipe,{sKey:next.sKey});
+        setLockedIds(next.lockedIds);
+        setHasPickedSpecies(next.hasPickedSpecies);
+        setSaveName(next.saveName);
+        openBuilderSubTab('formular');
+      };
+      if(recipe.length||saveName){
+        setConfirmDlg({title:'Restaurar borrador',msg:'Se reemplazarán la receta, la especie, el nombre y los bloqueos actuales con la copia de '+file.name+'.',confirmLabel:'Restaurar copia',onConfirm:apply});
+      }else apply();
+    }catch{setNoticeDlg({title:'Copia incompatible',msg:'Usa un archivo de borrador del Formulador con especie e ingredientes vigentes. La receta actual sigue intacta.'});}
+  };
   const [isOnline, setIsOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : true);
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -3368,15 +3444,17 @@ const coberturaBadge = 'warn';
   useEffect(()=>{
     try{
       const s=localStorage.getItem('setas_v6');
-      if(!s) return;
+      if(s===null){book.current={raw:null,rows:saved};return;}
       const crudas=JSON.parse(s);
-      const lifecycle=typeof window!=='undefined'?window.SetasRecipeLifecycle:null;
-      if(!lifecycle){ setSaved(crudas); return; }
-      const migradas=crudas.map(r=>lifecycle.migrateLegacyRecipe(r));
+      if(!Array.isArray(crudas)||crudas.some(row=>!row||typeof row!=='object'||Array.isArray(row))) throw Error();
+      const lifecycle=window.SetasRecipeLifecycle;
+      const migradas=lifecycle?crudas.map(r=>lifecycle.migrateLegacyRecipe(r)):crudas;
+      book.current={raw:s,rows:migradas};
       setSaved(migradas);
-      const cambio=migradas.some((r,i)=>r!==crudas[i]);
-      if(cambio){ try{writeLocal('setas_v6',JSON.stringify(migradas));}catch(e2){} }
-    }catch(e){}
+      if(migradas.some((r,i)=>r!==crudas[i])) persistRecipes(migradas,migradas);
+    }catch{
+      setNoticeDlg({title:'Recetario no disponible',msg:'No se pudieron leer las recetas locales. Se conservan los datos originales y se pausa la escritura.'});
+    }
   },[]);
   useEffect(()=>{ if(props.onSavedChange) props.onSavedChange(saved); },[saved]);
   useEffect(()=>{try{const s=localStorage.getItem('setas_prices_v1');if(s) setPriceOverrides(JSON.parse(s));}catch(e){};},[]);
@@ -3439,10 +3517,10 @@ const coberturaBadge = 'warn';
   };
 
   const saveR=()=>{
-    const nm=saveName.trim();if(!nm||!recipe.length||!balanced||!hasPickedSpecies) return;
+    const nm=saveName.trim();if(!nm||!recipe.length||!readyForProduction) return;
     const trSave=an?calcTreatment(an, sKey, effectiveSPP):null;
     const e={id:Date.now(),name:nm,sKey,recipe:[...recipe],date:new Date().toLocaleDateString('es-CO'),eb:an?(compositionComparison?ebForecast.value:an.eb).toFixed(0):'—',cn:an?an.cn.toFixed(1):'—',score:opt.score,cost:an?Math.round(an.cost):0,treatCol:trSave?.col||null,energyCopKg:trSave?.energy?.cop_per_kg_seco||0,...(compositionComparison?{predictionSnapshot:captureCompositionPrediction()}:{} )};
-    const u=[e,...saved];setSaved(u);try{writeLocal('setas_v6',JSON.stringify(u));}catch(e2){}
+    const u=[e,...saved];if(!persistRecipes(u)) return;
     setSaveName('');setFlash(true);setSaveSyncErr('');setTimeout(()=>setFlash(false),1500);
     // Escritura en Firestore en segundo plano — localStorage ya guardó al instante,
     // así que un fallo de red no bloquea al operador; solo se avisa si no sincronizó.
@@ -3455,11 +3533,10 @@ const coberturaBadge = 'warn';
         cn:an?an.cn:null, eb:an?(e.predictionSnapshot?.workingPrediction?.eb??an.eb):null, cost:an?Math.round(an.cost):null, score:opt.score,
         ...(e.predictionSnapshot?{predictionSnapshot:e.predictionSnapshot}:{}),
       }).then(docRef=>{
-        setSaved(prev=>{
-          const upd=prev.map(r=>r.id===e.id?{...r,firestoreId:docRef.id}:r);
-          try{writeLocal('setas_v6',JSON.stringify(upd));}catch(e3){}
-          return upd;
-        });
+        const rows=book.current.rows;
+        if(!rows.some(r=>r.id===e.id)) return;
+        const upd=rows.map(r=>r.id===e.id?{...r,firestoreId:docRef.id}:r);
+        if(!persistRecipes(upd,rows)) setSaveSyncErr('La receta llegó al servidor pero falta guardar su referencia local.');
       }).catch(err=>setSaveSyncErr('No se sincronizó con el servidor: '+(err.message||err.code||'error desconocido')));
     }
   };
@@ -3483,12 +3560,11 @@ const coberturaBadge = 'warn';
     });
 
     const executePromotion=()=>{
-      setGlobalWorkMode('produccion');
       if(recetaObj&&recetaObj.id){
         const u=saved.map(s=>s.id===recetaObj.id?{...s,esProduccion:true,fechaPromocion:new Date().toLocaleDateString('es-CO')}:s);
-        setSaved(u);
-        try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+        if(!persistRecipes(u)) return;
       }
+      setGlobalWorkMode('produccion');
       replaceDraft(targetRecipe,{sKey:targetSKey});
       goTab('produccion');
       setNoticeDlg({
@@ -3530,8 +3606,7 @@ const coberturaBadge = 'warn';
     try{
       const nueva=lifecycle.newVersionFrom(newVersionFor,{},{actor:fieldOperatorRole,at:new Date().toISOString()});
       const u=[{...nueva,id:Date.now()},...saved];
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
       setNewVersionFor(null);
       replaceDraft(nueva.recipe,{sKey:nueva.sKey,lockedIds:[]});
       openBuilderSubTab('formular');goTab('formular');
@@ -3553,8 +3628,7 @@ const coberturaBadge = 'warn';
         at:new Date().toISOString(),
       });
       const u=saved.map(s=>s.id===receta.id?{...actualizada,id:receta.id}:s);
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
     }catch(err){ setNoticeDlg({title:'No se pudo cambiar el estado',msg:err.message}); }
   };
   // Protección de UI: solo evita el clic accidental de un operador de campo en
@@ -3569,7 +3643,7 @@ const coberturaBadge = 'warn';
   const delR=id=>{
     setConfirmDlg({title:'Eliminar receta',msg:'¿Eliminar esta receta guardada? Esta acción no se puede deshacer.',danger:true,confirmLabel:'Eliminar',onConfirm:()=>{
       const receta=saved.find(r=>r.id===id);
-      const u=saved.filter(r=>r.id!==id);setSaved(u);try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      const u=saved.filter(r=>r.id!==id);if(!persistRecipes(u)) return;
       // Sin esto el documento en recetas/ (Firestore) queda huérfano para
       // siempre: no hay UI ni proceso que lo purgue — igual que el bug de
       // Bitácora con public_lotes/. Si la receta se guardó antes de este fix
@@ -3594,8 +3668,7 @@ const coberturaBadge = 'warn';
       if(n==null) return;
       const ebReal=Math.round(n*10)/10;
       const u=saved.map(s=>s.id===id?{...s,ebReal,outcome:confirmedOutcome(ebReal)}:s);
-      setSaved(u);
-      try{writeLocal('setas_v6',JSON.stringify(u));}catch(e){}
+      if(!persistRecipes(u)) return;
     }});
   };
 
@@ -8544,8 +8617,24 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {tab==='formular'&&(
           <div className="formular-mode-wrapper">
             <header className="formulator-heading">
-              <p>Editar la mezcla, explorar alternativas y revisar con Perito antes de preparar.</p>
-              <span className="formulator-draft-status">{recipe.length?`${recipe.length} ingredientes · Borrador autoguardado`:'Comenzar una receta'}</span>
+              <div>
+                <strong>{saveName.trim()||'Borrador de receta'}</strong>
+                <p className="formulator-draft-status" role="status">{draftError?'Autoguardado en pausa':recipe.length?
+                  (draftTime?'Guardado en este navegador · '+draftTime:'Recuperado de este navegador'):'Comenzar una receta'}</p>
+              </div>
+              <div className="draft-actions no-print">
+                {recipe.length>0&&<button className="btn" onClick={()=>downloadDraft(draftPayload,'borrador-setas')}>Descargar borrador</button>}
+                <button className="btn" onClick={()=>document.getElementById('form-draft-file').click()}>Restaurar borrador</button>
+                <input hidden id="form-draft-file" type="file" accept=".json" onChange={e=>{restoreDraft(e.target.files[0]);e.target.value='';}}/>
+              </div>
+              {draftError&&<div className="draft-warning" role="alert">
+                <span>{{write:'No se guardó el último cambio. Libera espacio y vuelve a intentar.',
+                  conflict:'Otra pestaña cambió el borrador. Descarga tu copia antes de recargar para ver los cambios.',
+                  read:'No se pudo leer el borrador. Habilita el almacenamiento y recarga tras descargar tus cambios.',
+                  invalid:'La copia local es incompatible. Se conserva intacta. Descarga los cambios antes de salir.'}[draftError]}</span>
+                {draftError==='write'&&<button className="btn" onClick={persistDraft}>Reintentar guardado</button>}
+                {draftError==='invalid'&&<button className="btn" onClick={()=>downloadDraft(initialFormDraft.raw,'original-setas')}>Descargar original</button>}
+              </div>}
             </header>
           <section className={`form-species-context ${recipe.length>0?'has-recipe':'is-empty'}`} aria-labelledby="form-species-context-title">
             <div className="form-species-identity">
@@ -8696,7 +8785,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}`}>
               <span>Ruta de producción</span>
               <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
-              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta · Autoguardado`}</em>
+              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
             </button>
             <button
               type="button"
@@ -8923,7 +9012,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
               showBatch={showBatch}
               setShowBatch={setShowBatch}
               saved={saved}
-              setSaved={setSaved}
+              persistRecipes={persistRecipes}
               saveName={saveName}
               setSaveName={setSaveName}
               flash={flash}
