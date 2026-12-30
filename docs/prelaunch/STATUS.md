@@ -42,3 +42,5 @@ Base de trabajo 73580f7a del [PR #643](https://github.com/setasdlp-code/Setas-de
 La cobertura permanece en 16 vigentes, 23 sin fecha y 317 sin referencia sobre 356 campos. El nuevo [índice bibliográfico](bibliography.json) permite rastrear 17 campos hasta localizadores en la base de conocimiento. Revisar [discrepancias y límites](FINDINGS.md) antes de atribuir resultados. Las alertas no cambian el ranking.
 
 El operador puede consultar el panel en Receta, el origen del precio en Fuentes de la receta y la versión congelada en la ficha del lote cuando existe. El control de importación es local y explícito. Ningún expediente se migró. Siguiente paso humano pendiente en [READINESS](READINESS.md). La exactitud de campo sigue indeterminada.
+
+Actualización de integración. main avanzó a cd16cc77 y #643 quedó en conflicto. Se integró main en la rama de trabajo en e1025864 con reconstrucción de los generados. El PR de esta etapa se dirige a main e incluye los commits de #643 sin modificar su rama. Evitar integrar el mismo trabajo dos veces. Para revisar exclusivamente la etapa 3, comparar 73580f7a con 256193a4 y consultar también las actualizaciones de esta bitácora.
