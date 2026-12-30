@@ -62,6 +62,8 @@ const root=path.resolve(__dirname,'..');
   // Llega la compra.
   await page.evaluate(()=>localStorage.setItem('sdp_lotes',JSON.stringify([...JSON.parse(localStorage.getItem('sdp_lotes')),{id:'p2',ingredienteId:'paja_trigo',activo:true,cantidadKgDisponible:2,unidad:'kg',fechaIngreso:'2026-12-20'}])));
   await page.reload();
+  // Los 0,5 kg que quedan libres se reservan para el lote al que le faltaba.
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sdp_inv_reservas')).map(r=>[r.batchId,r.kg]))).toEqual([['L1',1.5],['L2',1.5]]);
   await abrir();
   await preparar();
   await expect(dlg.getByTestId('release-faltantes')).toHaveCount(0);

@@ -12,7 +12,7 @@ const harness=({failLocal=false,actions=['inspection'],eventWrite=async()=>{},lo
   localStorage:{setItem:(key,value)=>{if(failLocal)throw Error('quota');local=JSON.parse(value)}},
   setQrEventoStatuses:fn=>{statuses=fn(statuses)},setBitLotes:()=>{},setQrEventoObsAbierta:()=>{},setQrEventoObsNota:()=>{},setNoticeDlg:n=>notices.push(n),
   setDiagLoteId:()=>{},setDiagBolsaId:()=>{},setDiagImageBase64:()=>{},setDiagResult:()=>{},setDiagError:()=>{},setDiagNotes:()=>{},setShowQrSheet:()=>{},setShowFieldActionModal:()=>{},setShowDiagModal:()=>{},bitBolsas:[],
-  setBitActiveLoteId:()=>{},openHarvestCapture:()=>{},setShowBitCosecha:()=>{},console,
+  setBitActiveLoteId:()=>{},openHarvestCapture:()=>{},nuevaCosecha:()=>({}),setShowBitCosecha:()=>{},console,
   fechaHoy:()=>require('./bitacora-model.js').bogotaDate(Date.now()),
  };
  context.writeLocal=(key,value)=>context.localStorage.setItem(key,value);

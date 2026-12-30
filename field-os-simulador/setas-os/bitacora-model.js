@@ -137,6 +137,37 @@
     return dCol.getTime() >= dIno.getTime();
   };
 
+  // Avance de colonización. Las bolsas contaminadas o descartadas no cuentan:
+  // su micelio no va a fructificar y desplazarían el promedio del lote.
+  const bolsasEnColonizacion = (bolsas = []) => bolsas.filter(b => b.estado !== 'contaminada' && b.estado !== 'descartada');
+  const pctColonizacion = b => Math.max(Number(b.colonizationPct) || 0, b.col100 ? 100 : b.col50 ? 50 : b.col25 ? 25 : 0);
+  const avanceColonizacion = (bolsas = []) => {
+    const activas = bolsasEnColonizacion(bolsas);
+    return activas.length ? Math.round(activas.reduce((s, b) => s + pctColonizacion(b), 0) / activas.length / 10) * 10 : 0;
+  };
+  // Una fecha ya registrada se conserva; bajar el avance es una corrección y
+  // borra las fechas de los hitos que dejan de estar alcanzados.
+  const camposColonizacion = (bolsa, pct, fecha) => {
+    const campos = { colonizationPct: pct };
+    [['col25', 25], ['col50', 50], ['col100', 100]].forEach(([k, min]) => {
+      const valor = pct >= min ? (bolsa[k] || fecha) : null;
+      if ((bolsa[k] || null) !== valor) campos[k] = valor;
+    });
+    return campos;
+  };
+  // Número de oleada que se propone para una cosecha nueva de la bolsa. Varias
+  // cosechas en días seguidos son la misma oleada: solo cambia si el lote pasó
+  // a descanso después de la última. `previa` permite mostrar en qué se basa.
+  const oleadaPropuesta = ({ lote, cosechas = [], bolsaId } = {}) => {
+    const previas = cosechas.filter(c => bolsaId && c.bolsaId === bolsaId);
+    if (!previas.length) return { flush: 1, previa: null };
+    const ultima = Math.max(...previas.map(c => Number(c.flush) || 1));
+    const fecha = previas.filter(c => (Number(c.flush) || 1) === ultima).map(c => String(c.fecha || '')).sort().pop();
+    const descanso = (lote?.lifecycleEvents || []).some(e =>
+      (e.payload?.to ?? e.to) === 'resting' && (bogotaDate(e.at) || '') >= fecha);
+    return { flush: descanso ? ultima + 1 : ultima, previa: { flush: ultima, fecha } };
+  };
+
   // Capture boundaries: legacy pesoFresco is grams; peseSeco/pesoHumedo are kg.
   // Empty input is unknown, never an observed zero. Bounds are physical/type
   // constraints, not recommended biological operating thresholds.
@@ -458,7 +489,7 @@
     });
   };
 
-  const api = { bogotaDate, bogotaMoment, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
+  const api = { bogotaDate, bogotaMoment, bolsasEnColonizacion, pctColonizacion, avanceColonizacion, camposColonizacion, oleadaPropuesta, parseLotCode, normalizeLotCode, nextLotSeq, suggestLotCode, lotCodeConflict, lotCodeConflictMessage, findDuplicateLotCodes, recordDryMass, confirmZeroYield, appendSurfaceReading, economicEvidence, calcLoteStats, calcLoteScore, isFechaColValida, captureNumber, captureError, normalizeTrialCapture, normalizeHarvestCapture, persistCapture, HARVEST_QUALITY, fieldDefectsFor, harvestGradeGap, harvestQualityError };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasBitacora = api;
 })();
