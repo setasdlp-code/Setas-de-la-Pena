@@ -188,3 +188,23 @@ test('bogotaMoment muestra los instantes en hora de Tenjo y deja igual las fecha
   assert.equal(bogotaMoment('2026-12-30'), '2026-12-30');
   assert.deepEqual([bogotaMoment(null), bogotaMoment(''), bogotaMoment('sin fecha')], ['', '', 'sin fecha']);
 });
+
+test('avance de colonización: excluye bolsas contaminadas y conserva fechas ya registradas', () => {
+  const m = require('./bitacora-model.js');
+  const bolsas = [{ colonizationPct: 50, estado: 'sana' }, { col100: '2026-12-01', estado: null }, { estado: 'contaminada' }, { estado: 'descartada', col100: '2026-12-01' }];
+  assert.equal(m.avanceColonizacion(bolsas), 80);
+  assert.equal(m.avanceColonizacion([{ estado: 'sana' }]), 0);
+  assert.equal(m.avanceColonizacion([]), 0);
+  assert.deepEqual(m.camposColonizacion({ col25: '2026-12-01' }, 50, '2026-12-10'), { colonizationPct: 50, col50: '2026-12-10' });
+  assert.deepEqual(m.camposColonizacion({ col25: '2026-12-01', col50: '2026-12-05', col100: '2026-12-10' }, 60, '2026-12-11'), { colonizationPct: 60, col100: null });
+});
+test('oleadaPropuesta: días seguidos son la misma oleada; un descanso posterior abre la siguiente', () => {
+  const { oleadaPropuesta } = require('./bitacora-model.js');
+  const cosechas = [{ bolsaId: 'b', flush: 1, fecha: '2026-12-10' }, { bolsaId: 'b', flush: '1', fecha: '2026-12-11' }, { bolsaId: 'otra', flush: 3, fecha: '2026-12-12' }];
+  const descanso = at => ({ lifecycleEvents: [{ type: 'batch_state_transition', payload: { from: 'fruiting', to: 'resting' }, at }] });
+  assert.deepEqual(oleadaPropuesta({ lote: {}, cosechas, bolsaId: 'b' }), { flush: 1, previa: { flush: 1, fecha: '2026-12-11' } });
+  assert.equal(oleadaPropuesta({ lote: descanso('2026-12-12T15:00:00Z'), cosechas, bolsaId: 'b' }).flush, 2);
+  // 02:00 UTC del 11 todavía es el 10 en Tenjo: descanso anterior a la última cosecha.
+  assert.equal(oleadaPropuesta({ lote: descanso('2026-12-11T02:00:00Z'), cosechas, bolsaId: 'b' }).flush, 1);
+  assert.deepEqual(oleadaPropuesta({ lote: descanso('2026-12-12T15:00:00Z'), cosechas, bolsaId: 'nueva' }), { flush: 1, previa: null });
+});

@@ -2,7 +2,7 @@
 // El estado compartido vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const BitacoraSection=({isMobileViewport,setHasPickedSpecies,sKey,recipe,saved,goTab,setSelectedTrial,setConfirmDlg,setNoticeDlg,bitLotes,publicSyncStatus,bitBolsas,bagPhotos,saveBagPhoto,removeBagPhoto,bitCosechas,syncQueue,setSyncQueue,bitTab,bitActiveLoteId,setBitActiveLoteId,goBitTab,bitDashView,setBitDashView,setShowBitNuevo,setBitNuevoForm,setShowBitCosecha,openHarvestCapture,setPublicTraceModalLoteId,remoteSyncNote,requireAdmin,balanced,replaceDraft,confirmReplaceDraft,lotCodeDuplicates,buildBitNuevoForm,openThermalForLote,openThermalForCosecha,openThermalForCrate,sincronizarFichasPublicas,updateBitLote,updateBitBolsa,deleteBitCosecha,deleteBitLote,resetForPilot,calcLoteStats,calcLoteScore,invOps,compressImageToDataURL,workflow,loteLifecycleState,openBatchSheetModal,batchSheetApi,fieldOperatorRole,requestLotTransition,BatchDetailV2,BatchDetailMobile})=>(
+const BitacoraSection=({nuevaCosecha,setColonizacionDlg,accionRapidaCultivo,isMobileViewport,setHasPickedSpecies,sKey,recipe,saved,goTab,setSelectedTrial,setConfirmDlg,setNoticeDlg,bitLotes,publicSyncStatus,bitBolsas,bagPhotos,saveBagPhoto,removeBagPhoto,bitCosechas,syncQueue,setSyncQueue,bitTab,bitActiveLoteId,setBitActiveLoteId,goBitTab,bitDashView,setBitDashView,setShowBitNuevo,setBitNuevoForm,setShowBitCosecha,openHarvestCapture,setPublicTraceModalLoteId,remoteSyncNote,requireAdmin,balanced,replaceDraft,confirmReplaceDraft,lotCodeDuplicates,buildBitNuevoForm,openThermalForLote,openThermalForCosecha,openThermalForCrate,sincronizarFichasPublicas,updateBitLote,updateBitBolsa,deleteBitCosecha,deleteBitLote,resetForPilot,calcLoteStats,calcLoteScore,invOps,compressImageToDataURL,workflow,loteLifecycleState,openBatchSheetModal,batchSheetApi,fieldOperatorRole,requestLotTransition,BatchDetailV2,BatchDetailMobile})=>(
   <div>
   {fieldOperatorRole==='direccion'&&<PilotResetPanel counts={{lotes:bitLotes.length,bolsas:bitBolsas.length,cosechas:bitCosechas.length}} onReset={resetForPilot}/>}
   <PrototypeTrialsPanel key={bitLotes.length} saved={saved} active={recipe.length&&balanced?{recipe,sKey}:null} onReload={()=>location.reload()} onPrepare={(plan,arm)=>{const next=arm.recipeSnapshot.recipe.map(r=>({...r}));confirmReplaceDraft(next,{sKey:arm.recipeSnapshot.sKey},()=>{setSelectedTrial({experimentId:plan.id,armId:arm.id,title:plan.title,label:arm.label});setHasPickedSpecies(true);replaceDraft(next,{sKey:arm.recipeSnapshot.sKey});goTab('formular');});}}/>
@@ -181,44 +181,9 @@ const BitacoraSection=({isMobileViewport,setHasPickedSpecies,sKey,recipe,saved,g
                   
                   <div style={{marginBottom:14}}>
                     <ColonizationScaleSelector
-                      value={(()=>{
-                        if(!bolsas.length) return 0;
-                        const avgPct=bolsas.reduce((acc,cur)=>acc+(cur.colonizationPct||(cur.col100?100:cur.col50?50:cur.col25?25:0)),0)/bolsas.length;
-                        return Math.round(avgPct/10)*10 || (bolsas.some(x=>x.col100)?100:bolsas.some(x=>x.col50)?50:bolsas.some(x=>x.col25)?25:10);
-                      })()}
-                      onChange={pct=>{
-                        const today=fechaHoy();
-                        if(!bolsas.every(b=>{
-                          const up={};
-                          if(pct>=25&&!b.col25) up.col25=today;
-                          if(pct>=50&&!b.col50) up.col50=today;
-                          if(pct>=100&&!b.col100) up.col100=today;
-                          up.colonizationPct=pct;
-                          return updateBitBolsa(b.id,up);
-                        })) return;
-                        if(pct>=100&&workflow?.canTransition(loteLifecycleState(lote),'fruiting')){
-                          requestLotTransition(lote,'fruiting');
-                        }
-                        setNoticeDlg({
-                          title:'Avance registrado',
-                          msg:`Se actualizó el avance de micelio al ${pct}% en las bolsas de ${lote.codigo}.`
-                        });
-                      }}
-                      onQuickAction={act=>{
-                        const today=fechaHoy();
-                        if(act==='primordios'){
-
-                          if(!bolsas.every(b=>{
-                            return updateBitBolsa(b.id,{col100:b.col100||today,colonizationPct:100});
-                          })) return;
-                          const aFruct=workflow?.canTransition(loteLifecycleState(lote),'fruiting')&&requestLotTransition(lote,'fruiting');
-                          setNoticeDlg({title:'Primordios confirmados',msg:aFruct?`Lote ${lote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${lote.codigo}. La etapa no cambió.`});
-                        } else if(act==='riego'){
-                          setNoticeDlg({title:'Riego y Humedad OK',msg:`Verificación de humedad registrada para ${lote.codigo}.`});
-                        } else if(act==='ventilacion'){
-                          setNoticeDlg({title:'Ventilación activada',msg:`Ciclo de recambio de aire verificado para ${lote.codigo}.`});
-                        }
-                      }}
+                      value={SetasBitacora.avanceColonizacion(bolsas)}
+                      onChange={pct=>setColonizacionDlg({loteId:lote.id,pct})}
+                      onQuickAction={act=>accionRapidaCultivo(lote,act)}
                     />
                   </div>
                   <div className="inv-section">
@@ -255,7 +220,7 @@ const BitacoraSection=({isMobileViewport,setHasPickedSpecies,sKey,recipe,saved,g
                             <td data-label="Cosechas">
                               <div style={{display:'flex',alignItems:'center',gap:5}}>
                                 <span style={{fontFamily:'var(--font-num)',fontSize:"var(--text-base)"}}>{totalBolsa>0?(totalBolsa/1000).toFixed(3)+' kg':'—'}</span>
-                                <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Registrar cosecha para la bolsa ${bolsa.codigo}`} onClick={()=>{openHarvestCapture({bolsaId:bolsa.id,loteId:bitActiveLoteId,codigo:bolsa.codigo,flush:cosBolsa.length+1,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);}}>+</button>
+                                <button type="button" className="inv-btn inv-btn-sec inv-btn-sm" aria-label={`Registrar cosecha para la bolsa ${bolsa.codigo}`} onClick={()=>{openHarvestCapture(nuevaCosecha(bitActiveLoteId,bolsa));setShowBitCosecha(true);}}>+</button>
                               </div>
                             </td>
                             <td data-label="Etiqueta" style={{textAlign:'center'}}>
@@ -287,7 +252,7 @@ const BitacoraSection=({isMobileViewport,setHasPickedSpecies,sKey,recipe,saved,g
                 <div className="panel">
                   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
                     <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>Cosechas — {lote.codigo}</div>
-                    <button className="inv-btn inv-btn-pri" onClick={()=>{const fb=bolsas.find(b=>b.estado==='sana');openHarvestCapture({bolsaId:fb?.id||'',loteId:bitActiveLoteId,codigo:fb?.codigo||'',flush:1,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);}}>+ Registrar cosecha</button>
+                    <button className="inv-btn inv-btn-pri" onClick={()=>{const fb=bolsas.find(b=>b.estado==='sana');openHarvestCapture(nuevaCosecha(bitActiveLoteId,fb));setShowBitCosecha(true);}}>+ Registrar cosecha</button>
                   </div>
                   {stats&&stats.totalFresco>0&&(<div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:1,background:'var(--border-soft)',border:'1px solid var(--border-soft)',borderRadius:'var(--sim-r-sm)',overflow:'hidden',marginBottom:14}}>{[['Total fresco',stats.totalFresco.toFixed(3)+' kg'],['BE estimada',stats.be!=null?stats.be.toFixed(1)+'%':'—'],['kg/bolsa sana',stats.bolsasSanas>0?(stats.totalFresco/stats.bolsasSanas).toFixed(3)+' kg':'—'],['Costo/kg',stats.costoKg!=null?'$'+Math.round(stats.costoKg).toLocaleString('es-CO'):'—']].map(([lb,v])=>(<div key={lb} style={{background:'var(--paper-50)',padding:'10px 8px',textAlign:'center'}}><div style={{fontFamily:'var(--font-body)',fontWeight:800,fontSize:"var(--text-xs)",letterSpacing:'var(--tracking-button)',textTransform:'uppercase',color:'var(--ink-700)',marginBottom:3}}>{lb}</div><div style={{fontFamily:'var(--font-num)',fontSize:18,color:'var(--ink-900)'}}>{v}</div></div>))}</div>)}
                   {cosechas.length===0&&<div style={{textAlign:'center',padding:'32px',color:'var(--ink-500)',fontFamily:'var(--font-mono)',fontSize:"var(--text-sm)",border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>Sin cosechas registradas aún.</div>}

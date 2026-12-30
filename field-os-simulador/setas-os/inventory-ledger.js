@@ -274,6 +274,35 @@
       .map(([ingredienteId, kg]) => reserve({ ingredienteId, kg, batchId, at, expiresAt }));
   };
 
+  /**
+   * Reserva lo que faltaba al planificar cuando ya hay stock libre (llegó la
+   * compra o se corrigió el conteo). `lotes` son los lotes de producción
+   * todavía planificados; se atienden por orden de creación. Devuelve solo los
+   * asientos que cambian. Es idempotente: con el mismo stock no cambia nada.
+   */
+  const coverShortfalls = ({ lotes = [], lots = [], ledger = [], nowMs, at } = {}) => {
+    if (!at) throw new Error('coverShortfalls requiere at');
+    let libro = ledger;
+    const cambios = new Map();
+    [...lotes].sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || ''))).forEach(lote => {
+      (lote.ingredientShortfalls || []).filter(s => s.missing > 0).forEach(s => {
+        const id = reservationId(lote.id, s.ingredientId);
+        const actual = libro.find(r => r.id === id);
+        if (actual && actual.status !== 'held') return;
+        const asignado = (lote.ingredientLots || []).filter(a => a.ingredientId === s.ingredientId).reduce((n, a) => n + a.quantity, 0);
+        const reservado = actual ? actual.kg : 0;
+        const suma = round3(Math.min(asignado + s.missing - reservado, availability(s.ingredientId, { lots, ledger: libro, nowMs }).disponible));
+        if (!(suma > 0)) return;
+        const nueva = actual
+          ? Object.freeze({ ...actual, kg: round3(reservado + suma) })
+          : reserve({ ingredienteId: s.ingredientId, kg: suma, batchId: lote.id, at });
+        libro = addReservations(libro, [nueva]);
+        cambios.set(id, nueva);
+      });
+    });
+    return [...cambios.values()];
+  };
+
   /** Recuento del libro: para paneles de bodega ("cuántos kg comprometidos hay"). */
   const ledgerStats = (ledger = [], nowMs) => {
     const vencidas = Number.isFinite(nowMs) ? expireDue(ledger, nowMs) : ledger;
@@ -313,6 +342,7 @@
     lowStockAlerts,
     checkPlan,
     reservationsForPlan,
+    coverShortfalls,
     ledgerStats,
   };
 

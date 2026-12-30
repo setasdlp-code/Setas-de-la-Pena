@@ -2466,6 +2466,7 @@ const coberturaBadge = 'warn';
   const [bitNuevoForm,setBitNuevoForm]=useCaptureDraft('bitNuevoForm',{});
   const [showBitCosecha,setShowBitCosecha]=useState(false);
   const [bitCosechaForm,setBitCosechaForm]=useCaptureDraft('bitCosechaForm',{});
+  const [colonizacionDlg,setColonizacionDlg]=useState(null);
   const [captureErrors,setCaptureErrors]=useState({});
   const [captureSaveError,setCaptureSaveError]=useState('');
   const captureFields={
@@ -6678,16 +6679,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
     if (tipo === 'cosecha_parcial') {
       setBitActiveLoteId(lote.id);
-      openHarvestCapture({
-        loteId: lote.id,
-        bolsaId: bag ? bag.id : '',
-        codigo: bag ? bag.codigo : '',
-        flush: (bag ? (bitCosechas || []).filter(c => c.bolsaId === bag.id).length : 0) + 1,
-        fecha: fechaHoy(),
-        pesoFresco: '',
-        calidad: '',
-        observaciones: '',
-      });
+      openHarvestCapture(nuevaCosecha(lote.id,bag));
       setShowQrSheet(false);
       setShowFieldActionModal(false);
       setShowBitCosecha(true);
@@ -6950,6 +6942,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
     });
   },[bitLotes]);
 
+  // Lo que faltaba al planificar se reserva en cuanto hay stock libre, para que
+  // otro lote no lo tome antes de preparar la mezcla.
+  useEffect(()=>{
+    const ledgerApi=typeof window!=='undefined'?window.SetasInventoryLedger:null;
+    if(!ledgerApi?.coverShortfalls||!bitLotesLoaded||!peritoInventoryLoaded) return;
+    const lotes=bitLotes.filter(l=>loteLifecycleState(l)==='planned'&&(l.ingredientShortfalls||[]).length);
+    if(!lotes.length) return;
+    mergeReservas(ledgerApi.coverShortfalls({lotes,lots:invLotes,ledger:invReservas,nowMs:Date.now(),at:new Date().toISOString()}));
+  },[bitLotes,invLotes,invReservas,bitLotesLoaded,peritoInventoryLoaded]);
+
   const enqueueContainerFieldTransition=async(bolsa,lote,from,to,reasonCode=null,notes=null)=>{
     const SHEET=typeof window!=='undefined'?window.SetasFieldActionSheet:null;
     const uid=window.SetasFirebase&&window.SetasFirebase.auth&&window.SetasFirebase.auth.currentUser
@@ -6976,6 +6978,36 @@ body{margin:0;padding:20px 24px;background:#fff;}
   // las consecuencias con actionConsequences (evento, cambios de bolsa, parche
   // del lote, transición y follow-ups) y las aplica de una sola vez con
   // applyConsequences, en vez de encadenar llamadas sueltas a mano.
+  // Deja constancia en la actividad del lote sin cambiar su etapa. Devuelve el
+  // lote con el evento, para encadenar una transición sin perderlo.
+  const registrarEnActividad=(lote,action,payload)=>{
+    const lifecycleEvents=batchSheetApi.appendBatchEvent(lote.lifecycleEvents||[],{batchId:lote.id,action,operatorId:lote.operador||'operador-local',at:new Date().toISOString(),payload});
+    updateBitLote(lote.id,{lifecycleEvents});
+    return {...lote,lifecycleEvents};
+  };
+  const registrarColonizacion=(lote,{bolsaIds,pct,fecha,fructificar=false,primordios=false})=>{
+    const elegidas=bitBolsas.filter(b=>b.loteId===lote.id&&bolsaIds.includes(b.id));
+    if(!elegidas.length||!elegidas.every(b=>updateBitBolsa(b.id,SetasBitacora.camposColonizacion(b,pct,fecha)))) return false;
+    const n=elegidas.length;
+    const conEvento=registrarEnActividad(lote,'colonization',{porcentaje:pct,observacion:`${primordios?'Primordios visibles':`${pct} %`} · ${n} bolsa${n===1?'':'s'} · ${fecha}`});
+    const avanzo=!!(fructificar&&workflow?.canTransition(loteLifecycleState(lote),'fruiting')&&requestLotTransition(conEvento,'fruiting'));
+    return {n,avanzo};
+  };
+  const accionRapidaCultivo=(lote,act)=>{
+    if(act==='primordios'){
+      const bolsas=SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===lote.id));
+      if(!bolsas.length){setNoticeDlg({title:'Sin bolsas activas',msg:`${lote.codigo} no tiene bolsas en colonización.`});return;}
+      const r=registrarColonizacion(lote,{bolsaIds:bolsas.map(b=>b.id),pct:100,fecha:fechaHoy(),fructificar:true,primordios:true});
+      if(r) setNoticeDlg({title:'Primordios confirmados',msg:r.avanzo?`Lote ${lote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${lote.codigo}. La etapa no cambió.`});
+      return;
+    }
+    const riego=act==='riego';
+    registrarEnActividad(lote,'inspection',{observacion:riego?'Riego y humedad verificados':'Ventilación verificada'});
+    setNoticeDlg({title:riego?'Riego registrado':'Ventilación registrada',msg:`Quedó en la actividad de ${lote.codigo}.`});
+  };
+  const oleadaPara=(loteId,bolsaId)=>SetasBitacora.oleadaPropuesta({lote:bitLotes.find(l=>l.id===loteId),cosechas:bitCosechas,bolsaId});
+  const nuevaCosecha=(loteId,bolsa)=>({bolsaId:bolsa?.id||'',loteId,codigo:bolsa?.codigo||'',flush:oleadaPara(loteId,bolsa?.id).flush,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});
+
   const commitSheetAction=(sheet,lote,action,payload={})=>{
     if(!batchSheetApi||!sheet) return false;
     try{
@@ -7178,7 +7210,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(lote&&lote.id!==bitActiveLoteId) setBitActiveLoteId(lote.id);
     if(action==='harvest'){
       const bolsa=bitBolsas.find(b=>b.loteId===lote.id&&b.estado==='sana');
-      openHarvestCapture({bolsaId:bolsa?.id||'',loteId:lote.id,codigo:bolsa?.codigo||'',flush:1,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});
+      openHarvestCapture(nuevaCosecha(lote.id,bolsa));
       setShowBitCosecha(true);return;
     }
     if(action==='advance_stage'){
@@ -7254,9 +7286,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       });
       return;
     }
-    // Inspección, colonización y evidencia fotográfica se capturan sobre la
-    // bolsa, que es donde viven el %, la fecha y la foto.
-    if(action==='inspection'||action==='colonization'||action==='photo'){goBitTab('bit_bolsas',true);return;}
+    // Inspección y evidencia fotográfica se capturan sobre la bolsa.
+    if(action==='colonization'){setColonizacionDlg({loteId:lote.id});return;}
+    if(action==='inspection'||action==='photo'){goBitTab('bit_bolsas',true);return;}
     if(action==='contamination'){
       openContaminationTriage(lote.id);
       return;
@@ -7555,6 +7587,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     goBitTab={goBitTab}
     setShowBitCosecha={setShowBitCosecha}
     openHarvestCapture={openHarvestCapture}
+    nuevaCosecha={nuevaCosecha}
     setPublicTraceModalLoteId={setPublicTraceModalLoteId}
     roomCycles={roomCycles}
     remoteSyncNote={remoteSyncNote}
@@ -9224,6 +9257,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {tab==='metricas'&&<OperationalMetrics data={metricsData} loaded={bitLotesLoaded} error={metricsLoadError} role={fieldOperatorRole} onReview={saveMetricsReview} onBitacora={()=>goTab('bitacora')}/>}
         {tab==='bitacora'&&<BitacoraSection
+          nuevaCosecha={nuevaCosecha}
+          setColonizacionDlg={setColonizacionDlg}
+          accionRapidaCultivo={accionRapidaCultivo}
           isMobileViewport={isMobileViewport}
           setHasPickedSpecies={setHasPickedSpecies}
           sKey={sKey}
@@ -9404,6 +9440,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         {/* MODAL NUEVA COSECHA */}
         {showBitCosecha&&(
           <HarvestCaptureModal
+            oleadaPara={oleadaPara}
             isOnline={isOnline}
             bitLotes={bitLotes}
             bitBolsas={bitBolsas}
@@ -10028,47 +10065,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
                         en enfriamiento o en descanso este control no significa nada. */}
                     <div style={{marginBottom:12,display:(!currentSheet||currentSheet.actions.some(a=>a.action==='colonization'))?'block':'none'}}>
                       <ColonizationScaleSelector
-                        value={(()=>{
-                          const b=bitBolsas.filter(x=>x.loteId===currentLote.id);
-                          if(!b.length) return 0;
-                          const avgPct=b.reduce((acc,cur)=>acc+(cur.colonizationPct||(cur.col100?100:cur.col50?50:cur.col25?25:0)),0)/b.length;
-                          return Math.round(avgPct/10)*10 || (b.some(x=>x.col100)?100:b.some(x=>x.col50)?50:b.some(x=>x.col25)?25:10);
-                        })()}
-                        onChange={pct=>{
-                          const today=fechaHoy();
-                          const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);
-                          if(!loteBolsas.every(b=>{
-                            const up={};
-                            if(pct>=25&&!b.col25) up.col25=today;
-                            if(pct>=50&&!b.col50) up.col50=today;
-                            if(pct>=100&&!b.col100) up.col100=today;
-                            up.colonizationPct=pct;
-                            return updateBitBolsa(b.id,up);
-                          })) return;
-                          if(pct>=100&&workflow?.canTransition(loteLifecycleState(currentLote),'fruiting')){
-                            requestLotTransition(currentLote,'fruiting');
-                          }
-                          setNoticeDlg({
-                            title:'Avance registrado',
-                            msg:`Se registró ${pct}% de colonización en las bolsas del lote ${currentLote.codigo}.`
-                          });
-                        }}
-                        onQuickAction={act=>{
-                          const today=fechaHoy();
-                          if(act==='primordios'){
-
-                            const loteBolsas=bitBolsas.filter(b=>b.loteId===currentLote.id);
-                            if(!loteBolsas.every(b=>{
-                              return updateBitBolsa(b.id,{col100:b.col100||today,colonizationPct:100});
-                            })) return;
-                            const aFruct=workflow?.canTransition(loteLifecycleState(currentLote),'fruiting')&&requestLotTransition(currentLote,'fruiting');
-                            setNoticeDlg({title:'Primordios confirmados',msg:aFruct?`Lote ${currentLote.codigo}: paso a fructificación registrado.`:`Primordios registrados en ${currentLote.codigo}. La etapa no cambió.`});
-                          } else if(act==='riego'){
-                            setNoticeDlg({title:'Riego y Humedad OK',msg:`Verificación de humedad y niebla registrada para ${currentLote.codigo}.`});
-                          } else if(act==='ventilacion'){
-                            setNoticeDlg({title:'Ventilación activada',msg:`Ciclo de extracción y renovación de aire verificado para ${currentLote.codigo}.`});
-                          }
-                        }}
+                        value={SetasBitacora.avanceColonizacion(bitBolsas.filter(b=>b.loteId===currentLote.id))}
+                        onChange={pct=>setColonizacionDlg({loteId:currentLote.id,pct})}
+                        onQuickAction={act=>accionRapidaCultivo(currentLote,act)}
                       />
                     </div>
 
@@ -10269,6 +10268,16 @@ body{margin:0;padding:20px 24px;background:#fff;}
           lifecycleLabel={lifecycleLabel}
           requestLotTransition={requestLotTransition}
         />}
+
+        {colonizacionDlg&&bitLotes.some(l=>l.id===colonizacionDlg.loteId)&&(()=>{const lote=bitLotes.find(l=>l.id===colonizacionDlg.loteId);return <ColonizationModal
+          key={lote.id}
+          lote={lote}
+          bolsas={bitBolsas.filter(b=>b.loteId===lote.id)}
+          pctInicial={colonizacionDlg.pct}
+          puedeFructificar={!!workflow?.canTransition(loteLifecycleState(lote),'fruiting')}
+          onClose={()=>setColonizacionDlg(null)}
+          onSave={datos=>{const r=registrarColonizacion(lote,datos);if(!r)return;setColonizacionDlg(null);setNoticeDlg({title:'Avance registrado',msg:`${datos.pct} % en ${r.n} bolsa${r.n===1?'':'s'} de ${lote.codigo}.${r.avanzo?' Paso a fructificación registrado.':''}`});}}
+        />;})()}
 
         {showBatchSheetModal && batchSheetModalLote && (
           <BatchSheetModal

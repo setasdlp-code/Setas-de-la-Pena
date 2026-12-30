@@ -2,7 +2,7 @@
 // El estado compartido vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroYield,setQrSelectedLoteId,setShowFieldActionModal,ROOMS_CONFIG,autoclaveQual,liveTelemetry,bitBolsas,bitCosechas,syncQueue,setSyncQueue,traceInoculationRequest,setTraceInoculationRequest,goBitTab,setShowBitCosecha,openHarvestCapture,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,cycleTargetsApi,effectiveRoomBands,encolarSync,exportarSyncPendientes,workflow,loteLifecycleState,lifecycleLabel,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,maybeCloseInoculation,saveLotTraceEvent,traceActor,openRegistrarBolsas,runBatchAction,renderProcessData,renderProductionCalendar})=>{
+const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroYield,setQrSelectedLoteId,setShowFieldActionModal,ROOMS_CONFIG,autoclaveQual,liveTelemetry,bitBolsas,bitCosechas,syncQueue,setSyncQueue,traceInoculationRequest,setTraceInoculationRequest,goBitTab,setShowBitCosecha,openHarvestCapture,nuevaCosecha,setPublicTraceModalLoteId,roomCycles,remoteSyncNote,cycleClock,cycleTargetsApi,effectiveRoomBands,encolarSync,exportarSyncPendientes,workflow,loteLifecycleState,lifecycleLabel,actionLabel,operatorRole,PeritoContextPanel,buildSheetFor,maybeCloseInoculation,saveLotTraceEvent,traceActor,openRegistrarBolsas,runBatchAction,renderProcessData,renderProductionCalendar})=>{
   const sheet = buildSheetFor(lote);
   const state = sheet ? sheet.state : loteLifecycleState(lote);
   const stateLabel = sheet ? sheet.stateLabel : (lifecycleLabel[state] || state);
@@ -221,8 +221,7 @@ const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroY
 
 
       <BolsaTracePanel lote={lote} bolsas={batchBolsas} onRegisterBags={()=>openRegistrarBolsas(lote)} roomId={roomId} qualificationEvents={autoclaveQual.events} inoculationRequest={traceInoculationRequest} onCancelInoculation={()=>setTraceInoculationRequest(null)} canRelease={!!window.SetasFirebase?.auth?.currentUser?.uid&&['produccion','direccion'].includes(operatorRole)} onHarvest={bolsa=>{
-        const cosBolsa=bitCosechas.filter(c=>c.bolsaId===bolsa.id);
-        openHarvestCapture({bolsaId:bolsa.id,loteId:lote.id,codigo:bolsa.codigo||bolsa.id,flush:cosBolsa.length+1,fecha:fechaHoy(),pesoFresco:'',calidad:'',observaciones:''});setShowBitCosecha(true);
+        openHarvestCapture(nuevaCosecha(lote.id,bolsa));setShowBitCosecha(true);
       }} onEvent={(type,bagIds,data,opts={})=>{
         if(type==='liberacion'&&(!window.SetasFirebase?.auth?.currentUser?.uid||!['produccion','direccion'].includes(operatorRole))) throw Error('Solo producción o dirección puede registrar la decisión de liberación.');
         const event=window.SetasBolsaTrace.makeEvent({type,bagIds,actor:traceActor(lote),data:type==='sala'?{...data,salaId:data.salaId||roomId}:data,loteCodigo:lote.codigo||lote.id,...(opts.id?{id:opts.id}:{})});
