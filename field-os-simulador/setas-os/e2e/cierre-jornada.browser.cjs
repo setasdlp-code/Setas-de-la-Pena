@@ -55,6 +55,7 @@ const root=path.resolve(__dirname,'..');
   const nota=page.getByTestId('day-close-handoff-note');
   await expect(nota).toHaveValue(/Inspección: 1 \(COD-FRU\)/);
   assert.doesNotMatch(await nota.inputValue(),/inspection|T\d\d:\d\d:\d\d/);
+  assert.ok((await nota.boundingBox()).height>=200,'la nota se lee sin una caja de tres líneas');
   if(process.env.SHOT_CIERRE) await page.screenshot({path:process.env.SHOT_CIERRE});
   // La nota sigue disponible para quien entra después.
   await abrir();

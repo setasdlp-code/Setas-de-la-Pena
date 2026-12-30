@@ -9554,8 +9554,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   setDayCloseNote(nota);
                 }catch(err){setNoticeDlg({title:'No se pudo cerrar el turno',msg:err.message});}
               }}>Confirmar cierre</button>
-            {dayCloseNote&&<textarea readOnly value={dayCloseNote} data-testid="day-close-handoff-note"
-              onClick={e=>e.target.select()} style={{width:'100%',minHeight:220,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
+            {dayCloseNote&&<textarea readOnly aria-label="Nota de relevo" rows={14} value={dayCloseNote} data-testid="day-close-handoff-note"
+              onClick={e=>e.target.select()} style={{width:'100%',height:280,flexShrink:0,marginTop:12,fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}/>}
             {!dayCloseNote&&ultimo?.nota&&<details data-testid="day-close-last" style={{marginTop:14}}>
               <summary style={{cursor:'pointer',minHeight:44,display:'flex',alignItems:'center'}}>Último cierre en este equipo · {SetasBitacora.bogotaMoment(ultimo.at)}</summary>
               <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',fontFamily:'var(--font-mono)',fontSize:'var(--text-xs)'}}>{ultimo.nota}</pre>
