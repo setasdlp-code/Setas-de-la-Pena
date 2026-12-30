@@ -48,6 +48,7 @@ module.exports = [
   'views/perito-score.jsx',
   'views/perito-advisor-panel.jsx',
   'views/perito-item.jsx',
+  'views/proposal-analysis.jsx',
   'views/best-with-stock-panel.jsx',
   'views/thermal-label-card.jsx',
   'views/lot-measurement-panel.jsx',
