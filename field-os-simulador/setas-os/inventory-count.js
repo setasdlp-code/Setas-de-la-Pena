@@ -104,6 +104,18 @@
     .filter((m) => m && m.tipo === 'correccion_stock' && !m.deleted)
     .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
+  // Movimiento que deja pasar el stock de un insumo a otro con Editar. `kg` es lo
+  // que se movió, ya corregido si también se cambió la cantidad.
+  const movimientoReasignacion = ({ ingredienteId, nuevoId, kg, fecha, at }) => ({
+    id: `mov_reasignacion_${at}_${ingredienteId}`, tipo: 'reasignacion_stock',
+    ingredienteId, ingredienteNuevoId: nuevoId, kgMovidos: round3(kg), fecha, timestamp: at,
+  });
+
+  // Cambios de ingrediente, el más reciente primero.
+  const historialReasignaciones = (movimientos = []) => movimientos
+    .filter((m) => m && m.tipo === 'reasignacion_stock' && !m.deleted)
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
   // Consumos de los lotes de producción, el más reciente primero. Los registra
   // inventory-consumption.js al preparar la mezcla, uno por lote de Bodega; aquí
   // se suman por lote de producción e insumo. Como en las entradas, un lote de
@@ -172,7 +184,7 @@
     .find((m) => m.ingredienteId === ingredienteId) || null;
 
   const api = {
-    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, movimientoCorreccion, historialCorrecciones, resumenConsumos, movimientosBaja, resumenBajas, movimientoEntradaManual, historialEntradas, historialConteos, ultimoConteo,
+    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, movimientoCorreccion, historialCorrecciones, movimientoReasignacion, historialReasignaciones, resumenConsumos, movimientosBaja, resumenBajas, movimientoEntradaManual, historialEntradas, historialConteos, ultimoConteo,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

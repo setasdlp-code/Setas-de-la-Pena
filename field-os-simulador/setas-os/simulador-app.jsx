@@ -696,7 +696,7 @@ const stockActual=(ingredienteId,lotes)=>
 // Fecha civil de Tenjo. toISOString() da la de UTC, que desde las 7 p. m. ya es
 // la del día siguiente.
 const fechaHoy=()=>SetasBitacora.bogotaDate(Date.now());
-const {formatKg,METODOS_CONTEO,resumenBajas,historialEntradas,historialConteos,historialCorrecciones,resumenConsumos,ultimoConteo}=globalThis.SetasInventoryCount;
+const {formatKg,METODOS_CONTEO,resumenBajas,historialEntradas,historialConteos,historialCorrecciones,historialReasignaciones,resumenConsumos,ultimoConteo}=globalThis.SetasInventoryCount;
 // Nombre visible de lo que hay en Bodega: ingredientes, semilla y bolsas.
 const nombreInsumo=id=>INGS.find(i=>i.id===id)?.name||(id==='spawn_grano'?'Semilla (grano)':BAG_TYPES.find(b=>b.stockId===id)?.name)||id;
 const ajusteKg=dif=>!Number(dif)?'Igual':`${dif>0?'+':'−'}${formatKg(Math.abs(dif))} kg`;
@@ -2662,7 +2662,8 @@ const coberturaBadge = 'warn';
     const movimiento=metodo
       ?inv.movimientoConteo({ingredienteId,kgAntes,kgContado:cambioStock?kg:kgAntes,metodo,fecha,at})
       :cambioStock?inv.movimientoCorreccion({ingredienteId,kgAntes,kgDespues:kg,fecha,at}):null;
-    if(movimiento) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),movimiento]);
+    const nuevos=[movimiento,nuevoId&&inv.movimientoReasignacion({ingredienteId,nuevoId,kg:cambioStock?kg:kgAntes,fecha,at})].filter(Boolean);
+    if(nuevos.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]);
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
       setInvCompras(prev=>{
@@ -6256,6 +6257,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                     return{...c,detalle:metodo.texto+(metodo.provisional?' · provisional':''),valores:[`${formatKg(c.kgContado)} kg`,ajusteKg(c.kgDiferencia)]};
                   })} />
                   <StockHistoryTable id="correcciones-stock" titulo="Correcciones sin conteo" columnas={['Quedó','Ajuste']} filas={historialCorrecciones(invMovimientos).map(c=>({...c,valores:[`${formatKg(c.kgDespues)} kg`,ajusteKg(c.kgDiferencia)]}))} />
+                  <StockHistoryTable id="reasignaciones-stock" titulo="Cambios de ingrediente" columnas={['Cantidad']} filas={historialReasignaciones(invMovimientos).map(r=>({...r,ingredienteId:r.ingredienteNuevoId,detalle:`Antes: ${nombreInsumo(r.ingredienteId)}`,valores:[`${formatKg(r.kgMovidos)} kg`]}))} />
                   <StockHistoryTable id="bajas-stock" titulo="Bajas de stock" columnas={['Retirado','Lotes']} filas={resumenBajas(invMovimientos).map(b=>({...b,valores:[`−${formatKg(b.kg)} kg`,b.lotes]}))} />
                   {invCompras.length===0
                     ?<div style={{textAlign:'center',padding:'32px 20px',fontFamily:"var(--font-mono)",fontSize:"var(--text-sm)",color:'var(--border-soft)',border:'1px dashed var(--border-soft)',borderRadius:'var(--sim-r-sm)'}}>

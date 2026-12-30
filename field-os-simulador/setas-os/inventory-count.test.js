@@ -120,3 +120,10 @@ test('resumenConsumos identifica por id un lote sin código', () => {
   const fila = resumenConsumos([{ id: 'mov_lote_bit_lote_77_0', tipo: 'consumo_lote', ingredienteId: 'yeso', kgMovidos: 1, timestamp: 1 }])[0];
   assert.equal(fila.lote, 'bit_lote_77');
 });
+
+test('movimientoReasignacion guarda origen, destino y kg; el historial va de más reciente a más antiguo', () => {
+  const { movimientoReasignacion, historialReasignaciones } = require('./inventory-count.js');
+  const mov = (at) => movimientoReasignacion({ ingredienteId: 'yeso', nuevoId: 'cal', kg: 2.3451, fecha: '2026-12-30', at });
+  const filas = historialReasignaciones([mov(1), mov(2), { ...mov(3), deleted: true }, { tipo: 'entrada' }]);
+  assert.deepEqual(filas.map((m) => [m.timestamp, m.ingredienteId, m.ingredienteNuevoId, m.kgMovidos]), [[2, 'yeso', 'cal', 2.345], [1, 'yeso', 'cal', 2.345]]);
+});

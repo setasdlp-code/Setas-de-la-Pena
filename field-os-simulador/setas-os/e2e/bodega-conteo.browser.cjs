@@ -186,6 +186,22 @@ const LOTS=[
    await save();
    const cal=(await read('sdp_lotes')).filter(l=>l.ingredienteId==='carbonato_calcio');
    assert.equal(Math.round(cal.reduce((s,l)=>s+l.cantidadKgDisponible,0)*1000),6345);
+   assert.deepEqual((await read('sdp_movimientos')).map(m=>[m.tipo,m.ingredienteId,m.ingredienteNuevoId,m.kgMovidos]),[['reasignacion_stock','yeso','carbonato_calcio',2.345]]);
+   await page.reload();
+   await page.setViewportSize({width:390,height:844});
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   const cambios=page.getByTestId('reasignaciones-stock');
+   await expect(cambios.locator('tbody tr')).toHaveCount(1);
+   for(const t of ['Carbonato','Antes: Yeso','2.345 kg']) await expect(cambios).toContainText(t);
+   assert.ok(await cambios.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de cambios cabe en teléfono');
+   if(process.env.SHOT_CAMBIOS) await page.screenshot({path:process.env.SHOT_CAMBIOS});
+  }));
+  runs.push(()=>scenario('Cambiar kg e ingrediente a la vez deja los dos registros',async({page,read,edit,save})=>{
+   await edit('Yeso');
+   await page.locator('input[name="stockKg-yeso"]').fill('2');
+   await page.locator('select[name="stockIngredient-yeso"]').selectOption('carbonato_calcio');
+   await save();
+   assert.deepEqual((await read('sdp_movimientos')).map(m=>[m.tipo,m.kgDiferencia??m.kgMovidos]),[['correccion_stock',-0.345],['reasignacion_stock',2]]);
   }));
   runs.push(()=>scenario('En teléfono se puede contar sin desbordar la página',async({page,read,edit,save})=>{
    await edit('Yeso');
