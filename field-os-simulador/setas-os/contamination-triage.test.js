@@ -67,12 +67,13 @@ test('calculateContaminationLoss calcula porcentajes, bolsas sanas y costos COP 
   assert.equal(loss3.severity, 'critical');
 });
 
-test('calculateContaminationLoss utiliza costoIngKg y pesoHumedo cuando no hay costoBolsa explícito', () => {
+test('calculateContaminationLoss aplica costoIngKg al peso seco cuando no hay costoBolsa explícito', () => {
   const batch = {
     id: 'LOT-TEST-02',
     numBolsas: 10,
     costoIngKg: 2000,
-    pesoHumedo: 2.5 // 2.5 kg * 2.000 $/kg = 5.000 $/bolsa
+    pesoHumedo: 2.5,
+    humedad: 60 // 2.5 kg húmedos = 1 kg seco * 2.000 $/kg = 2.000 $/bolsa
   };
 
   const loss = contamination.calculateContaminationLoss({
@@ -80,8 +81,12 @@ test('calculateContaminationLoss utiliza costoIngKg y pesoHumedo cuando no hay c
     affectedBags: 2,
     totalBags: 10
   });
-  assert.equal(loss.unitCostCop, 5000);
-  assert.equal(loss.lossCostCop, 10000);
+  assert.equal(loss.unitCostCop, 2000);
+  assert.equal(loss.lossCostCop, 4000);
+  // El peso seco del lote, si está medido, manda sobre la humedad.
+  assert.equal(contamination.calculateContaminationLoss({ batch: { ...batch, peseSeco: 12 }, affectedBags: 1, totalBags: 10 }).unitCostCop, 2400);
+  // Sin peso seco ni humedad no hay cómo calcularlo.
+  assert.equal(contamination.calculateContaminationLoss({ batch: { ...batch, humedad: '' }, affectedBags: 1, totalBags: 10 }).lossCostCop, null);
   assert.equal(loss.lossPct, 20);
 });
 

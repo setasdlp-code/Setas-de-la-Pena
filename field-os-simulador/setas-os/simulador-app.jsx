@@ -7334,7 +7334,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     // que la captura aterrice en el lote que quedó abierto de la ronda anterior.
     if(lote&&lote.id!==bitActiveLoteId) setBitActiveLoteId(lote.id);
     if(action==='harvest'){
-      const bolsa=bitBolsas.find(b=>b.loteId===lote.id&&b.estado==='sana');
+      const bolsa=SetasBitacora.bolsaParaCosechar(bitBolsas.filter(b=>b.loteId===lote.id),bitCosechas);
       openHarvestCapture(nuevaCosecha(lote.id,bolsa));
       setShowBitCosecha(true);return;
     }
@@ -7355,12 +7355,14 @@ body{margin:0;padding:20px 24px;background:#fff;}
     if(action==='close_batch'){
       // Cerrar es terminal: 'closed' no tiene transiciones de salida. Se
       // confirma con las bolsas que aún están en pie a la vista, porque
-      // finalizar con bolsas sanas sin cosechar suele ser un error de dedo.
+      // finalizar con bolsas sin cosechar suele ser un error de dedo.
       const activeSheet=sheet||buildSheetFor(lote);
-      const enPie=bitBolsas.filter(b=>b.loteId===lote.id&&b.estado==='sana').length;
+      const cosechasLote=bitCosechas.filter(c=>c.loteId===lote.id);
+      // Con cosechas sin bolsa asignada no se sabe cuáles faltan.
+      const enPie=cosechasLote.some(c=>!c.bolsaId)?0:SetasBitacora.bolsasSinCosechar(bitBolsas.filter(b=>b.loteId===lote.id),cosechasLote).length;
       setConfirmDlg({
         title:'Finalizar lote',
-        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` Quedan ${enPie} bolsa${enPie===1?'':'s'} sana${enPie===1?'':'s'} sin cosechar.`:'')+(bitCosechas.some(c=>c.loteId===lote.id)?'':' No hay cosechas registradas. Si falta alguna, regístrala antes; si el lote no produjo, confírmalo después en «Medición del Perito».'),
+        msg:`¿Cerrar ${lote.codigo||lote.id}? El lote queda cerrado y no admite más acciones de campo.`+(enPie>0?` ${enPie===1?'Queda 1 bolsa':`Quedan ${enPie} bolsas`} sin ninguna cosecha registrada.`:'')+(cosechasLote.length?'':' No hay cosechas registradas. Si falta alguna, regístrala antes; si el lote no produjo, confírmalo después en «Medición del Perito».'),
         danger:enPie>0,
         confirmLabel:'Finalizar',
         onConfirm:()=>{ if(activeSheet) commitSheetAction(activeSheet,lote,'close_batch'); },
@@ -10481,6 +10483,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
           extraerJSON={extraerJSON}
           workflow={workflow}
           loteLifecycleState={loteLifecycleState}
+          registrarEnActividad={registrarEnActividad}
+          bagStateLabels={batchSheetApi?.BAG_STATE_LABELS||{}}
           requestLotTransition={requestLotTransition}
         />}
 
