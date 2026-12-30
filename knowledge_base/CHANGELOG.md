@@ -25,6 +25,14 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ## 2026
 
+### 2026-12-30
+
+| Tipo | Descripción |
+|---|---|
+| [ARCH] | **DEC-037: una colisión de `document_id` tiene dueño y procedimiento.** `DOC-0179` lo declaraban dos documentos a la vez en `main`, y el estándar no decía cuál era el dueño ni cómo se corrige al otro. Tres cambios en `00_project/IDENTIFIER_STANDARD.md`. §11.2 distingue la asignación que a un registro le dieron de la reclamación que un registro se escribió: quitar la segunda no es modificar un identificador, así que corregir una colisión deja de ser una infracción del estándar —y las dos renumeraciones de diciembre dejan de estar mal registradas como tales—. §11.7.1 nombra al dueño: el registro cuya reclamación llegó antes a `main`, por fecha de commit; no gana el creado primero ni el que lleva más tiempo con el número. §11.9 aclara que el epoch limita qué números puede tomar un documento nuevo, no solo cuáles comprueba la compuerta. |
+| [ARCH] | **Causa de la colisión, para que conste.** DEC-036 entró en `main` el 2026-12-24 a las 11:11 con epoch `DOC-0180`, pero `validate()` y `--verify` saltaban ambos todo número por debajo del epoch (`if number < epoch: continue`). El 2026-12-25 a las 19:12 un documento nuevo tomó `DOC-0179` por el método «máximo visible + 1» que DEC-036 ya había sustituido, sobre un número publicado el día anterior a las 10:13. La comprobación pensada para detectarlo en la rama tenía el mismo punto ciego que la compuerta, así que el error solo apareció al fusionar. Se añade `outside_block()` en `scripts/quality/reserve_id_block.py`, que contrasta los documentos que la rama **añade** contra su bloque sin consultar el epoch, y `--verify` pasa a usarla. `validate()` lo sigue consultando a propósito: juzga ids ya existentes, donde los anteriores al epoch son previos a DEC-036 y legítimos. Dos pruebas nuevas en `test_reserve_id_block.py` (13/13). |
+| [KB] | **`DOC-0179` queda en la propuesta de composición de ingredientes** (`09_research/composicion_ingredientes_placeholder_2026-12-22.md`), cuya reclamación llegó a `main` el 2026-12-24 (`9074938`). Las clases térmicas de shiitake (`09_research/clases_termicas_induccion_shiitake_2026-12-25.md`), que lo tomaron el 2026-12-25 (`5e05b04`, PR #615), pasan a **`DOC-0200`**, primer número del bloque `DOC-0200`–`DOC-0219`. Actualizadas sus tres referencias vivas: `INDEX.yaml`, el registro ARK y la verificación de la guía de fructificación del shiitake. La entrada del 2026-12-25 que cita `DOC-0179` para ese documento **no se reescribe**: es el registro de lo que pasó ese día (§11.5), y esta entrada es la corrección. Quien tenga anotado `DOC-0179` para las clases térmicas apunta ahora a otro documento. El documento corregido no lleva `legacy_id`: anotarlo haría que el número volviera a resolver a dos documentos, que es lo que §11.7.1 existe para terminar. |
+
 ### 2026-12-25
 
 | Tipo | Descripción |

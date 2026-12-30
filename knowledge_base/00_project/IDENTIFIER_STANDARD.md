@@ -302,6 +302,10 @@ Once assigned, an identifier is permanent. It survives:
 
 An identifier is never modified, corrected, abbreviated, or reformatted after assignment. This applies regardless of typographic errors in the prefix, errors in sequencing, or later changes to naming conventions.
 
+**What this protects is an assignment that was valid when it was made.** A record that writes an identifier already owned by another record (§11.7) has not assigned itself that identifier; it has made a claim that the standard never permitted. Removing such a claim is not a modification under this section, and the record that holds it is corrected under §11.7, not exempted under §11.8.
+
+This distinction is not a loosening. It is the difference between the number a record was given and a number a record wrote down: §11.2 defends the first, and has nothing to say about the second. Without it the standard forbids the only available remedy for a collision while §11.7 forbids leaving the collision in place, so every correction is recorded as a violation and no procedure is ever written. That is what happened in December 2026 (§11.9).
+
 ### 11.2.1 Single pre-production migration (DEC-029)
 
 The 50 equipment-registry identifiers created before this standard was enforced (for example `EQ-CHAMBER-MARTHA-001`) encoded names and dates, against §4.2 and §11.4. On 2026-11-28, before any production lot and with no identifier printed on labels or held outside the repository, they were reissued once as `ENV-####` (chambers and tents), `SNS-####` (sensors) and `EQ-####` (other equipment). This is the only exception to §11.2.
@@ -330,6 +334,20 @@ The identifier registry (Section 5) is the sole authoritative source for valid p
 
 Each identifier has exactly one owning record. The owning record is the primary source of truth for that object. No two records may claim ownership of the same identifier.
 
+#### 11.7.1 Resolving a collision
+
+When two records do claim one identifier, the standard — not the person who happens to read the gate's output — decides which one owns it.
+
+**The owner is the record whose claim reached the default branch first**, by commit date on `main`. Every other claimant is corrected under §11.2: it takes a new identifier from a block reserved for the branch making the correction (§11.9), and its live cross-references are updated in the same commit.
+
+Three consequences, stated so they are not re-derived each time:
+
+- **The owner is not the record that was created first**, nor the one that carried the number longest, nor the one with fewer references. A record renumbered *into* an identifier owns it if that renumbering reached `main` before the other claim did.
+- **Historical records that cite the corrected claim are preserved** (§11.5), as in §11.2.1. A changelog entry is the record of what happened on its date and is not rewritten; the correction is recorded as a new entry naming both numbers.
+- **The corrected record carries no `legacy_id`** for the identifier it is leaving. `legacy_id` records an identifier that was the record's own (§11.2.1); an identifier owned by another record never was, and recording it would make the number resolve to two documents again, which is the condition this section exists to end.
+
+`scripts/quality/check_repository.py` reports a duplicate `document_id` with both paths. It does not name the owner, because establishing one requires the commit history of both claims. Apply this section against that history before changing any file.
+
 ### 11.8 Registered Exceptions
 
 An exception to this standard is valid only when a `DECISIONS.md` entry names the rule it departs from, the reason, and the rule that preserves permanence.
@@ -343,7 +361,7 @@ An exception to this standard is valid only when a `DECISIONS.md` entry names th
 
 ### 11.9 Block Reservation for `DOC` Identifiers (DEC-036)
 
-Until `DOC-0179`, a `document_id` was assigned as "highest visible + 1". Each branch sees a different highest value, so two branches writing documents at the same time pick the same number, and the collision only surfaces at merge time, once references have been written. In December 2026 the same two documents collided twice in a row and were renumbered twice — against §11.2, which forbids modifying an assigned identifier.
+Until `DOC-0179`, a `document_id` was assigned as "highest visible + 1". Each branch sees a different highest value, so two branches writing documents at the same time pick the same number, and the collision only surfaces at merge time, once references have been written. In December 2026 the same two documents collided twice in a row and were renumbered twice. Both renumberings were recorded at the time as violations of §11.2; under §11.2 as it now reads they were not, because the numbers those documents were moved off had already been assigned to other records and so were never theirs (DEC-037).
 
 From `DOC-0180` every `DOC` identifier comes out of a block reserved for the branch that writes it:
 
@@ -352,6 +370,8 @@ From `DOC-0180` every `DOC` identifier comes out of a block reserved for the bra
 - The branch commits the registry in its first commit, so a branch starting from it sees the reservation.
 - `scripts/quality/check_repository.py` rejects any identifier from the epoch on that falls outside a reserved block, any overlapping blocks, and any block starting before the epoch.
 - Identifiers up to `DOC-0179` precede this decision and are not reissued (§11.2).
+- **The epoch bounds which numbers a new document may take, not only which numbers the gate checks.** A document created on or after the epoch takes its number from its branch's block whatever that number is. A number below the epoch is never available to it, however free it looks: below the epoch, "free" means nobody has published it *yet*, and a branch cannot see what another branch has already published there. This is the clause that was missing until 2026-12-30, and its absence is what let a document written on 2026-12-25 take `DOC-0179` — a number published on `main` the day before, and one the block system was never asked about, because `validate()` skips every number below the epoch.
+- **`DOC-0180` is itself pre-epoch in provenance.** It was assigned by the superseded "highest visible + 1" rule on 2026-12-24, as the third renumbering of `09_research/auditoria_vacios_parametros_perito_2026-12-22.md`, and not drawn from the `DOC-0180`–`DOC-0199` block. It satisfies the gate because it falls inside that range by coincidence — the branch renumbering it is the branch that reserved the block. Had the renumbering landed on `DOC-0200`, the same gate would have rejected it. The number stands (§11.2); the coincidence is recorded here so it is not read as evidence that the epoch has always been enforced.
 
 This does not remove the possibility of two branches reserving the same block from the same starting commit. That case produces a text conflict in the registry — an ordered list — and is resolved by moving the later branch's reservation, which is two lines rather than a renumbering of documents.
 
