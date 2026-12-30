@@ -1,6 +1,6 @@
 ---
 title: "Clases térmicas e inducción de la fructificación de shiitake"
-document_id: DOC-0179
+document_id: DOC-0200
 category: research
 load_priority: selective
 last_reviewed: 2026-12-25
