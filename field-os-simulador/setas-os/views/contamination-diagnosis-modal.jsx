@@ -2,7 +2,7 @@
 // El estado vive en SimuladorShell y llega por props.
 // Ámbito compartido con las demás fuentes de jsx-sources.cjs (ADR-0011): sin imports.
 
-const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,diagBolsaId,setDiagBolsaId,diagImageBase64,setDiagImageBase64,diagImageMime,setDiagImageMime,diagRunning,setDiagRunning,diagResult,setDiagResult,diagNotes,setDiagNotes,diagError,setDiagError,setNoticeDlg,bitLotes,bitBolsas,updateBitLote,updateBitBolsa,fileToBase64,extraerJSON,workflow,loteLifecycleState,requestLotTransition})=>{
+const ContaminationDiagnosisModal=({registrarEnActividad,bagStateLabels,setShowDiagModal,diagLoteId,setDiagLoteId,diagBolsaId,setDiagBolsaId,diagImageBase64,setDiagImageBase64,diagImageMime,setDiagImageMime,diagRunning,setDiagRunning,diagResult,setDiagResult,diagNotes,setDiagNotes,diagError,setDiagError,setNoticeDlg,bitLotes,bitBolsas,updateBitLote,updateBitBolsa,fileToBase64,extraerJSON,workflow,loteLifecycleState,requestLotTransition})=>{
   const currentLote = bitLotes.find(l => l.id === diagLoteId) || bitLotes[0];
   const bolsasDelLote = currentLote ? bitBolsas.filter(b => b.loteId === currentLote.id) : [];
   const currentBolsa = bolsasDelLote.find(b => b.id === diagBolsaId) || bolsasDelLote[0];
@@ -63,14 +63,24 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
     }
   };
 
+  // La IA puede devolver un estado que la app no conoce: en ese caso se deja
+  // «Dudosa» para que una persona lo revise, no se da por contaminada.
+  const sugerido = String(diagResult?.estado_bolsa_sugerido || '').trim().toLowerCase();
+  const nuevoEstado = bagStateLabels[sugerido] ? sugerido : 'dudosa';
+  const nombreEstado = e => bagStateLabels[e] || 'Sin evaluar';
+
   const handleApplyVerdict = () => {
     if (!currentBolsa || !diagResult) return;
-    const nuevoEstado = diagResult.estado_bolsa_sugerido || 'contaminada';
     const anotacion = `[IA Gemini] ${diagResult.patogeno} (${diagResult.urgencia}): ${diagResult.accion_recomendada}`;
 
-    updateBitBolsa(currentBolsa.id, {
+    const guardada = updateBitBolsa(currentBolsa.id, {
       estado: nuevoEstado,
       observaciones: SetasBitacora.agregarObservacion(currentBolsa, anotacion)
+    });
+
+    if (!guardada) { setDiagError('No se pudo guardar el cambio en la bolsa. Reintentar.'); return; }
+    const loteConNota = registrarEnActividad(currentLote, 'note', {
+      nota: `Diagnóstico por foto · Bolsa ${currentBolsa.codigo}: ${nombreEstado(currentBolsa.estado)} → ${nombreEstado(nuevoEstado)}. ${diagResult.patogeno || ''}`.trim()
     });
 
     if (workflow && currentLote) {
@@ -99,7 +109,7 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
         // fallo aterrizaba en un aviso lateral: el lote se veía
         // descartado en el teléfono y seguía activo en el servidor, donde
         // otro operario lo encontraba disponible.
-        const conEvento = { ...currentLote, lifecycleEvents: [...(currentLote.lifecycleEvents || []), evt] };
+        const conEvento = { ...loteConNota, lifecycleEvents: [...loteConNota.lifecycleEvents, evt] };
         updateBitLote(currentLote.id, { lifecycleEvents: conEvento.lifecycleEvents });
         requestLotTransition(conEvento, massTarget, { from: fromState, logged: true });
       }
@@ -108,7 +118,7 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
     setShowDiagModal(false);
     setNoticeDlg({
       title: 'Dictamen Aplicado',
-      msg: `Bolsa ${currentBolsa.codigo} actualizada a estado: ${nuevoEstado.toUpperCase()}. ${diagResult.accion_recomendada}`
+      msg: `Bolsa ${currentBolsa.codigo} queda como ${nombreEstado(nuevoEstado)}. ${diagResult.accion_recomendada}`
     });
   };
 
@@ -157,7 +167,7 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
               value={currentBolsa?.id||''}
               onChange={e=>setDiagBolsaId(e.target.value)}
             >
-              {bolsasDelLote.map(b=><option key={b.id} value={b.id}>{b.codigo} ({b.estado})</option>)}
+              {bolsasDelLote.map(b=><option key={b.id} value={b.id}>{b.codigo} ({nombreEstado(b.estado)})</option>)}
             </select>
           </div>
         </div>
@@ -262,9 +272,10 @@ const ContaminationDiagnosisModal=({setShowDiagModal,diagLoteId,setDiagLoteId,di
                   fontSize:12,
                   fontWeight:700
                 }}
+                disabled={!currentBolsa}
                 onClick={handleApplyVerdict}
               >
-                <AppIcon name="trace" size={14} style={{marginRight:6}} /> Aplicar Dictamen & Actualizar Bolsa
+                <AppIcon name="trace" size={14} style={{marginRight:6}} /> {currentBolsa ? `Aplicar: ${currentBolsa.codigo} pasa a ${nombreEstado(nuevoEstado)}` : 'El lote no tiene bolsas registradas'}
               </button>
               <button
                 type="button"
