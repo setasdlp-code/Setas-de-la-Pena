@@ -335,7 +335,7 @@ function AutoclaveQualificationPanel({ events, error, onAppend, nowMs, plannedLo
       gates: gates.map(({ history, ...g }) => g), series: configurations.map((c) => ({ configurationId: c.id, ...c.series })),
       studies: studies.map((st) => ({ studyId: st.id, kind: st.kind, ...st.evaluation })) };
     const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'calificacion-autoclave-' + new Date().toISOString().slice(0, 10) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const a = document.createElement('a'); a.href = url; a.download = 'calificacion-autoclave-' + fechaHoy() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section id="autoclave-qualification" className="production-readiness no-print" aria-labelledby="aq-title" data-testid="autoclave-qualification" tabIndex={-1}>
     <header className="readiness-header"><div><span className="readiness-kicker">Commissioning · matriz Go / No-Go</span><h2 id="aq-title">Calificación del autoclave</h2>

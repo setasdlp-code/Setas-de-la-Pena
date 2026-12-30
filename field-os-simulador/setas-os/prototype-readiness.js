@@ -163,8 +163,20 @@
     const applied=batchApi.applyConsequences(sheet,consequences,{log:lote.lifecycleEvents||[]});
     const plan={allocations:lote.ingredientLots||[],shortfalls:[],preparation:lote.preparation||null};
     if(!plan.allocations.length)throw Error('El lote no tiene un plan de insumos verificable.');
+    // Fecha en que se mezcló de verdad, en Tenjo; la del plan pudo ser otra.
+    const fecha=dependency('SetasBitacora','./bitacora-model.js').bogotaDate(at);
+    // Los lotes de Bodega del plan pudieron cambiar desde que se planificó.
+    if(!existing){
+      const reparto=inventory.reassignAllocations(read(storage,'sdp_lotes'),plan.allocations);
+      if(reparto.faltantes.length){
+        const nombre=id=>(lote.preparation?.items||[]).find(i=>i.ingredientId===id)?.name||String(id).replace(/_/g,' ');
+        const detalle=reparto.faltantes.map(f=>`${f.faltante.toLocaleString('es-CO',{maximumFractionDigits:3})} ${f.unidad} de ${nombre(f.ingredientId)}`).join(', ');
+        throw Error(`Stock insuficiente para completar la mezcla. Faltan ${detalle}. No se descontó inventario.`);
+      }
+      plan.allocations=reparto.allocations;
+    }
     const op=inventory.buildConsumptionOp({loteId,codigo:lote.codigo,plan,createdAt:Date.parse(at)});
-    const consumption=existing?null:inventory.applyLocal(read(storage,'sdp_lotes'),op,{fecha:at.slice(0,10),nota:'Preparación de mezcla · '+lote.codigo});
+    const consumption=existing?null:inventory.applyLocal(read(storage,'sdp_lotes'),op,{fecha,nota:'Preparación de mezcla · '+lote.codigo});
     if(consumption?.shortfalls.length)throw Error('Stock insuficiente para completar la mezcla. No se descontó inventario.');
     let reservations=read(storage,'sdp_inv_reservas');
     if(!existing){
@@ -172,7 +184,8 @@
       if(!held.length){held=ledger.reservationsForPlan(plan,{batchId:loteId,at});reservations=ledger.addReservations(reservations,held);}
       reservations=held.reduce((q,r)=>ledger.consume(q,r.id,{eventId:op.opId,at}),reservations);
     }
-    const patch={lifecycleEvents:applied.log,...applied.batchPatch,trialRelease,pendingPreparationTransition:{from:sheet.state,to:consequences.transition}};
+    // La trazabilidad del lote apunta a los lotes de Bodega que se usaron.
+    const patch={...(existing?{}:{ingredientLots:plan.allocations}),lifecycleEvents:applied.log,...applied.batchPatch,fechaMezcla:fecha,trialRelease,pendingPreparationTransition:{from:sheet.state,to:consequences.transition}};
     const next={...lote,...patch};
     const sync=queued(read(storage,'sdp_sync_queue'),[{type:'actualizarLote',key:'lote:'+loteId,args:[loteId,patch]}]);
     const entries=[['sdp_bit_lotes',lots.map(l=>l.id===loteId?next:l)],['sdp_sync_queue',sync],['sdp_inv_reservas',reservations]];

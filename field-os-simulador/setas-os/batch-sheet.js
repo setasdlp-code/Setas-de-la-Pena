@@ -446,8 +446,18 @@
       timeline.push(Object.assign({ at: at || null, type, title, meta: meta || '', provenance: kind || 'manual' }, extra || {}));
     };
 
-    if (lote.fechaMezcla) push(lote.fechaMezcla, 'mix_prepared', 'Mezcla preparada', lote.fechaMezcla, 'manual');
-    if (lote.fechaInoculacion) {
+    // El lote nace con las fechas del plan: hasta llegar a cada etapa no son
+    // hechos. Un lote descartado o fallido se juzga por la etapa de la que salió.
+    let etapa = normalizeLifecycleState(lote.lifecycleState || lote.estado);
+    if (etapa === 'discarded' || etapa === 'failed') {
+      const salida = events.filter(e => e.type === 'batch_state_transition' && (e.payload?.to ?? e.to) === etapa).slice(-1)[0];
+      etapa = (salida && (salida.payload?.from ?? salida.from)) || etapa;
+    }
+    const mezclado = etapa !== 'planned';
+    const inoculado = !['planned', 'mix_prepared', 'thermal_treatment', 'cooling'].includes(etapa);
+
+    if (mezclado && lote.fechaMezcla) push(lote.fechaMezcla, 'mix_prepared', 'Mezcla preparada', lote.fechaMezcla, 'manual');
+    if (inoculado && lote.fechaInoculacion) {
       const spawn = lote.spawnLotId || (lote.spawnLot && lote.spawnLot.id) || null;
       push(lote.fechaInoculacion, 'inoculated', 'Inoculación', spawn ? `spawn ${spawn}` : lote.fechaInoculacion, 'manual');
     }
@@ -478,8 +488,9 @@
         push(ev.at, ev.type, `Transición ${stateLabel(from)} → ${stateLabel(to)}`, payload.reason || ev.reason || ev.operatorId || '', 'manual', { eventId: ev.id || null });
       } else {
         const spec = ACTION_CATALOG[ev.action || ev.type];
+        const detalle = ev.payload || {};
         push(ev.at, ev.type || ev.action || 'event', (spec && spec.label) || ev.title || 'Evento de campo',
-          ev.nota || ev.observacion || ev.reason || '', ev.provenance || 'manual',
+          ev.nota || ev.observacion || ev.reason || detalle.nota || detalle.observacion || detalle.motivo || '', ev.provenance || 'manual',
           { eventId: ev.id || null, photo: ev.foto || ev.photo || null });
       }
     });
@@ -565,7 +576,7 @@
       lotId: x.lotId || x.id || null,
       ingredienteId: x.ingredienteId || x.ingredientId || null,
       nombre: x.nombre || x.name || null,
-      kg: x.kg != null ? x.kg : (x.cantidad != null ? x.cantidad : null),
+      kg: x.kg ?? x.cantidad ?? (x.unidad === 'ud' ? null : x.quantity) ?? null,
       costoCop: x.costoCop != null ? x.costoCop : (x.costo != null ? x.costo : null),
     }));
 
@@ -589,7 +600,8 @@
     loteIncidencias.forEach(inc => {
       anomalies.push({ kind: 'environment', severity: inc.severity || 'warning', detail: inc.title || inc.msg || inc.detail || 'Incidencia ambiental', incidentId: inc.id || null });
     });
-    if (stats && stats.varianzaEB != null && stats.varianzaEB <= -15) {
+    // La estimada es del ciclo completo: compararla a mitad de cosecha alarmaría siempre.
+    if (state === 'closed' && stats && stats.varianzaEB != null && stats.varianzaEB <= -15) {
       anomalies.push({ kind: 'yield', severity: 'warning', detail: `EB real ${stats.be.toFixed(0)}% vs ${stats.ebEstimada}% estimada de la receta` });
     }
 

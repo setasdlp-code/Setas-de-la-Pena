@@ -78,6 +78,12 @@ test('planning atomically reserves without consumption; preparation validates th
  assert.equal(p.read(storage,'sdp_movimientos').length,1);
  assert.equal(p.read(storage,'sdp_bit_lotes')[0].lifecycleState,undefined);
 });
+test('la mezcla registrada de noche queda con la fecha real de Tenjo, no la del plan ni la de UTC',()=>{
+ const {storage,args}=preparationFixture();
+ p.prepareBatch(storage,{...args,at:'2026-09-29T01:30:00.000Z'});
+ assert.equal(p.read(storage,'sdp_bit_lotes')[0].fechaMezcla,'2026-09-28');
+ assert.equal(p.read(storage,'sdp_movimientos')[0].fecha,'2026-09-28');
+});
 test('restored preparation resumes without double deduction or automatic outbox replay',async()=>{
  const {storage,args}=preparationFixture();p.prepareBatch(storage,args);
  const data=await p.backup(storage),restored=memory();p.restore(restored,data);
@@ -156,4 +162,30 @@ test('a rejected unchanged key does not leave a journal that replays an aborted 
  storage.setItem=original;p.recover(storage);
  assert.equal(p.read(storage,'sdp_bit_lotes')[0].id,'L1');
  assert.equal(p.read(storage,'sdp_bit_bolsas')[0].id,'B1');
+});
+
+const stockTrasPlanificar=(lotes,args={})=>{
+ const f=preparationFixture();p.persist(f.storage,[['sdp_lotes',lotes]]);
+ return {...f,preparar:()=>p.prepareBatch(f.storage,{...f.args,...args}),kg:()=>p.read(f.storage,'sdp_lotes').map(l=>l.cantidadKgDisponible)};
+};
+test('preparar completa desde otro lote de Bodega si el planificado ya no alcanza',()=>{
+ const {storage,preparar,kg}=stockTrasPlanificar([
+  {id:'nuevo',ingredienteId:'a',activo:true,cantidadKgDisponible:5,fechaIngreso:'2026-09-20'},
+  {id:'viejo',ingredienteId:'a',activo:true,cantidadKgDisponible:0.4,fechaIngreso:'2026-09-01'},
+  {id:'stock',ingredienteId:'a',activo:true,cantidadKgDisponible:1,fechaIngreso:'2026-09-10'}]);
+ preparar();
+ assert.deepEqual(kg(),[4.4,0,0]);
+ const usados=[['stock',1],['viejo',0.4],['nuevo',0.6]];
+ assert.deepEqual(p.read(storage,'sdp_bit_lotes')[0].ingredientLots.map(a=>[a.lotId,a.quantity]),usados);
+ assert.deepEqual(p.read(storage,'sdp_movimientos').map(m=>[m.loteInventarioId,m.kgMovidos]),usados);
+ assert.equal(preparar().reused,true);assert.deepEqual(kg(),[4.4,0,0]);
+});
+test('preparar no descuenta de un lote eliminado ni de uno que ahora es otro insumo',()=>{
+ for(const lote of [{id:'stock',ingredienteId:'a',activo:false,cantidadKgDisponible:5},{id:'stock',ingredienteId:'cal',activo:true,cantidadKgDisponible:5}]){
+  const {storage,preparar,kg}=stockTrasPlanificar([lote]);
+  assert.throws(preparar,/Stock insuficiente.*Faltan 2 kg de a\./);
+  assert.deepEqual(kg(),[5]);
+  assert.equal(p.read(storage,'sdp_movimientos').length,0);
+  assert.equal(p.read(storage,'sdp_inv_reservas')[0].status,'held');
+ }
 });

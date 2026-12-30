@@ -144,12 +144,14 @@
       l.ingredienteId === ingredienteId &&
       cantidadDisponible(l) > EPS
     );
-    const totalKg = active.reduce((s, l) => s + cantidadDisponible(l), 0);
-    if (!totalKg) return null;
-    return active.reduce(
-      (s, l) => s + Number(l.precioPorKgCOP || 0) * cantidadDisponible(l),
+    if (!active.length) return null;
+    // Un lote sin precio registrado no es gratis: no entra al promedio.
+    const conPrecio = active.filter(l => Number(l.precioPorKgCOP) > 0);
+    const totalKg = conPrecio.reduce((s, l) => s + cantidadDisponible(l), 0);
+    return totalKg ? conPrecio.reduce(
+      (s, l) => s + Number(l.precioPorKgCOP) * cantidadDisponible(l),
       0
-    ) / totalKg;
+    ) / totalKg : 0;
   };
 
   /**

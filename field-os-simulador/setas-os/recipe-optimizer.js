@@ -1117,9 +1117,11 @@ const generateOptimizer = (an, sKey, stockIds = new Set(), recipe = [], ings, lo
   const precioPonderado = (ingredienteId, lotes) => {
     if (!lotes || !lotes.length) return null;
     const active = lotes.filter(l => l && l.activo && l.ingredienteId === ingredienteId && (l.cantidadKgDisponible || 0) > 0);
-    const totalKg = active.reduce((s, l) => s + l.cantidadKgDisponible, 0);
-    if (!totalKg) return null;
-    return active.reduce((s, l) => s + l.precioPorKgCOP * l.cantidadKgDisponible, 0) / totalKg;
+    if (!active.length) return null;
+    // Un lote sin precio registrado no es gratis: no entra al promedio.
+    const conPrecio = active.filter(l => Number(l.precioPorKgCOP) > 0);
+    const totalKg = conPrecio.reduce((s, l) => s + l.cantidadKgDisponible, 0);
+    return totalKg ? conPrecio.reduce((s, l) => s + l.precioPorKgCOP * l.cantidadKgDisponible, 0) / totalKg : 0;
   };
 
   const api = {
