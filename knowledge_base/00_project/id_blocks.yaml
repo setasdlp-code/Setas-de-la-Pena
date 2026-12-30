@@ -45,6 +45,6 @@ blocks:
   status: active
 - start: 200
   end: 219
-  branch: claude/focused-ptolemy-duxli5
+  branch: claude/corregir-doc-0179-duplicado
   reserved_on: '2026-12-30'
   status: active
