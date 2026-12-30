@@ -145,12 +145,15 @@ function buildLaunchPlan({
 // que esas etapas se registren cuando de verdad pasan. Se escribe `estado`, el
 // campo legado, y nunca `lifecycleState`: ese lo escribe el servidor
 // (client-invariants.test.js lo vigila).
-function buildLoteRecords({ form, plan, analysis = null, predictionSnapshot = null, forecastSnapshot = null, treatmentName = null, recipe = [], sKey, recipeName = '', score = 0, now, estado = 'incubacion', objetivo = null }) {
+function buildLoteRecords({ form, plan, catalog = null, analysis = null, predictionSnapshot = null, forecastSnapshot = null, treatmentName = null, recipe = [], sKey, recipeName = '', score = 0, now, estado = 'incubacion', objetivo = null }) {
   const spec=plan.preparation;
   const nb = spec ? spec.target.bags : Number(form.numBolsas) || 0;
   const kb = spec ? spec.target.kgPerBag : Number(form.pesoHumedo) || 0;
   const hm = spec ? spec.target.moisturePct : Number(form.humedad) || 0;
   const loteId = 'BIT_' + now;
+  const plannedRecipe = spec ? spec.recipe : recipe;
+  const provenance = typeof module !== 'undefined' && module.exports
+    ? require('./ingredient-provenance.js') : globalThis.SetasIngredientProvenance;
   const lote = {
     id: loteId,
     codigo: form.codigo,
@@ -190,7 +193,8 @@ function buildLoteRecords({ form, plan, analysis = null, predictionSnapshot = nu
       id: now,
       name: recipeName || `Receta ${form.especie} (${form.codigo})`,
       sKey: spec ? spec.speciesKey : sKey,
-      recipe: (spec ? spec.recipe : recipe).map(r => ({ ...r })),
+      recipe: plannedRecipe.map(r => ({ ...r })),
+      ...(catalog ? { catalogReview:provenance.captureCatalog(plannedRecipe,catalog,now) } : {}),
       cn: analysis ? Number(analysis.cn).toFixed(1) : '—',
       eb: analysis ? Number(predictionSnapshot?.workingPrediction?.eb??analysis.eb).toFixed(0) : '—',
       score: score || 0,

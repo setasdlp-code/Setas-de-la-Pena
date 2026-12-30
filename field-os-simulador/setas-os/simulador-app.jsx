@@ -848,7 +848,7 @@ const runHybridRecipeSearch=({
   ]);
   const compatible = (ingredients || []).filter(g =>
     (!useStock || stockIds.has(g.id)) &&
-    (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey))
+    (!Array.isArray(g.cs) || g.cs.includes(targetKey))
   );
   // Resolver la clase de cada candidato; no heredar la de la receta inicial.
   const analyzeAdapter=rec=>{
@@ -1010,8 +1010,8 @@ const hybridOptimizerDiag=(out,targetKey,ingredients,useStock,invLotes,profileKe
   const stockIds=new Set((invLotes||[]).filter(l=>l?.activo&&Number(l.cantidadKgDisponible)>0).map(l=>l.ingredienteId));
   const pool=useStock
     ?(ingredients||[]).filter(g=>stockIds.has(g.id))
-    :(ingredients||[]).filter(g=>!Array.isArray(g.cs)||g.cs.length===0||g.cs.includes(targetKey));
-  const compatible=g=>!Array.isArray(g.cs)||g.cs.length===0||g.cs.includes(targetKey);
+    :(ingredients||[]).filter(g=>!Array.isArray(g.cs)||g.cs.includes(targetKey));
+  const compatible=g=>!Array.isArray(g.cs)||g.cs.includes(targetKey);
   const bases=pool.filter(g=>g.role==='base_carbono'&&compatible(g)&&Number(g.cn)>0&&Number(g.n)>0);
   const supps=pool.filter(g=>(g.role==='suplemento_n'||g.role==='suplemento_medio')&&compatible(g)&&Number(g.cn)>0&&Number(g.n)>0);
   const aers=pool.filter(g=>g.role==='aireador');
@@ -3760,6 +3760,12 @@ const coberturaBadge = 'warn';
   },[launchRevision]);
   const stockIds=useMemo(()=>new Set(invLotes.filter(l=>l.activo&&l.cantidadKgDisponible>0).map(l=>l.ingredienteId)),[invLotes]);
   const stockMap=useMemo(()=>{const m={};invLotes.filter(l=>l.activo&&l.cantidadKgDisponible>0).forEach(l=>{m[l.ingredienteId]=(m[l.ingredienteId]||0)+l.cantidadKgDisponible;});return m;},[invLotes]);
+  // Recalcular al cambiar las reservas o al vencer una de ellas, sin
+  // relanzar la búsqueda en cada actualización del reloj.
+  const expiredHolds=invReservas.filter(r=>r.status==='held'&&r.expiresAt!=null&&Date.parse(r.expiresAt)<=cycleClock).length;
+  const bestInventory=useMemo(()=>window.SetasFormuladorBest.availableInventory(
+    invLotes,invReservas,cycleClock,window.SetasInventoryLedger
+  ),[invLotes,invReservas,expiredHolds]);
   // An old result is not applicable after its recipe, locks, prices, stock or
   // search constraints change. Also cancel the pending deferred calculation.
   useEffect(()=>{
@@ -4356,7 +4362,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       // El lote NACE planificado y sus insumos quedan reservados, no
       // descontados: la bodega se toca al registrar "Preparar mezcla", que es
       // cuando el sustrato se pesa de verdad.
-      const {lote,bolsas}=SetasLaunchPlanApi.buildLoteRecords({form,plan,analysis:an,predictionSnapshot:captureCompositionPrediction(),forecastSnapshot:captureForecastSnapshot(),treatmentName:tr?.name,recipe,sKey,recipeName:saveName,score:opt?opt.score:0,now,estado:'planificado',objetivo:'Planificado desde el Formulador'});
+      const {lote,bolsas}=SetasLaunchPlanApi.buildLoteRecords({form,plan,analysis:an,predictionSnapshot:captureCompositionPrediction(),forecastSnapshot:captureForecastSnapshot(),catalog:INGS,treatmentName:tr?.name,recipe,sKey,recipeName:saveName,score:opt?opt.score:0,now,estado:'planificado',objetivo:'Planificado desde el Formulador'});
       applyPrototypeEntries(SetasPrototype.planBatch(localStorage,{lote,bolsas,plan,selection:selectedTrial}));
       setSelectedTrial(null);
       consumoRegistrado=true;
@@ -4683,7 +4689,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       {const lotesDurables=SetasPrototype.read(localStorage,'sdp_bit_lotes');const conflicto=conflictoCodigoLote(f.codigo,lotesDurables);if(conflicto) throw Error(SetasBitacora.lotCodeConflictMessage(String(f.codigo).trim(),conflicto)+' Sugerido: '+sugerirCodigoLote(sKey,f.fechaInoculacion,lotesDurables));}
       const now = Date.now();
       // Mismo criterio que el otro camino: planificar reserva, preparar descuenta.
-      const { lote, bolsas } = SetasLaunchPlanApi.buildLoteRecords({ form: f, plan: f.plan, analysis: an, predictionSnapshot:captureCompositionPrediction(), forecastSnapshot:captureForecastSnapshot(), treatmentName: tr?.name, recipe, sKey, recipeName: saveName, score: opt ? opt.score : 0, now, estado: 'planificado', objetivo: 'Planificado desde Producción' });
+      const { lote, bolsas } = SetasLaunchPlanApi.buildLoteRecords({ form: f, plan: f.plan, analysis: an, predictionSnapshot:captureCompositionPrediction(), forecastSnapshot:captureForecastSnapshot(),catalog:INGS, treatmentName: tr?.name, recipe, sKey, recipeName: saveName, score: opt ? opt.score : 0, now, estado: 'planificado', objetivo: 'Planificado desde Producción' });
       applyPrototypeEntries(SetasPrototype.planBatch(localStorage,{lote,bolsas,plan:f.plan,selection:selectedTrial}));
       setSelectedTrial(null);
       consumoRegistrado = true;
@@ -8772,7 +8778,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
           {hasPickedSpecies&&<MejorConBodegaPanel histRows={histRows} recipe={recipe} lockedIds={lockedIds}
-            sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={invLotes} stockMap={stockMap}
+            sKey={sKey} spp={searchSPP} ingredients={optimizerINGS} invLotes={bestInventory.invLotes} stockMap={bestInventory.stockMap}
             numBags={numBags} kgBag={kgBag} hObj={hObj} startOpen={recipe.length===0}
             onUse={rec=>{const next=rec.map(r=>({...r}));confirmReplaceDraft(next,{},()=>{replaceDraft(next,{lockedIds});setLoadedFlash(true);setTimeout(()=>setLoadedFlash(false),2200);});}}/>}
 
@@ -9055,6 +9061,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               exportR={exportR}
             />
           </section>
+          {hasPickedSpecies&&recipe.length>0&&<CatalogReviewPanel recipe={recipe} now={cycleClock} prices={effectiveINGS} priceSource={priceSourceOf} loaded={peritoInventoryLoaded}/>}
+          <CatalogQualityPanel now={cycleClock} lots={bitLotesLoaded?bitLotes:null} harvests={bitCosechas}/>
                         <div className="panel rec-panel" style={{display:'none'}}>
               <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16,paddingBottom:10,borderBottom:'1px solid rgba(26,20,16,.1)'}}>
                 <div className="sec" style={{marginBottom:0,borderBottom:'none'}}>
@@ -9230,6 +9238,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
         {tab==='produccion'&&(
           <div>
+            <CatalogReviewPanel recipe={preparation?.recipe||recipe} now={cycleClock}/>
             <ProductionReadinessDashboard assessment={productionReadiness} input={productionReadinessInput} rooms={Object.values(ROOMS_CONFIG)} onRoomChange={setSelectedClimateRoom} onAction={readinessAction} onSave={saveProductionEvidence} error={productionEvidence.error}/>
             <AutoclaveQualificationPanel events={autoclaveQual.events} error={autoclaveQual.error} onAppend={appendAutoclaveEvents} nowMs={cycleClock} plannedLoad={preparation?{bags:preparation.target.bags,kgPerBag:preparation.target.kgPerBag,recipeRevision:preparation.revision}:null}/>
             <IncubationThermalPanel records={thermalMapping.records} error={thermalMapping.error} onSave={saveThermalRecord}/>

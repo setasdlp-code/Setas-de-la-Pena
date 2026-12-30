@@ -235,6 +235,7 @@ const BatchDetailDesktopView=({lote,props,openLotMeasurement,clearZeroYield,setQ
         </section>
       );
     })()}
+    <CatalogReviewPanel snapshot={lote.recipeRef?.catalogReview}/>
     <LotMeasurementPanel lote={lote} cosechas={cosechas} onOpen={openLotMeasurement} onClearZero={clearZeroYield}/>
     <HarvestQualityPanel summary={lotHarvestQuality(lote, cosechas)}/>
     <LotOutOfBandPanel roomNames={Object.fromEntries(Object.entries(ROOMS_CONFIG).map(([id,r])=>[id,r.name]))} result={lotOutOfBand({lote,cycles:roomCycles,now:cycleClock})}/>

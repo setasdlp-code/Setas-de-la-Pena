@@ -19,7 +19,10 @@
     ? require('./historical-calibration.js')
     : globalThis.SetasHistoricalCalibration);
 
-  const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+  const num = (v) => {
+    if (typeof v !== 'number' && !(typeof v === 'string' && v.trim())) return null;
+    return Number.isFinite(Number(v)) ? Number(v) : null;
+  };
 
   // FNV-1a de 32 bits: estable entre navegador y node, sin dependencias.
   const fnv1a = (text) => {
@@ -116,6 +119,14 @@
   // Compara el pronóstico con el EB final del lote. Solo cuenta un resultado
   // final elegible (mismo criterio que historical-calibration.js): cosecha
   // parcial o lote abierto → sin error todavía.
+  // Comparar la composición registrada, sin recalcular con el catálogo actual.
+  const composition = rows => {
+    if (!Array.isArray(rows) || !rows.length) return null;
+    const parts = rows.map(r => [r?.id, num(r?.p ?? r?.pct)]);
+    if (parts.some(([id, p]) => !id || p == null || p < 0) || !parts.some(([, p]) => p > 0)) return null;
+    return JSON.stringify(parts.filter(([, p]) => p > 0).map(pair => JSON.stringify(pair)).sort());
+  };
+
   const evaluateForecast = (lote, cosechas = [], options = {}) => {
     const f = lote?.[FIELD];
     if (!f || f.schema !== SCHEMA) return { status: 'sin-pronostico', forecast: null, prospectiveEligible: false };
@@ -130,6 +141,12 @@
     const pending = reason => ({ status: 'pendiente', reason, prospectiveEligible: false,
       forecast: f, actualEB: null, errorAbs: null, inBand: null });
     if (!validShown(f.shown)) return {...pending('invalid-forecast'), forecast:null};
+    const ref = lote.recipeRef;
+    const recipe = composition(f.recipe);
+    if (!recipe || typeof f.modelVersion !== 'string' || !f.modelVersion.trim()
+      || typeof f.sKey !== 'string' || !f.sKey.trim() || (ref?.sKey && ref.sKey !== f.sKey)
+      || (ref?.recipe != null && composition(ref.recipe) !== recipe))
+      return {...pending('forecast-identity-mismatch'), forecast:null};
     if ([captured ?? parseRowDate(f.capturedAt), recorded].some(t => t != null && t > cutoff)) return pending('future-forecast');
     if ([first, available].some(t => t != null && t > cutoff)) return pending('future-outcome');
     let chronologyReason = [captured, recorded, first, available].some(t => t == null)
@@ -173,7 +190,7 @@
     const category = !f ? 'A' : !closed ? 'B' : ev.status !== 'evaluado' ? 'C' : !ev.prospectiveEligible ? 'D' : 'E';
     const reason = category === 'A' ? ev.reason || 'sin-pronostico' : category === 'B' ? (discarded ? 'descartado' : 'abierto')
       : category === 'C' ? ev.reason : category === 'D' ? ev.chronologyReason : null;
-    const weighed = WEIGHED.includes(provenance);
+    const weighed = dry > 0 && WEIGHED.includes(provenance);
     const steps = [
       { code: 'forecast', label: 'Pronóstico guardado', done: !!f,
         detail: f ? `${f.shown.central} % (rango ${f.shown.low}–${f.shown.high} %).` : 'Se guarda al crear el lote desde el Formulador; no se puede añadir después.' },

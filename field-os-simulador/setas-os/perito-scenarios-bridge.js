@@ -345,7 +345,7 @@ import './formulator-api.js';
       return;
     }
 
-    const compatibleIngs = ings.filter(g => !Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(sKey));
+    const compatibleIngs = ings.filter(g => !Array.isArray(g.cs) || g.cs.includes(sKey));
     const context = {
       sKey,
       spp,

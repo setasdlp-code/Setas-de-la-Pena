@@ -27,7 +27,7 @@
 (function () {
   const forecastRecord = () => (typeof require === 'function'
     ? require('./eb-forecast-record.js')
-    : globalThis.SetasEBForecastRecord);
+    : globalThis.SetasEbForecast);
   const calibration = () => (typeof require === 'function'
     ? require('./historical-calibration.js')
     : globalThis.SetasHistoricalCalibration);
@@ -46,6 +46,7 @@
     // A — el pronóstico no existe o no es utilizable.
     'sin-pronostico': 'A',
     'invalid-forecast': 'A',
+    'forecast-identity-mismatch': 'A',
     'missing-recipe-reference': 'A',
     // B — el ciclo no cerró, o cerró sin confirmación.
     'missing-or-invalid-eb': 'B',
@@ -131,14 +132,34 @@
 
   const ratio = (num, den) => (den > 0 ? num / den : null);
 
+  // No elegir arbitrariamente entre copias de dispositivos distintos.
+  const validateIdentities = (lotes, cosechas) => {
+    const ids = new Set();
+    for (const lot of lotes) {
+      const id = String(lot?.id ?? '').trim();
+      if (!id || ids.has(id)) throw new Error('hay lotes sin identidad o duplicados; conciliar antes de medir');
+      ids.add(id);
+    }
+    const owners = new Map();
+    for (const row of cosechas) {
+      if (!row?.id) continue;
+      const owner = row.loteId ?? row.lote;
+      if ((row.loteId != null && row.lote != null && row.loteId !== row.lote)
+        || (owners.has(row.id) && owners.get(row.id) !== owner))
+        throw new Error('cosecha vinculada a varios lotes; conciliar antes de medir');
+      owners.set(row.id, owner);
+    }
+  };
+
   // El censo completo. `lotes` es la población inscrita consecutivamente: entran
   // todos los lotes del ámbito, con pronóstico o sin él, porque A solo significa
   // algo si el denominador los incluye.
   const census = (lotes = [], cosechas = [], options = {}) => {
+    validateIdentities(lotes, cosechas);
     const rows = (Array.isArray(lotes) ? lotes : []).filter(Boolean).map((l) => classifyLot(l, cosechas, options));
     const counts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
     const reasons = {};
-    const versions = {};
+    const versions = Object.create(null);
     rows.forEach((r) => {
       counts[r.category] += 1;
       if (r.reason) reasons[r.reason] = (reasons[r.reason] || 0) + 1;
@@ -194,6 +215,7 @@
   // historical-calibration ya tienen las suyas en EXCLUSION_LABELS.
   const REASON_LABELS = {
     'sin-pronostico': 'sin pronóstico congelado',
+    'forecast-identity-mismatch': 'revisar versión, especie o receta del pronóstico',
     'invalid-forecast': 'pronóstico congelado inválido',
     'unknown-chronology': 'cronología incompleta',
     'invalid-chronology': 'cronología imposible o resultado conocido antes del registro',
@@ -202,7 +224,7 @@
     'future-outcome': 'resultado posterior al corte',
   };
 
-  const api = { CATEGORIES, REASON_CATEGORY, REASON_LABELS, categoryOf, classifyLot, census, primaryOutcome };
+  const api = { validateIdentities, CATEGORIES, REASON_CATEGORY, REASON_LABELS, categoryOf, classifyLot, census, primaryOutcome };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof globalThis !== 'undefined') globalThis.SetasProspectiveCensus = api;
 })();

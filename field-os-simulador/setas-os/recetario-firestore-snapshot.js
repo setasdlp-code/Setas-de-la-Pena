@@ -14,7 +14,7 @@
       try {
         const snap = globalThis.__setasLastPeritoSnapshot;
         const recipe = payload?.ingredientes || [];
-        if (snap && recipe.length && sig(recipe) === snap.recipeSignature) {
+        if (snap?.speciesKey && payload.sKey === snap.speciesKey && !payload.modelSnapshot && recipe.length && sig(recipe) === snap.recipeSignature) {
           payload = { ...payload, modelSnapshot: JSON.parse(JSON.stringify(snap)) };
         }
       } catch (_) {}

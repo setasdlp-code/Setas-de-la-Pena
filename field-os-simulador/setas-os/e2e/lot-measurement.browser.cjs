@@ -94,6 +94,12 @@ const INSUMOS=[...RECETA.map(r=>r.id),'spawn_grano','bolsa_pp_plana','bolsa_unic
   await page.waitForFunction(()=>window.SetasEbForecast&&window.SetasOSNavigation);
   panel=await abrir();
   await expect(panel).toHaveAttribute('data-category','C');
+  const sources=page.getByTestId('ux-v2-batch-detail-mobile').getByTestId('catalog-review');
+  await sources.locator('summary').first().click();
+  await sources.locator('summary').filter({hasText:/Weber Hickory/}).click();
+  await expect(sources).toContainText('Sin fecha de verificación');
+  assert.ok(await sources.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'desborde de las referencias en móvil');
+  await sources.locator('summary').first().click();
   if(process.env.SHOTS){await panel.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.SHOTS+'/panel-tel.png'});}
   const caja=await panel.boundingBox();
   assert.ok(caja.x>=0&&caja.x+caja.width<=390,'el panel se sale de la pantalla');

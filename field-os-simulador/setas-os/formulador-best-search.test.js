@@ -18,7 +18,7 @@ const makeSearch = sKey => ({ seed, recipe, targetKey, useStock, invLotes = [], 
     ...Object.keys(stockMap).filter(k => Number(stockMap[k]) > 0),
     ...invLotes.filter(l => l.activo !== false && Number(l.cantidadKgDisponible) > 0).map(l => l.ingredienteId),
   ]);
-  const ings = ingredients.filter(g => (!useStock || stockIds.has(g.id)) && (!Array.isArray(g.cs) || !g.cs.length || g.cs.includes(targetKey)));
+  const ings = ingredients.filter(g => (!useStock || stockIds.has(g.id)) && (!Array.isArray(g.cs) || g.cs.includes(targetKey)));
   return S.searchScenarios({
     recipe: seed || recipe || [], context: { sKey: targetKey, spp, stockIds }, searchMode: 'hybrid', targetKey, spp, ingredients: ings,
     analyze: rec => analyze(rec, sKey, ingredients, T.applyToSpp(spp, sKey, rec, ingredients)),

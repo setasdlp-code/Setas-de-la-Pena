@@ -134,6 +134,27 @@
     return out;
   };
 
+  // Las reservas limitan la cantidad por ingrediente. El plan de lanzamiento
+  // sigue asignando primero los lotes más antiguos hasta ese límite.
+  const availableInventory = (lots, ledger, nowMs, inventoryLedger) => {
+    const physical = lots.filter(l => l?.activo && l.ingredienteId && (!l.unidad || l.unidad === 'kg'));
+    const remaining = new Map();
+    const free = [];
+    const date = l => Date.parse(l.fechaIngreso || l.fechaCompra) || 0;
+    for (const lot of physical.sort((a, b) => date(a) - date(b))) {
+      const id = lot.ingredienteId;
+      if (!remaining.has(id)) {
+        const { disponible } = inventoryLedger.availability(id, { lots: physical, ledger, nowMs });
+        remaining.set(id, disponible);
+      }
+      const kg = Math.min(remaining.get(id), Number(lot.cantidadKgDisponible));
+      if (!(kg > 0)) continue;
+      free.push({ ...lot, cantidadKgDisponible: kg });
+      remaining.set(id, Math.round((remaining.get(id) - kg) * 1000) / 1000);
+    }
+    return { invLotes: free, stockMap: stockKgById(free) };
+  };
+
   // Misma cuenta que launch-plan.js: la receta es base seca; cada insumo se pesa
   // tal cual se recibe (corregido por su humedad). El spawn no entra.
   const kgPerBagById = (recipe = [], ingredients = [], { kgPerBag, moisturePct } = {}) => {
@@ -302,6 +323,7 @@
     annotateCandidate,
     selectPicks,
     reasonLine,
+    availableInventory,
     stockKgById,
     kgPerBagById,
     bagsCovered,

@@ -138,3 +138,14 @@ test('un pronóstico ausente o corrupto nunca se convierte en un acierto de cero
   assert.equal(evaluate(zero).errorAbs,0);
   assert.equal(evaluate(zero).inBand,true);
 });
+
+test('una etiqueta de pesaje sin masa válida no acredita una medición', () => {
+  for (const peseSeco of [null, undefined, ' ', false, true, 0, -1, Infinity]) {
+    const status = F.measurementStatus({ peseSeco, dryWeightProvenance:'weighed-moisture-measured' });
+    const step = status.steps.find(s => s.code === 'dry-mass');
+    assert.equal(step.done, false);
+    assert.match(step.detail, /Sin dato/);
+  }
+  assert.equal(capture(BASE, { analysis:{ eb:null } }).snap.rawModelEB, null);
+  assert.equal(capture(BASE, { analysis:{ eb:0 } }).snap.rawModelEB, 0);
+});

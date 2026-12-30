@@ -18,6 +18,7 @@
 // Agregar un archivo aquí es todo lo que hace falta para que entre al build, al
 // hash de build.test.js y a los hooks.
 module.exports = [
+  'views/catalog-review-panel.jsx',
   'culture-lineage.js',
   'views/culture-lineage.jsx',
   'views/app-icon.jsx',

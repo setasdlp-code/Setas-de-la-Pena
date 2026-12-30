@@ -92,3 +92,32 @@ test('auditCatalog agrega staleFields/unknownFields por insumo sobre una lista',
   assert.equal(results.find(r => r.id === 'a').unknownFields.includes('cost'), true);
   assert.equal(results.find(r => r.id === 'b').staleFields.includes('cost'), true);
 });
+
+const {captureCatalog}=require('./ingredient-provenance.js');
+const sample=()=>({id:'x',cost:0,provenance:{version:1,sources:{a:{label:'Fuente',observedAt:'2026-01-01'}},
+  claims:[{fields:['cost'],sourceIds:['a'],verifiedAt:'2026-01-31',method:'reported'}]}});
+test('una referencia ambigua, ausente o con fecha incoherente nunca queda vigente',()=>{
+  for(const change of [p=>p.sources={},p=>p.claims.push(p.claims[0]),p=>p.claims=null,
+    p=>p.claims[0].sourceIds=[],p=>p.claims[0].verifiedAt='2026-02-30',
+    p=>p.claims[0].verifiedAt='2027-01-01',p=>p.sources.a.observedAt='2026-02-01']){
+    const g=sample();
+    change(g.provenance);
+    assert.equal(fieldVerificationStatus(g,'cost',6,NOW),'unknown');
+  }
+});
+test('el vencimiento incluye el último día del mes',()=>{
+  assert.equal(fieldVerificationStatus(sample(),'cost',1,new Date('2026-02-28T23:59:59Z')),'fresh');
+  assert.equal(fieldVerificationStatus(sample(),'cost',1,new Date('2026-03-01')),'stale');
+});
+test('separar referencias sin fecha, cero y ausencia de valor',()=>{
+  const g=sample();
+  delete g.provenance.claims[0].verifiedAt;
+  const review=captureCatalog([{id:'x',p:40},{id:'x',p:50},{id:'y',p:10},{id:'z',p:0}],[g],NOW);
+  assert.deepEqual(review.items.map(r=>r.id),['x','y']);
+  const [x,y]=review.items;
+  assert.equal(x.fields.cost.reason,'undated');
+  assert.equal(x.fields.cost.value,0);
+  assert.deepEqual(x.fields.cost.labels,['Fuente']);
+  assert.equal(y.fields.cost.value,null);
+  assert.equal(y.fields.cost.reason,'missing-value');
+});

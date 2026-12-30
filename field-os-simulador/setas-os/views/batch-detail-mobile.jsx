@@ -235,6 +235,7 @@ const BatchDetailMobileView=({lote,isModal = false,openLotMeasurement,clearZeroY
         }
       }}/>
 
+      <CatalogReviewPanel snapshot={lote.recipeRef?.catalogReview}/>
       <LotMeasurementPanel mobile lote={lote} cosechas={(bitCosechas || []).filter(c => c.loteId === lote.id)} onOpen={openLotMeasurement} onClearZero={clearZeroYield} />
 
       <HarvestQualityPanel mobile summary={lotHarvestQuality(lote, (bitCosechas || []).filter(c => c.loteId === lote.id))} />

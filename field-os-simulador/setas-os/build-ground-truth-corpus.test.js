@@ -372,6 +372,7 @@ test('el censo clasifica A–E y su N cuadra con el total de lotes inscritos', (
     firstOutcomeAt: '2026-02-20T12:00:00Z',
     outcomeAvailableAt: '2026-03-01T12:00:00Z',
     ebReal: 95,
+    forecastSnapshot: withForecast('E1').forecastSnapshot,
     source: 'libro de cosechas',
   }]);
   const out = path.join(dir, 'corpus.json');
@@ -421,10 +422,36 @@ test('un registro externo que no coincide con las marcas del lote no acredita na
     forecastRecordedAt: '2026-01-09T15:00:00Z',
     firstOutcomeAt: '2026-02-20T12:00:00Z',
     outcomeAvailableAt: '2026-03-01T12:00:00Z',
+    forecastSnapshot: withForecast('E1').forecastSnapshot,
     ebReal: 70, // el lote da 95: los registros no hablan del mismo hecho
     source: 'libro de cosechas',
   }]);
   const { summary } = runJson([`--bitacora=${bit}`, `--verificacion=${ext}`, `--out=${out}`, '--json', '--min-per-species=1', '--asof=2026-03-05T00:00:00Z']);
   assert.equal(summary.census.counts.E, 0);
   assert.equal(summary.census.counts.D, 1);
+});
+
+test('la verificación vincula pronóstico completo y cero explícito, sin imputar ausencias', () => {
+  const lot = withForecast('Z');
+  const { forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt, forecastSnapshot } = lot;
+  const row = { loteId:'Z', forecastRecordedAt, firstOutcomeAt, outcomeAvailableAt, forecastSnapshot,
+    source:'registro independiente sintético', ebReal:0 };
+  const verify = patch => tool.buildChronologyVerifier([{ ...row, ...patch }], 'test').verify({
+    ...row, actualEB:0, forecast:forecastSnapshot });
+  assert.equal(verify({}), true);
+  for (const ebReal of [null, '', undefined, false, ' ', 0.01, 'abc']) assert.equal(verify({ ebReal }), false);
+  assert.equal(verify({ forecastSnapshot:undefined }), false);
+  assert.equal(verify({ forecastSnapshot:{...forecastSnapshot, modelVersion:'otra'} }), false);
+});
+
+test('el corte del informe filtra también las fixtures y las pruebas importadas', () => {
+  const asOf = Date.parse('2026-03-05T00:00:00Z');
+  const rows = tool.trialObservations(['2026-03-04T00:00:00Z', '2026-03-06T00:00:00Z', null,
+    '2026-03-05T00:00:00Z'].map((outcomeAvailableAt, id) => ({
+    id:String(id+1), outcomeAvailableAt, sKey:'shiitake', recipe:[{id:'a',p:100}],
+    ebReal:70, outcome:{verified:true,status:'completed-success'}
+  })), 'test');
+  const result = tool.evaluateLots(rows, {asOf});
+  assert.equal(result.fixtures.length, 1);
+  assert.deepEqual(result, tool.evaluateLots(rows, {asOf}));
 });

@@ -28,16 +28,17 @@ const LOTS=[
  let browser;
  try{
   browser=await chromium.launch(launchOptions());
-  const open=async(viewport,lots=LOTS,recipe=[])=>{
+  const open=async(viewport,lots=LOTS,recipe=[],reservations=[])=>{
    const errors=[];
    const page=await browser.newPage({viewport});
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
-   await page.addInitScript(({lots,recipe})=>{
+   await page.addInitScript(({lots,recipe,reservations})=>{
+    localStorage.setItem("sdp_inv_reservas",JSON.stringify(reservations));
     localStorage.setItem('sdp_seeded','1');
     localStorage.setItem('sdp_lotes',JSON.stringify(lots));
     localStorage.setItem('setas_formulator_draft_v1',JSON.stringify({version:1,recipe,sKey:'p_ostreatus_gris',hasPickedSpecies:true,lockedIds:[]}));
-   },{lots,recipe});
+   },{lots,recipe,reservations});
    await page.goto(`http://127.0.0.1:${server.address().port}/__harness.html?view=formular`);
    await page.waitForFunction(()=>window.SetasFormulatorAPI?.adapterType()==='native');
    // Con la receta vacía el borrador no recuerda la especie: se elige como lo haría el operador.
@@ -54,7 +55,8 @@ const LOTS=[
   await expect(prod).toContainText(/EB est\. \d+–\d+ · confianza (baja|media|alta) \(escala B\)/);
   await expect(prod).toContainText('Según la banda de EB');
   await expect(prod).toContainText(/alcanza para \d+ bolsas?/);
-  await expect(prod).toContainText(/\/kg seta/);
+  await expect(prod).toContainText(/\/kg seta · Bodega FIFO/);
+  await expect(panel.locator('.best-coverage')).toBeVisible();
   await expect(panel.getByTestId('best-pick-barata')).toBeVisible();
   const ids=await prod.getAttribute('data-recipe-ids');
   assert.ok(ids&&ids.length>0);
@@ -97,7 +99,7 @@ const LOTS=[
   await page.locator('#form-species-context-select').selectOption('shiitake');
   await expect(panel.getByTestId('best-autoclave-badge').first()).toHaveText('requiere autoclave (no habilitado)',{timeout:15000});
   const shiIds=await panel.getByTestId('best-pick-produccion').getAttribute('data-recipe-ids');
-  const incompatibles=await page.evaluate(ids=>ids.split(',').filter(id=>{const g=(window.SetasSubstrateCatalog?.INGS||[]).find(x=>x.id===id);return !g||(Array.isArray(g.cs)&&g.cs.length&&!g.cs.includes('shiitake'));}),shiIds);
+  const incompatibles=await page.evaluate(ids=>ids.split(',').filter(id=>{const g=(window.SetasSubstrateCatalog?.INGS||[]).find(x=>x.id===id);return !g||(Array.isArray(g.cs)&&!g.cs.includes('shiitake'));}),shiIds);
   assert.deepEqual(incompatibles,[],`receta con insumos no aptos para shiitake: ${shiIds}`);
   console.log('PASS Shiitake marca autoclave y no muestra recetas de Gris.');
   assert.deepEqual(errors,[]);
@@ -110,6 +112,16 @@ const LOTS=[
   assert.deepEqual(empty.errors,[]);
   await empty.page.close();
   console.log('PASS Bodega vacía lo dice y sugiere del catálogo.');
+
+  const holds=LOTS.map(l=>({id:'RSV_test_'+l.ingredienteId,batchId:'test',ingredienteId:l.ingredienteId,
+   kg:l.cantidadKgDisponible,status:'held',at:'2026-01-01T00:00:00Z'}));
+  const held=await open({width:1366,height:900},LOTS,[],holds);
+  const hp=held.page.getByTestId('best-bodega-panel');
+  await expect(hp).toContainText('Bodega no tiene insumos compatibles con',{timeout:15000});
+  await expect(hp.getByTestId('best-pick-produccion')).toHaveCount(0);
+  assert.deepEqual(held.errors,[]);
+  await held.page.close();
+  console.log('PASS las existencias totalmente reservadas no se ofrecen como disponibles.');
 
   // Camino más calmo: Co-Formulación detrás de «Avanzado» y evidencia plegada.
   const adv=await open({width:1366,height:900},LOTS,[{id:'aserrin_eucalipto',p:75},{id:'salvado_trigo',p:25}]);

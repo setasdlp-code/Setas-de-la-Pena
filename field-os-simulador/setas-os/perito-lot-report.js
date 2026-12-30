@@ -21,8 +21,7 @@ const summarize = (rows) => ({
 });
 
 const buildReport = ({ lotes, cosechas }, options = {}) => {
-  const ids = lotes.map((l) => l?.id);
-  if (ids.some((id) => !id) || new Set(ids).size !== ids.length) throw new Error('hay lotes sin identidad o duplicados; conciliar antes de medir');
+  require('./prospective-census.js').validateIdentities(lotes, cosechas);
   const lots = lotes.map((lote) => {
     const s = measurementStatus(lote, cosechas.filter((c) => c && c.loteId === lote.id), options);
     const f = s.evaluation.forecast;

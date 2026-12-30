@@ -47,6 +47,30 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
   await page.evaluate(r=>window.SetasFormulatorAPI.applyRecipe(r),RECETA);
 
   // Lo que el usuario ve en el Formulador.
+  const sources=page.getByTestId('catalog-review');
+  await sources.locator('summary').first().click();
+  await sources.locator('summary').filter({hasText:/Salvado de trigo/i}).click();
+  await expect(sources).toContainText('Mercado Libre Colombia');
+  await expect(sources).toContainText('Sin referencia estructurada');
+  await expect(sources).toContainText(/Compilación [0-9a-f]{12}/);
+  await expect(sources.getByTestId('recipe-price-source').filter({hasText:'Bodega'}).first()).toContainText('promedio ponderado');
+  await sources.locator('summary').first().click();
+
+  const quality=page.getByTestId('catalog-quality');
+  await quality.locator('summary').first().click();
+  await expect(quality).toContainText('de 356 campos vigentes');
+  await expect(quality).toContainText('Sin lotes para comparar');
+  await expect(quality.getByRole('status')).toHaveText('23 campos · Sin fecha');
+  await page.setViewportSize({width:390,height:844});
+  await quality.getByLabel('Estado documental').selectOption('unreferenced');
+  await expect(quality.getByRole('status')).toHaveText('317 campos · Sin referencia estructurada');
+  await quality.locator('summary').filter({hasText:'Historial de revisiones'}).click();
+  await expect(quality.getByText(/Última verificación conservada/)).toBeVisible();
+  await quality.locator('summary').filter({hasText:'Contradicciones'}).click();
+  await expect(quality.getByText(/Las notas libres/)).toBeVisible();
+  assert.ok(await quality.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'desborde del panel en móvil');
+  await quality.locator('summary').first().click();
+  await page.setViewportSize({width:1280,height:900});
   const vista=page.getByTestId('recipe-eb-forecast');
   await expect(vista).toBeVisible();
   const texto=await vista.innerText();
@@ -76,6 +100,9 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
 
   const leer=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sdp_bit_lotes')||'[]')[0]);
   const lote=await leer();
+  const review=lote.recipeRef.catalogReview;
+  assert.deepEqual(review.items.map(i=>i.id).sort(),RECETA.map(i=>i.id).sort());
+  assert.equal(review.items.find(i=>i.id==='salvado_trigo').fields.cost.verifiedAt,'2026-08-17');
   const f=lote.forecastSnapshot;
   assert.ok(f,'el lote no guardó pronóstico');
   assert.equal(f.schema,'setas.eb-forecast.v1');
@@ -86,6 +113,7 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
   // Tras recargar sigue idéntico.
   await page.reload();
   await page.waitForFunction(()=>window.SetasEbForecast);
+  assert.deepEqual((await leer()).recipeRef.catalogReview,review);
   assert.deepEqual((await leer()).forecastSnapshot,f,'el pronóstico cambió al recargar');
 
   // El detalle del lote lo muestra como pendiente de cierre.
@@ -96,6 +124,10 @@ const INSUMOS=['aserrin_roble','salvado_trigo','carbonato_calcio','spawn_grano',
   await card.waitFor({state:'visible'});
   await card.click();
   const caja=page.locator('[data-testid="ux-v2-batch-detail"]').getByTestId('lote-eb-forecast');
+  const saved=page.getByTestId('ux-v2-batch-detail').getByTestId('catalog-review');
+  await saved.locator('summary').first().click();
+  await expect(saved).toContainText('Registro al planificar');
+  await expect(saved).toContainText('Mercado Libre Colombia');
   await expect(caja).toBeVisible({timeout:3000});
   await expect(caja).toHaveAttribute('data-forecast-status','pendiente');
   assert.match(await caja.innerText(),new RegExp(`${central}%[\\s\\S]*rango ${low}–${high}%[\\s\\S]*pendiente de cierre`));

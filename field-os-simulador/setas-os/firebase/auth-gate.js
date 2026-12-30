@@ -102,6 +102,7 @@ const PROTECTED_APP_SCRIPTS = [
   "../recipe-lifecycle.js",
   // Formulaciones bibliográficas de solo lectura; no se cargan al modelo operativo.
   "../research-recipes.js",
+  "../ingredient-provenance.js",
   "../launch-plan.js",
   "../experiment-model.js",
   "../prototype-readiness.js",

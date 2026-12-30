@@ -354,17 +354,17 @@
     const stock = stockIds instanceof Set ? stockIds : new Set(stockIds || []);
     const pool = useStock
       ? ingredients.filter(g => stock.has(g.id))
-      : ingredients.filter(g => !Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey));
+      : ingredients.filter(g => !Array.isArray(g.cs) || g.cs.includes(targetKey));
 
     const bases = pool.filter(g =>
       g.role === 'base_carbono' &&
-      (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey)) &&
+      (!Array.isArray(g.cs) || g.cs.includes(targetKey)) &&
       Number(g.cn) > 0 &&
       Number(g.n) > 0
     );
     const supps = pool.filter(g =>
       (g.role === 'suplemento_n' || g.role === 'suplemento_medio') &&
-      (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey)) &&
+      (!Array.isArray(g.cs) || g.cs.includes(targetKey)) &&
       Number(g.cn) > 0 &&
       Number(g.n) > 0
     );
@@ -691,7 +691,7 @@
 
     const pool = useStock
       ? ingredients.filter(g => stock.has(g.id))
-      : ingredients.filter(g => !Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey));
+      : ingredients.filter(g => !Array.isArray(g.cs) || g.cs.includes(targetKey));
 
     // Prioritize bases according to affinity with anchored recipe:
     // 1) Same base already present in anchor (highest priority)
@@ -704,7 +704,7 @@
     };
     const bases = pool.filter(g =>
       g.role === 'base_carbono' &&
-      (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey)) &&
+      (!Array.isArray(g.cs) || g.cs.includes(targetKey)) &&
       Number(g.cn) > 0 &&
       Number(g.n) > 0
     ).sort((a, b) => baseAffinityScore(a) - baseAffinityScore(b));
@@ -719,7 +719,7 @@
     };
     const supps = pool.filter(g =>
       (g.role === 'suplemento_n' || g.role === 'suplemento_medio') &&
-      (!Array.isArray(g.cs) || g.cs.length === 0 || g.cs.includes(targetKey)) &&
+      (!Array.isArray(g.cs) || g.cs.includes(targetKey)) &&
       Number(g.cn) > 0 &&
       Number(g.n) > 0
     ).sort((a, b) => suppAffinityScore(a) - suppAffinityScore(b));
@@ -1303,7 +1303,7 @@
     Object.keys(map).forEach(id => {
       const ingredient = ingredientById.get(id);
       if (!ingredient) failures.push(`ingredient_unknown:${id}`);
-      else if (targetKey && Array.isArray(ingredient.cs) && ingredient.cs.length && !ingredient.cs.includes(targetKey)) {
+      else if (targetKey && Array.isArray(ingredient.cs) && !ingredient.cs.includes(targetKey)) {
         failures.push(`species_incompatible:${id}`);
       }
       // C1: ingrediente inhibitorio (pino fresco): inviable para cualquier especie.
