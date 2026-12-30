@@ -196,6 +196,26 @@ const LOTS=[
    assert.ok(await cambios.getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de cambios cabe en teléfono');
    if(process.env.SHOT_CAMBIOS) await page.screenshot({path:process.env.SHOT_CAMBIOS});
   }));
+  runs.push(()=>scenario('Cambiar el precio queda en Historial y no toca los kg',async({page,read,edit,save})=>{
+   const cambiar=async(nombre,id,precio)=>{
+    await edit(nombre);
+    await page.locator(`input[name="stockPrice-${id}"]`).fill(precio);
+    await save();
+   };
+   await cambiar('Salvado de trigo','salvado_trigo','12500');
+   await cambiar('Yeso','yeso','0');
+   assert.equal(kgOf(await read('sdp_lotes'),'yeso'),2.345);
+   assert.deepEqual((await read('sdp_movimientos')).map(m=>[m.tipo,m.ingredienteId,m.precioAntes,m.precioNuevo,m.lotes]),[['cambio_precio','salvado_trigo',1600,12500,2],['cambio_precio','yeso',700,null,1]]);
+   await page.reload();
+   await page.setViewportSize({width:390,height:844});
+   await page.getByRole('button',{name:'Historial',exact:true}).click();
+   const filas=page.getByTestId('precios-stock').locator('tbody tr');
+   await expect(filas).toHaveCount(2);
+   for(const t of ['Yeso','$700','Sin precio']) await expect(filas.nth(0)).toContainText(t);
+   for(const t of ['Salvado de trigo','Promedio de 2 lotes','$1.600','$12.500']) await expect(filas.nth(1)).toContainText(t);
+   assert.ok(await page.getByTestId('precios-stock').getByRole('region').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'la tabla de precios cabe en teléfono');
+   if(process.env.SHOT_PRECIOS) await page.screenshot({path:process.env.SHOT_PRECIOS});
+  }));
   runs.push(()=>scenario('Cambiar kg e ingrediente a la vez deja los dos registros',async({page,read,edit,save})=>{
    await edit('Yeso');
    await page.locator('input[name="stockKg-yeso"]').fill('2');

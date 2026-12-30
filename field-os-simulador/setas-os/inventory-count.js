@@ -116,6 +116,24 @@
     .filter((m) => m && m.tipo === 'reasignacion_stock' && !m.deleted)
     .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
+  // Movimiento que deja cambiar el precio con Editar, o null si no cambia. El nuevo
+  // se aplica a todos los lotes activos; `precioAntes` es el promedio que había.
+  // Cero es «sin precio» (ver precioPonderado) y se guarda como null.
+  const movimientoPrecio = ({ ingredienteId, precioAntes, precioNuevo, lotes = 1, fecha, at }) => {
+    const antes = Math.round(Number(precioAntes) || 0) || null;
+    const nuevo = Math.round(Number(precioNuevo) || 0) || null;
+    if (antes === nuevo) return null;
+    return {
+      id: `mov_precio_${at}_${ingredienteId}`, tipo: 'cambio_precio', ingredienteId,
+      precioAntes: antes, precioNuevo: nuevo, lotes, fecha, timestamp: at,
+    };
+  };
+
+  // Cambios de precio, el más reciente primero.
+  const historialPrecios = (movimientos = []) => movimientos
+    .filter((m) => m && m.tipo === 'cambio_precio' && !m.deleted)
+    .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
   // Consumos de los lotes de producción, el más reciente primero. Los registra
   // inventory-consumption.js al preparar la mezcla, uno por lote de Bodega; aquí
   // se suman por lote de producción e insumo. Como en las entradas, un lote de
@@ -184,7 +202,7 @@
     .find((m) => m.ingredienteId === ingredienteId) || null;
 
   const api = {
-    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, movimientoCorreccion, historialCorrecciones, movimientoReasignacion, historialReasignaciones, resumenConsumos, movimientosBaja, resumenBajas, movimientoEntradaManual, historialEntradas, historialConteos, ultimoConteo,
+    formatKg, parseCantidad, corregirExistencias, METODOS_CONTEO, movimientoConteo, movimientoCorreccion, historialCorrecciones, movimientoReasignacion, historialReasignaciones, movimientoPrecio, historialPrecios, resumenConsumos, movimientosBaja, resumenBajas, movimientoEntradaManual, historialEntradas, historialConteos, ultimoConteo,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

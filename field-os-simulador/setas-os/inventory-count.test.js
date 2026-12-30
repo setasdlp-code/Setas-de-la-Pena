@@ -127,3 +127,14 @@ test('movimientoReasignacion guarda origen, destino y kg; el historial va de má
   const filas = historialReasignaciones([mov(1), mov(2), { ...mov(3), deleted: true }, { tipo: 'entrada' }]);
   assert.deepEqual(filas.map((m) => [m.timestamp, m.ingredienteId, m.ingredienteNuevoId, m.kgMovidos]), [[2, 'yeso', 'cal', 2.345], [1, 'yeso', 'cal', 2.345]]);
 });
+
+test('movimientoPrecio guarda antes y ahora, trata cero como sin precio y omite lo que no cambia', () => {
+  const { movimientoPrecio, historialPrecios } = require('./inventory-count.js');
+  const base = { ingredienteId: 'yeso', precioAntes: 700, fecha: '2026-12-30', at: 5 };
+  const m = movimientoPrecio({ ...base, precioNuevo: 900 });
+  assert.deepEqual([m.precioAntes, m.precioNuevo], [700, 900]);
+  assert.equal(movimientoPrecio({ ...base, precioNuevo: 0 }).precioNuevo, null);
+  assert.equal(movimientoPrecio({ ...base, precioNuevo: 700 }), null);
+  assert.equal(movimientoPrecio({ ...base, precioAntes: '', precioNuevo: 0 }), null);
+  assert.deepEqual(historialPrecios([{ ...m, timestamp: 1 }, m, { ...m, deleted: true }]).map((x) => x.timestamp), [5, 1]);
+});
