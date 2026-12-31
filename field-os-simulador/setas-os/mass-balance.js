@@ -4,8 +4,8 @@
  * @file mass-balance.js — la tolerancia única de balance de masa de una receta.
  *
  * Se llamaba `recipe-version.js`, nombre heredado de un alcance que nunca se
- * construyó (identidad y reglas de versión de receta). Lo que hay aquí es una
- * sola cosa: ¿suman los porcentajes de la receta 100 % dentro de tolerancia?
+ * construyó (identidad y reglas de versión de receta). Aquí se comprueban
+ * las filas y el total antes de ofrecer un ajuste de porcentajes.
  * El versionado real vive en `recipe-lifecycle.js`, que es donde uno va a
  * buscarlo — y que además tenía que pedirle esta tolerancia a un archivo que
  * parecía ser su propio tema. El nombre viejo no sólo no describía el
@@ -21,6 +21,31 @@ const MASS_BALANCE_TOLERANCE_PP = 0.5;
 
 const totalPct = (rows = []) => (rows || []).reduce((s, r) => s + (parseFloat(r?.p ?? r?.pct) || 0), 0);
 const isMassBalancedTotal = tot => Number.isFinite(tot) && Math.abs(tot - 100) <= MASS_BALANCE_TOLERANCE_PP + 1e-9;
+
+// Diagnóstico de presentación compartido. Una mezcla 100 + 0 cierra el total
+// pero necesita una decisión del operador antes de redistribuir porcentajes.
+const recipeRowIssue = (rows, ingredientsById, lockedIds = []) => {
+  if (!rows.length) return {detail:'Añade al menos un ingrediente.'};
+  if (new Set(rows.map(r => r.id)).size !== rows.length) {
+    return {detail:'Combina las filas repetidas de cada ingrediente.'};
+  }
+  const unknown = rows.findIndex(r => !ingredientsById.has(r.id));
+  if (unknown !== -1) return {detail:`Revisa el ingrediente sin identificar en la fila ${unknown + 1}.`};
+  const invalid = rows.find(({p}) => {
+    const value = typeof p === 'string' ? Number(p) : p;
+    return !Number.isFinite(value) || value <= 0;
+  });
+  if (!invalid) return null;
+  const ingredientId = invalid.id;
+  const name = ingredientsById.get(ingredientId).name || ingredientId;
+  const locked = new Set(lockedIds).has(ingredientId);
+  return {
+    ingredientId,
+    detail: locked ? `Desbloquear el porcentaje de ${name} para ingresar un valor mayor que cero.`
+      : `Ingresa un porcentaje mayor que cero para ${name}.`,
+    actionLabel: locked ? 'Revisar bloqueo' : 'Corregir porcentaje',
+  };
+};
 
 const describeBalance = total => {
   if (!Number.isFinite(total)) return 'Revisa los porcentajes para calcular el total.';
@@ -75,7 +100,7 @@ const balanceRecipe = (rows = [], { lockedIds = [], mode = 'proportional' } = {}
   return { ok: true, recipe: rows.map(r => locks.has(r.id) ? r : { ...r, p: values.get(r.id) }), message: '' };
 };
 
-const api = { MASS_BALANCE_TOLERANCE_PP, totalPct, isMassBalancedTotal, describeBalance, balanceRecipe };
+const api = { MASS_BALANCE_TOLERANCE_PP, totalPct, isMassBalancedTotal, recipeRowIssue, describeBalance, balanceRecipe };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;

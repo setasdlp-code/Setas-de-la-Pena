@@ -10,8 +10,20 @@ test('totalPct acepta p, pct y strings', () => {
 test('isMassBalancedTotal: dentro de ±0.5 inclusive', () => {
   assert.equal(RV.isMassBalancedTotal(100.5), true);
   assert.equal(RV.isMassBalancedTotal(99.5), true);
+  assert.equal(RV.isMassBalancedTotal(99.5-1e-10), true);
+  assert.equal(RV.isMassBalancedTotal(100.5+1e-10), true);
+  assert.equal(RV.isMassBalancedTotal(99.49), false);
   assert.equal(RV.isMassBalancedTotal(100.51), false);
   assert.equal(RV.isMassBalancedTotal(NaN), false);
+});
+
+test('el diagnóstico de filas distingue ceros, tipos inválidos y decimales de texto sin cambiar la receta',()=>{
+  const catalog=new Map([['a',{name:'Base'}],['b',{name:'Otra'}]]);
+  for(const p of [0,'0',-1,' ',false,true,[1],NaN,Infinity,null,undefined]){
+    const rows=Object.freeze([Object.freeze({id:'a',p:100}),Object.freeze({id:'b',p})]);
+    assert.equal(RV.recipeRowIssue(rows,catalog).ingredientId,'b');
+  }
+  assert.equal(RV.recipeRowIssue([{id:'b',p:'90.2'}],catalog),null);
 });
 
 test('el JSX usa la tolerancia del módulo', () => {

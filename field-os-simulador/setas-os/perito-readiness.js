@@ -7,33 +7,26 @@
   const assessReadiness = (input, model, history) => {
     const recipe = input.recipe || [];
     const ingredients = new Map((input.ingredients || []).map(g => [g.id, g]));
-    const ids = new Set(recipe.map(r => r.id));
-    const validRows = recipe.length > 0 && ids.size === recipe.length && recipe.every(r => ingredients.has(r.id) && number(r.p) !== null && number(r.p) > 0);
-    const total = recipe.reduce((sum, r) => sum + (number(r.p) || 0), 0);
     // Same acceptance tolerance as SetasFormulatorAPI.validateRecipe.
     const balanceApi = globalThis.SetasMassBalance || (typeof require === 'function' ? require('./mass-balance.js') : null);
-    const balanced = validRows && !!balanceApi?.isMassBalancedTotal(total);
+    const rowIssue = balanceApi?.recipeRowIssue(recipe, ingredients, input.lockedIds);
+    const total = recipe.reduce((sum, r) => sum + (number(r.p) || 0), 0);
+    const balanced = !rowIssue && !!balanceApi?.isMassBalancedTotal(total);
     const checks = [];
     const add = (id, label, status, detail, action, actionLabel) => checks.push({id,label,status,detail,action,actionLabel});
     add('species','Especie',input.species?.confirmed === true ? 'ready' : 'unknown',input.species?.confirmed === true ? 'Especie seleccionada para esta receta.' : 'Confirmar la especie antes de evaluar la preparación del lote.','species','Elegir especie');
-    let ingredientId = null;
-    const compositionDetail = () => {
-      if (!recipe.length) return 'Añade al menos un ingrediente.';
-      if (ids.size !== recipe.length) return 'Combina las filas repetidas de cada ingrediente.';
-      const unknown = recipe.find(row => !ingredients.has(row.id));
-      if (unknown) return 'Revisa el ingrediente sin identificar en la fila ' + (recipe.indexOf(unknown) + 1) + '.';
-      const invalid = recipe.find(row => !(number(row.p) > 0));
-      if (invalid) ingredientId = invalid.id;
-      if (invalid) return `Ingresa un porcentaje mayor que cero para ${ingredients.get(invalid.id).name || invalid.id}.`;
-      return balanceApi?.describeBalance(total) || 'No se pudo verificar el balance de masa.';
-    };
-    add('composition','Composición',balanced ? 'ready' : 'blocked',compositionDetail(),'recipe','Revisar receta');
-    if (ingredientId) checks[checks.length-1].ingredientId = ingredientId;
+    const compositionDetail = rowIssue?.detail || balanceApi?.describeBalance(total) || 'No se pudo verificar el balance de masa.';
+    add('composition','Composición',balanced ? 'ready' : 'blocked',compositionDetail,'recipe',rowIssue?.actionLabel || 'Revisar receta');
+    if (rowIssue?.ingredientId) checks[checks.length-1].ingredientId = rowIssue.ingredientId;
     const safety = model?.dimensions?.safety?.status;
     add('model','Evaluación del modelo',safety === 'hold' ? 'blocked' : safety === 'approved' ? 'ready' : 'unknown',safety === 'hold' ? 'El modelo detecta restricciones que requieren corrección.' : safety === 'approved' ? 'Sin bloqueo en esta evaluación. No equivale a aprobación de producción.' : 'Revisar las advertencias y recomendaciones de esta receta.','recommendations','Ver recomendaciones');
     const preparation=input.preparation;
     const hasPreparationContract=Object.prototype.hasOwnProperty.call(input,'preparation');
-    add('preparation','Especificación de preparación',preparation?.schemaVersion===1?'ready':hasPreparationContract?'blocked':'unknown',preparation?`${preparation.revision} · base seca · báscula ${preparation.weighing.resolutionG} g. Pesos planificados; confirmar las mediciones.`:'Falta una especificación válida para estas cantidades.','batch','Revisar preparación');
+    const balanceError = !preparation && input.preparationBalanceError;
+    add('preparation','Especificación de preparación',preparation?.schemaVersion===1?'ready':hasPreparationContract?'blocked':'unknown',
+      preparation?`${preparation.revision} · base seca · báscula ${preparation.weighing.resolutionG} g. Pesos planificados; confirmar las mediciones.`
+        :balanceError || 'Falta una especificación válida para estas cantidades.',
+      balanceError?'recipe':'batch',balanceError?'Revisar balance':'Revisar preparación');
     const wetKg = number(input.batch?.wetKg);
     const moisture = number(input.batch?.targetMoisturePct);
     const batchKnown = wetKg > 0 && moisture !== null && moisture >= 0 && moisture <= 92;
