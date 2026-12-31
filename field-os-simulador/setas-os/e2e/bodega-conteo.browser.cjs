@@ -64,6 +64,27 @@ const LOTS=[
    assert.deepEqual((await read('sdp_lotes')).filter(l=>l.ingredienteId==='salvado_trigo').map(l=>l.precioPorKgCOP),[1000,2000]);
    assert.deepEqual(await read('sdp_movimientos'),[]);
   }));
+  runs.push(()=>scenario('Sin espacio para guardar, Bodega avisa y no cambia nada',async({page,read,row,edit,save})=>{
+   const cupo=lleno=>page.evaluate(on=>{
+    window.__set=window.__set||Storage.prototype.setItem;
+    Storage.prototype.setItem=on?function(k,v){if(k==='sdp_movimientos') throw new DOMException('Sin espacio','QuotaExceededError');return window.__set.call(this,k,v);}:window.__set;
+   },lleno);
+   const aviso=page.getByRole('dialog').filter({hasText:'No se pudo guardar'});
+   const antes=await read('sdp_lotes');
+   await cupo(true);
+   await edit('Yeso');
+   await page.locator('input[name="stockKg-yeso"]').fill('9');
+   await save();
+   await expect(aviso).toBeVisible();
+   assert.deepEqual(await read('sdp_lotes'),antes);
+   await aviso.getByRole('button').last().click();
+   await expect(page.locator('input[name="stockKg-yeso"]')).toHaveValue('9');
+   await cupo(false);
+   await save();
+   await expect(row('Yeso')).toContainText('9');
+   assert.equal(kgOf(await read('sdp_lotes'),'yeso'),9);
+   assert.equal((await read('sdp_movimientos')).length,1);
+  }));
   runs.push(()=>scenario('El stock se muestra con gramos',async({row})=>{await expect(row('Yeso')).toContainText('2.345 kg');}));
   runs.push(()=>scenario('Un stock vacío no se guarda como cero',async({page,read,edit,save})=>{
    await edit('Yeso');
