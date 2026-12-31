@@ -2690,6 +2690,15 @@ const coberturaBadge = 'warn';
   const [addStockKg,setAddStockKg]=useState('');
   const [alertaConfig,setAlertaConfig]=useState({});
   const [provOverride,setProvOverride]=useState({});
+  // Guarda juntas las claves de Bodega y solo entonces cambia la pantalla: si el
+  // equipo no tiene espacio, avisa y todo queda como estaba.
+  const guardarBodega=entradas=>{
+    try{SetasBitacora.persistCapture(localStorage,entradas);}catch(e){bitQuotaWarn();return false;}
+    const setters={sdp_lotes:v=>{invLotesRef.current=v;setInvLotes(v);},sdp_movimientos:setInvMovimientos,sdp_compras:setInvCompras,
+      sdp_proveedores:setInvProveedores,sdp_prov_override:setProvOverride,sdp_alertas:setAlertaConfig};
+    entradas.forEach(([key,value])=>setters[key](value));
+    return true;
+  };
   const saveRowEdit=(ingredienteId)=>{
     const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId,metodo,inicial}=editingRowData;
     const inv=window.SetasInventoryCount;
@@ -2706,14 +2715,14 @@ const coberturaBadge = 'warn';
     // promedio y guardarlo sin querer igualaría el de todos los lotes.
     const cambioStock=String(stock)!==String(inicial.stock);
     const cambioPrecio=String(precio)!==String(inicial.precio);
+    const entradas=[];
     if(cambioStock||cambioPrecio||nuevoId){
       const updated=inv.corregirExistencias(lotes,ingredienteId,{
         kg:cambioStock?kg:undefined,
         precio:cambioPrecio?Math.max(0,parseFloat(precio)||0):undefined,
         nuevoId,loteId:'lote_manual_'+ahora.getTime(),fecha,
       });
-      invLotesRef.current=updated;
-      saveLotes(updated);
+      entradas.push(['sdp_lotes',updated]);
     }
     const at=ahora.getTime();
     const movimiento=metodo
@@ -2722,27 +2731,21 @@ const coberturaBadge = 'warn';
     const lotesConStock=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0).length;
     const cambioDePrecio=cambioPrecio&&inv.movimientoPrecio({ingredienteId,precioAntes:inicial.precio,precioNuevo:Math.max(0,parseFloat(precio)||0),lotes:lotesConStock,fecha,at});
     const nuevos=[movimiento,cambioDePrecio,nuevoId&&inv.movimientoReasignacion({ingredienteId,nuevoId,kg:cambioStock?kg:kgAntes,fecha,at})].filter(Boolean);
-    if(nuevos.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]);
+    if(nuevos.length) entradas.push(['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]]);
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
-      setInvCompras(prev=>{
-        const upd=prev.map(c=>({...c,items:c.items.map(it=>it.ingredienteId===ingredienteId?{...it,ingredienteId:nuevoId}:it)}));
-        try{writeLocal('sdp_compras',JSON.stringify(upd));}catch(e){}
-        return upd;
-      });
+      entradas.push(['sdp_compras',invCompras.map(c=>({...c,items:c.items.map(it=>it.ingredienteId===ingredienteId?{...it,ingredienteId:nuevoId}:it)}))]);
     }
     // Proveedor override
     if(proveedorId){
-      const upd={...provOverride,[targetId]:proveedorId};
-      setProvOverride(upd);try{writeLocal('sdp_prov_override',JSON.stringify(upd));}catch(e){}
+      entradas.push(['sdp_prov_override',{...provOverride,[targetId]:proveedorId}]);
     }
     // Alerta mínima
     const am=parseFloat(alertaMin);
     if(!isNaN(am)&&am>=0){
-      const upd={...alertaConfig,[targetId]:am};
-      setAlertaConfig(upd);try{writeLocal('sdp_alertas',JSON.stringify(upd));}catch(e){}
+      entradas.push(['sdp_alertas',{...alertaConfig,[targetId]:am}]);
     }
-    setEditingRowId(null);
+    if(guardarBodega(entradas)) setEditingRowId(null);
   };
 
   const eliminarIngrediente=(ingredienteId,nombre)=>{
@@ -2750,9 +2753,7 @@ const coberturaBadge = 'warn';
       const lotes=invLotesRef.current;
       const bajas=window.SetasInventoryCount.movimientosBaja(lotes,ingredienteId,{fecha:fechaHoy(),at:Date.now()});
       const updated=lotes.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
-      invLotesRef.current=updated;
-      saveLotes(updated);
-      if(bajas.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]);
+      if(!guardarBodega([['sdp_lotes',updated],...(bajas.length?[['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]]]:[])])) return;
       // Limpiar pantry
       try{
         const pantry=JSON.parse(localStorage.getItem('sdp_pantry')||'{}');
@@ -2768,9 +2769,7 @@ const coberturaBadge = 'warn';
     const at=Date.now();
     const lote={id:'lote_manual_'+at,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true};
     const updated=[...invLotesRef.current,lote];
-    invLotesRef.current=updated;
-    saveLotes(updated);
-    saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]);
+    return guardarBodega([['sdp_lotes',updated],['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]]]);
   };
 
   // ── v4: cargar / seed inventario
@@ -5190,10 +5189,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
   // ── v4: helpers persistencia inventario
-  const saveProveedores=list=>{setInvProveedores(list);try{writeLocal('sdp_proveedores',JSON.stringify(list));}catch(e){}};
-  const saveCompras=list=>{setInvCompras(list);try{writeLocal('sdp_compras',JSON.stringify(list));}catch(e){}};
-  const saveLotes=list=>{setInvLotes(list);try{writeLocal('sdp_lotes',JSON.stringify(list));}catch(e){}};
-  const saveMovimientos=list=>{setInvMovimientos(list);try{writeLocal('sdp_movimientos',JSON.stringify(list));}catch(e){}};
+  const saveProveedores=list=>guardarBodega([['sdp_proveedores',list]]);
 
   // ── Consumo de inventario por lote — cola idempotente sdp_inventory_ops,
   // descuento local inmediato + reintento contra Firestore (Task 7/8, D3).
@@ -5308,7 +5304,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const remitente=String(newProv.remitenteCorreo||'').trim().toLowerCase().replace(/^@/,'');
     const prov={id:'prov_'+Date.now(),nombre:n,tipo:newProv.tipo,municipio:newProv.municipio.trim(),...(remitente?{remitenteCorreo:remitente}:{})};
     const list=[...invProveedores,prov];
-    saveProveedores(list);
+    if(!saveProveedores(list)) return;
     setCmpProvId(prov.id);
     setNewProv({nombre:'',tipo:'plaza',municipio:'',remitenteCorreo:''});
     setShowProvModal(false);
@@ -5636,9 +5632,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       estado:'pendiente',fechaEsperada:cmpFecha};
 
     if(!cmpRecibida){
-      // Por recibir: sólo saveCompras. Ni lotes ni movimientos — el stock
+      // Por recibir: sólo la compra. Ni lotes ni movimientos — el stock
       // físico no se toca hasta que alguien confirme que los kilos llegaron.
-      saveCompras([...invCompras,compraPendiente]);
+      if(!guardarBodega([['sdp_compras',[...SetasPrototype.read(localStorage,'sdp_compras'),compraPendiente]]])) return;
       enlazarCorreo();
       const resumen=valid.map(it=>{
         const g=INGS.find(x=>x.id===it.ingId);
@@ -6095,7 +6091,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           if(!addStockId) return;
                           const kg=parseFloat(addStockKg)||0;
                           if(kg<=0) return;
-                          agregarStock(addStockId, kg);
+                          if(!agregarStock(addStockId, kg)) return;
                           setAddStockId(''); setAddStockKg(''); setShowAddStockForm(false);
                         }}>Guardar</button>
                         <button className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{setShowAddStockForm(false);setAddStockId('');setAddStockKg('');}}>Cancelar</button>
@@ -6732,7 +6728,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         // A retry reuses both the remote event ID and the existing local entry.
         const nextLog=previousLog.some(entry=>entry.id===evento.id)?previousLog:batchSheetApi.appendBatchEvent(previousLog,{
           id:evento.id,batchId:lote.id,action:tipo==='riego'?'riego':'note',operatorId:evento.operatorId,at:evento.at,
-          payload:{nota:evento.nota||'Riego registrado por QR'},
+          payload:{nota:`${bag?`Bolsa ${bag.codigo||bag.id}: `:''}${evento.nota||'Riego registrado por QR'}`},
         });
         const updated=qrLotesRef.current.map(item=>item.id===lote.id?{...item,lifecycleEvents:nextLog}:item);
         // Confirm durable local storage before saying saved; do not depend on
@@ -6741,6 +6737,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
         qrLotesRef.current=updated;
         setBitLotes(updated);
         savedLocally=true;
+        // La cola reintenta sola la nota del lote aunque se cierre la app. Sin
+        // ella, el siguiente dato del servidor podía borrarla de este equipo.
+        encolarSync({type:'actualizarLote',key:'lote:'+lote.id,args:[lote.id,{lifecycleEvents:nextLog}]});
         updateStatus({status:'pending',savedLocally:true,error:null});
         const result=await qrEvents.persistQuickEvent({tipo,lote,bag,nota,sheet:buildSheetFor(lote),batchSheetApi,eventDb:window.SetasEventosCultivoDB,awaitPersistence:false,event:evento});
         const syncLog=window.SetasBitacoraDB?.actualizarLote

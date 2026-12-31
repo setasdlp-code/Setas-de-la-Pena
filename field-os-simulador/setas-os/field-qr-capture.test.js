@@ -5,19 +5,19 @@ const jsx=require('./test-support/jsx-source.js').readJsxSource();
 const start=jsx.indexOf('  const reportarEventoCultivo = ');const end=jsx.indexOf('  const renderQrCaptures=',start);
 const tick=()=>new Promise(setImmediate);
 const harness=({failLocal=false,actions=['inspection'],eventWrite=async()=>{},logWrite=async()=>{}}={})=>{
- let statuses=[];const writes=[];const notices=[];let local=null;
+ let statuses=[];const writes=[];const notices=[];const cola=[];let local=null;
  const context={batchSheetApi,qrSavingRef:{current:new Set()},qrLotesRef:{current:[{id:'L1',codigo:'L1',operador:'operator',lifecycleEvents:[]}]},
   window:{SetasFieldQrEvents:qrEvents,SetasEventosCultivoDB:{registrarEvento:async e=>{writes.push(e);return eventWrite(e)}},SetasBitacoraDB:{actualizarLote:logWrite}},
   buildSheetFor:()=>({actions:actions.map(action=>({action,blockedBy:null}))}),
   localStorage:{setItem:(key,value)=>{if(failLocal)throw Error('quota');local=JSON.parse(value)}},
-  setQrEventoStatuses:fn=>{statuses=fn(statuses)},setBitLotes:()=>{},setQrEventoObsAbierta:()=>{},setQrEventoObsNota:()=>{},setNoticeDlg:n=>notices.push(n),
+  setQrEventoStatuses:fn=>{statuses=fn(statuses)},setBitLotes:()=>{},setQrEventoObsAbierta:()=>{},setQrEventoObsNota:()=>{},setNoticeDlg:n=>notices.push(n),encolarSync:op=>cola.push(op),
   setDiagLoteId:()=>{},setDiagBolsaId:()=>{},setDiagImageBase64:()=>{},setDiagResult:()=>{},setDiagError:()=>{},setDiagNotes:()=>{},setShowQrSheet:()=>{},setShowFieldActionModal:()=>{},setShowDiagModal:()=>{},bitBolsas:[],
   setBitActiveLoteId:()=>{},openHarvestCapture:()=>{},nuevaCosecha:()=>({}),setShowBitCosecha:()=>{},console,
   fechaHoy:()=>require('./bitacora-model.js').bogotaDate(Date.now()),
  };
  context.writeLocal=(key,value)=>context.localStorage.setItem(key,value);
  const run=vm.runInNewContext(`${jsx.slice(start,end)};reportarEventoCultivo`,context);
- return {run:(event=null,tipo='observacion')=>run(tipo,{id:'L1'},null,'Observación de prueba',event),statuses:()=>statuses,writes,local:()=>local,notices,context};
+ return {run:(event=null,tipo='observacion',bag=null)=>run(tipo,{id:'L1'},bag,'Observación de prueba',event),statuses:()=>statuses,writes,local:()=>local,notices,cola,context};
 };
 test('actual UI handler reports pending until both server writes acknowledge',async()=>{
  let finishEvent,finishLog;
@@ -34,7 +34,7 @@ test('actual UI handler surfaces late failure and retry keeps event and local lo
 });
 test('local storage failure cannot claim saved or start server writes',async()=>{
  const h=harness({failLocal:true});await h.run();await tick();
- assert.equal(h.statuses()[0].status,'error');assert.equal(h.statuses()[0].savedLocally,false);assert.equal(h.writes.length,0);
+ assert.equal(h.statuses()[0].status,'error');assert.equal(h.statuses()[0].savedLocally,false);assert.equal(h.writes.length,0);assert.equal(h.cola.length,0);
 });
 test('current action policy is checked again at save time',async()=>{
  const h=harness({actions:[]});await h.run();assert.equal(h.writes.length,0);assert.equal(h.local(),null);assert.equal(h.notices.length,1);
@@ -43,4 +43,11 @@ test('opening structured captures or cancelling them makes no premature event wr
  for(const [tipo,action] of [['contaminacion','contamination'],['cosecha_parcial','harvest']]){
   const h=harness({actions:[action]});await h.run(null,tipo);assert.equal(h.writes.length,0);assert.equal(h.local(),null);
  }
+});
+test('la nota queda en la cola de sincronización y dice de qué bolsa es',async()=>{
+ const h=harness({eventWrite:async()=>{throw Error('offline')}});
+ await h.run(null,'observacion',{id:'b3',codigo:'L1-B03'});await tick();
+ assert.equal(h.local()[0].lifecycleEvents[0].payload.nota,'Bolsa L1-B03: Observación de prueba');
+ assert.equal(h.cola.length,1);assert.equal(h.cola[0].key,'lote:L1');
+ assert.deepEqual(JSON.parse(JSON.stringify(h.cola[0].args[1].lifecycleEvents)),h.local()[0].lifecycleEvents);
 });
