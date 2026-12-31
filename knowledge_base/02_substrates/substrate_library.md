@@ -3,7 +3,7 @@ title: Biblioteca de Sustratos
 document_id: DOC-0013
 category: substrates
 load_priority: selective
-last_reviewed: 2026-12-23
+last_reviewed: 2026-12-31
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -67,7 +67,7 @@ Los subproductos del café (borra, pulpa, aserrín de tallo) sirven como sustrat
 Fuente: `09_research/corroboracion_2026-10/djamor_ganoderma_kpi.md` (snippets, sin textos completos).
 
 - **Master's Mix 80–120 % de BE es dato de cultivadores (Tier C), no de revisión por pares.** El investigador no encontró BE revisada para esta fórmula (50:50 aserrín duro:cascarilla de soya, atribuida a T. R. Davis). Aptitud según cultivadores: bien para ostra y melena de león; **mal ajustado para shiitake** (prefiere aserrín con 10–20 % de salvado). Propuesta (confianza baja): P. ostreatus/djamor 50–100 % (sp 70) y Hericium 50–100 % (sp 70). El [80,120] de la app no se modificó.
-- Rendimiento fresco = BE × masa seca del bloque. `yieldPerBlock` = 800 g solo vale para ~3 kg húmedo (60–65 % humedad) a BE ~70 % (Pleurotus); no para Ganoderma ni shiitake. Propuesta: derivarlo como BE_objetivo(especie) × masa_seca_bloque.
+- Rendimiento fresco = BE × masa seca del bloque. Los 800 g que `yieldPerBlock` fijaba solo valían para ~3 kg húmedo (60–65 % humedad) a BE ~70 % (Pleurotus); no para Ganoderma ni shiitake. **Propuesta aplicada el 2026-12-31:** el app deriva ahora BE_objetivo × masa_seca_bloque = 0,55 × 800 g = **440 g** para el bloque de 2,0 kg al 60 % de humedad del lote 1. Sobre esa masa seca, los 800 g anteriores equivalían a EB = 100,0 % exacto. Sigue siendo un escalar único para todas las especies, y hereda de `beTarget` su condición de setpoint dentro de la banda 40–70 %, no de medición.
 
 # Core Principles
 - Pasteurización suficiente para Pleurotus en paja; esterilización necesaria para sustratos suplementados.

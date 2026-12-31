@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-31
 status: active
 ---
 
@@ -24,6 +24,13 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2026
+
+### 2026-12-31
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | **`KPI.yieldPerBlock` pasa de 800 g a 440 g por derivación.** Los 800 g no eran solo un setpoint sin fuente: eran aritméticamente imposibles. La [ficha del lote 1](06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) fija 24 kg de materia seca para 30 bolsas, o sea **800 g secos por bloque** de 2,0 kg al 60 % de humedad, así que 800 g frescos equivalían a **EB = 100,0 % exacto** sobre masa seca inicial — por encima del máximo revisado por pares localizado (74,1 %) y al doble del promedio de cinco granjas comerciales medido por Cornell (399 g en bloque de 2,27 kg, rango 299–617 g). Se aplica la derivación que `02_substrates/substrate_library.md` y `09_research/corroboracion_2026-10/djamor_ganoderma_kpi.md` ya proponían por separado: BE_objetivo × masa seca del bloque = 0,55 × 800 g. El valor hereda de `beTarget` su condición de **setpoint dentro de la banda documentada 40–70 %, no de medición**, y sigue siendo un escalar único para todas las especies y para un bloque de 2,0 kg. Ningún código lee la constante; `check_kb_sync.py` la sigue reportando como `present_in_app_absent_from_kb` a propósito, y así se mantiene. **SH20 sigue abierta**: se cierra midiendo el lote 1, no eligiendo un número. Verificación: `check_kb_sync.py` (0 desajustes reales, igual que antes), `check_kb_sync_parsing.py` OK, `npm run test:unit` 2610/2610 tras `node build.js` (el shell es asset de runtime hasheado en `sw.js`). |
+| [KB] | **Investigación en cinco frentes** bajo `research_notes/Mejoras cultivo y herramientas digitales/` e informe en `reports/`: sustrato y EB de shiitake, ambiente y FAE a 2.600 m, visión por computador y predicción de rendimiento, IoT de borde y telemetría, y software de granja y trazabilidad en Colombia. Cada afirmación con fuente y nivel de evidencia; las contradicciones entre fuentes y las lagunas de acceso quedan declaradas, no resueltas en silencio. Hallazgos que tensionan valores vigentes y **no se han aplicado**, por requerir autorización: el 15 % de salvado del protocolo es subóptimo según el único ensayo con curva completa (máximo en 25 %, meseta 20–30 %), sin que exista estudio Tier 1 de contaminación frente a nivel de suplementación; SH10 no tiene respuesta en la literatura (ningún estudio cabeza a cabeza Ca(OH)₂ vs CaCO₃, ninguno reporta pH post-autoclave, el ~1 % de uso habitual queda fuera del rango ensayado de 0,2–0,6 %); el factor 1,369 de CO₂ no se justifica en el SCD30, que tiene compensación nativa de presión; y Sensirion especifica el calentador del SHT3x solo para *plausibility checks*, lo que tensiona DEC-002 para fructificación. Ningún parámetro operativo ni SOP se modificó. |
 
 ### 2026-12-30
 
