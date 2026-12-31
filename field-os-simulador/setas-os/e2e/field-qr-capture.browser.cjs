@@ -41,6 +41,8 @@ const root=path.resolve(__dirname,'..');
   await sheet.getByTestId('qr-evento-observacion-nota').fill('Micelio uniforme, sin cambios visibles');
   await sheet.getByRole('button',{name:'Guardar observación',exact:true}).click();
   await expect(sheet.getByTestId('qr-evento-status')).toHaveAttribute('data-sync-status','pending');
+  // La nota queda en la cola: se reintenta aunque se cierre la app.
+  assert.match(await page.evaluate(()=>localStorage.getItem('sdp_sync_queue')||''),/Micelio uniforme/);
   await page.evaluate(()=>window.__qrPending[0].reject(new Error('Conexión de prueba interrumpida')));
   await expect(sheet.getByTestId('qr-evento-status')).toHaveAttribute('data-sync-status','error');
   await sheet.getByRole('button',{name:'Reintentar',exact:true}).click();
