@@ -8125,6 +8125,23 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   </div>
                 </section>
 
+                {/* Sin lotes activos, hacer visible la misma evaluación de Preparación;
+                    no crear un segundo checklist ni modificar sus verificaciones. */}
+                {bitLotesLoaded&&!metricsLoadError&&activeLotes.length===0&&(
+                  <section className="home-pending-panel" aria-labelledby="today-preparation-title" data-testid="today-preparation-panel">
+                    <div className="home-panel-heading">
+                      <h2 id="today-preparation-title">Preparar el próximo lote</h2>
+                      <span>{productionEvidence.error?'Evidencia no disponible':`${productionReadiness.counts.verified} de ${productionReadiness.checks.length} requisitos verificados`}</span>
+                    </div>
+                    <p className="home-session-description">
+                      {productionEvidence.error?'No se pudo leer la evidencia de preparación. Revisar antes de continuar.':productionReadiness.next
+                        ?<>{productionReadiness.next.status==='blocked'?'Bloqueo: ':'Por revisar: '}<strong>{productionReadiness.next.label}</strong>. {productionReadiness.next.detail}</>
+                        :'Requisitos del plan verificados. La autorización de lanzamiento sigue siendo independiente.'}
+                    </p>
+                    <button type="button" className="sdp-btn sdp-btn--field" style={{minHeight:44}} onClick={openProductionReadiness}>Revisar preparación</button>
+                  </section>
+                )}
+
                 <section className="home-pending-panel" aria-labelledby="today-pending-title" data-testid="today-pending-panel">
                   <div className="home-panel-heading">
                     <h2 id="today-pending-title">Tareas del turno</h2>
