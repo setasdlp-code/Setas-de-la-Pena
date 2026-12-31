@@ -13,11 +13,11 @@
   const snapshotRecipe = rows => (rows || []).map(row => ({ ...row }));
 
   // Se lee al validar: mass-balance.js carga después de este archivo en el runtime protegido.
-  const balanceTolerance = () => {
+  const balanceApi = () => {
     const rv = globalThis.SetasMassBalance
       || (typeof require !== 'undefined' ? require('./mass-balance.js') : null);
     if (!rv) throw new Error('mass-balance.js no está cargado');
-    return rv.MASS_BALANCE_TOLERANCE_PP;
+    return rv;
   };
   const NO_ADAPTER = { ok: false, code: 'no_native_adapter', message: 'El Formulador no está listo para aplicar recetas.', adapter: null };
 
@@ -45,7 +45,7 @@
   };
 
   const validateRecipe = (targetRecipe, restoringDraft = false) => {
-    const tol = balanceTolerance();
+    const balance = balanceApi();
     if (!Array.isArray(targetRecipe) || (!restoringDraft && targetRecipe.length === 0)) {
       return 'La receta propuesta debe incluir al menos un ingrediente.';
     }
@@ -53,15 +53,19 @@
     let total = 0;
     for (const row of targetRecipe) {
       const id = typeof row?.id === 'string' ? row.id.trim() : '';
-      const pct = Number(row?.p ?? row?.pct);
+      const raw = row?.p ?? row?.pct;
+      const pct = typeof raw === 'string' ? Number(raw) : raw;
       if (!id) return 'La receta propuesta contiene un ingrediente sin identificador válido.';
       if (ids.has(id)) return `La receta propuesta repite el ingrediente ${id}.`;
+      if (!restoringDraft && nativeAdapter?.hasIngredient && !nativeAdapter.hasIngredient(id)) {
+        return `Revisa el ingrediente sin identificar en la fila ${ids.size + 1}.`;
+      }
       if (!Number.isFinite(pct) || pct < 0 || (!restoringDraft && pct === 0)) return `El porcentaje de ${id} debe ser un número positivo y finito.`;
       ids.add(id);
       total += pct;
     }
-    if (!restoringDraft && Math.abs(total - 100) > tol) {
-      return `La receta propuesta suma ${total.toFixed(2)}%; debe sumar 100% (±${tol}%).`;
+    if (!restoringDraft && !balance.isMassBalancedTotal(total)) {
+      return `La receta propuesta suma ${total.toFixed(2)}%; debe sumar 100% (±${balance.MASS_BALANCE_TOLERANCE_PP}%).`;
     }
     return null;
   };

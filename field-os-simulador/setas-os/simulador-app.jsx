@@ -151,6 +151,7 @@ if (typeof globalThis !== 'undefined') { globalThis.INGS = INGS; globalThis.SPP 
 const SetasMassBalanceApi=(typeof SetasMassBalance!=='undefined'?SetasMassBalance:(typeof require!=='undefined'?require('./mass-balance.js'):null));
 const isMassBalanced=a=>!!a&&SetasMassBalanceApi.isMassBalancedTotal(a.tot);
 const massBalanceMsg=a=>a?SetasMassBalanceApi.describeBalance(a.tot):'';
+const formatRecipeTotal=total=>(total||0).toFixed(2).replace(/0$/,'');
 
 // ── Lectura clínica: diagnose() ──────────────────────────────────────
 // Vive en substrate-diagnosis.js. Traduce la salida de analyze() a la
@@ -2280,6 +2281,7 @@ const coberturaBadge = 'warn';
     if(!api||typeof api.registerNativeAdapter!=='function') return;
     const adapter={
       getRecipe:()=>recipeRef.current,
+      hasIngredient:id=>INGS.some(g=>g.id===id),
       getSpecies:()=>speciesRef.current,
       getLockedIds:()=>new Set(lockedIdsRef.current),
       getBatchWetKg:()=>batchRef.current.numBags*batchRef.current.kgBag,
@@ -2598,13 +2600,24 @@ const coberturaBadge = 'warn';
     document.getElementById('bl-ingredientes')?.scrollIntoView({behavior:'smooth',block:'start'});
     setTimeout(()=>document.querySelector('#bl-ingredientes .search')?.focus(),250);
   };
-  const focusActiveRecipe=()=>{
+  const focusRecipeTarget=({ingredientId,inputRevision,firstEditable=false})=>{
     setShowLiveChips(true);
-    setTimeout(()=>{
-      document.getElementById('bl-receta')?.scrollIntoView({behavior:'smooth',block:'start'});
-      setTimeout(()=>document.querySelector('#bl-receta .rec-pct-input')?.focus(),250);
-    },0);
+    requestAnimationFrame(()=>{
+      const list=document.querySelector('#bl-receta:not([hidden])');
+      if(!list)return;
+      const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
+      const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
+      const current=inputRevision===peritoRevisionRef.current;
+      const field=!current?null:firstEditable?inputs.find(el=>!el.readOnly):matches.length===1?matches[0]:null;
+      const control=field?.readOnly?field.closest('.rec-row')?.querySelector('.lock-btn'):field;
+      const target=control||list;
+      target.scrollIntoView({block:'center'});
+      target.focus({preventScroll:true});
+    });
   };
+  const focusActiveRecipe=()=>focusRecipeTarget({
+    ingredientId:rowIssue?.ingredientId,inputRevision:peritoRevisionRef.current,firstEditable:!rowIssue,
+  });
   const openBuilderSubTab=(next,{focusTab=false,mode='optimizador'}={})=>{
     setBuilderSubTab(next);
     if(next==='generador'){setWorkbenchMode(mode);setShowOptimizer(true);}
@@ -3708,6 +3721,9 @@ const coberturaBadge = 'warn';
   };
   const balanced=isMassBalanced(an);
   const balMsg=balanced?'':massBalanceMsg(an);
+  const rowIssue=useMemo(()=>recipe.length?SetasMassBalanceApi.recipeRowIssue(
+    recipe,new Map(effectiveINGS.map(g=>[g.id,g])),lockedIds
+  ):null,[recipe,effectiveINGS,lockedIds]);
   const optimalAn=useMemo(()=>{try{
     const r=runHybridRecipeSearch({
       targetKey:sKey,
@@ -3726,8 +3742,13 @@ const coberturaBadge = 'warn';
   const tr=useMemo(()=>calcTreatment(an, sKey, effectiveSPP),[an,sKey,effectiveSPP]);
   const preparationResult=useMemo(()=>{
     try{return {snapshot:SetasLaunchPlanApi.buildPreparationSnapshot({recipe,ingredients:effectiveINGS,moistureOverrides:prodMoist,lockedIds:[...lockedIds],speciesKey:sKey,bags:numBags,kgPerBag:kgBag,moistureTarget:hObj,scaleG:prodScaleG,spawnPct:an?.dynSpawn}),error:''};}
-    catch(e){return {snapshot:null,error:e.message};}
-  },[recipe,effectiveINGS,prodMoist,lockedIds,sKey,numBags,kgBag,hObj,prodScaleG,an?.dynSpawn]);
+    catch(e){return {snapshot:null,error:rowIssue?.detail||e.message,code:e.code};}
+  },[recipe,effectiveINGS,prodMoist,lockedIds,sKey,numBags,kgBag,hObj,prodScaleG,an?.dynSpawn,rowIssue]);
+  // La tolerancia de formulación y el cierre exigido para pesar el lote son distintos.
+  const preparationBalanceError=balanced&&!rowIssue&&preparationResult.code==='preparation_balance'
+    ?preparationResult.error:'';
+  const compositionReady=balanced&&!rowIssue&&!preparationBalanceError;
+  const compositionMessage=rowIssue?.detail||preparationBalanceError||balMsg;
   const preparation=preparationResult.snapshot;
   const prepValid=!!preparation;
   const bagTreatmentCol=BAG_TYPES.find(b=>b.id===prodBagType)?.tratamiento;
@@ -3735,7 +3756,7 @@ const coberturaBadge = 'warn';
   const safetyHold=Boolean(an&&scoreAn(an,{treatment:prodTreatment,recipe}).dimensions?.safety?.status==='hold');
   const safetyBlockMsg=safetyHold?(an?.requiresSterilization?'Especie con esterilización obligatoria: solo autoclave. Pasteurización y cal no son aceptables para este lote.':'Receta retenida por seguridad sanitaria (requiere autoclave o ajuste de formulación).'):'';
   const readyForProduction=balanced&&hasPickedSpecies&&prepValid&&!safetyHold;
-  const productionBlockMsg=!hasPickedSpecies?'Seleccionar explícitamente la especie antes de guardar o producir.':balMsg||preparationResult.error||safetyBlockMsg;
+  const productionBlockMsg=!hasPickedSpecies?'Seleccionar explícitamente la especie antes de guardar o producir.':compositionMessage||preparationResult.error||safetyBlockMsg;
   const prodIngs=useMemo(()=>effectiveINGS.map(g=>{
     const item=preparation?.items.find(i=>i.ingredientId===g.id);
     return item?{...g,moisture:item.moisture.pct}:g;
@@ -3918,7 +3939,7 @@ const coberturaBadge = 'warn';
       species:{key:sKey,name:sp?.name||sKey,confirmed:hasPickedSpecies},
       recipe:recipe.map(r=>({id:r.id,p:Number(r.p)})),
       lockedIds:[...lockedIds],
-      preparation,
+      preparation,preparationBalanceError,
       batch:{wetKg:Number(numBags)*Number(kgBag),targetMoisturePct:preparation?.target.moisturePct??Number(hObj)},
       inventory:{available:peritoInventoryLoaded,stockKgById:{...stockMap},source:'Bodega activa'},
       ingredients:effectiveINGS.map(g=>({id:g.id,name:g.name})),
@@ -3929,7 +3950,7 @@ const coberturaBadge = 'warn';
     };
     globalThis.__setasPeritoInput=input;
     window.dispatchEvent(new CustomEvent('setas-perito-input',{detail:input}));
-  },[recipe,sKey,sp,hasPickedSpecies,lockedIds,numBags,kgBag,hObj,stockMap,effectiveINGS,tr,an,saved,bitLotes,bitCosechas,peritoInventoryLoaded,preparation,prodIngs,ebForecast]);
+  },[recipe,sKey,sp,hasPickedSpecies,lockedIds,numBags,kgBag,hObj,stockMap,effectiveINGS,tr,an,saved,bitLotes,bitCosechas,peritoInventoryLoaded,preparation,preparationBalanceError,prodIngs,ebForecast]);
   useEffect(()=>{
     const navigate=event=>{
       const action=event.detail?.action;
@@ -3937,19 +3958,7 @@ const coberturaBadge = 'warn';
       if(action==='history'){goTab('catalogo');return;}
       if(action==='recipe'){
         const {ingredientId,inputRevision}=event.detail;
-        setShowLiveChips(true);
-        requestAnimationFrame(()=>{
-          const list=document.querySelector('#bl-receta:not([hidden])');
-          if(!list)return;
-          const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
-          const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
-          const current=inputRevision===peritoRevisionRef.current;
-          const field=current&&matches.length===1?matches[0]:null;
-          if(!field)list.setAttribute('tabindex','-1');
-          const target=field||list;
-          target.scrollIntoView({block:'center'});
-          target.focus({preventScroll:true});
-        });
+        focusRecipeTarget({ingredientId,inputRevision});
         return;
       }
       if(action==='species'){focusFormTop();requestAnimationFrame(()=>document.getElementById('form-species-context-select')?.focus());return;}
@@ -5718,14 +5727,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
   };
 
   const autoBalance=(mode=balanceMode)=>{
+    if(rowIssue){focusActiveRecipe();return;}
+    if(preparationBalanceError&&recipe.every(r=>lockedIds.includes(r.id))){
+      setNoticeDlg({title:'No se pudo balancear',msg:'Todos los porcentajes están fijados. Desbloquear al menos un ingrediente para preparar el lote.'});
+      return;
+    }
     const result=SetasMassBalanceApi.balanceRecipe(recipe,{lockedIds,mode});
     if(!result.ok){setNoticeDlg({title:'No se pudo balancear',msg:result.message});return;}
     if(JSON.stringify(result.recipe)===JSON.stringify(recipe)) return;
     commitDraftEdit(result.recipe);
   };
   const formCriticals=(opt?.items||[]).filter(item=>item.priority==='critical');
-  const formNextState=!hasPickedSpecies?'species':!balanced?'balance':formCriticals.length?'review':'produce';
-  const formNextLabel=formNextState==='species'?'Elegir especie':formNextState==='balance'?'Balancear 100%':formNextState==='review'?'Corregir receta':'Preparar lote';
+  const formNextState=!hasPickedSpecies?'species':rowIssue?'composition':!compositionReady?'balance':formCriticals.length?'review':'produce';
+  const formNextLabel=formNextState==='species'?'Elegir especie':formNextState==='composition'?(rowIssue.actionLabel||'Revisar receta'):formNextState==='balance'?'Balancear 100%':formNextState==='review'?'Corregir receta':'Preparar lote';
   const runFormNextAction=()=>{
     if(formNextState==='species'){
       if(builderSubTab==='generador'){setWorkbenchMode('optimizador');setShowOptimizer(true);}
@@ -5733,6 +5747,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       requestAnimationFrame(()=>(document.getElementById('form-species-context-select'))?.focus());
       return;
     }
+    if(formNextState==='composition'){focusActiveRecipe();return;}
     if(formNextState==='balance'){
       autoBalance(balanceMode);
       return;
@@ -8753,10 +8768,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
               data-testid="formulator-review-recipe"
               className="form-production-command-copy"
               onClick={focusActiveRecipe}
-              aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}`}>
+              aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}. ${compositionMessage}`}>
               <span>Ruta de producción</span>
-              <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
-              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
+              <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='composition'?'Revisar composición':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
+              <em>{formNextState==='review'?formCriticals[0].label:compositionMessage||`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
             </button>
             <button
               type="button"
@@ -8811,7 +8826,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
             histStats={histStats}
             sp={sp}
             an={an}
-            balanced={balanced}
+            balanced={compositionReady}
+            rowIssue={rowIssue}
+            preparationBalanceError={preparationBalanceError}
             tr={tr}
             opt={opt}
             replaceDraft={replaceDraft}
@@ -8838,7 +8855,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 </div>
               </div>
               <span className="form-flow-progress" aria-live="polite">
-                {hasPickedSpecies?(recipe.length>0?(isMassBalanced(an)?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
+                {hasPickedSpecies?(recipe.length>0?(compositionReady?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
               </span>
             </div>
             <ol className="form-flow-grid form-flow-grid--5">
@@ -8883,21 +8900,21 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </li>
 
               {/* Paso 04: Balance */}
-              <li className={`form-step ${(isMassBalanced(an))?'is-ready':''}`}>
+              <li className={`form-step ${compositionReady?'is-ready':''}`}>
                 <span className="form-step-num">04</span>
                 <span className="form-step-label">Balance</span>
                 <div className="form-step-species-state">
-                  <strong>{an?.tot!=null?`${an.tot.toFixed(1)}%`:'0.0%'}</strong>
-                  <button type="button" onClick={()=>{if(autoBalance)autoBalance();}}>Cerrar 100%</button>
+                  <strong>{formatRecipeTotal(an?.tot)}%</strong>
+                  <button type="button" onClick={()=>autoBalance()}>{rowIssue?'Revisar receta':'Cerrar 100%'}</button>
                 </div>
-                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(isMassBalanced(an))?'is-completado':'is-atencion'}`}>
-                  {recipe.length===0?'Pendiente':(isMassBalanced(an))?'Completado':'Requiere atención'}
+                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':compositionReady?'is-completado':'is-atencion'}`}>
+                  {recipe.length===0?'Pendiente':compositionReady?'Completado':'Requiere atención'}
                 </span>
                 <span className="form-step-help">Cerrar la materia seca exactamente al 100%.</span>
               </li>
 
               {/* Paso 05: Revisión */}
-              <li className={`form-step ${(isMassBalanced(an)&&(opt?.score||0)>=70)?'is-ready':''}`}>
+              <li className={`form-step ${(compositionReady&&(opt?.score||0)>=70)?'is-ready':''}`}>
                 <span className="form-step-num">05</span>
                 <span className="form-step-label">Revisión</span>
                 <button
@@ -8907,7 +8924,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   onClick={()=>document.getElementById('bl-perito')?.scrollIntoView({behavior:'smooth',block:'start'})}>
                   Dictamen Perito
                 </button>
-                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(opt?.score||0)>=70?'is-completado':'is-atencion'}`}>
+                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':compositionReady&&(opt?.score||0)>=70?'is-completado':'is-atencion'}`}>
                   {recipe.length===0?'Pendiente':`Score ${Math.round(opt?.score||0)}/100`}
                 </span>
                 <span className="form-step-help">Auditoría agronómica, riesgo y tratamiento.</span>
@@ -9021,8 +9038,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               compositionComparison={compositionComparison}
               hasCompositionEstimate={hasCompositionEstimate}
               captureCompositionPrediction={captureCompositionPrediction}
-              balanced={balanced}
-              balMsg={balMsg}
+              balanced={compositionReady}
+              balMsg={compositionMessage}
               optimalAn={optimalAn}
               dg={dg}
               tr={tr}

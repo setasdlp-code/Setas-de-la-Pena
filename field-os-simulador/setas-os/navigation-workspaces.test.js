@@ -205,8 +205,8 @@ test('Generator exposes semantic headings, live status, and mobile-safe manual c
 test('mobile production flow resets scroll and exposes one progressive next action', () => {
   assert.match(jsx, /const focusFormTop=.*getElementById\('setas-main'\)/s);
   assert.match(jsx, /const focusIngredientCatalog=.*#bl-ingredientes \.search/s);
-  assert.match(jsx, /const focusActiveRecipe=.*#bl-receta \.rec-pct-input/s);
-  assert.match(jsx, /const formNextState=!hasPickedSpecies\?'species':!balanced\?'balance':formCriticals\.length\?'review':'produce'/);
+  assert.match(jsx, /const focusActiveRecipe=\(\)=>focusRecipeTarget\(\{\s*ingredientId:rowIssue\?\.ingredientId/);
+  assert.match(jsx, /const formNextState=!hasPickedSpecies\?'species':rowIssue\?'composition':!compositionReady\?'balance':formCriticals\.length\?'review':'produce'/);
   assert.match(jsx, /data-testid="formulator-next-action"/);
   assert.match(jsx, /data-testid="formulator-review-recipe"[\s\S]*onClick=\{focusActiveRecipe\}/);
   assert.match(jsx, /id="form-species-context-select"/);

@@ -26,6 +26,14 @@ test('rounding preserves target recipe and records achieved dry mass separately'
  assert.ok(Math.abs(p.totals.preparedWetKg-p.totals.dryKg/(1-0.6))<1e-8);
  assert.equal(p.weighing.resolutionG,50);assert.equal(p.weighing.inventoryResolutionG,1);
 });
+test('el aviso de balance de preparación solo corresponde a un total fuera del margen',()=>{
+ const build=recipe=>LP.buildPreparationSnapshot({...base,recipe});
+ for(const p of [99.8,100.2])assert.throws(()=>build([{id:'a',p}]),{code:'preparation_balance'});
+ for(const p of [99.9,100.1])assert.equal(build([{id:'a',p}]).recipe[0].p,p);
+ for(const recipe of [[],[{id:'a',p:100},{id:'b',p:0}],[{id:'a',p:50},{id:'a',p:50}]]){
+  assert.throws(()=>build(recipe),error=>error.code!=='preparation_balance');
+ }
+});
 test('invalid composition/moisture rejected; blank override retains estimate; excess water explicit',()=>{
  assert.throws(()=>LP.buildPreparationSnapshot({...base,recipe:[{id:'a',p:80}]}),/100/);
  assert.throws(()=>LP.buildPreparationSnapshot({...base,moistureOverrides:{a:'oops'}}),/humedad/);

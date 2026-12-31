@@ -37,7 +37,11 @@ const freeze = value => { if(value && typeof value === 'object'){Object.values(v
 function buildPreparationSnapshot({recipe=[], ingredients=[], moistureOverrides={}, lockedIds=[], speciesKey='', bags, kgPerBag, moistureTarget, scaleG=0.1, spawnPct=8}={}) {
   const locks=new Set(lockedIds), byId=new Map(ingredients.map(g=>[g.id,g]));
   const composition=recipe.map(r=>({id:r.id,p:Number(r.p??r.pct),locked:locks.has(r.id)}));
-  if(!composition.length || new Set(composition.map(r=>r.id)).size!==composition.length || composition.some(r=>!Number.isFinite(r.p)||r.p<=0) || Math.abs(composition.reduce((s,r)=>s+r.p,0)-100)>0.15) throw new Error('La receta debe cerrar al 100% ±0,15%.');
+  const balanceMessage='La receta debe cerrar al 100% ±0,15% para preparar el lote.';
+  if(!composition.length || new Set(composition.map(r=>r.id)).size!==composition.length || composition.some(r=>!Number.isFinite(r.p)||r.p<=0)) throw new Error(balanceMessage);
+  if(Math.abs(composition.reduce((s,r)=>s+r.p,0)-100)>0.15) {
+    throw Object.assign(new Error(balanceMessage),{code:'preparation_balance'});
+  }
   if(!finite(bags)||!Number.isInteger(Number(bags))||Number(bags)<=0||!finite(kgPerBag)||Number(kgPerBag)<=0) throw new Error('Tamaño de lote inválido.');
   if(!finite(moistureTarget)||Number(moistureTarget)<=0||Number(moistureTarget)>=100) throw new Error('Objetivo de humedad inválido.');
   if(!finite(scaleG)||Number(scaleG)<=0) throw new Error('Resolución de báscula inválida.');

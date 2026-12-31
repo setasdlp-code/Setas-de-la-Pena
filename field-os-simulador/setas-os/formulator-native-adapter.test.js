@@ -227,6 +227,25 @@ test('validateRecipe usa la tolerancia única de balance (±0.5)', () => {
   const api = globalThis.SetasFormulatorAPI;
   assert.equal(api.validateRecipe([{ id: 'a', p: 60 }, { id: 'b', p: 40.4 }]), null);
   assert.match(api.validateRecipe([{ id: 'a', p: 60 }, { id: 'b', p: 40.6 }]), /±0\.5%/);
+  for (const p of [99.49,99.5-1e-10,99.5,99.5+1e-10,100.5-1e-10,100.5,100.5+1e-10,100.51]) {
+    assert.equal(api.validateRecipe([{id:'a',p}])===null,globalThis.SetasMassBalance.isMassBalancedTotal(p),String(p));
+  }
+});
+
+test('el catálogo del adaptador rechaza propuestas desconocidas antes de reemplazar el borrador',async()=>{
+  const api=globalThis.SetasFormulatorAPI;
+  const adapter=makeFakeAdapter([{id:'a',p:100}]);
+  adapter.hasIngredient=id=>id==='a';
+  const unregister=api.registerNativeAdapter(adapter);
+  try{
+    assert.equal(api.validateRecipe([{id:' a ',p:100}]),null);
+    assert.match(api.validateRecipe([{id:'a',p:[100]}]),/positivo y finito/);
+    const result=await api.applyRecipe([{id:'ausente',p:100}]);
+    assert.equal(result.ok,false);
+    assert.match(result.message,/fila 1/);
+    assert.equal(adapter.applyCalls,0);
+    assert.deepEqual(api.getRecipe(),[{id:'a',p:100}]);
+  }finally{unregister();}
 });
 
 test('recipe reads are detached snapshots, not a writable handle to native state', () => {
