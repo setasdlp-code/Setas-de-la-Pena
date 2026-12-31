@@ -3185,7 +3185,7 @@ const coberturaBadge = 'warn';
     for(const m of CYCLE_METRICS){
       const b=f.bands[m.key]||{};
       if(num(b.min)==null&&num(b.max)==null) continue;
-      targets[m.key]={min:num(b.min),max:num(b.max),target:num(b.target),source:b.source||'manual'};
+      targets[m.key]={min:num(b.min),max:num(b.max),target:b.source==='manual'?null:num(b.target),source:b.source||'manual'};
     }
     const cycle={id:'RC_'+f.roomId+'_'+Date.now(),roomId:f.roomId,speciesId:f.speciesId,batchIds:f.batchIds,stage:f.stage,state:'active',startAt:startIso,endAt:null,targets,notes:f.notes||null,provenance:{type:'manual'}};
     const errors=rcApi.validateRoomCycle(cycle);
@@ -3200,12 +3200,22 @@ const coberturaBadge = 'warn';
     // Avanzar etapa = cerrar el ciclo anterior en el instante en que empieza
     // el nuevo: la evidencia queda separada por etapa.
     const previous=f.previousId?list.find(c=>c.id===f.previousId):null;
-    if(previous&&previous.state==='active'){
-      const closedList=closeRoomCycle(previous,{at:startIso,list});
-      if(!closedList) return;
-      list=closedList;
+    const cierra=previous&&previous.state==='active';
+    if(cierra&&Date.parse(startIso)<Date.parse(previous.startAt)){
+      setCycleFormError(`Revisar el ciclo: la etapa nueva no puede empezar antes que la anterior (${new Date(previous.startAt).toLocaleString('es-CO')}).`);return;
     }
-    if(persistRoomCycles([...list,rcApi.normalizeRoomCycle(cycle)])) setCycleForm(null);
+    if(cierra&&Date.parse(startIso)>Date.now()){
+      setCycleFormError('Revisar el ciclo: la etapa nueva no puede empezar en el futuro, porque la anterior se cierra al guardar.');return;
+    }
+    const ocupa=!cierra&&cycleTargetsApi?.activeCycleForRoom(list,f.roomId,Date.now());
+    if(ocupa){
+      setCycleFormError(`${(ROOMS_CONFIG[f.roomId]||{}).name||f.roomId} ya tiene un ciclo activo. Ciérralo o avanza su etapa.`);return;
+    }
+    if(cierra) list=list.map(c=>c.id===previous.id?{...previous,state:'closed',endAt:startIso}:c);
+    // Una sola escritura: si falla, la etapa anterior sigue abierta.
+    if(!persistRoomCycles([...list,rcApi.normalizeRoomCycle(cycle)])) return;
+    if(cierra) try{window.SetasProductionLearning&&window.SetasProductionLearning.onCycleClosed({cycleId:previous.id});}catch(e){}
+    setCycleForm(null);
   };
 
   const speciesLabel=key=>(SPP&&SPP[key]&&SPP[key].name)||key||'sin especie';
@@ -3429,35 +3439,24 @@ const coberturaBadge = 'warn';
   // operario ve al entrar es el cockpit, así que la cola tiene que llegarle a él.
   const taskEngine=typeof window!=='undefined'?window.SetasTaskEngine:null;
 
-  // Siembra única: la cola sale de bitTasks, pero todo usuario actual tiene
-  // lotes sin ninguna tarea persistida todavía. Si bitTasks está vacío y hay
-  // lotes activos, se derivan tareas SOP del estado vigente de cada uno y se
-  // persisten una sola vez — después de eso manda el motor.
+  // Las tareas no se sincronizan: cada equipo las deriva de los lotes y las
+  // cosechas, que sí llegan de los demás. Así un lote creado en otro teléfono
+  // también tiene su trabajo en Hoy, y lo ya hecho allá no se vuelve a pedir.
   React.useEffect(()=>{
-    if(bitTasks.length>0) return;
-    if(!taskEngine) return;
-    const activos=bitLotes.filter(l=>!['completado','descartado'].includes(l.estado));
-    if(!activos.length) return;
-    const ahora=Date.now();
-    const seeded=activos.flatMap(lote=>{
-      const toState=lote.lifecycleState||loteLifecycleState(lote);
-      try{
-        return taskEngine.tasksFromTransition({batchId:lote.id,toState,at:lote.createdAt||new Date(ahora).toISOString(),nowMs:ahora});
-      }catch(e){ return []; }
-    });
-    if(seeded.length) mergeIntoTasks(seeded);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[bitTasks.length,bitLotes.length]);
-
-  // Un lote terminado o eliminado no deja trabajo pendiente en Hoy.
-  React.useEffect(()=>{
-    if(!taskEngine?.cancelForInactiveBatches||!bitLotesLoaded||!bitTasks.length) return;
-    const activos=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l))).map(l=>l.id);
-    const upd=taskEngine.cancelForInactiveBatches(bitTasks,activos);
+    if(!taskEngine?.reconcileTasks||!bitLotesLoaded) return;
+    const lotes=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l)))
+      .map(l=>{
+        const activas=SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===l.id));
+        return {id:l.id,state:loteLifecycleState(l),events:l.lifecycleEvents||[],inoculatedOn:l.fechaInoculacion,createdAt:l.createdAt,
+          fullyColonized:activas.length>0&&activas.every(b=>SetasBitacora.pctColonizacion(b)>=100)};
+      });
+    let upd;
+    try{upd=taskEngine.reconcileTasks(bitTasks,{lotes,cosechas:bitCosechas});}
+    catch(e){console.warn('No se pudieron actualizar las tareas:',e);return;}
     if(upd===bitTasks) return;
     try{writeLocal('sdp_bit_tasks',JSON.stringify(upd));}catch(e){bitQuotaWarn();return;}
     setBitTasks(upd);
-  },[bitTasks,bitLotes,bitLotesLoaded]);
+  },[bitTasks,bitLotes,bitBolsas,bitCosechas,bitLotesLoaded]);
 
   /** Índice de objetos para que la cola resuelva código de lote y sala, no ids crudos. */
   const buildTaskIndex=(activeLotes)=>{
