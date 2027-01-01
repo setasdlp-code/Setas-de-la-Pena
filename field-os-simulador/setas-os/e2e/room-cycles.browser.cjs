@@ -35,6 +35,7 @@ const root=path.resolve(__dirname,'..');
     localStorage.setItem('sdp_seeded','1');
     localStorage.setItem('sdp_bit_lotes',JSON.stringify([
      {id:'BIT_RC',codigo:'SDP-RC-01',sKey:'p_ostreatus_gris',especie:'p_ostreatus_gris',estado:'incubacion',sala:'martha_01',fechaInoculacion:'2026-10-01',numBolsas:1,createdAt:'2026-10-01T10:00:00.000Z'},
+     {id:'BIT_SH',codigo:'SDP-RC-02',sKey:'shiitake',especie:'shiitake',estado:'incubacion',sala:'otra',fechaInoculacion:'2026-10-01',numBolsas:1,createdAt:'2026-10-01T10:00:00.000Z'},
     ]));
    });
    await page.goto(`http://127.0.0.1:${port}/__harness.html?view=clima`);
@@ -101,6 +102,29 @@ const root=path.resolve(__dirname,'..');
    await expect(panel).toContainText('Sin ciclo activo');
    lista=await ciclos();
    assert.ok(lista.every(c=>c.state==='closed'&&c.endAt),'todos los ciclos quedan cerrados con fecha');
+
+   // ── Shiitake trae un objetivo de 25 °C: bajar el máximo a 24 debe guardarse
+   await panel.getByTestId('room-cycle-start').click();
+   dialog=page.getByRole('dialog',{name:'Iniciar ciclo de sala'});
+   await dialog.getByRole('checkbox',{name:/SDP-RC-01/}).uncheck();
+   await dialog.getByRole('checkbox',{name:/SDP-RC-02/}).check();
+   await dialog.getByLabel('Especie del ciclo').selectOption('shiitake');
+   await dialog.getByLabel('Temperatura aire máximo').fill('24');
+   await dialog.getByRole('button',{name:'Iniciar ciclo'}).click();
+   await expect(dialog).toHaveCount(0);
+   // Avanzar con una fecha anterior al inicio, o futura, no cierra la etapa.
+   await panel.getByRole('button',{name:'Avanzar a Inducción'}).click();
+   dialog=page.getByRole('dialog',{name:'Avanzar ciclo de sala'});
+   for(const [fecha,texto] of [['2026-10-01T10:00','no puede empezar antes'],['2026-10-20T10:00','no puede empezar en el futuro']]){
+    await dialog.getByLabel('Inicio del ciclo').fill(fecha);
+    await dialog.getByRole('button',{name:'Cerrar etapa y avanzar'}).click();
+    await expect(dialog.getByRole('alert')).toContainText(texto);
+    assert.equal((await ciclos()).filter(c=>c.state==='active').length,1);
+   }
+   await dialog.getByRole('button',{name:'Cancelar'}).click();
+   await panel.getByRole('button',{name:'Cerrar ciclo'}).click();
+   await page.getByRole('button',{name:'Cerrar ciclo'}).last().click();
+   await expect(panel).toContainText('Sin ciclo activo');
 
    // ── Validación: sin lotes no se puede iniciar
    await panel.getByTestId('room-cycle-start').click();
