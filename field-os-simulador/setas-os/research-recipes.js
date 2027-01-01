@@ -2,7 +2,8 @@
 
 // Referencias bibliográficas de formulaciones: se muestran en el Recetario,
 // pero no ingresan a setas_v6, al análisis del Formulador ni a Producción.
-// Estas recetas conservan porcentajes reportados; no sustituyen pruebas locales.
+// Se conserva la proporción publicada; toda normalización por cantidades o redondeo
+// queda explicada en formulaBasis. Estas fichas no sustituyen pruebas locales.
 (function (root) {
   const RECIPES = Object.freeze([
     Object.freeze({
