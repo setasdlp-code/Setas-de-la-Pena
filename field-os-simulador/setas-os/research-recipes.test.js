@@ -49,10 +49,10 @@ function walk(node) {
 }
 
 test('guarda las formulaciones de investigación con porcentajes completos', () => {
-  assert.equal(library.recipes.length, 9);
-  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 9);
+  assert.equal(library.recipes.length, 13);
+  assert.equal(new Set(library.recipes.map(recipe => recipe.id)).size, 13);
   for (const recipe of library.recipes) {
-    assert.equal(recipe.ingredients.reduce((sum, ingredient) => sum + ingredient.pct, 0), 100);
+    assert.ok(Math.abs(recipe.ingredients.reduce((sum, ingredient) => sum + ingredient.pct, 0) - 100) < 1e-9);
     // Clase de evidencia explícita: estudio primario revisado por pares o avance
     // técnico institucional (p. ej. Cenicafé). Ambas se etiquetan como tales.
     assert.match(recipe.evidenceLevel, /Estudio primario revisado por pares|Avance técnico institucional/);
@@ -80,6 +80,22 @@ test('melena de león conserva control, resultados por cepa y ambigüedad metodo
   assert.match(recipe.testedConditions, /700–1000 ppm CO₂/);
 });
 
+
+test('guarda referencias recientes sin promoverlas a producción', () => {
+  const cob = library.recipes.find(item => item.id === 'lit-hericium-olote-mahe1-2026');
+  const control = library.recipes.find(item => item.id === 'lit-hericium-control-encino-olote-mahe1-2026');
+  const rice = library.recipes.find(item => item.id === 'lit-hericium-arroz-integral-botella-2026');
+  const proteome = library.recipes.find(item => item.id === 'lit-shiitake-808-stage-proteome-2026');
+  assert.deepEqual(cob.ingredients.map(item => item.pct), [100]);
+  assert.deepEqual(control.ingredients.map(item => item.pct), [50, 30, 20]);
+  assert.deepEqual(rice.ingredients.map(item => item.pct), [46.15, 53.85]);
+  assert.match(rice.formulaBasis, /60 g.*70 mL/i);
+  assert.match(proteome.formulaBasis, /100,15% por redondeo/i);
+  assert.match(cob.limitation, /no es una receta validada para Tenjo/i);
+  assert.match(rice.limitation, /no sustentan claims clínicos/i);
+  assert.match(proteome.limitation, /no convertir esta composición/i);
+});
+
 test('muestra la biblioteca en Recetario una sola vez con fuente y aviso de no producción', () => {
   const doc = fakeDocument();
   assert.equal(library.mount(doc), true);
@@ -90,7 +106,7 @@ test('muestra la biblioteca en Recetario una sola vez con fuente y aviso de no p
   assert.equal(nodes.filter(node => node.id === 'setas-research-recipe-library').length, 1);
   assert.ok(nodes.some(node => /NO APROBADA PARA PRODUCCIÓN/.test(node.textContent)));
   const links = nodes.filter(node => node.tagName === 'a');
-  assert.equal(links.length, 9);
+  assert.equal(links.length, 13);
   assert.ok(links.every(link => /^https:\/\//.test(link.href) && link.rel === 'noopener noreferrer'));
 });
 
