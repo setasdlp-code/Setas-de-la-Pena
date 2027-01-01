@@ -39,6 +39,19 @@ test('missing moisture cannot claim quantity coverage',()=>{
  assert.equal(h.context.__setasPeritoAssessment.assessment.checks.find(c=>c.id==='stock').status,'unknown');
 });
 
+test('un dictamen favorable no oculta una fila en cero',()=>{
+ const h=harness(),detail=input(1);
+ detail.recipe.push({id:'second',p:0});
+ detail.ingredients.push({id:'second',name:'Segunda fila'});
+ h.send(detail);h.flush();
+ assert.equal(h.context.__setasPeritoAssessment.model.dimensions.safety.status,'approved');
+ assert.match(h.box().innerHTML,/Corregir la composición antes de interpretar el índice/);
+ assert.match(h.box().innerHTML,/mayor que cero para Segunda fila/);
+ assert.doesNotMatch(h.box().innerHTML,/SIN BLOQUEO DEL MODELO/);
+ h.send(input(2));h.flush();
+ assert.match(h.box().innerHTML,/SIN BLOQUEO DEL MODELO/);
+});
+
 test('React forecast is preserved when contextual evidence uses another pool',()=>{
  const h=harness();
  const detail=input(1);

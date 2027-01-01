@@ -37,7 +37,7 @@ test('composition rejects invalid totals, duplicates and unknown ingredients',()
 });
 test('readiness uses the same balance boundary as the Formulador and native API',()=>{
  const balance=require('./mass-balance.js');
- for(const pct of [99.49,99.5,99.8,100.2,100.5,100.51]){
+ for(const pct of [99.49,99.5-1e-10,99.5,99.5+1e-10,99.8,100.2,100.5-1e-10,100.5,100.5+1e-10,100.51]){
   const input=snapshot();input.recipe[0].p=pct;
   assert.equal(check(assessReadiness(input,model,null),'composition').status,
     balance.isMassBalancedTotal(pct)?'ready':'blocked');
@@ -79,4 +79,33 @@ test('solo un porcentaje inválido identificable apunta a una fila',()=>{
  assert.equal(composition().ingredientId,'base');
  input.recipe.push({...input.recipe[0]});
  assert.equal(composition().ingredientId,undefined);
+});
+
+test('una fila en cero prevalece sobre el total, incluso si está fijada o cambia de posición',()=>{
+ const input=snapshot();
+ input.ingredients.push({id:'otro',name:'Otro'});
+ input.recipe.push({id:'otro',p:0});
+ const composition=()=>check(assessReadiness(input,model,null),'composition');
+ assert.equal(composition().status,'blocked');
+ assert.equal(composition().ingredientId,'otro');
+ assert.equal(composition().actionLabel,'Corregir porcentaje');
+ input.recipe.reverse();
+ input.lockedIds=['otro'];
+ const before=structuredClone(input);
+ assert.equal(composition().ingredientId,'otro');
+ assert.match(composition().detail,/Desbloquear.*Otro/);
+ assert.deepEqual(input,before);
+});
+
+test('un balance de formulación aceptable puede requerir ajuste para preparar',()=>{
+ const input=snapshot();
+ input.recipe[0].p=99.8;
+ input.preparation=null;
+ input.preparationBalanceError='La receta debe cerrar al 100% ±0,15%.';
+ const result=assessReadiness(input,model,null);
+ assert.equal(check(result,'composition').status,'ready');
+ assert.equal(check(result,'preparation').status,'blocked');
+ assert.equal(check(result,'preparation').action,'recipe');
+ assert.match(check(result,'preparation').detail,/±0,15/);
+ assert.equal(result.stock,null);
 });

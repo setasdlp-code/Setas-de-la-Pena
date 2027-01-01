@@ -197,12 +197,15 @@
       ${check.status !== 'ready' ? `<button type="button" class="inv-btn inv-btn-sec" data-perito-action="${check.action}" style="min-height:48px;padding:8px 12px;margin-top:6px;font:inherit;cursor:pointer">${escapeHtml(check.actionLabel)}</button>` : ''}</li>`).join('');
     const shortages = assessment.stock?.limiting || [];
     const unresolved = assessment.checks.filter(check => check.status !== 'ready');
+    const compositionBlocked = unresolved.some(check => check.id === 'composition');
     const next = unresolved.find(check => check.status === 'blocked') || unresolved[0];
     const expanded = new Set([...box.querySelectorAll('details[open][data-perito-detail]')].map(el => el.dataset.peritoDetail));
     const focus = focusedControl(box);
     box.innerHTML = `<h3 tabindex="-1" style="margin:0">Preparación para producir · ${title}</h3>
       <p style="margin:6px 0">${escapeHtml(detail.species?.name || detail.species?.key)} · revisión ${escapeHtml(detail.inputRevision)} · datos del Formulador actual.</p>
-      <p>Evaluación: <strong>${VIABILITY_ES[model.dimensions?.safety?.status] || 'REVISAR'}</strong>. La aprobación humana se verifica por separado.</p>
+      <p>${compositionBlocked && model.dimensions?.safety?.status === 'approved'
+        ? 'Corregir la composición antes de interpretar el índice del modelo.'
+        : `Evaluación: <strong>${VIABILITY_ES[model.dimensions?.safety?.status] || 'REVISAR'}</strong>.`} La aprobación humana se verifica por separado.</p>
       ${next ? `<div data-readiness-next="${next.id}" style="margin:12px 0"><strong>Siguiente paso · ${escapeHtml(next.label)}</strong><div>${escapeHtml(next.detail)}</div><button type="button" class="inv-btn inv-btn-sec" data-perito-action="${next.action}" style="min-height:48px;font:inherit;margin-top:8px">${escapeHtml(next.actionLabel)}</button></div>` : ''}
       <details data-perito-detail="checks" ${expanded.has('checks') ? 'open' : ''}><summary style="cursor:pointer;min-height:48px">Ver ${assessment.checks.length} comprobaciones · ${unresolved.length} por resolver</summary><ul style="list-style:none;margin:0;padding:0">${rowHtml}</ul></details>
       ${shortages.length ? `<div style="margin-top:12px"><strong>Faltantes estimados según Bodega</strong><ul>${shortages.map(row=>`<li>${escapeHtml(row.name)}: requiere ${row.requiredWetKg.toFixed(2)} kg · registrado ${row.availableWetKg.toFixed(2)} kg · faltan ${row.missingWetKg.toFixed(2)} kg (peso del ingrediente con su humedad declarada).</li>`).join('')}</ul></div>` : ''}
