@@ -64,7 +64,7 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - Verificar pinout antes de conectar.
 - Mantener como sensor disponible si ya fue comprado y pasa comparación de banco.
 - **Rango recomendado 20–80 % HR.** Su hoja de datos (SHT3x-DIS §1.1, v7.1, diciembre 2025) especifica el mejor desempeño entre 5–60 °C y 20–80 % HR, y declara que la exposición prolongada fuera de ese rango, sobre todo a humedad alta, «may temporarily offset the RH signal (e.g. +3%RH after 60h kept at >80%RH)». El desplazamiento es **reversible**: el sensor vuelve a calibración por sí solo al regresar al rango recomendado. Fructificación opera a 85–95 % HR, es decir permanentemente fuera.
-- **Su calentador no sirve para mitigar ese efecto.** §4.10 de la misma hoja: «an internal heater, which is meant for plausibility checking only», con un aumento de temperatura «in the range of a few degrees centigrade» y 3,6–33 mW (Tabla 3). No hay vía documentada de operación libre de creep con este sensor. Ver [DEC-039](../DECISIONS.md) (propuesta): primario por debajo de 80 % HR y **testigo de creep sin calentar** en fructificación.
+- **Su calentador no sirve para mitigar ese efecto.** §4.10 de la misma hoja: «an internal heater, which is meant for plausibility checking only», con un aumento de temperatura «in the range of a few degrees centigrade» y 3,6–33 mW (Tabla 3). No hay vía documentada de operación libre de creep con este sensor. Ver [DEC-039](../DECISIONS.md) (aprobada el 2027-01-01): primario por debajo de 80 % HR y **testigo de creep sin calentar** en fructificación. Sin ejecutar mientras los SHT45 no pasen banco.
 
 ### SHT45 / familia SHT4x — referencia para fructificación e incubación
 

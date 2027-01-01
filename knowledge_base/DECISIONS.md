@@ -45,7 +45,7 @@ Registro estructurado de decisiones operacionales, de ingeniería y de negocio q
 ## DEC-002 — Sensor T/HR Principal: Sensirion SHT3x
 
 **Fecha:** 2026-06-29
-**Estado:** Activa, con alcance acotado — ver [DEC-039](#dec-039--enmienda-a-dec-002-el-sht3x-no-es-referencia-primaria-de-hr-en-fructificación-ese-papel-pasa-al-sht45) (propuesta, 2027-01-01). La hoja de datos del SHT3x especifica su exactitud dentro de 20–80 % HR y declara un desplazamiento reversible de +3 % HR tras 60 h por encima de 80 % HR; las cámaras de fructificación operan entre 85 y 95 %. DEC-039 propone conservar el SHT3x como primario por debajo de 80 % HR y pasar la referencia de HR en fructificación al SHT45, que sí tiene mitigación de creep documentada. El criterio de revisión de abajo (±3 %) queda señalado como defectuoso: coincide con el creep que la propia hoja de datos predice.
+**Estado:** Activa, con alcance acotado — ver [DEC-039](#dec-039--enmienda-a-dec-002-el-sht3x-no-es-referencia-primaria-de-hr-en-fructificación-ese-papel-pasa-al-sht45) (aprobada el 2027-01-01). La hoja de datos del SHT3x especifica su exactitud dentro de 20–80 % HR y declara un desplazamiento reversible de +3 % HR tras 60 h por encima de 80 % HR; las cámaras de fructificación operan entre 85 y 95 %. DEC-039 conserva el SHT3x como primario por debajo de 80 % HR y pasa la referencia de HR en fructificación al SHT45, que sí tiene mitigación de creep documentada. Mientras los SHT45 no pasen banco, fructificación sigue midiendo con el SHT3x y el dato se rotula como tomado fuera de su rango recomendado. El criterio de revisión de abajo (±3 %) queda señalado como defectuoso: coincide con el creep que la propia hoja de datos predice.
 **Área:** Sensores / Automatización
 
 **Problema:** Seleccionar sensor de temperatura y humedad relativa primario para módulos de producción.
@@ -1345,7 +1345,7 @@ Un segundo error de la misma familia, también publicado: afirmé que las dos ru
 ## DEC-039 — Enmienda a DEC-002: el SHT3x no es referencia primaria de HR en fructificación; ese papel pasa al SHT45
 
 **Fecha:** 2027-01-01
-**Estado:** Propuesta — requiere aprobación del propietario. No autoriza energizar, cablear ni instalar ningún sensor.
+**Estado:** Activa — **aprobada por el propietario el 2027-01-01**. La aprobación fija la asignación de papeles y el plan de medición; **no autoriza energizar, cablear ni instalar ningún sensor**, y no cualifica hardware: los dos SHT45 breakout siguen sin prueba eléctrica y la identidad de las dos sondas Klanata sigue sin confirmar. Hasta que los SHT45 pasen banco, fructificación sigue midiendo con el SHT3x y ese dato se rotula como tomado fuera del rango recomendado del sensor.
 **Área:** Sensores / Automatización
 **Enmienda:** DEC-002 (SHT3x primario). No la reemplaza: acota su alcance a las zonas por debajo de 80 % HR y reasigna el papel primario en fructificación.
 
@@ -1383,7 +1383,7 @@ Un segundo error de la misma familia, también publicado: afirmé que las dos ru
 | **C. SHT45 como referencia primaria de HR en fructificación, con calentador; SHT3x como testigo sin calentar** | Usa inventario existente; la mitigación está documentada y medida por el fabricante; la divergencia entre el calefaccionado y el no calefaccionado **mide el creep acumulado** y sirve de indicador de salud | Exige comisionar los SHT45 (sin prueba eléctrica hoy); baja el período de muestreo de HR a minutos; el pulso invalida el canal de T del mismo chip |
 | D. Sensor industrial calefaccionado de terceros | Pensado para el caso | Compra no presupuestada; no hay dato independiente que lo justifique sobre la opción C |
 
-**Decisión propuesta:** Opción C, con estos límites:
+**Decisión:** Opción C, con estos límites:
 
 - **Fructificación (85–95 % HR):** la referencia primaria de HR pasa al **SHT45**, operado con mitigación continua de creep. Punto de partida para el banco, no setpoint aprobado: pulso de 200 mW / 1 s cada minuto más equilibración, con el período de equilibración **medido a la temperatura real de la cámara** (16–17 °C), no heredado de los 25 °C de la nota. Ciclo de trabajo resultante con 1 s cada 60 s = 1,67 %, dentro del máximo de 10 % que fija la hoja de datos.
 - **El SHT3x no se retira:** queda como **testigo de creep sin calentar** en la misma cámara y como primario en incubación, pasillo y cualquier zona por debajo de 80 % HR, donde su exactitud sí está especificada. DEC-002 sigue vigente con ese alcance.
