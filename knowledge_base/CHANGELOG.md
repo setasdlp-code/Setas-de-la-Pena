@@ -23,6 +23,16 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 
 ---
 
+## 2027
+
+### 2027-01-01
+
+| Tipo | Descripción |
+|---|---|
+| [DECISION] | **DEC-039 (propuesta): el SHT3x no es referencia primaria de HR en fructificación.** Enmienda que acota DEC-002 sin reemplazarla. La hoja de datos del SHT3x-DIS (§1.1, v7.1, diciembre 2025) especifica su desempeño entre 20–80 % HR y declara un desplazamiento **reversible** de «+3%RH after 60h kept at >80%RH»; las cámaras de fructificación operan a 85–95 % HR, o sea permanentemente fuera del rango en el que su ±2 % está especificado. Decisivo: §4.10 dice que su calentador «is meant for plausibility checking only» (3,6–33 mW, «a few degrees centigrade»), así que **no hay vía documentada de operación libre de creep con ese sensor**. El SHT4x declara el mismo rango y el mismo creep —es física del polímero, no ventaja de familia—, pero su §4.9 lista «Creep-free operation in high humid environments» como uso del calentador, y la nota *Creep Mitigation SHT4x* (§3) mide la receta: 200 mW / 1 s cada minuto más 1 min de equilibración. Propuesta: SHT45 como primario de HR en fructificación, SHT3x conservado como **testigo de creep sin calentar** y primario por debajo de 80 % HR. Se señala además un defecto en el criterio de revisión de DEC-002: su umbral de ±3 % coincide con el creep que la hoja de datos predice, así que se dispararía por comportamiento esperado y llevaría a sustituir un sensor sano. **No aprobada y no aplicada**; no autoriza energizar ni instalar nada, y ningún SHT45 del inventario tiene prueba eléctrica. |
+| [KB] | `05_equipment/environmental_control.md`: las secciones de SHT3x y SHT45 reciben las cifras citadas de ambas hojas de datos, y se reconcilia una línea que restringía el calentador interno solo a secado tras condensación (la hoja documenta dos usos, no uno). Se registran tres condiciones que el fabricante impone y que afectan al comisionamiento: durante el pulso «sensor specifications are not valid» y el canal de T queda desplazado —el lazo de calor no debe leer la temperatura de un SHT45 calefaccionado—, el calentador toma hasta ~75 mA y puede provocar un reset con fuente débil, y la equilibración de 1 min se midió a 25 °C, con advertencia explícita de que aumenta por debajo de esa temperatura: a los 16–17 °C de fructificación hay que medirla, no copiarla. |
+| [KB] | **Corrección de procedencia sobre la investigación del 2026-12-31.** La nota de IoT atribuía la comparación de calentadores a la guía de transición **SHTC3**→SHT4x, que es otra línea de producto. Verificado contra las fuentes primarias: la afirmación es correcta para el SHT3x y ahora se cita de su propia hoja de datos (§4.10) y de la guía de transición **SHT3x**→SHT4x, que trae la misma tabla. Se corrige además el encuadre de la nota: el SHT3x no es menos exacto de base ni sufre más creep, y el creep no es una avería. |
+
 ## 2026
 
 ### 2026-12-31

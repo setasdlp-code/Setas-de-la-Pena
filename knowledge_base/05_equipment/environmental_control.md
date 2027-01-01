@@ -3,7 +3,7 @@ title: Control Ambiental — ESP32 / ESPHome / Home Assistant
 document_id: DOC-0026
 category: equipment
 load_priority: selective
-last_reviewed: 2026-12-01
+last_reviewed: 2027-01-01
 confidence: high
 primary_sources:
   - ESPHome documentation
@@ -63,6 +63,8 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - Componente ESPHome: `sht3xd`.
 - Verificar pinout antes de conectar.
 - Mantener como sensor disponible si ya fue comprado y pasa comparación de banco.
+- **Rango recomendado 20–80 % HR.** Su hoja de datos (SHT3x-DIS §1.1, v7.1, diciembre 2025) especifica el mejor desempeño entre 5–60 °C y 20–80 % HR, y declara que la exposición prolongada fuera de ese rango, sobre todo a humedad alta, «may temporarily offset the RH signal (e.g. +3%RH after 60h kept at >80%RH)». El desplazamiento es **reversible**: el sensor vuelve a calibración por sí solo al regresar al rango recomendado. Fructificación opera a 85–95 % HR, es decir permanentemente fuera.
+- **Su calentador no sirve para mitigar ese efecto.** §4.10 de la misma hoja: «an internal heater, which is meant for plausibility checking only», con un aumento de temperatura «in the range of a few degrees centigrade» y 3,6–33 mW (Tabla 3). No hay vía documentada de operación libre de creep con este sensor. Ver [DEC-039](../DECISIONS.md) (propuesta): primario por debajo de 80 % HR y **testigo de creep sin calentar** en fructificación.
 
 ### SHT45 / familia SHT4x — referencia para fructificación e incubación
 
@@ -70,8 +72,10 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - **Sensirion SHT45 Breakouts (I²C):** Para monitoreo de aire en el módulo de incubación y banco de pruebas.
 - Precisión de fábrica: ±1,0% RH y ±0,1 °C.
 - Componente ESPHome: `sht4x`.
+- **Mismo creep, pero con mitigación documentada.** La hoja del SHT4x (§2.3, v7.3, junio 2026) declara el mismo rango recomendado (20–80 % HR) y la misma cifra (+3 % HR tras 60 h a >80 % HR) que el SHT3x: es física del polímero, no ventaja de familia. La diferencia está en §4.9, que lista como uso del calentador «Creep-free operation in high humid environments. Periodic heating pulses allow for creep-free high-humidity measurements for extended times», con potencias de 20/110/200 mW, duración de 0,1 o 1 s y **ciclo de trabajo máximo de 10 %**. La nota de aplicación *Creep Mitigation SHT4x* (§3, v1, abril 2022) mide la receta continua: **200 mW / 1 s cada minuto más 1 min de equilibración**, con lo que el creep «can be almost completely compensated for» a 90 % HR.
+- **Tres condiciones que la propia hoja impone y hay que respetar al comisionar:** (1) durante el pulso «sensor specifications are not valid» y el canal de temperatura queda desplazado por estrés térmico-mecánico, así que **el lazo de calor no debe leer la T de un SHT45 calefaccionado**; (2) el calentador toma hasta ~75 mA en el ajuste alto y una fuente débil puede provocar un reset del sensor; (3) la equilibración de 1 min se midió a 25 °C y la nota advierte que «would probably increase at temperatures below 25 °C» — a los 16–17 °C de fructificación hay que **medirla**, no copiarla.
 - Usar versión con membrana PTFE integrada o cuerpo inox poroso; una placa electrónica desnuda expuesta no es admisible en zona húmeda.
-- El calentador interno del sensor se usa únicamente para ciclos documentados de secado/desorción tras condensación; no como calefacción del recinto.
+- El calentador interno del sensor se usa solo para los dos usos que la hoja de datos documenta: ciclos de secado/desorción tras condensación y **mitigación periódica de creep** en HR sostenida alta (ver arriba). Nunca como calefacción del recinto.
 - La HR dentro de las cajas de incubación con bolsas selladas es diagnóstica; no activa actuadores.
 
 ### DS18B20 — mapa térmico y telemetría de núcleo (Shi et al. 2026 — paper_026; ARK-012)
