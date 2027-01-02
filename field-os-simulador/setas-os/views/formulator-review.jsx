@@ -18,7 +18,7 @@ const FormulatorReview=({hasPickedSpecies,sKey,recipe,numBags,setNumBags,kgBag,s
         {(()=>{
           const undocumented=hasPickedSpecies?recipe.filter(r=>effectiveINGS.find(g=>g.id===r.id)?.compositionStatus==='estimated'||!effectiveINGS.find(g=>g.id===r.id)?.cs?.includes(sKey)):[];
           const checks=[
-            {id:'balance',label:'Balance de masa',status:balanced?'verified':'blocked',detail:`${an?.tot?.toFixed(1)||'0'}% / 100%${balanced?' · Composición cerrada':` · ${balMsg}`}`,action:'recipe'},
+            {id:'balance',label:'Balance de masa',status:balanced?'verified':'blocked',detail:`${formatRecipeTotal(an?.tot)}% / 100%${balanced?' · Composición cerrada':` · ${balMsg}`}`,action:'recipe'},
             {id:'compatibility',label:'Compatibilidad documentada',status:!hasPickedSpecies||undocumented.length?'unknown':'verified',detail:!hasPickedSpecies?'Seleccionar una especie.':undocumented.length?`Sin compatibilidad documentada con ${sp.name}: ${undocumented.map(r=>effectiveINGS.find(g=>g.id===r.id)?.name||r.id).join(', ')}.`:`Todos los ingredientes tienen compatibilidad documentada con ${sp.name}.`,action:'recipe'},
             ...productionReadiness.checks.filter(c=>['model','stock','moisture','equipment'].includes(c.id)),
           ];

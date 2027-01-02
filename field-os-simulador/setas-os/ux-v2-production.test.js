@@ -56,9 +56,8 @@ test('la cola de trabajo vive en el cockpit que el operario ve, no en un compone
   assert.match(cockpit, /Sin tareas registradas para hoy\./);
   assert.match(cockpit, /Registrar observación/);
 
-  // Siembra única para quien ya tiene lotes pero todavía no tiene tareas.
-  assert.match(source, /taskEngine\.tasksFromTransition\(\{batchId:lote\.id,toState,at:lote\.createdAt/);
-  assert.match(source, /mergeIntoTasks\(seeded\)/);
+  // Las tareas se derivan de los lotes y cosechas sincronizados (task-engine.test.js).
+  assert.match(source, /taskEngine\.reconcileTasks\(bitTasks,\{lotes,cosechas:bitCosechas\}\)/);
 });
 
 test('la casilla de tarea cumple el objetivo tactil de campo y el contador cuenta lo que se ve', () => {

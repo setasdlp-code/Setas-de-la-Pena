@@ -268,3 +268,52 @@ test('cancelForInactiveBatches cancela solo lo pendiente de lotes que ya no est�
   assert.equal(r[1].reason, 'motivo');
   assert.equal(T.cancelForInactiveBatches(r, ['A']), r);
 });
+
+const EV = (id, action, at, payload = {}) => ({ id, action, type: 'batch_event', at, payload });
+const loteT = (state, events = [], extra = {}) => ({ id: 'L', state, events, createdAt: '2026-12-01T15:00:00.000Z', inoculatedOn: '2026-12-01', ...extra });
+
+test('reconcileTasks crea las tareas de un lote de otro equipo aunque ya haya tareas de otros lotes', () => {
+  const T = taskEngine;
+  const otras = T.tasksFromTransition({ batchId: 'OTRO', toState: 'incubation', at: '2026-12-01T15:00:00Z' });
+  const lotes = [{ id: 'OTRO', state: 'incubation', events: [] }, loteT('inoculated')];
+  const r = T.reconcileTasks(otras, { lotes });
+  assert.equal(r.filter(t => t.objectId === 'L').length, 3);
+  assert.equal(T.reconcileTasks(r, { lotes }), r, 'sin cambios devuelve el mismo arreglo');
+});
+
+test('reconcileTasks al avanzar crea las tareas de la etapa nueva una sola vez y cierra la verificación de colonización', () => {
+  const T = taskEngine;
+  const antes = T.reconcileTasks([], { lotes: [loteT('inoculated')] });
+  const lotes = [loteT('fruiting', [EV('e1', 'advance_stage', '2026-12-15T15:00:00Z', { to: 'fruiting' })])];
+  const r = T.reconcileTasks(antes, { lotes });
+  const col = r.find(t => t.type === 'colonization_check');
+  assert.deepEqual([col.status, col.completedByEventId], ['done', 'e1']);
+  assert.equal(r.filter(t => t.generatedBy.ref === 'fruiting').length, 2);
+  assert.equal(T.reconcileTasks(r, { lotes }), r);
+  // El equipo que hizo el cambio pudo crearlas segundos después: no se duplican.
+  const local = T.mergeTasks(antes, T.tasksFromTransition({ batchId: 'L', toState: 'fruiting', at: '2026-12-15T15:00:05Z' }));
+  assert.equal(T.reconcileTasks(local, { lotes }).length, local.length);
+});
+
+test('reconcileTasks cierra con registros de otro equipo y respeta la etapa', () => {
+  const T = taskEngine;
+  const lotes = [loteT('fruiting', [
+    EV('e0', 'inspection', '2026-12-14T15:00:00Z', { observacion: 'antes' }),
+    EV('e1', 'advance_stage', '2026-12-15T15:00:00Z', { to: 'fruiting' }),
+    EV('e2', 'inspection', '2026-12-16T15:00:00Z', { observacion: 'Riego y humedad verificados' }),
+  ])];
+  const viejas = [{ id: 'c0', loteId: 'L', createdAt: '2026-12-02T15:00:00Z' }];
+  const estado = r => Object.fromEntries(r.map(t => [t.type, t.status]));
+  assert.deepEqual(estado(T.reconcileTasks([], { lotes, cosechas: viejas })), { harvest: 'pending', inspection: 'pending' });
+  lotes[0].events.push(EV('e3', 'inspection', '2026-12-16T18:00:00Z', { observacion: 'sin olores' }));
+  const r = T.reconcileTasks([], { lotes, cosechas: [...viejas, { id: 'c1', loteId: 'L', createdAt: '2026-12-17T15:00:00Z' }] });
+  assert.deepEqual(r.map(t => [t.type, t.completedByEventId]), [['harvest', 'c1'], ['inspection', 'e3']]);
+});
+
+test('reconcileTasks sin fecha de etapa no agrega tareas a un lote que ya tiene, y no duplica ids', () => {
+  const T = taskEngine;
+  const [a] = T.tasksFromFollowUps([{ type: 'inspection', reason: 'manual', offsetDays: 1 }], { objectId: 'L', at: '2026-12-15T15:00:00Z' });
+  const sinFecha = [a];
+  assert.equal(T.reconcileTasks(sinFecha, { lotes: [loteT('fruiting')] }), sinFecha);
+  assert.equal(T.reconcileTasks(sinFecha, { lotes: [] })[0].status, 'cancelled');
+});

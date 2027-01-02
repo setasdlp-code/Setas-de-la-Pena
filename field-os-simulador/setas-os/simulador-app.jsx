@@ -151,6 +151,7 @@ if (typeof globalThis !== 'undefined') { globalThis.INGS = INGS; globalThis.SPP 
 const SetasMassBalanceApi=(typeof SetasMassBalance!=='undefined'?SetasMassBalance:(typeof require!=='undefined'?require('./mass-balance.js'):null));
 const isMassBalanced=a=>!!a&&SetasMassBalanceApi.isMassBalancedTotal(a.tot);
 const massBalanceMsg=a=>a?SetasMassBalanceApi.describeBalance(a.tot):'';
+const formatRecipeTotal=total=>(total||0).toFixed(2).replace(/0$/,'');
 
 // ── Lectura clínica: diagnose() ──────────────────────────────────────
 // Vive en substrate-diagnosis.js. Traduce la salida de analyze() a la
@@ -2280,6 +2281,7 @@ const coberturaBadge = 'warn';
     if(!api||typeof api.registerNativeAdapter!=='function') return;
     const adapter={
       getRecipe:()=>recipeRef.current,
+      hasIngredient:id=>INGS.some(g=>g.id===id),
       getSpecies:()=>speciesRef.current,
       getLockedIds:()=>new Set(lockedIdsRef.current),
       getBatchWetKg:()=>batchRef.current.numBags*batchRef.current.kgBag,
@@ -2598,13 +2600,24 @@ const coberturaBadge = 'warn';
     document.getElementById('bl-ingredientes')?.scrollIntoView({behavior:'smooth',block:'start'});
     setTimeout(()=>document.querySelector('#bl-ingredientes .search')?.focus(),250);
   };
-  const focusActiveRecipe=()=>{
+  const focusRecipeTarget=({ingredientId,inputRevision,firstEditable=false})=>{
     setShowLiveChips(true);
-    setTimeout(()=>{
-      document.getElementById('bl-receta')?.scrollIntoView({behavior:'smooth',block:'start'});
-      setTimeout(()=>document.querySelector('#bl-receta .rec-pct-input')?.focus(),250);
-    },0);
+    requestAnimationFrame(()=>{
+      const list=document.querySelector('#bl-receta:not([hidden])');
+      if(!list)return;
+      const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
+      const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
+      const current=inputRevision===peritoRevisionRef.current;
+      const field=!current?null:firstEditable?inputs.find(el=>!el.readOnly):matches.length===1?matches[0]:null;
+      const control=field?.readOnly?field.closest('.rec-row')?.querySelector('.lock-btn'):field;
+      const target=control||list;
+      target.scrollIntoView({block:'center'});
+      target.focus({preventScroll:true});
+    });
   };
+  const focusActiveRecipe=()=>focusRecipeTarget({
+    ingredientId:rowIssue?.ingredientId,inputRevision:peritoRevisionRef.current,firstEditable:!rowIssue,
+  });
   const openBuilderSubTab=(next,{focusTab=false,mode='optimizador'}={})=>{
     setBuilderSubTab(next);
     if(next==='generador'){setWorkbenchMode(mode);setShowOptimizer(true);}
@@ -2677,6 +2690,15 @@ const coberturaBadge = 'warn';
   const [addStockKg,setAddStockKg]=useState('');
   const [alertaConfig,setAlertaConfig]=useState({});
   const [provOverride,setProvOverride]=useState({});
+  // Guarda juntas las claves de Bodega y solo entonces cambia la pantalla: si el
+  // equipo no tiene espacio, avisa y todo queda como estaba.
+  const guardarBodega=entradas=>{
+    try{SetasBitacora.persistCapture(localStorage,entradas);}catch(e){bitQuotaWarn();return false;}
+    const setters={sdp_lotes:v=>{invLotesRef.current=v;setInvLotes(v);},sdp_movimientos:setInvMovimientos,sdp_compras:setInvCompras,
+      sdp_proveedores:setInvProveedores,sdp_prov_override:setProvOverride,sdp_alertas:setAlertaConfig};
+    entradas.forEach(([key,value])=>setters[key](value));
+    return true;
+  };
   const saveRowEdit=(ingredienteId)=>{
     const {stock,precio,proveedorId,alertaMin,ingredienteNuevoId,metodo,inicial}=editingRowData;
     const inv=window.SetasInventoryCount;
@@ -2693,14 +2715,14 @@ const coberturaBadge = 'warn';
     // promedio y guardarlo sin querer igualaría el de todos los lotes.
     const cambioStock=String(stock)!==String(inicial.stock);
     const cambioPrecio=String(precio)!==String(inicial.precio);
+    const entradas=[];
     if(cambioStock||cambioPrecio||nuevoId){
       const updated=inv.corregirExistencias(lotes,ingredienteId,{
         kg:cambioStock?kg:undefined,
         precio:cambioPrecio?Math.max(0,parseFloat(precio)||0):undefined,
         nuevoId,loteId:'lote_manual_'+ahora.getTime(),fecha,
       });
-      invLotesRef.current=updated;
-      saveLotes(updated);
+      entradas.push(['sdp_lotes',updated]);
     }
     const at=ahora.getTime();
     const movimiento=metodo
@@ -2709,27 +2731,21 @@ const coberturaBadge = 'warn';
     const lotesConStock=lotes.filter(l=>l.activo&&l.ingredienteId===ingredienteId&&l.cantidadKgDisponible>0).length;
     const cambioDePrecio=cambioPrecio&&inv.movimientoPrecio({ingredienteId,precioAntes:inicial.precio,precioNuevo:Math.max(0,parseFloat(precio)||0),lotes:lotesConStock,fecha,at});
     const nuevos=[movimiento,cambioDePrecio,nuevoId&&inv.movimientoReasignacion({ingredienteId,nuevoId,kg:cambioStock?kg:kgAntes,fecha,at})].filter(Boolean);
-    if(nuevos.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]);
+    if(nuevos.length) entradas.push(['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),...nuevos]]);
     // Reasignar en compras si cambió el tipo
     if(nuevoId){
-      setInvCompras(prev=>{
-        const upd=prev.map(c=>({...c,items:c.items.map(it=>it.ingredienteId===ingredienteId?{...it,ingredienteId:nuevoId}:it)}));
-        try{writeLocal('sdp_compras',JSON.stringify(upd));}catch(e){}
-        return upd;
-      });
+      entradas.push(['sdp_compras',invCompras.map(c=>({...c,items:c.items.map(it=>it.ingredienteId===ingredienteId?{...it,ingredienteId:nuevoId}:it)}))]);
     }
     // Proveedor override
     if(proveedorId){
-      const upd={...provOverride,[targetId]:proveedorId};
-      setProvOverride(upd);try{writeLocal('sdp_prov_override',JSON.stringify(upd));}catch(e){}
+      entradas.push(['sdp_prov_override',{...provOverride,[targetId]:proveedorId}]);
     }
     // Alerta mínima
     const am=parseFloat(alertaMin);
     if(!isNaN(am)&&am>=0){
-      const upd={...alertaConfig,[targetId]:am};
-      setAlertaConfig(upd);try{writeLocal('sdp_alertas',JSON.stringify(upd));}catch(e){}
+      entradas.push(['sdp_alertas',{...alertaConfig,[targetId]:am}]);
     }
-    setEditingRowId(null);
+    if(guardarBodega(entradas)) setEditingRowId(null);
   };
 
   const eliminarIngrediente=(ingredienteId,nombre)=>{
@@ -2737,9 +2753,7 @@ const coberturaBadge = 'warn';
       const lotes=invLotesRef.current;
       const bajas=window.SetasInventoryCount.movimientosBaja(lotes,ingredienteId,{fecha:fechaHoy(),at:Date.now()});
       const updated=lotes.map(l=>l.ingredienteId===ingredienteId?{...l,activo:false}:l);
-      invLotesRef.current=updated;
-      saveLotes(updated);
-      if(bajas.length) saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]);
+      if(!guardarBodega([['sdp_lotes',updated],...(bajas.length?[['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),...bajas]]]:[])])) return;
       // Limpiar pantry
       try{
         const pantry=JSON.parse(localStorage.getItem('sdp_pantry')||'{}');
@@ -2755,9 +2769,7 @@ const coberturaBadge = 'warn';
     const at=Date.now();
     const lote={id:'lote_manual_'+at,compraId:'ajuste_manual',ingredienteId,cantidadKgTotal:kg,precioPorKgCOP:0,fechaIngreso:fechaHoy(),cantidadKgDisponible:kg,activo:true};
     const updated=[...invLotesRef.current,lote];
-    invLotesRef.current=updated;
-    saveLotes(updated);
-    saveMovimientos([...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]);
+    return guardarBodega([['sdp_lotes',updated],['sdp_movimientos',[...SetasPrototype.read(localStorage,'sdp_movimientos'),window.SetasInventoryCount.movimientoEntradaManual(lote,at)]]]);
   };
 
   // ── v4: cargar / seed inventario
@@ -3186,7 +3198,7 @@ const coberturaBadge = 'warn';
     for(const m of CYCLE_METRICS){
       const b=f.bands[m.key]||{};
       if(num(b.min)==null&&num(b.max)==null) continue;
-      targets[m.key]={min:num(b.min),max:num(b.max),target:num(b.target),source:b.source||'manual'};
+      targets[m.key]={min:num(b.min),max:num(b.max),target:b.source==='manual'?null:num(b.target),source:b.source||'manual'};
     }
     const cycle={id:'RC_'+f.roomId+'_'+Date.now(),roomId:f.roomId,speciesId:f.speciesId,batchIds:f.batchIds,stage:f.stage,state:'active',startAt:startIso,endAt:null,targets,notes:f.notes||null,provenance:{type:'manual'}};
     const errors=rcApi.validateRoomCycle(cycle);
@@ -3201,12 +3213,22 @@ const coberturaBadge = 'warn';
     // Avanzar etapa = cerrar el ciclo anterior en el instante en que empieza
     // el nuevo: la evidencia queda separada por etapa.
     const previous=f.previousId?list.find(c=>c.id===f.previousId):null;
-    if(previous&&previous.state==='active'){
-      const closedList=closeRoomCycle(previous,{at:startIso,list});
-      if(!closedList) return;
-      list=closedList;
+    const cierra=previous&&previous.state==='active';
+    if(cierra&&Date.parse(startIso)<Date.parse(previous.startAt)){
+      setCycleFormError(`Revisar el ciclo: la etapa nueva no puede empezar antes que la anterior (${new Date(previous.startAt).toLocaleString('es-CO')}).`);return;
     }
-    if(persistRoomCycles([...list,rcApi.normalizeRoomCycle(cycle)])) setCycleForm(null);
+    if(cierra&&Date.parse(startIso)>Date.now()){
+      setCycleFormError('Revisar el ciclo: la etapa nueva no puede empezar en el futuro, porque la anterior se cierra al guardar.');return;
+    }
+    const ocupa=!cierra&&cycleTargetsApi?.activeCycleForRoom(list,f.roomId,Date.now());
+    if(ocupa){
+      setCycleFormError(`${(ROOMS_CONFIG[f.roomId]||{}).name||f.roomId} ya tiene un ciclo activo. Ciérralo o avanza su etapa.`);return;
+    }
+    if(cierra) list=list.map(c=>c.id===previous.id?{...previous,state:'closed',endAt:startIso}:c);
+    // Una sola escritura: si falla, la etapa anterior sigue abierta.
+    if(!persistRoomCycles([...list,rcApi.normalizeRoomCycle(cycle)])) return;
+    if(cierra) try{window.SetasProductionLearning&&window.SetasProductionLearning.onCycleClosed({cycleId:previous.id});}catch(e){}
+    setCycleForm(null);
   };
 
   const speciesLabel=key=>(SPP&&SPP[key]&&SPP[key].name)||key||'sin especie';
@@ -3430,35 +3452,24 @@ const coberturaBadge = 'warn';
   // operario ve al entrar es el cockpit, así que la cola tiene que llegarle a él.
   const taskEngine=typeof window!=='undefined'?window.SetasTaskEngine:null;
 
-  // Siembra única: la cola sale de bitTasks, pero todo usuario actual tiene
-  // lotes sin ninguna tarea persistida todavía. Si bitTasks está vacío y hay
-  // lotes activos, se derivan tareas SOP del estado vigente de cada uno y se
-  // persisten una sola vez — después de eso manda el motor.
+  // Las tareas no se sincronizan: cada equipo las deriva de los lotes y las
+  // cosechas, que sí llegan de los demás. Así un lote creado en otro teléfono
+  // también tiene su trabajo en Hoy, y lo ya hecho allá no se vuelve a pedir.
   React.useEffect(()=>{
-    if(bitTasks.length>0) return;
-    if(!taskEngine) return;
-    const activos=bitLotes.filter(l=>!['completado','descartado'].includes(l.estado));
-    if(!activos.length) return;
-    const ahora=Date.now();
-    const seeded=activos.flatMap(lote=>{
-      const toState=lote.lifecycleState||loteLifecycleState(lote);
-      try{
-        return taskEngine.tasksFromTransition({batchId:lote.id,toState,at:lote.createdAt||new Date(ahora).toISOString(),nowMs:ahora});
-      }catch(e){ return []; }
-    });
-    if(seeded.length) mergeIntoTasks(seeded);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[bitTasks.length,bitLotes.length]);
-
-  // Un lote terminado o eliminado no deja trabajo pendiente en Hoy.
-  React.useEffect(()=>{
-    if(!taskEngine?.cancelForInactiveBatches||!bitLotesLoaded||!bitTasks.length) return;
-    const activos=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l))).map(l=>l.id);
-    const upd=taskEngine.cancelForInactiveBatches(bitTasks,activos);
+    if(!taskEngine?.reconcileTasks||!bitLotesLoaded) return;
+    const lotes=bitLotes.filter(l=>!['closed','discarded','failed'].includes(loteLifecycleState(l)))
+      .map(l=>{
+        const activas=SetasBitacora.bolsasEnColonizacion(bitBolsas.filter(b=>b.loteId===l.id));
+        return {id:l.id,state:loteLifecycleState(l),events:l.lifecycleEvents||[],inoculatedOn:l.fechaInoculacion,createdAt:l.createdAt,
+          fullyColonized:activas.length>0&&activas.every(b=>SetasBitacora.pctColonizacion(b)>=100)};
+      });
+    let upd;
+    try{upd=taskEngine.reconcileTasks(bitTasks,{lotes,cosechas:bitCosechas});}
+    catch(e){console.warn('No se pudieron actualizar las tareas:',e);return;}
     if(upd===bitTasks) return;
     try{writeLocal('sdp_bit_tasks',JSON.stringify(upd));}catch(e){bitQuotaWarn();return;}
     setBitTasks(upd);
-  },[bitTasks,bitLotes,bitLotesLoaded]);
+  },[bitTasks,bitLotes,bitBolsas,bitCosechas,bitLotesLoaded]);
 
   /** Índice de objetos para que la cola resuelva código de lote y sala, no ids crudos. */
   const buildTaskIndex=(activeLotes)=>{
@@ -3709,6 +3720,9 @@ const coberturaBadge = 'warn';
   };
   const balanced=isMassBalanced(an);
   const balMsg=balanced?'':massBalanceMsg(an);
+  const rowIssue=useMemo(()=>recipe.length?SetasMassBalanceApi.recipeRowIssue(
+    recipe,new Map(effectiveINGS.map(g=>[g.id,g])),lockedIds
+  ):null,[recipe,effectiveINGS,lockedIds]);
   const optimalAn=useMemo(()=>{try{
     const r=runHybridRecipeSearch({
       targetKey:sKey,
@@ -3727,8 +3741,13 @@ const coberturaBadge = 'warn';
   const tr=useMemo(()=>calcTreatment(an, sKey, effectiveSPP),[an,sKey,effectiveSPP]);
   const preparationResult=useMemo(()=>{
     try{return {snapshot:SetasLaunchPlanApi.buildPreparationSnapshot({recipe,ingredients:effectiveINGS,moistureOverrides:prodMoist,lockedIds:[...lockedIds],speciesKey:sKey,bags:numBags,kgPerBag:kgBag,moistureTarget:hObj,scaleG:prodScaleG,spawnPct:an?.dynSpawn}),error:''};}
-    catch(e){return {snapshot:null,error:e.message};}
-  },[recipe,effectiveINGS,prodMoist,lockedIds,sKey,numBags,kgBag,hObj,prodScaleG,an?.dynSpawn]);
+    catch(e){return {snapshot:null,error:rowIssue?.detail||e.message,code:e.code};}
+  },[recipe,effectiveINGS,prodMoist,lockedIds,sKey,numBags,kgBag,hObj,prodScaleG,an?.dynSpawn,rowIssue]);
+  // La tolerancia de formulación y el cierre exigido para pesar el lote son distintos.
+  const preparationBalanceError=balanced&&!rowIssue&&preparationResult.code==='preparation_balance'
+    ?preparationResult.error:'';
+  const compositionReady=balanced&&!rowIssue&&!preparationBalanceError;
+  const compositionMessage=rowIssue?.detail||preparationBalanceError||balMsg;
   const preparation=preparationResult.snapshot;
   const prepValid=!!preparation;
   const bagTreatmentCol=BAG_TYPES.find(b=>b.id===prodBagType)?.tratamiento;
@@ -3736,7 +3755,7 @@ const coberturaBadge = 'warn';
   const safetyHold=Boolean(an&&scoreAn(an,{treatment:prodTreatment,recipe}).dimensions?.safety?.status==='hold');
   const safetyBlockMsg=safetyHold?(an?.requiresSterilization?'Especie con esterilización obligatoria: solo autoclave. Pasteurización y cal no son aceptables para este lote.':'Receta retenida por seguridad sanitaria (requiere autoclave o ajuste de formulación).'):'';
   const readyForProduction=balanced&&hasPickedSpecies&&prepValid&&!safetyHold;
-  const productionBlockMsg=!hasPickedSpecies?'Seleccionar explícitamente la especie antes de guardar o producir.':balMsg||preparationResult.error||safetyBlockMsg;
+  const productionBlockMsg=!hasPickedSpecies?'Seleccionar explícitamente la especie antes de guardar o producir.':compositionMessage||preparationResult.error||safetyBlockMsg;
   const prodIngs=useMemo(()=>effectiveINGS.map(g=>{
     const item=preparation?.items.find(i=>i.ingredientId===g.id);
     return item?{...g,moisture:item.moisture.pct}:g;
@@ -3919,7 +3938,7 @@ const coberturaBadge = 'warn';
       species:{key:sKey,name:sp?.name||sKey,confirmed:hasPickedSpecies},
       recipe:recipe.map(r=>({id:r.id,p:Number(r.p)})),
       lockedIds:[...lockedIds],
-      preparation,
+      preparation,preparationBalanceError,
       batch:{wetKg:Number(numBags)*Number(kgBag),targetMoisturePct:preparation?.target.moisturePct??Number(hObj)},
       inventory:{available:peritoInventoryLoaded,stockKgById:{...stockMap},source:'Bodega activa'},
       ingredients:effectiveINGS.map(g=>({id:g.id,name:g.name})),
@@ -3930,7 +3949,7 @@ const coberturaBadge = 'warn';
     };
     globalThis.__setasPeritoInput=input;
     window.dispatchEvent(new CustomEvent('setas-perito-input',{detail:input}));
-  },[recipe,sKey,sp,hasPickedSpecies,lockedIds,numBags,kgBag,hObj,stockMap,effectiveINGS,tr,an,saved,bitLotes,bitCosechas,peritoInventoryLoaded,preparation,prodIngs,ebForecast]);
+  },[recipe,sKey,sp,hasPickedSpecies,lockedIds,numBags,kgBag,hObj,stockMap,effectiveINGS,tr,an,saved,bitLotes,bitCosechas,peritoInventoryLoaded,preparation,preparationBalanceError,prodIngs,ebForecast]);
   useEffect(()=>{
     const navigate=event=>{
       const action=event.detail?.action;
@@ -3938,19 +3957,7 @@ const coberturaBadge = 'warn';
       if(action==='history'){goTab('catalogo');return;}
       if(action==='recipe'){
         const {ingredientId,inputRevision}=event.detail;
-        setShowLiveChips(true);
-        requestAnimationFrame(()=>{
-          const list=document.querySelector('#bl-receta:not([hidden])');
-          if(!list)return;
-          const inputs=Array.from(list.querySelectorAll('.rec-pct-input'));
-          const matches=inputs.filter(el=>el.dataset.ingredientId===ingredientId);
-          const current=inputRevision===peritoRevisionRef.current;
-          const field=current&&matches.length===1?matches[0]:null;
-          if(!field)list.setAttribute('tabindex','-1');
-          const target=field||list;
-          target.scrollIntoView({block:'center'});
-          target.focus({preventScroll:true});
-        });
+        focusRecipeTarget({ingredientId,inputRevision});
         return;
       }
       if(action==='species'){focusFormTop();requestAnimationFrame(()=>document.getElementById('form-species-context-select')?.focus());return;}
@@ -5181,10 +5188,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
 
 
   // ── v4: helpers persistencia inventario
-  const saveProveedores=list=>{setInvProveedores(list);try{writeLocal('sdp_proveedores',JSON.stringify(list));}catch(e){}};
-  const saveCompras=list=>{setInvCompras(list);try{writeLocal('sdp_compras',JSON.stringify(list));}catch(e){}};
-  const saveLotes=list=>{setInvLotes(list);try{writeLocal('sdp_lotes',JSON.stringify(list));}catch(e){}};
-  const saveMovimientos=list=>{setInvMovimientos(list);try{writeLocal('sdp_movimientos',JSON.stringify(list));}catch(e){}};
+  const saveProveedores=list=>guardarBodega([['sdp_proveedores',list]]);
 
   // ── Consumo de inventario por lote — cola idempotente sdp_inventory_ops,
   // descuento local inmediato + reintento contra Firestore (Task 7/8, D3).
@@ -5299,7 +5303,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
     const remitente=String(newProv.remitenteCorreo||'').trim().toLowerCase().replace(/^@/,'');
     const prov={id:'prov_'+Date.now(),nombre:n,tipo:newProv.tipo,municipio:newProv.municipio.trim(),...(remitente?{remitenteCorreo:remitente}:{})};
     const list=[...invProveedores,prov];
-    saveProveedores(list);
+    if(!saveProveedores(list)) return;
     setCmpProvId(prov.id);
     setNewProv({nombre:'',tipo:'plaza',municipio:'',remitenteCorreo:''});
     setShowProvModal(false);
@@ -5627,9 +5631,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
       estado:'pendiente',fechaEsperada:cmpFecha};
 
     if(!cmpRecibida){
-      // Por recibir: sólo saveCompras. Ni lotes ni movimientos — el stock
+      // Por recibir: sólo la compra. Ni lotes ni movimientos — el stock
       // físico no se toca hasta que alguien confirme que los kilos llegaron.
-      saveCompras([...invCompras,compraPendiente]);
+      if(!guardarBodega([['sdp_compras',[...SetasPrototype.read(localStorage,'sdp_compras'),compraPendiente]]])) return;
       enlazarCorreo();
       const resumen=valid.map(it=>{
         const g=INGS.find(x=>x.id===it.ingId);
@@ -5722,14 +5726,19 @@ body{margin:0;padding:20px 24px;background:#fff;}
   };
 
   const autoBalance=(mode=balanceMode)=>{
+    if(rowIssue){focusActiveRecipe();return;}
+    if(preparationBalanceError&&recipe.every(r=>lockedIds.includes(r.id))){
+      setNoticeDlg({title:'No se pudo balancear',msg:'Todos los porcentajes están fijados. Desbloquear al menos un ingrediente para preparar el lote.'});
+      return;
+    }
     const result=SetasMassBalanceApi.balanceRecipe(recipe,{lockedIds,mode});
     if(!result.ok){setNoticeDlg({title:'No se pudo balancear',msg:result.message});return;}
     if(JSON.stringify(result.recipe)===JSON.stringify(recipe)) return;
     commitDraftEdit(result.recipe);
   };
   const formCriticals=(opt?.items||[]).filter(item=>item.priority==='critical');
-  const formNextState=!hasPickedSpecies?'species':!balanced?'balance':formCriticals.length?'review':'produce';
-  const formNextLabel=formNextState==='species'?'Elegir especie':formNextState==='balance'?'Balancear 100%':formNextState==='review'?'Corregir receta':'Preparar lote';
+  const formNextState=!hasPickedSpecies?'species':rowIssue?'composition':!compositionReady?'balance':formCriticals.length?'review':'produce';
+  const formNextLabel=formNextState==='species'?'Elegir especie':formNextState==='composition'?(rowIssue.actionLabel||'Revisar receta'):formNextState==='balance'?'Balancear 100%':formNextState==='review'?'Corregir receta':'Preparar lote';
   const runFormNextAction=()=>{
     if(formNextState==='species'){
       if(builderSubTab==='generador'){setWorkbenchMode('optimizador');setShowOptimizer(true);}
@@ -5737,6 +5746,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
       requestAnimationFrame(()=>(document.getElementById('form-species-context-select'))?.focus());
       return;
     }
+    if(formNextState==='composition'){focusActiveRecipe();return;}
     if(formNextState==='balance'){
       autoBalance(balanceMode);
       return;
@@ -6080,7 +6090,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                           if(!addStockId) return;
                           const kg=parseFloat(addStockKg)||0;
                           if(kg<=0) return;
-                          agregarStock(addStockId, kg);
+                          if(!agregarStock(addStockId, kg)) return;
                           setAddStockId(''); setAddStockKg(''); setShowAddStockForm(false);
                         }}>Guardar</button>
                         <button className="inv-btn inv-btn-sec inv-btn-sm" onClick={()=>{setShowAddStockForm(false);setAddStockId('');setAddStockKg('');}}>Cancelar</button>
@@ -6717,7 +6727,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
         // A retry reuses both the remote event ID and the existing local entry.
         const nextLog=previousLog.some(entry=>entry.id===evento.id)?previousLog:batchSheetApi.appendBatchEvent(previousLog,{
           id:evento.id,batchId:lote.id,action:tipo==='riego'?'riego':'note',operatorId:evento.operatorId,at:evento.at,
-          payload:{nota:evento.nota||'Riego registrado por QR'},
+          payload:{nota:`${bag?`Bolsa ${bag.codigo||bag.id}: `:''}${evento.nota||'Riego registrado por QR'}`},
         });
         const updated=qrLotesRef.current.map(item=>item.id===lote.id?{...item,lifecycleEvents:nextLog}:item);
         // Confirm durable local storage before saying saved; do not depend on
@@ -6726,6 +6736,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
         qrLotesRef.current=updated;
         setBitLotes(updated);
         savedLocally=true;
+        // La cola reintenta sola la nota del lote aunque se cierre la app. Sin
+        // ella, el siguiente dato del servidor podía borrarla de este equipo.
+        encolarSync({type:'actualizarLote',key:'lote:'+lote.id,args:[lote.id,{lifecycleEvents:nextLog}]});
         updateStatus({status:'pending',savedLocally:true,error:null});
         const result=await qrEvents.persistQuickEvent({tipo,lote,bag,nota,sheet:buildSheetFor(lote),batchSheetApi,eventDb:window.SetasEventosCultivoDB,awaitPersistence:false,event:evento});
         const syncLog=window.SetasBitacoraDB?.actualizarLote
@@ -8754,10 +8767,10 @@ body{margin:0;padding:20px 24px;background:#fff;}
               data-testid="formulator-review-recipe"
               className="form-production-command-copy"
               onClick={focusActiveRecipe}
-              aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}`}>
+              aria-label={`Revisar receta activa: ${recipe.length} ingrediente${recipe.length===1?'':'s'}. ${compositionMessage}`}>
               <span>Ruta de producción</span>
-              <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
-              <em>{formNextState==='review'?formCriticals[0].label:`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
+              <strong>{formNextState==='species'?'Falta definir la especie':formNextState==='composition'?'Revisar composición':formNextState==='balance'?'Falta cerrar el balance':formNextState==='review'?`${formCriticals.length} restricción${formCriticals.length===1?'':'es'} crítica${formCriticals.length===1?'':'s'} del modelo`:'Composición lista · planificar preparación'}</strong>
+              <em>{formNextState==='review'?formCriticals[0].label:compositionMessage||`${recipe.length} ingrediente${recipe.length===1?'':'s'} · Revisar receta`}</em>
             </button>
             <button
               type="button"
@@ -8812,7 +8825,9 @@ body{margin:0;padding:20px 24px;background:#fff;}
             histStats={histStats}
             sp={sp}
             an={an}
-            balanced={balanced}
+            balanced={compositionReady}
+            rowIssue={rowIssue}
+            preparationBalanceError={preparationBalanceError}
             tr={tr}
             opt={opt}
             replaceDraft={replaceDraft}
@@ -8839,7 +8854,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                 </div>
               </div>
               <span className="form-flow-progress" aria-live="polite">
-                {hasPickedSpecies?(recipe.length>0?(isMassBalanced(an)?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
+                {hasPickedSpecies?(recipe.length>0?(compositionReady?'Paso 5: Listo para validar':'Paso 4: Balance en curso'):'Paso 3: Agregar insumos'):'Paso 1: Seleccionar especie'}
               </span>
             </div>
             <ol className="form-flow-grid form-flow-grid--5">
@@ -8884,21 +8899,21 @@ body{margin:0;padding:20px 24px;background:#fff;}
               </li>
 
               {/* Paso 04: Balance */}
-              <li className={`form-step ${(isMassBalanced(an))?'is-ready':''}`}>
+              <li className={`form-step ${compositionReady?'is-ready':''}`}>
                 <span className="form-step-num">04</span>
                 <span className="form-step-label">Balance</span>
                 <div className="form-step-species-state">
-                  <strong>{an?.tot!=null?`${an.tot.toFixed(1)}%`:'0.0%'}</strong>
-                  <button type="button" onClick={()=>{if(autoBalance)autoBalance();}}>Cerrar 100%</button>
+                  <strong>{formatRecipeTotal(an?.tot)}%</strong>
+                  <button type="button" onClick={()=>autoBalance()}>{rowIssue?'Revisar receta':'Cerrar 100%'}</button>
                 </div>
-                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(isMassBalanced(an))?'is-completado':'is-atencion'}`}>
-                  {recipe.length===0?'Pendiente':(isMassBalanced(an))?'Completado':'Requiere atención'}
+                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':compositionReady?'is-completado':'is-atencion'}`}>
+                  {recipe.length===0?'Pendiente':compositionReady?'Completado':'Requiere atención'}
                 </span>
                 <span className="form-step-help">Cerrar la materia seca exactamente al 100%.</span>
               </li>
 
               {/* Paso 05: Revisión */}
-              <li className={`form-step ${(isMassBalanced(an)&&(opt?.score||0)>=70)?'is-ready':''}`}>
+              <li className={`form-step ${(compositionReady&&(opt?.score||0)>=70)?'is-ready':''}`}>
                 <span className="form-step-num">05</span>
                 <span className="form-step-label">Revisión</span>
                 <button
@@ -8908,7 +8923,7 @@ body{margin:0;padding:20px 24px;background:#fff;}
                   onClick={()=>document.getElementById('bl-perito')?.scrollIntoView({behavior:'smooth',block:'start'})}>
                   Dictamen Perito
                 </button>
-                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':(opt?.score||0)>=70?'is-completado':'is-atencion'}`}>
+                <span className={`form-step-state-badge ${recipe.length===0?'is-pendiente':compositionReady&&(opt?.score||0)>=70?'is-completado':'is-atencion'}`}>
                   {recipe.length===0?'Pendiente':`Score ${Math.round(opt?.score||0)}/100`}
                 </span>
                 <span className="form-step-help">Auditoría agronómica, riesgo y tratamiento.</span>
@@ -9022,8 +9037,8 @@ body{margin:0;padding:20px 24px;background:#fff;}
               compositionComparison={compositionComparison}
               hasCompositionEstimate={hasCompositionEstimate}
               captureCompositionPrediction={captureCompositionPrediction}
-              balanced={balanced}
-              balMsg={balMsg}
+              balanced={compositionReady}
+              balMsg={compositionMessage}
               optimalAn={optimalAn}
               dg={dg}
               tr={tr}

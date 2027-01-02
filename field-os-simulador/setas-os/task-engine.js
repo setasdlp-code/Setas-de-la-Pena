@@ -258,6 +258,81 @@
       : tasks;
   };
 
+  // Riego y ventilación se guardan como 'inspection' pero no revisan el lote.
+  const RUTINA = /^(Riego y humedad|Ventilación) verificad/;
+  const COLONIZADO = Object.freeze(['maturation', 'induction', 'fruiting']);
+
+  /** Registros del lote que cumplen tareas: { id, at, types, future }. */
+  const recordsOf = (lote, cosechas) => {
+    const out = [];
+    (lote.events || []).forEach(e => {
+      if (!e || !e.at) return;
+      const accion = e.action || e.type;
+      const to = e.payload?.to ?? e.to;
+      const id = e.id || `${lote.id}-${accion}-${e.at}`;
+      if (accion === 'colonization') out.push({ id, at: e.at, types: ['inspection', 'colonization_check'] }, ...(lote.fullyColonized ? [{ id, at: e.at, types: ['colonization_check'], future: true }] : []));
+      else if (accion === 'inspection' && !RUTINA.test(e.payload?.observacion || '')) out.push({ id, at: e.at, types: ['inspection', 'reinspection'] });
+      if (COLONIZADO.includes(to) && lote.state !== 'incubation' && lote.state !== 'inoculated') {
+        out.push({ id, at: e.at, types: ['colonization_check'], future: true });
+      }
+    });
+    cosechas.forEach(c => {
+      const at = c.createdAt || (c.fecha ? `${c.fecha}T12:00:00-05:00` : null);
+      if (at && c.id) out.push({ id: c.id, at, types: ['harvest'], future: true });
+    });
+    return out.filter(r => Number.isFinite(Date.parse(r.at)));
+  };
+
+  /**
+   * Pone al día las tareas de este equipo con los lotes y cosechas, que sí se
+   * sincronizan: las tareas no viajan entre equipos, se derivan en cada uno.
+   * Crea las SOP que falten de la etapa vigente, cierra las que ya cumplió un
+   * registro hecho en cualquier equipo y cancela las de lotes terminados.
+   * Devuelve el mismo arreglo si no hay nada que cambiar.
+   *
+   * @param {object[]} tasks
+   * @param {{lotes: {id,state,events,inoculatedOn,createdAt,fullyColonized}[], cosechas: object[]}} data  solo lotes activos
+   */
+  const reconcileTasks = (tasks = [], { lotes = [], cosechas = [], nowMs = Date.now() } = {}) => {
+    let out = cancelForInactiveBatches(tasks, lotes.map(l => l.id));
+    lotes.forEach(lote => {
+      const propias = out.filter(t => t.objectId === lote.id);
+      const entrada = state => (lote.events || [])
+        .filter(e => e && (e.payload?.to ?? e.to) === state && Number.isFinite(Date.parse(e.at)))
+        .map(e => e.at).sort((a, b) => Date.parse(a) - Date.parse(b)).slice(-1)[0] || null;
+      const nuevas = [];
+      // Las revisiones D+7, D+14 y D+21 siguen vigentes durante la incubación.
+      (lote.state === 'incubation' ? ['inoculated', 'incubation'] : [lote.state]).forEach(state => {
+        const desde = entrada(state);
+        if (desde) {
+          const yaCreadas = propias.some(t => t.generatedBy?.ref === state && Date.parse(t.dueAt) >= Date.parse(desde) - DAY_MS);
+          if (!yaCreadas) nuevas.push(...tasksFromTransition({ batchId: lote.id, toState: state, at: desde }));
+        } else if (state === lote.state && !propias.length && !nuevas.length) {
+          // Sin fecha de entrada a la etapa: solo se siembra un lote sin tareas.
+          const temprana = state === 'inoculated' || state === 'incubation';
+          const at = (temprana && lote.inoculatedOn && `${String(lote.inoculatedOn).slice(0, 10)}T12:00:00-05:00`) || lote.createdAt || nowMs;
+          const base = Number.isFinite(Date.parse(at)) ? at : new Date(nowMs).toISOString();
+          nuevas.push(...tasksFromTransition({ batchId: lote.id, toState: state, at: base, nowMs }));
+        }
+      });
+      // Sin ids nuevos se conserva el arreglo: quien llama compara la referencia.
+      const ids = new Set(out.map(t => t.id));
+      if (nuevas.some(t => !ids.has(t.id))) out = mergeTasks(out, nuevas);
+
+      const registros = recordsOf(lote, cosechas.filter(c => c && c.loteId === lote.id));
+      if (!registros.length) return;
+      out.filter(t => t.status === 'pending' && t.objectId === lote.id).forEach(t => {
+        const regla = (SOP_RULES[t.generatedBy?.ref] || []).find(r => r.reason === t.reason);
+        // Un registro anticipado solo cuenta si es posterior al inicio de la etapa.
+        const inicio = regla ? Date.parse(t.dueAt) - (regla.offsetDays + 1) * DAY_MS : Infinity;
+        const r = registros.find(x => x.types.includes(t.type)
+          && (bogotaDay(Date.parse(x.at)) >= bogotaDay(Date.parse(t.dueAt)) || (x.future && Date.parse(x.at) >= inicio)));
+        if (r) out = completeTask(out, t.id, r.id, new Date(r.at).toISOString());
+      });
+    });
+    return out;
+  };
+
   /** Cancela una tarea (p.ej. porque el lote fue descartado). */
   const cancelTask = (tasks = [], taskId, reason) => {
     const idx = tasks.findIndex(t => t.id === taskId);
@@ -383,6 +458,7 @@
     completeTask,
     fulfilledTaskIds,
     cancelForInactiveBatches,
+    reconcileTasks,
     cancelTask,
     openTasksFor,
     buildTodayFromTasks,

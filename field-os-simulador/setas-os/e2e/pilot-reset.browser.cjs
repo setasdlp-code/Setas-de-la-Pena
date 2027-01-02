@@ -53,7 +53,10 @@ const seed=()=>{
     assert.match(download.suggestedFilename(),/^setas-respaldo-antes-del-piloto-\d{4}-\d{2}-\d{2}\.json$/);
     const backup=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
     assert.deepEqual(backup.collections.sdp_bit_lotes.map(l=>l.id),['L1','L2'],'el respaldo conserva los lotes de prueba');
-    assert.equal(backup.collections.sdp_bit_tasks.length,1);
+    // La app añade las tareas de rutina de los lotes que no las tenían.
+    const tareas=backup.collections.sdp_bit_tasks;
+    assert.equal(tareas.filter(t=>t.id==='T1').length,1,'el respaldo conserva la tarea registrada');
+    assert.ok(tareas.every(t=>t.id==='T1'||['L1','L2'].includes(t.objectId)),'solo hay tareas de los lotes de prueba');
     await reloadP;
     const after=await page.evaluate(()=>({
       lotes:JSON.parse(localStorage.getItem('sdp_bit_lotes')),bolsas:JSON.parse(localStorage.getItem('sdp_bit_bolsas')),

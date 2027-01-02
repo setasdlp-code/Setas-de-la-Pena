@@ -31,7 +31,55 @@ const root=path.resolve(__dirname,'..');
    await expect(review.getByTestId('form-review-moisture')).toContainText('humedad de referencia');
    await expect(review.getByTestId('form-review-equipment')).toContainText('Por verificar');
    await expect(review.getByTestId('form-review-equipment')).toContainText('Recomendación del modelo');
-   const percentage=page.locator('.rec-pct-input').first();await percentage.fill('70');await percentage.press('Tab');
+   const tray=page.locator('#bl-receta');
+   const percentage=tray.locator('.rec-pct-input').first();
+   const second=tray.locator('.rec-pct-input').nth(1);
+   const balance=review.getByTestId('form-review-balance');
+   const next=page.getByTestId('formulator-next-action');
+   // Este harness no monta el puente del Perito. La corrección debe funcionar
+   // también en el primer render del Formulador, antes de cargar ese módulo.
+   await percentage.fill('100');await second.fill('0');
+   await expect(next).toHaveText('Corregir porcentaje');
+   await expect(balance).toContainText('Requiere atención');
+   await expect(balance).not.toContainText('Composición cerrada');
+   const issue=tray.locator('#recipe-composition-issue');
+   await expect(issue).toContainText('Salvado de trigo');
+   await expect(balance).toContainText(await issue.innerText());
+   await expect(second).toHaveAttribute('aria-invalid','true');
+   await expect(second).toHaveAccessibleDescription(await issue.innerText());
+   await page.locator('.live-dash-recipe-toggle').press('Enter');
+   await expect(tray).toBeHidden();
+   for(const action of [next,balance.getByRole('button',{name:'Editar receta'}),page.getByTestId('formulator-review-recipe')]){
+    await action.press('Enter');
+    await expect(second).toBeFocused();await expect(second).toBeInViewport();
+    await expect(percentage).toHaveValue('100');await expect(second).toHaveValue('0');
+   }
+   assert.ok(await tray.evaluate(el=>el.scrollWidth<=el.clientWidth),`row warning fits ${width}`);
+   assert.ok(await page.locator('.form-production-command').evaluate(el=>el.scrollWidth<=el.clientWidth),`next action fits ${width}`);
+   for(const control of [next,second]){
+    assert.ok(await control.evaluate(el=>{
+     const rect=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));
+    }),`action and field are unobstructed after navigation at ${width}`);
+   }
+   await second.fill('20');await percentage.fill('79.8');
+   await expect(issue).toContainText('±0,15%');
+   await expect(next).toHaveText('Balancear 100%');
+   await expect(second).not.toHaveAttribute('aria-invalid','true');
+   if(width===1366){
+    const locks=tray.locator('.lock-btn');
+    await locks.first().press('Enter');await locks.last().press('Enter');
+    await next.press('Enter');
+    const blocked=page.getByRole('dialog',{name:'No se pudo balancear'});
+    await expect(blocked).toContainText('Todos los porcentajes están fijados');
+    await blocked.getByRole('button',{name:'Aceptar'}).click();
+    await expect(percentage).toHaveValue('79.8');await expect(second).toHaveValue('20');
+    await locks.first().press('Enter');await locks.last().press('Enter');
+   }
+   await next.press('Enter');
+   await expect(issue).toHaveCount(0);
+   await expect(balance).toContainText('Composición cerrada');
+   await second.fill('20');await percentage.fill('70');await percentage.press('Tab');
    await expect(review.getByTestId('form-review-balance')).toContainText('90.0% / 100%');
    await expect(review.getByTestId('form-review-balance')).toContainText('Requiere atención');
    await review.getByTestId('form-review-balance').getByRole('button',{name:'Editar receta'}).click();await expect(percentage).toBeFocused();

@@ -104,7 +104,11 @@ equipos.
   filtrar por lotes activos.
 - Ciclos de sala (`room_cycles`) se sumaron el 2026-10-06, con un resolvedor
   que impide que un ciclo cerrado o cancelado vuelva a activo.
-- No cubre todavía: tareas (`sdp_bit_tasks`), eventos de sala, planes de
+- Las tareas (`sdp_bit_tasks`) no se sincronizan: desde el 2026-12-31 cada
+  equipo las deriva de los lotes y las cosechas (`reconcileTasks` en
+  `task-engine.js`). Los seguimientos de incidencias siguen solo en el equipo
+  que los registró.
+- No cubre todavía: eventos de sala, planes de
   ensayo, telemetría ni evidencia. Estos dos últimos siguen con
   `fireAndForget` (ADR-0003).
 - `bitacora-sync.js` sigue siendo de solo escritura; la lectura vive en

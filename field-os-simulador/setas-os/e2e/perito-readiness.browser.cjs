@@ -106,12 +106,54 @@ const root=path.resolve(__dirname,'..');
   await page.waitForTimeout(1200);
   await expect(live).toHaveText('');
   await expect(live).toHaveCount(1);
+  // Sumar 100 no hace válida una fila en cero. En móvil, las acciones de
+  // ambos paneles deben señalar la misma fila sin alterar bloqueos ni stock.
+  await page.setViewportSize({width:390,height:844});
+  const first=page.locator('#bl-receta .rec-pct-input').first();
+  await first.fill('100');await row.fill('0');
+  const next=page.getByTestId('formulator-next-action');
+  const composition=assessment.locator('[data-readiness-next="composition"]');
+  const message=page.locator('#recipe-composition-issue');
+  await expect(composition).toContainText(await message.innerText());
+  await expect(composition.getByRole('button')).toHaveText('Corregir porcentaje');
+  await composition.getByRole('button').press('Enter');
+  await expect(row).toBeFocused();await expect(row).toBeInViewport();
+  const lock=page.locator('#bl-receta .rec-row').nth(1).locator('.lock-btn');
+  await lock.press('Enter');
+  await expect(next).toHaveText('Revisar bloqueo');
+  await expect(composition).toContainText('Desbloquear');
+  await expect(lock).toHaveAccessibleDescription(await message.innerText());
+  const snapshot=()=>page.evaluate(()=>({
+    recipe:window.SetasFormulatorAPI.getRecipe(),locks:[...window.SetasFormulatorAPI.getLockedIds()],
+    revision:window.__setasPeritoInput.inputRevision,stock:localStorage.getItem('sdp_lotes'),
+  }));
+  const beforeNavigation=await snapshot();
+  for(const action of [next,composition.getByRole('button')]){
+   await action.press('Enter');
+   await expect(lock).toBeFocused();await expect(lock).toBeInViewport();
+   await expect(row).toHaveAttribute('readonly','');
+   assert.deepEqual(await snapshot(),beforeNavigation);
+  }
+  await lock.press('Enter');
+  await row.fill('20');await first.fill('79.8');
+  await expect(assessment.locator('[data-readiness-check="composition"]')).toHaveAttribute('data-status','ready');
+  const prep=assessment.locator('[data-readiness-check="preparation"]');
+  await expect(prep).toContainText('±0,15%');
+  await prep.getByRole('button').press('Enter');
+  await expect(page.locator('#bl-receta')).toBeFocused();
+  await next.press('Enter');
+  await expect(prep).toHaveAttribute('data-status','ready');
+  await expect(message).toHaveCount(0);
+  await page.setViewportSize({width:1280,height:900});
   // Fila duplicada (solo posible al importar): sin campo inequívoco, foco en la lista.
   const chooser=page.waitForEvent('filechooser');
   await page.getByRole('button',{name:'Importar'}).evaluate(el=>el.click());
   await (await chooser).setFiles({name:'dup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({especie:{key:'shiitake'},receta:[{id:'paja_trigo',porcentaje:50},{id:'paja_trigo',porcentaje:50}]}))});
   await page.getByRole('dialog',{name:'Reemplazar borrador'}).getByRole('button',{name:'Reemplazar borrador'}).click();
   await expect(page.locator('#bl-receta .rec-pct-input')).toHaveCount(2);
+  await expect(page.getByTestId('form-review-balance')).toContainText('filas repetidas');
+  await next.press('Enter');
+  await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('setas-perito-navigate',{detail:{action:'recipe',ingredientId:'paja_trigo',inputRevision:window.__setasPeritoInput.inputRevision}})));
   await expect(page.locator('#bl-receta:not([hidden])')).toBeFocused();
   await page.setViewportSize({width:390,height:844});

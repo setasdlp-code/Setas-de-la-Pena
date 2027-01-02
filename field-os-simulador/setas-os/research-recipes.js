@@ -2,7 +2,8 @@
 
 // Referencias bibliográficas de formulaciones: se muestran en el Recetario,
 // pero no ingresan a setas_v6, al análisis del Formulador ni a Producción.
-// Estas recetas conservan porcentajes reportados; no sustituyen pruebas locales.
+// Se conserva la proporción publicada; toda normalización por cantidades o redondeo
+// queda explicada en formulaBasis. Estas fichas no sustituyen pruebas locales.
 (function (root) {
   const RECIPES = Object.freeze([
     Object.freeze({
@@ -208,6 +209,94 @@
       nextStep: 'Línea de valor agregado (β-glucanos), no de fructificación. Evaluar solo si el proyecto abre una línea de bioactivos con un residuo local disponible.',
       sourceLabel: 'Timm et al. (2024), bioconversión de cáscaras de chontaduro por Lentinula edodes (ICBC 2024).',
       sourceUrl: 'https://proceedings.science/icbc/icbc-2024/papers/peach-palm-shells-bioconversion-by-lentinula-edodes-potential-as-a-new-nutraceut',
+    }),
+
+    Object.freeze({
+      id: 'lit-hericium-olote-mahe1-2026',
+      speciesKey: 'lions_mane',
+      species: 'Melena de león · Hericium erinaceus',
+      title: 'Olote de maíz como sustrato único (MA-He1)',
+      publicationDate: '2026-08-25',
+      phase: 'Fructificación en bolsas; ensayo comparativo de residuos',
+      evidenceLevel: 'Estudio primario revisado por pares; una cepa MA-He1 confirmada por ITS; el artículo tiene inconsistencias de resumen y rotulado metodológico.',
+      ingredients: Object.freeze([
+        Object.freeze({ name: 'Olote de maíz triturado', pct: 100 }),
+      ]),
+      formulaBasis: 'Tratamiento de residuo único; 100% describe el material lignocelulósico del tratamiento, no el agua de hidratación. No se infiere una proporción de agua ni una base de masa distinta de lo que el artículo detalla.',
+      method: 'Bolsa filtrante con 6 kg de sustrato húmedo, inóculo 1:10; tratamiento térmico 121 °C/60 min; incubación a 26 ± 2 °C hasta colonización. El paper identifica MA-He1, pero una frase llama al inóculo MA-Ee1.',
+      testedConditions: 'Fructificación a 26–28 °C y HR 70–80%, luz indirecta, extracción 60 min cada 8 h. El ambiente no se comparó factorialmente.',
+      observedResult: 'BE reportada 64,72%, similar al control de mezcla (63,58%). El resumen concluye que el rastrojo tiene alto potencial, aunque cifras, figuras y conclusión del cuerpo favorecen olote/control; tratar el ranking con confianza moderada.',
+      limitation: 'Un aislado de Puebla, bolsas de 6 kg y condiciones cálidas. C:N fue estimado y el manuscrito imprime una fórmula de C:N aparentemente invertida. No es una receta validada para Tenjo ni un setpoint de fructificación.',
+      nextStep: 'Solo como hipótesis: con spawn local identificado, comparar el control vigente con reemplazos de olote al 10% y 20% de la fracción leñosa en base seca; sostener iguales humedad, spawn y tratamiento térmico; medir colonización, contaminación, primordios, BE y morfología. No introducir el tratamiento 100% a producción.',
+      sourceLabel: 'Barajas-Montiel et al. (2026), paper_085, Tropical and Subtropical Agroecosystems 29, art. 072.',
+      sourceUrl: 'https://doi.org/10.56369/tsaes.6789',
+    }),
+    Object.freeze({
+      id: 'lit-hericium-control-encino-olote-mahe1-2026',
+      speciesKey: 'lions_mane',
+      species: 'Melena de león · Hericium erinaceus',
+      title: 'Mezcla control de encino, zacate de trigo y olote (MA-He1)',
+      publicationDate: '2026-08-25',
+      phase: 'Fructificación en bolsas; control del ensayo de residuos',
+      evidenceLevel: 'Estudio primario revisado por pares; una cepa MA-He1 confirmada por ITS; el artículo tiene inconsistencias de resumen y rotulado metodológico.',
+      ingredients: Object.freeze([
+        Object.freeze({ name: 'Aserrín de encino', pct: 50 }),
+        Object.freeze({ name: 'Zacate de trigo', pct: 30 }),
+        Object.freeze({ name: 'Olote de maíz molido', pct: 20 }),
+      ]),
+      formulaBasis: 'Mezcla control 50:30:20 reportada por el artículo. La base porcentual y la hidratación no deben reinterpretarse; agua y tratamiento térmico se describen aparte.',
+      method: 'Bolsa filtrante con 6 kg de sustrato húmedo, inóculo 1:10; tratamiento térmico 121 °C/60 min; incubación a 26 ± 2 °C hasta colonización. El paper identifica MA-He1, pero una frase llama al inóculo MA-Ee1.',
+      testedConditions: 'Fructificación a 26–28 °C y HR 70–80%, luz indirecta, extracción 60 min cada 8 h. El ambiente no se comparó factorialmente.',
+      observedResult: 'BE reportada 63,58%; el control quedó cerca del olote (64,72%) y tuvo la mayor tasa productiva media reportada. El resumen final destaca rastrojo, en tensión con las cifras y la conclusión principal del artículo.',
+      limitation: 'Un aislado y materias primas de Puebla; el zacate de trigo presentó problemas de compactación/aireación y colonización irregular. C:N estimado; no copiar la formulación ni sus condiciones como receta local.',
+      nextStep: 'Usar solo como referencia de formulación en una futura matriz de Hericium, después de identificar spawn local. Medir densidad/porosidad, humedad, contaminación y resultados por bolsa; repetir en otra corrida antes de cualquier decisión.',
+      sourceLabel: 'Barajas-Montiel et al. (2026), paper_085, Tropical and Subtropical Agroecosystems 29, art. 072.',
+      sourceUrl: 'https://doi.org/10.56369/tsaes.6789',
+    }),
+    Object.freeze({
+      id: 'lit-hericium-arroz-integral-botella-2026',
+      speciesKey: 'lions_mane',
+      species: 'Melena de león · Hericium erinaceus',
+      title: 'Arroz integral hidratado en botella (perfil metabólico)',
+      publicationDate: '2026-06',
+      phase: 'Cultivo en botella con fructificación; estudio de composición',
+      evidenceLevel: 'Estudio primario revisado por pares; una cepa de Corea del Sur; centrado en metabolitos y ensayo antibacteriano in vitro, sin ventaja de rendimiento demostrada.',
+      ingredients: Object.freeze([
+        Object.freeze({ name: 'Arroz integral', pct: 46.15 }),
+        Object.freeze({ name: 'Agua de hidratación', pct: 53.85 }),
+      ]),
+      formulaBasis: 'La fuente informa 60 g de arroz integral + 70 mL de agua por botella de 750 cc; porcentajes de interfaz normalizados sobre 130 g aproximados, asumiendo 1 g/mL para el agua. El inóculo líquido (20 mL) se añade aparte.',
+      method: 'Botella PP de 750 cc; esterilización 121 °C/20 min; inoculación con 20 mL de cultivo líquido; una cepa provista por C&G Agricultural Association, Sejong.',
+      testedConditions: '14 días en oscuridad a 25 °C y >65% HR; luego 42 días con luz a 20 °C y >85% HR.',
+      observedResult: 'El sustrato cambió el perfil químico: el arroz integral mostró más NDPIH y el aserrín más hericene A. La actividad frente a H. pylori se midió in vitro; el estudio no demuestra superioridad de EB o rendimiento del arroz.',
+      limitation: 'Sistema de botella, una cepa y medio alimentario rico; no equivale a bloques de aserrín comerciales. Ensayos in vitro no sustentan claims clínicos. Los porcentajes de esta interfaz son una normalización, no los porcentajes publicados.',
+      nextStep: 'Conservar como referencia de I+D de composición. Si se prueba localmente, usar pocas botellas y un control de aserrín, identificar la cepa y medir contaminación, masa fresca, BE y costos; no desplazar la receta activa.',
+      sourceLabel: 'Ryu et al. (2026), paper_086, Future Foods 13, 100903.',
+      sourceUrl: 'https://doi.org/10.1016/j.fufo.2026.100903',
+    }),
+    Object.freeze({
+      id: 'lit-shiitake-808-stage-proteome-2026',
+      speciesKey: 'shiitake',
+      species: 'Shiitake · Lentinula edodes',
+      title: 'Fórmula de bloques usada en estudio proteómico de etapas (cepa 808)',
+      publicationDate: '2026-04-14',
+      phase: 'Colonización, brown film, primordios y cuerpo maduro; estudio proteómico',
+      evidenceLevel: 'Estudio primario revisado por pares; cepa 808 (ACCC 52357), tres réplicas biológicas por etapa; la formulación es el sistema de estudio, no una receta optimizada.',
+      ingredients: Object.freeze([
+        Object.freeze({ name: 'Astillas de madera', pct: 80.88 }),
+        Object.freeze({ name: 'Salvado de trigo', pct: 17.97 }),
+        Object.freeze({ name: 'Yeso (CaSO₄)', pct: 1 }),
+        Object.freeze({ name: 'KH₂PO₄', pct: 0.1 }),
+        Object.freeze({ name: 'MgSO₄', pct: 0.05 }),
+      ]),
+      formulaBasis: 'El artículo informa 81%, 18%, 1%, 0,1% y 0,05% (suma 100,15% por redondeo). La vista muestra una normalización aproximada a 100%; humedad reportada 65% va por separado y no se incluye en esta suma.',
+      method: 'Bolsas de 850 g; cepa 808 (ACCC 52357). Muestreo de tres réplicas biológicas en cada una de cuatro etapas. No compara formulaciones.',
+      testedConditions: 'Oscuridad a 25 °C por 50 días; 10 días de fotoperiodo 12:12 para brown film; fructificación reportada a 20 °C y HR 58% con aspersión dos veces al día. Esas condiciones no se probaron como tratamientos comparativos.',
+      observedResult: 'Proteómica identificó 2.043 proteínas y cambios etapa-específicos en CAZymes, laccasas y peroxidasas. El trabajo no establece que esta fórmula supere otras en rendimiento ni que 58% HR sea un óptimo.',
+      limitation: 'Una cepa, una fórmula y n=3 por etapa; el estudio caracteriza biología por fase, no optimiza ingredientes o setpoints. No convertir esta composición o su ambiente en valores activos de Tenjo.',
+      nextStep: 'Usar como referencia bibliográfica para definir registros por fase (cobertura, brown film, primordios y cosecha). Una comparación de formulación requiere spawn local trazable, control vigente y aprobación del ensayo.',
+      sourceLabel: 'Hu et al. (2026), paper_087, Agriculture 16(8), 868.',
+      sourceUrl: 'https://doi.org/10.3390/agriculture16080868',
     }),
   ]);
 
