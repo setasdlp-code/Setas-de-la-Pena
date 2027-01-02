@@ -21,7 +21,7 @@ related_documents:
 
 # Executive Summary
 
-La caseta de la terraza de Bogotá es una **prueba piloto a escala**. Sirve para ensayar envolvente, ventilación, humidificación y calefacción en pequeño. No es la instalación de producción ni cambia la sede del proyecto, que sigue siendo Tenjo. Sus resultados no se trasladan a Tenjo sin medir allí.
+La caseta de la terraza de Bogotá es una **prueba piloto a escala**. Sirve para ensayar envolvente, ventilación, humidificación y calefacción en pequeño. No es la instalación de producción ni cambia la sede del proyecto, que sigue siendo Tenjo (DEC-014, enmienda del 2027-01-02). Sus resultados no se trasladan a Tenjo sin medir allí.
 
 Propuesta de acondicionamiento, **sin instalar ni validar**:
 
@@ -128,4 +128,3 @@ Duración: 5–7 noches, sin calefactor.
 - Confirmar en sitio H4, T7, H05 y demás equipos presentes en Bogotá.
 - Confirmar huella, techo y sellado.
 - Definir con qué criterios se considera exitoso el piloto y qué se replicaría en Tenjo.
-- Revisar la cláusula de DEC-014 que mantiene las carpas en Tenjo: requiere una decisión del propietario.

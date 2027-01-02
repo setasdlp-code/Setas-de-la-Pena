@@ -3,7 +3,7 @@ title: Registro de Decisiones — Setas de la Peña
 document_id: DOC-0048
 category: meta
 load_priority: selective
-last_reviewed: 2026-12-14
+last_reviewed: 2027-01-02
 status: active
 ---
 
@@ -447,6 +447,8 @@ Registro estructurado de decisiones operacionales, de ingeniería y de negocio q
 **Evidencia:** Observación directa del propietario sobre el ancho del pasillo, fotografías y croquis de la terraza, huella confirmada de la mesa y fichas dimensionales de las cámaras. guide_004, pp. 35–36, respalda el traslado protegido a un recinto limpio; p. 45 respalda la compartimentación de incubación y fructificación.
 
 **Criterio de revisión:** Revisar si un levantamiento métrico demuestra que la terraza no puede alojar el módulo limpio con circulación segura, si aparece otro cuarto interior adecuado o si la verificación estructural impide el cerramiento propuesto.
+
+**Enmienda 2027-01-02 (ubicación de las carpas):** El propietario autorizó registrar que CLOUDLAB 844 y Terra Fungus Martha están en la caseta de la terraza de Bogotá, una **prueba piloto a escala**. Esta enmienda sustituye la condición de diseño que las mantenía en Tenjo y no autorizaba su traslado. Tenjo sigue siendo la sede del proyecto; los resultados del piloto no se trasladan allí sin medir en sitio. Las demás condiciones siguen vigentes, incluida la de no aprobar setpoints ambientales. Diseño propuesto, sin instalar: [DOC-0220](04_facility/caseta_piloto_acondicionamiento.md).
 
 **Documentos afectados:** `04_facility/home_rnd_lab.md`, `04_facility/laboratory.md`, `04_facility/incubation.md`, `04_facility/master_blueprint.md`, `05_equipment/martha.md`, `metadata/equipment.yaml` y `CHANGELOG.md`.
 
