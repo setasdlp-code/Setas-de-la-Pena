@@ -3,8 +3,8 @@ title: Estado Operacional Actual — Setas de la Peña
 document_id: DOC-0051
 category: meta
 load_priority: always
-last_updated: 2026-12-23
-last_reviewed: 2026-12-23
+last_updated: 2027-01-02
+last_reviewed: 2027-01-02
 status: active
 ---
 
@@ -38,30 +38,34 @@ El propietario presentó fotografías y declaró **dos sondas metálicas Klanata
 
 CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la segunda carpa. Se conserva **DEC-002**: SHT3x como primario de T/HR para fructificación hasta comparación/calificación; Klanata como referencia candidata. El SHT45 breakout es sensor de aire de la incubadora. No se han energizado ni comisionado nuevos sensores mediante esta actualización. 
 
-## HARDWARE — ESTADO HOY (Inventario Físico en Tenjo)
+### Piloto a escala en Bogotá — 2027-01-02
+
+El propietario declaró que la caseta, el CLOUDLAB 844, la Martha Tent y la incubadora contigua están en la terraza de Bogotá. La caseta es una **prueba piloto a escala**, no la instalación de producción; Tenjo sigue siendo la sede del proyecto. H4, T7, H05 e Inkbird se ubican en Bogotá por el montaje descrito y el informe térmico; falta verificarlos en sitio. El autoclave, la estufa, los racks y el mesón están por ahora en Bogotá (propietario, 2027-01-02); el garaje es la ubicación de `metadata/equipment.yaml`. Los demás equipos conservan el último registro. Propuesta de ventilación y calefacción, sin instalar: [DOC-0220](04_facility/caseta_piloto_acondicionamiento.md).
+
+## HARDWARE — ESTADO HOY (Bogotá y Tenjo)
 
 | Ítem | Cantidad | Estado | Ubicación / Rol |
 |---|:---:|---|---|
-| AC Infinity CLOUDLAB 844 (4×4×6.7 ft) | 1 | Operacional | Tenjo — Carpa principal de fructificación Fase 1 |
-| Martha Tent Terra Fungus 63" | 1 | Operacional | Tenjo — Carpa de I+D / prototipado y cuarentena; kit listado con LED blanca 6500 K y temporizador (lámpara instalada/intensidad por verificar) |
-| AC Infinity CloudForge T7 (15 L) | 1 | Operacional | Tenjo — Humidificador principal CLOUDLAB 844 |
-| VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Tenjo — Humidificador auxiliar Martha Tent (sensor HR descartado) |
-| AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Tenjo — Extracción y FAE principal |
+| AC Infinity CLOUDLAB 844 (4×4×6.7 ft) | 1 | Operacional | Bogotá (terraza, piloto) — Carpa principal de fructificación Fase 1 |
+| Martha Tent Terra Fungus 63" | 1 | Operacional | Bogotá (terraza, piloto) — Carpa de I+D / prototipado y cuarentena; kit listado con LED blanca 6500 K y temporizador (lámpara instalada/intensidad por verificar) |
+| AC Infinity CloudForge T7 (15 L) | 1 | Operacional | Bogotá (terraza, piloto), por verificar — Humidificador principal CLOUDLAB 844 |
+| VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Bogotá (terraza, piloto), por verificar — Humidificador auxiliar Martha Tent (sensor HR descartado) |
+| AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Bogotá (terraza, piloto), por verificar — Extracción y FAE principal |
 | Klanata SHT45 (sonda metálica; identidad exacta por verificar) | 2 reportadas | Sin prueba eléctrica | Reserva provisional: una por cada carpa, como referencia secundaria; asignación pendiente de validación |
 | Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Referencia primaria de T/HR para fructificación según DEC-002; asignación sujeta a comparación/calificación |
 | Sensirion SHT45 Breakouts | 2 confirmados en fotos | No conectados / sin prueba | Incubadora: 1 para aire; 1 reserva de banco |
 | EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF y factor 1.369 para 2600 m |
 | Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado |
-| Inkbird IBS-TH2 Plus | 2 | Operacionales | Tenjo — Termohigrómetros Bluetooth para verificación cruzada |
+| Inkbird IBS-TH2 Plus | 2 | Operacionales | Bogotá (terraza, piloto), por verificar — Termohigrómetros Bluetooth para verificación cruzada |
 | ESP32-WROOM-32 ACEIRMC | 3 | Operacionales | Tenjo — Controladores de borde ESPHome |
 | Vilros Raspberry Pi 4 Model B (4GB kit) | 1 | Disponible | Tenjo — Servidor central Home Assistant OS + MQTT |
 | Raspberry Pi Zero 2 W | 1 | Disponible | Tenjo — Nodo auxiliar / gateway de respaldo |
 | Cajas TICONN IP67 | 2 | Operacionales | Tenjo — Gabinetes estancos para electrónica |
-| All American 1941X (41 qt / 39 L) | 1 | Comisionamiento declarado completo (propietario, 2026-12-01); registros pendientes | Tenjo — Esterilizador no eléctrico (autoclave) |
-| Estufa Industrial a Propano (2 quemadores) | 1 | Operacional | Tenjo — Fuente térmica para esterilización |
+| All American 1941X (41 qt / 39 L) | 1 | Comisionamiento declarado completo (propietario, 2026-12-01); registros pendientes | Bogotá (garaje), por ahora — Esterilizador no eléctrico (autoclave) |
+| Estufa Industrial a Propano (2 quemadores) | 1 | Operacional | Bogotá (garaje), por ahora — Fuente térmica para esterilización |
 | Malla radiante QuietWarmth (90W, 120V) | 1 | Disponible | Tenjo — Calefacción para incubación |
 | Cable calefactor silicona + fibra de carbono 5,2 m (110/220 V, 33 Ω/m) | 2 | Disponible | Tenjo — Calefacción de la incubadora nueva (80 × 60 × 100 cm); datos del anuncio, pendiente de medir resistencia |
-| Racks metálicos y Mesón inox 1.50 m | 4 | Operacionales | Tenjo — Almacenamiento vertical y área de trabajo limpio |
+| Racks metálicos y Mesón inox 1.50 m | 4 | Operacionales | Bogotá (garaje), por ahora — Almacenamiento vertical y área de trabajo limpio |
 
 ---
 

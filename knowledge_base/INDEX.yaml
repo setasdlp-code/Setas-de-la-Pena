@@ -3041,3 +3041,14 @@ documents:
     supersedes: null
     confidence: medium
     status: active
+
+  - id: caseta-piloto-acondicionamiento
+    title: "Caseta de la Terraza (Bogotá) — Acondicionamiento del Piloto a Escala"
+    path: 04_facility/caseta_piloto_acondicionamiento.md
+    authority: canonical_knowledge
+    category: facility
+    canonical: false
+    related_documents: [caseta-compacta-build-checklist, home-rnd-lab, martha, environmental-control, hardware-inventory-august-2026, current-operations, decisions]
+    supersedes: null
+    confidence: low
+    status: draft

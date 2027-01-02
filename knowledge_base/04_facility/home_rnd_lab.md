@@ -3,7 +3,7 @@ title: Laboratorio de I+D (Casa) — Distribución y Adecuación
 document_id: DOC-0020
 category: facility
 load_priority: selective
-last_reviewed: 2026-07-24
+last_reviewed: 2027-01-02
 confidence: medium
 primary_sources:
   - Observaciones y decisiones de Sebastián, 2026-07-05 a 2026-07-24
@@ -28,7 +28,7 @@ El sitio comprende garaje, un pasillo cerrado angosto que conecta con la escaler
 
 El pasillo fue descartado para SAB o LAF el 2026-07-24: no tiene ancho suficiente para la mesa inoxidable de 2,00 × 0,70 m, el operador y la circulación. Su función es transición sanitaria. La terraza debe contener tres ambientes físicamente separados: laboratorio limpio, incubación seca y fructificación húmeda.
 
-**Estado:** zonificación aprobada como decisión de diseño bajo DEC-014. Construcción, traslado de cámaras y setpoints operacionales siguen pendientes.
+**Estado:** zonificación aprobada como decisión de diseño bajo DEC-014. La caseta piloto está construida y aloja las cámaras; el resto de la construcción y los setpoints operacionales siguen pendientes.
 
 # Principios de diseño
 
@@ -37,7 +37,7 @@ El pasillo fue descartado para SAB o LAF el 2026-07-24: no tiene ancho suficient
 - Incubación y fructificación operan como zonas independientes para aislar contaminación, humedad y fallos de control.
 - La baranda marca el borde de la placa; detrás hay caída libre. Ningún apoyo, cerramiento, circulación o equipo puede invadir ese vacío.
 - Las cifras ambientales de literatura informan el diseño del piloto. No son setpoints hasta identificar la cepa y aprobar la especificación del lote.
-- La ubicación actual de Terra Fungus y el programa CloudLab permanece documentada en Tenjo. Su representación en la terraza de Bogotá es una reserva espacial, no una orden de traslado.
+- Terra Fungus y CLOUDLAB 844 están en la caseta de la terraza, una prueba piloto a escala (propietario, 2027-01-02). Ver [DOC-0220](caseta_piloto_acondicionamiento.md). La caseta no completa la zonificación de tres ambientes de este documento.
 
 # Distribución funcional
 

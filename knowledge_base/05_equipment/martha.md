@@ -3,7 +3,7 @@ title: Martha Tent — Setup de Prototipo
 document_id: DOC-0028
 category: equipment
 load_priority: selective
-last_reviewed: 2026-07-24
+last_reviewed: 2027-01-02
 confidence: medium
 primary_sources:
   - Internal records
@@ -18,7 +18,7 @@ status: active
 
 # Executive Summary
 
-La Terra Fungus Martha es la cámara de prototipado, I+D, cuarentena y respaldo. Su ubicación operacional registrada es Tenjo. La reserva espacial dibujada para la terraza de Bogotá no autoriza traslado; cualquier cambio de sede debe actualizar CURRENT_OPERATIONS.md y metadata/equipment.yaml.
+La Terra Fungus Martha es la cámara de prototipado, I+D, cuarentena y respaldo. Está en la caseta de la terraza de Bogotá, una prueba piloto a escala (propietario, 2027-01-02). Cualquier cambio de sede debe actualizar CURRENT_OPERATIONS.md y metadata/equipment.yaml.
 
 La ficha anterior contenía dos errores de dimensionamiento: 160 × 60 × 155 cm no coincide con la ficha comercial encontrada y 149 L era aproximadamente un orden de magnitud menor que el volumen geométrico de esas medidas.
 
@@ -44,7 +44,7 @@ La ficha comercial puede cambiar y puede corresponder a una revisión del produc
 - Módulo independiente de CloudLab 844.
 - Fuente de datos para validar procedimientos antes de escalar.
 
-No conectar su circuito de aire con CloudLab 844. Una falla o contaminación en una cámara no debe propagarse a la otra.
+No conectar su circuito de aire con CloudLab 844. Una falla o contaminación en una cámara no debe propagarse a la otra. El montaje declarado el 2027-01-01 incumple esta regla: la extracción de la Martha alimenta el CloudLab 844. Corrección propuesta en [DOC-0220](../04_facility/caseta_piloto_acondicionamiento.md).
 
 # Equipos registrados
 
@@ -59,7 +59,7 @@ No conectar su circuito de aire con CloudLab 844. Una falla o contaminación en 
 
 El listado del kit Terra Fungus con luz y temporizador especifica LED blanca de 6500 K. Se usará esta lámpara de la Martha como condición de referencia blanca para el ensayo frente a luz azul, después de verificar en sitio que corresponde a la unidad instalada. Registrar intensidad a la altura de los bloques (preferiblemente PPFD; si no, lux como medida comparativa), uniformidad por estante y fotoperiodo real. Kelvin describe la apariencia cromática de una fuente blanca; no determina por sí solo la dosis de luz recibida por los bloques.
 
-**Fuente de ficha:** [Terra Fungus MGT_4t_Light, kit anunciado con LED 6500 K](https://www.amazon.com/Mushroom-Tent-Light-Monotub/dp/B0DY89RZQZ). El dato está confirmado en el título/listado consultado, pero no se ha verificado contra etiqueta, manual o medición de la lámpara que está en Tenjo.
+**Fuente de ficha:** [Terra Fungus MGT_4t_Light, kit anunciado con LED 6500 K](https://www.amazon.com/Mushroom-Tent-Light-Monotub/dp/B0DY89RZQZ). El dato está confirmado en el título/listado consultado, pero no se ha verificado contra etiqueta, manual o medición de la lámpara instalada.
 
 # VIVOSUN H05
 
@@ -99,9 +99,9 @@ No automatizar histéresis, ciclos de extracción o umbrales de CO₂ heredados 
 7. Evaluar recuperación tras apertura.
 8. Aprobar setpoints y alarmas únicamente para la cepa y lote definidos.
 
-# Uso en el plan de Bogotá
+# Uso en el piloto de Bogotá
 
-La carpa puede reservarse en planta con una huella de 0,70 × 0,48 m y altura de 1,65 m, añadiendo espacio de ductos y mantenimiento. Esta reserva no cambia su ubicación actual en Tenjo. Si se aprueba traslado o duplicación, la decisión debe actualizar inventario, sede, sensores asignados, compensación de altitud y rutas de extracción.
+La carpa ocupa en planta una huella de 0,70 × 0,48 m y altura de 1,65 m, añadiendo espacio de ductos y mantenimiento. Si se traslada a Tenjo o se duplica, actualizar inventario, sede, sensores asignados, compensación de altitud y rutas de extracción.
 
 # References
 
