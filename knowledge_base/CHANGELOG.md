@@ -30,6 +30,7 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 | Tipo | Descripción |
 |---|---|
 | [EQUIP] | Corregida la ubicación de CLOUDLAB 844 y Martha Tent: terraza de Bogotá, no Tenjo (declaración del propietario). H4, T7 e Inkbird pasan a Bogotá por el montaje descrito, por verificar en sitio. Actualizados `CURRENT_OPERATIONS.md`, `FARM_BRAIN.md`, `metadata/equipment.yaml`, `martha.md`, el inventario de agosto y `home_rnd_lab.md`. |
+| [EQUIP] | El autoclave 1941X, la estufa, los racks y el mesón figuran por ahora en Bogotá (declaración del propietario). Resuelve la contradicción entre `CURRENT_OPERATIONS.md` (Tenjo) y `metadata/equipment.yaml` (garaje de Bogotá). |
 | [DECISION] | Enmendada DEC-014 con autorización del propietario: CLOUDLAB 844 y Martha Tent están en el piloto a escala de la terraza de Bogotá. Las demás condiciones no cambian. |
 | [KB] | La caseta compacta (DOC-0103) queda registrada como construida y como **prueba piloto a escala**. Tenjo sigue siendo la sede del proyecto. |
 | [KB] | Añadido `04_facility/caseta_piloto_acondicionamiento.md` (DOC-0220): propuesta de ventilación en paralelo, calefacción del recinto y medición previa. Sin instalar; no aprueba setpoints ni compras. |

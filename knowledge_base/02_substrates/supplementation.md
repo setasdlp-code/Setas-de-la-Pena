@@ -3,7 +3,7 @@ title: Suplementación de Sustratos
 document_id: DOC-0014
 category: substrates
 load_priority: selective
-last_reviewed: 2026-12-25
+last_reviewed: 2027-01-02
 confidence: high
 primary_sources:
   - Stamets 2000
@@ -38,7 +38,7 @@ La suplementación nitrogenada aumenta la presión de bacterias y *Trichoderma*,
 # Core Principles
 - Regla del proyecto (DEC-013): el sustrato suplementado de shiitake se esteriliza a 121 °C. Es una elección conservadora del proyecto, no un umbral universal de suplementación (`sterilization.md`).
 - Los aditivos de calcio (yeso CaSO₄ y carbonato CaCO₃) a dosis de 0,5–2 % son los únicos aditivos de la tabla que no aportan nitrógeno ni carbono fácilmente disponible.
-- El autoclave ya está en Tenjo. La restricción vigente es no producir bloques suplementados hasta incorporar los registros del 1941X y validar el ciclo con la carga real (`../FARM_BRAIN.md`). El suplemento del lote 1 lo fija DOC-0127 (DEC-033).
+- El autoclave está por ahora en Bogotá (propietario, 2027-01-02). La restricción vigente es no producir bloques suplementados hasta incorporar los registros del 1941X y validar el ciclo con la carga real (`../FARM_BRAIN.md`). El suplemento del lote 1 lo fija DOC-0127 (DEC-033).
 
 # Technical Details
 

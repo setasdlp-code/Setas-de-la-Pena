@@ -40,7 +40,7 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 
 ### Piloto a escala en Bogotá — 2027-01-02
 
-El propietario declaró que la caseta, el CLOUDLAB 844, la Martha Tent y la incubadora contigua están en la terraza de Bogotá. La caseta es una **prueba piloto a escala**, no la instalación de producción; Tenjo sigue siendo la sede del proyecto. H4, T7, H05 e Inkbird se ubican en Bogotá por el montaje descrito y el informe térmico; falta verificarlos en sitio. Los demás equipos conservan el último registro. Propuesta de ventilación y calefacción, sin instalar: [DOC-0220](04_facility/caseta_piloto_acondicionamiento.md).
+El propietario declaró que la caseta, el CLOUDLAB 844, la Martha Tent y la incubadora contigua están en la terraza de Bogotá. La caseta es una **prueba piloto a escala**, no la instalación de producción; Tenjo sigue siendo la sede del proyecto. H4, T7, H05 e Inkbird se ubican en Bogotá por el montaje descrito y el informe térmico; falta verificarlos en sitio. El autoclave, la estufa, los racks y el mesón están por ahora en Bogotá (propietario, 2027-01-02); el garaje es la ubicación de `metadata/equipment.yaml`. Los demás equipos conservan el último registro. Propuesta de ventilación y calefacción, sin instalar: [DOC-0220](04_facility/caseta_piloto_acondicionamiento.md).
 
 ## HARDWARE — ESTADO HOY (Bogotá y Tenjo)
 
@@ -61,11 +61,11 @@ El propietario declaró que la caseta, el CLOUDLAB 844, la Martha Tent y la incu
 | Vilros Raspberry Pi 4 Model B (4GB kit) | 1 | Disponible | Tenjo — Servidor central Home Assistant OS + MQTT |
 | Raspberry Pi Zero 2 W | 1 | Disponible | Tenjo — Nodo auxiliar / gateway de respaldo |
 | Cajas TICONN IP67 | 2 | Operacionales | Tenjo — Gabinetes estancos para electrónica |
-| All American 1941X (41 qt / 39 L) | 1 | Comisionamiento declarado completo (propietario, 2026-12-01); registros pendientes | Tenjo — Esterilizador no eléctrico (autoclave) |
-| Estufa Industrial a Propano (2 quemadores) | 1 | Operacional | Tenjo — Fuente térmica para esterilización |
+| All American 1941X (41 qt / 39 L) | 1 | Comisionamiento declarado completo (propietario, 2026-12-01); registros pendientes | Bogotá (garaje), por ahora — Esterilizador no eléctrico (autoclave) |
+| Estufa Industrial a Propano (2 quemadores) | 1 | Operacional | Bogotá (garaje), por ahora — Fuente térmica para esterilización |
 | Malla radiante QuietWarmth (90W, 120V) | 1 | Disponible | Tenjo — Calefacción para incubación |
 | Cable calefactor silicona + fibra de carbono 5,2 m (110/220 V, 33 Ω/m) | 2 | Disponible | Tenjo — Calefacción de la incubadora nueva (80 × 60 × 100 cm); datos del anuncio, pendiente de medir resistencia |
-| Racks metálicos y Mesón inox 1.50 m | 4 | Operacionales | Tenjo — Almacenamiento vertical y área de trabajo limpio |
+| Racks metálicos y Mesón inox 1.50 m | 4 | Operacionales | Bogotá (garaje), por ahora — Almacenamiento vertical y área de trabajo limpio |
 
 ---
 

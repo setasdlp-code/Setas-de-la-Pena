@@ -53,7 +53,7 @@ status: active
 | Termohigrómetro verificación | Inkbird IBS-TH2 Plus ×2 | Operacionales; piloto de Bogotá, por verificar en sitio (referencia cruzada Bluetooth) |
 | Microcontroladores de borde | ESP32-WROOM-32 ×3 en TICONN IP67 | Operacionales en Tenjo con ESPHome |
 | Hub central | Vilros RPi4 Model B (4GB) + RPi Zero 2 W | Disponibles en Tenjo para Home Assistant OS |
-| Esterilización | All American 1941X (39 L) + Estufa Propano | En sitio en Tenjo; comisionamiento declarado completo por el propietario (2026-12-01), registros pendientes de incorporar |
+| Esterilización | All American 1941X (39 L) + Estufa Propano | En Bogotá (garaje), por ahora; comisionamiento declarado completo por el propietario (2026-12-01), registros pendientes de incorporar |
 | Calefacción incubación | QuietWarmth Malla Radiante (90W) + PTC externo | Malla disponible; plenum PTC en desarrollo |
 
 > Arquitectura ESPHome/HA → `05_equipment/environmental_control.md`
