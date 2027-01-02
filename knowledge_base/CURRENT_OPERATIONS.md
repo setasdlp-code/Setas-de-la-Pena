@@ -3,8 +3,8 @@ title: Estado Operacional Actual — Setas de la Peña
 document_id: DOC-0051
 category: meta
 load_priority: always
-last_updated: 2027-01-01
-last_reviewed: 2027-01-01
+last_updated: 2027-01-02
+last_reviewed: 2027-01-02
 status: active
 ---
 
@@ -50,8 +50,8 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | Klanata SHT45 (sonda metálica; identidad exacta por verificar) | 2 reportadas | Sin prueba eléctrica | Reserva provisional: una por cada carpa, como referencia secundaria; asignación pendiente de validación |
 | Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — **DEC-039 (aprobada 2027-01-01)** reasigna el papel primario de HR en fructificación al SHT45 y deja el SHT3x como testigo de creep sin calentar y primario por debajo de 80 % HR. Sin ejecutar mientras los SHT45 no pasen banco: hoy sigue midiendo fructificación, con el dato rotulado como fuera de su rango recomendado (20–80 % HR frente a 85–95 % de la cámara) |
 | Sensirion SHT45 Breakouts | 2 confirmados en fotos | No conectados / sin prueba | Incubadora: 1 para aire; 1 reserva de banco |
-| EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF y factor 1.369 para 2600 m |
-| Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado |
+| EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF (`automatic_baseline_calibration: false`). Factor 1,369 para 2.600 m: **aproximación declarada, no verificada para esta unidad** (el manual de Winsen no lo documenta); publicar serie cruda y corregida por separado |
+| Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado. Compensa altitud en el propio sensor (`altitude_compensation: 2600m`): **no lleva el multiplicador del MH-Z19C**. Con ASC desactivado y sin FRC, su deriva especificada de ±50 ppm no está vigente (ALT09) |
 | Inkbird IBS-TH2 Plus | 2 | Operacionales | Tenjo — Termohigrómetros Bluetooth para verificación cruzada |
 | ESP32-WROOM-32 ACEIRMC | 3 | Operacionales | Tenjo — Controladores de borde ESPHome |
 | Vilros Raspberry Pi 4 Model B (4GB kit) | 1 | Disponible | Tenjo — Servidor central Home Assistant OS + MQTT |

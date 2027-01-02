@@ -3,7 +3,7 @@ title: Plan de Automatización — Home Assistant y ESPHome
 document_id: DOC-0118
 category: equipment
 load_priority: selective
-last_reviewed: 2026-12-14
+last_reviewed: 2027-01-02
 source_of_truth:
   - ../CURRENT_OPERATIONS.md
   - environmental_control.md
@@ -52,7 +52,8 @@ Operador ──────────────────────> par
    - Confirmar I²C `0x44` para sonda Klanata SHT45.
    - Confirmar UART a 9600 baud para sensor MH-Z19C.
 3. **Calibración Barométrica Tenjo (2.600 m s.n.m.):**
-   - Configurar en ESPHome `filters: - multiply: 1.369` en el sensor `mhz19`.
+   - `filters: - multiply: 1.369` en el sensor `mhz19`, **como aproximación declarada, no como valor certificado** (matizado el 2027-01-02). El factor es la razón de presiones, una corrección de orden cero; el manual de Winsen no documenta comando de presión ni este coeficiente, y la KB lo tiene como no verificado para esta unidad desde el 2026-11-04. Si se aplica, **publicar la serie cruda y la corregida por separado**, nunca fundidas. Ver `environmental_control.md` §MH-Z19C.
+   - **No aplicar este multiplicador al SCD30:** compensa la altitud en el propio sensor (`altitude_compensation: 2600m` en `cloudlab_esp32.yaml`) y multiplicarlo otra vez sería una doble corrección de ~37 %.
    - **Desactivar obligatoriamente el autocalibrado:** `automatic_baseline_calibration: false`.
 4. **Commissioning de Ventilación (Cloudline H4):**
    - Ajustar perilla de velocidad del extractor a Nivel 1 o 2.
@@ -78,7 +79,8 @@ Operador ──────────────────────> par
 [ ] inventory_verified (Confirmado Agosto 2026)
 [ ] electrical_safety_verified (TICONN IP67 + WAGO 221)
 [ ] sensors_cross_checked (SHT45 vs. Inkbird BLE)
-[ ] barometric_compensation_applied (MH-Z19C x1.369 / ABC=OFF)
+[ ] barometric_compensation_applied (MH-Z19C x1.369 declarado como aproximación, cruda + corregida por separado / ABC=OFF)
+[ ] co2_setpoint_convention_recorded (ALT08: ppm o presión parcial, escrito junto al dato)
 [ ] ventilation_pulsed_commissioned (Cloudline H4 Vel 1-2)
 [ ] manual_override_tested
 [ ] failure_modes_tested (48h en banco de pruebas)

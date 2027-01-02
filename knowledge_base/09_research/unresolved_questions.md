@@ -3,7 +3,7 @@ title: Preguntas Abiertas y Áreas de Investigación
 document_id: DOC-0045
 category: research
 load_priority: on_request
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-02
 confidence: high
 primary_sources:
   - Internal records
@@ -82,8 +82,12 @@ Véase `genetica_sustratos_shiitake_2026-11-04/informe.md` (DOC-0140), especialm
 | ALT05 | ¿La corrección teórica de caudal por presión describe la respuesta real de la celda? | Comparación entre cálculo, caudal y recuperación de CO₂ | Alta |
 | ALT06 | ¿Existen gradientes de CO₂ entre niveles, racks y esquinas? | Mapeo simultáneo o rotación controlada de sensores | Alta |
 | ALT07 | ¿La menor presión parcial de O₂ afecta crecimiento o morfología bajo las condiciones del proyecto? | Diseño comparativo o evidencia primaria directamente comparable | Investigación; no asumir |
+| ALT08 | ¿El hongo responde a la concentración de CO₂ en ppm (fracción volumétrica) o a su presión parcial? | Un umbral publicado como «<1.000 ppm» se midió casi siempre a ~101 kPa. A 74 kPa esos 1.000 ppm son ~26 % menos CO₂ por litro de aire, así que **ppm y presión parcial son dos setpoints distintos y no se puede honrar a ambos**. La física favorece la presión parcial (ley de Henry: lo que se disuelve en la película acuosa del carpóforo depende de la presión parcial), pero **no se localizó ningún estudio de fructificación que varíe la presión total**, así que la pregunta es experimentalmente abierta. Evidencia que la cerraría: comparación morfológica a igual ppm y distinta presión, que nadie ha publicado. Ver la investigación del 2026-12-31 (`research_notes/Mejoras cultivo y herramientas digitales/ambiente_fae_altitud.md` §§1–3) | **Alta — decide cómo se interpreta todo umbral de CO₂ del proyecto** |
+| ALT09 | ¿Con ASC desactivado, qué referencia se usa para la recalibración forzada (FRC) de los SCD30? | Desactivar el ASC es correcto (la cámara nunca ve ~400 ppm sostenido), pero la hoja de datos condiciona su deriva especificada de ±50 ppm a «ASC ... **or FRC ... applied**»: sin ninguno de los dos, **estas unidades no tienen especificación de deriva vigente**. La nota de calibración pide referencia de 400–2000 ppm y 2 min de operación continua previa. Falta decidir de dónde sale esa referencia en Tenjo; sacar el sensor al exterior suponiendo 400 ppm exactos no es trazable, como ya advirtió la auditoría del 2026-11-04 | Media; no bloquea el lote 1, pero sí cualquier afirmación de exactitud sostenida |
 
 La estimación de atmósfera estándar a 2.600 m produce una relación volumétrica cercana a 1,37 frente a nivel del mar a igual temperatura y transporte molar. No se cierra ALT05 aplicando ese factor a una tabla externa; requiere carga y caudal medidos.
+
+**Trampa del doble factor (ALT02, ALT08).** Compensar el sensor y convertir el setpoint son **dos decisiones que hay que tomar juntas**, porque sus errores se componen o se cancelan. Un MH-Z19C sin compensar sub-lee en torno a 1,37×; si además su lectura se interpreta como ppm sin convertir el umbral, los dos errores **se cancelan** y el resultado parece correcto por razones equivocadas. Si se compensa el sensor pero no se ajusta el umbral, la cámara opera a ~73 % del estímulo que la literatura describe. El estado verificado el 2027-01-02 es que `cloudlab_esp32.yaml` compensa el SCD30 en el propio sensor (`altitude_compensation: 2600m`) y marca el dato como ya compensado para que el puente de la app no corrija otra vez; el factor 1,369 **solo** se ha propuesto para el MH-Z19C y sigue sin verificar para esa unidad. Cualquier convención que se adopte debe quedar escrita junto al dato, no implícita en el firmware.
 
 # Hericium erinaceus — piloto futuro
 

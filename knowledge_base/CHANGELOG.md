@@ -4,7 +4,7 @@ document_id: DOC-0047
 category: meta
 load_priority: selective
 version_format: YYYY-MM-DD | TYPE | Description
-last_reviewed: 2026-12-31
+last_reviewed: 2027-01-02
 status: active
 ---
 
@@ -24,6 +24,16 @@ Registro cronológico de cambios significativos a la knowledge base, equipos, SO
 ---
 
 ## 2027
+
+### 2027-01-02
+
+| Tipo | Descripción |
+|---|---|
+| [KB] | **El factor de altitud 1,369 del MH-Z19C deja de ser una prescripción y pasa a ser una aproximación declarada.** `environmental_control.md` ordenaba que «la lectura de ppm óptico **debe** multiplicarse» por 1,369, contradiciendo el dictamen que la propia KB ya tenía desde el 2026-11-04: el manual oficial de Winsen «no documenta comando de presión ni coeficiente universal 1,369», y la auditoría pedía expresamente no tratarlo como referencia certificada. Se reconcilian las dos versiones a favor del dictamen. Lo comprobable: 1,369 es **exactamente la razón de presiones**, una corrección de orden cero; la absorción NDIR depende de la presión en segundo orden y además según la concentración, y un modelo publicado da un factor cercano a 1,5 a 74 kPa (~10 % más). Sigue siendo admisible porque cae dentro del ±(50 ppm + 5 %) del propio sensor, pero exige publicar la serie cruda y la corregida **por separado**. Se matiza también `plan_ha_v1.md` y se **retracta** la línea de `docs/audits/kb_audit_2026-11-28.md` que lo declaraba «correcto». |
+| [KB] | **Estado verificado del SCD30: el firmware ya está bien, y queda escrito para que nadie lo «arregle».** `cloudlab_esp32.yaml` usa `altitude_compensation: 2600m`, no combina presión con altitud y marca `setas_co2_pressure_compensated: "true"` para que el puente de la app no corrija otra vez. Aplicarle el multiplicador del MH-Z19C sería una doble corrección de ~37 %. Se citan de la interfaz del fabricante los dos comandos mutuamente excluyentes (presión `0x0010`, uint16 en mBar, rango 0 y [700…1400]; altitud `0x5102`, uint16 en metros) y el hecho de que la altitud se guarda en memoria no volátil mientras el manual no afirma lo mismo de la presión. La hoja **no especifica exactitud condicionada a presión compensada**, así que el error residual a 74 kPa no está acotado por el fabricante. |
+| [KB] | **Hallazgo nuevo: desactivar el ASC del SCD30 deja al sensor sin deriva especificada.** Apagarlo es correcto —la cámara nunca ve aire de referencia a ~400 ppm—, pero la hoja de datos condiciona su «Accuracy drift over lifetime ± 50 ppm» a «ASC ... activated ... **or FRC ... applied**». Con ASC apagado y sin recalibración forzada, **estas unidades no tienen especificación de deriva vigente**: queda la exactitud base de ±(30 ppm + 3 %) y lo que se degrade con el tiempo sin acotar. Se registran los requisitos citables de FRC (referencia de 400–2000 ppm; 2 min de operación continua previa; efecto inmediato y repetible) y se abre **ALT09** para decidir de dónde sale esa referencia en Tenjo, porque suponer 400 ppm exactos en el exterior no es trazable. |
+| [KB] | **ALT08, la pregunta que decide cómo se lee todo umbral de CO₂ del proyecto:** si el hongo responde a ppm o a presión parcial. Un «<1.000 ppm» publicado se midió casi siempre a ~101 kPa; a 74 kPa esos mismos ppm son ~26 % menos CO₂ por litro, así que **son dos setpoints distintos y no se pueden honrar ambos**. La física favorece la presión parcial por la ley de Henry, pero no se localizó ningún estudio de fructificación que varíe la presión total: la pregunta es experimentalmente abierta. Se documenta además la **trampa del doble factor**: compensar el sensor y convertir el umbral son una sola decisión, porque sus errores se componen o se cancelan —sin compensar y sin convertir, los dos errores se cancelan y el resultado parece correcto por razones equivocadas; compensar sin convertir deja la cámara al ~73 % del estímulo de la literatura—. |
+| [KB] | Corregido en `environmental_control.md` §MH-Z19C un punto que nombraba `automatic_self_calibration` (parámetro del SCD30) como la regla del MH-Z19C, cuando su componente usa `automatic_baseline_calibration`. El apartado inmediatamente anterior ya advertía de esa distinción, así que el documento se contradecía a sí mismo. |
 
 ### 2027-01-01
 
