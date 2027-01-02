@@ -3,7 +3,7 @@ title: Control Ambiental — ESP32 / ESPHome / Home Assistant
 document_id: DOC-0026
 category: equipment
 load_priority: selective
-last_reviewed: 2026-12-01
+last_reviewed: 2027-01-02
 confidence: high
 primary_sources:
   - ESPHome documentation
@@ -63,6 +63,8 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - Componente ESPHome: `sht3xd`.
 - Verificar pinout antes de conectar.
 - Mantener como sensor disponible si ya fue comprado y pasa comparación de banco.
+- **Rango recomendado 20–80 % HR.** Su hoja de datos (SHT3x-DIS §1.1, v7.1, diciembre 2025) especifica el mejor desempeño entre 5–60 °C y 20–80 % HR, y declara que la exposición prolongada fuera de ese rango, sobre todo a humedad alta, «may temporarily offset the RH signal (e.g. +3%RH after 60h kept at >80%RH)». El desplazamiento es **reversible**: el sensor vuelve a calibración por sí solo al regresar al rango recomendado. Fructificación opera a 85–95 % HR, es decir permanentemente fuera.
+- **Su calentador no sirve para mitigar ese efecto.** §4.10 de la misma hoja: «an internal heater, which is meant for plausibility checking only», con un aumento de temperatura «in the range of a few degrees centigrade» y 3,6–33 mW (Tabla 3). No hay vía documentada de operación libre de creep con este sensor. Ver [DEC-039](../DECISIONS.md) (aprobada el 2027-01-01): primario por debajo de 80 % HR y **testigo de creep sin calentar** en fructificación. Sin ejecutar mientras los SHT45 no pasen banco.
 
 ### SHT45 / familia SHT4x — referencia para fructificación e incubación
 
@@ -70,8 +72,10 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - **Sensirion SHT45 Breakouts (I²C):** Para monitoreo de aire en el módulo de incubación y banco de pruebas.
 - Precisión de fábrica: ±1,0% RH y ±0,1 °C.
 - Componente ESPHome: `sht4x`.
+- **Mismo creep, pero con mitigación documentada.** La hoja del SHT4x (§2.3, v7.3, junio 2026) declara el mismo rango recomendado (20–80 % HR) y la misma cifra (+3 % HR tras 60 h a >80 % HR) que el SHT3x: es física del polímero, no ventaja de familia. La diferencia está en §4.9, que lista como uso del calentador «Creep-free operation in high humid environments. Periodic heating pulses allow for creep-free high-humidity measurements for extended times», con potencias de 20/110/200 mW, duración de 0,1 o 1 s y **ciclo de trabajo máximo de 10 %**. La nota de aplicación *Creep Mitigation SHT4x* (§3, v1, abril 2022) mide la receta continua: **200 mW / 1 s cada minuto más 1 min de equilibración**, con lo que el creep «can be almost completely compensated for» a 90 % HR.
+- **Tres condiciones que la propia hoja impone y hay que respetar al comisionar:** (1) durante el pulso «sensor specifications are not valid» y el canal de temperatura queda desplazado por estrés térmico-mecánico, así que **el lazo de calor no debe leer la T de un SHT45 calefaccionado**; (2) el calentador toma hasta ~75 mA en el ajuste alto y una fuente débil puede provocar un reset del sensor; (3) la equilibración de 1 min se midió a 25 °C y la nota advierte que «would probably increase at temperatures below 25 °C» — a los 16–17 °C de fructificación hay que **medirla**, no copiarla.
 - Usar versión con membrana PTFE integrada o cuerpo inox poroso; una placa electrónica desnuda expuesta no es admisible en zona húmeda.
-- El calentador interno del sensor se usa únicamente para ciclos documentados de secado/desorción tras condensación; no como calefacción del recinto.
+- El calentador interno del sensor se usa solo para los dos usos que la hoja de datos documenta: ciclos de secado/desorción tras condensación y **mitigación periódica de creep** en HR sostenida alta (ver arriba). Nunca como calefacción del recinto.
 - La HR dentro de las cajas de incubación con bolsas selladas es diagnóstica; no activa actuadores.
 
 ### DS18B20 — mapa térmico y telemetría de núcleo (Shi et al. 2026 — paper_026; ARK-012)
@@ -88,14 +92,24 @@ Home Assistant no debe cerrar el lazo de control térmico primario. Una pérdida
 - Interfaz I²C; dirección 0x61.
 - Componente ESPHome: `scd30`.
 - Estrategia de altitud: `altitude_compensation: 2600m` (o corrección barométrica en tiempo real; nunca ambas sumadas).
+- **El SCD30 compensa la altitud en el propio sensor: no lleva multiplicador externo.** Son dos comandos mutuamente excluyentes, y el manual lo dice en ambas direcciones: la presión ambiente (I²C `0x0010`, uint16 en mBar, rango admisible **0 y [700…1400]**) «will overwrite previous settings of altitude compensation» (§1.4.1), y a la inversa, «Setting altitude is disregarded when an ambient pressure is given to the sensor» (§1.4.8, I²C `0x5102`, uint16 en metros). Tenjo a ~737 mBar cabe en el rango de presión con poco margen. La altitud **se guarda en memoria no volátil** y se conserva tras un corte de energía; el manual no afirma lo mismo de la presión ([SCD30 Interface Description §§1.4.1 y 1.4.8](https://sensirion.com/media/documents/D7CEEF4A/6165372F/Sensirion_CO2_Sensors_SCD30_Interface_Description.pdf)).
+- **Estado verificado el 2027-01-02: `cloudlab_esp32.yaml` ya lo hace bien.** Usa `altitude_compensation: 2600m`, no combina presión con altitud, y declara `setas_co2_pressure_compensated: "true"` para que el puente de la app **no vuelva a corregir**. No aplicarle el factor 1,369 del MH-Z19C: sería una doble corrección de ~37 %. Este punto existe para que nadie «arregle» un firmware que está correcto.
+- **Exactitud declarada:** ±(30 ppm + 3 % del valor medido) entre 400 y 10.000 ppm. La hoja de datos **no especifica exactitud condicionada a presión compensada**, así que el error residual tras compensar a 74 kPa no está acotado por el fabricante y no se localizó ningún estudio independiente del SCD30 a presión reducida.
 - Desactivar la autocalibración del SCD30 con `automatic_self_calibration: false`, según [documentación ESPHome del componente](https://esphome.io/components/sensor/scd30/). La opción `automatic_baseline_calibration` del apartado siguiente corresponde al MH-Z19C, no al SCD30. `cloudlab_esp32.yaml` ya aplica la configuración del SCD30; el montaje mínimo de incubación (DEC-034, propuesta) prescinde de ese sensor.
+- **Consecuencia de desactivar el ASC, registrada el 2027-01-02.** Desactivarlo es correcto —la cámara nunca ve aire de referencia a ~400 ppm sostenido—, pero **deja al sensor sin la deriva que su hoja de datos especifica**. La cifra de «Accuracy drift over lifetime ± 50 ppm» está condicionada a «ASC field-calibration algorithm activated and SCD30 in environment allowing for ASC, **or FRC field-calibration algorithm applied**» ([Datasheet SCD30, Tabla 1](https://sensirion.com/media/documents/4EAF6AF8/61652C3C/Sensirion_CO2_Sensors_SCD30_Datasheet.pdf)). Con ASC apagado y sin FRC, **no hay especificación de deriva vigente para estas unidades**: la exactitud base es ±(30 ppm + 3 % del valor medido) y lo que se degrade con el tiempo queda sin acotar.
+- **FRC es la vía que la propia nota de calibración señala para este caso:** «If conditions at the end user do not fulfill the requirements necessary for ASC, FRC provides means to mitigate deviations». Requisitos citables: referencia en el rango **400–2000 ppm**, el sensor debe haber operado **2 minutos en modo continuo** con su período de medición antes de aplicar FRC, el efecto es inmediato y puede repetirse a intervalos arbitrarios ([SCD30 Field Calibration, pp. 1–2](https://sensirion.com/media/documents/33C09C07/620638B8/Sensirion_SCD30_Field_Calibration.pdf)). **Sin decidir:** de dónde sale esa referencia en Tenjo. Sacar el sensor al exterior y suponer 400 ppm exactos no es una referencia trazable, y la auditoría del 2026-11-04 ya lo advirtió. Queda como pregunta abierta, no como procedimiento.
 
 #### EC Buying MH-Z19C
 - Interfaz UART serial (pines hardware UART2: GPIO16 RX, GPIO17 TX).
 - Componente ESPHome: `mhz19`.
-- **Regla crítica CANON §7:** Desactivar calibración automática de línea base (`automatic_self_calibration: false` para ESPHome SCD30; ver `cloudlab_esp32.yaml`). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala.
-- **Factor de altitud para Tenjo:** A 2.600 m s.n.m. (~75 kPa vs 101,3 kPa al nivel del mar), la densidad molecular de gas es menor. La lectura de ppm óptico debe multiplicarse en ESPHome por un factor de calibración barométrica:
+- **Regla crítica CANON §7:** Desactivar la calibración automática de línea base. En el componente `mhz19` el parámetro es **`automatic_baseline_calibration: false`**; `automatic_self_calibration` es el del SCD30 y no aplica aquí (corregido el 2027-01-02: este punto nombraba el parámetro del otro sensor, contradiciendo la advertencia del apartado anterior). El ciclo de cultivo fúngico nunca expone el sensor a 400 ppm exterior sostenido; el ABC activo corrompe la escala, y el propio manual de Winsen recomienda desactivarlo en aplicaciones agrícolas.
+- **Factor de altitud para Tenjo — NO VERIFICADO para esta unidad, no es una prescripción.** A 2.600 m (~74–75 kPa frente a 101,3 kPa al nivel del mar) hay menos moléculas por unidad de volumen, y el efecto sobre un sensor NDIR es real. Lo que no está acreditado es el número:
   $$f_{altitud} = \frac{1013,25\ \text{hPa}}{740\ \text{hPa}} \approx 1,369$$
+  Es **exactamente la razón de presiones**, es decir solo el término de recuento de moléculas, una corrección de orden cero. Tres límites que hay que declarar junto al factor:
+  1. **El manual de Winsen no lo respalda.** La auditoría de fuentes del 2026-11-04 (`../09_research/microclima_operacion_remota_2026-11-04/informe.md` §3.1) leyó el manual oficial v1.2 y dictaminó que «no documenta comando de presión ni coeficiente universal 1,369», dejando el factor **«no verificado para esa unidad»** y pidiendo expresamente «no modificarla en producción ni tratarla como referencia certificada». Ese dictamen es el que gobierna; la redacción imperativa anterior de este punto lo contradecía y queda corregida el 2027-01-02.
+  2. **La dependencia no es lineal.** La absorción NDIR depende de la presión en segundo orden y además según la concentración, porque cambia la sección eficaz de absorción. Con los coeficientes publicados por un estudio revisado por pares, el factor a 74 kPa saldría en torno a 1,5, es decir alrededor de un 10 % por encima de 1,369 (`../09_research/` — investigación del 2026-12-31, `research_notes/.../ambiente_fae_altitud.md` §1).
+  3. **Cae dentro del propio ruido del sensor.** Con exactitud declarada de ±(50 ppm + 5 %), la diferencia entre el orden cero y el modelo completo no es distinguible por esta unidad. Por eso 1,369 es admisible como aproximación **declarada**, y no lo es como valor certificado.
+- **Qué hacer mientras tanto:** conservar la salida cruda del sensor y cualquier transformación **por separado y rotulada**, nunca fundidas en una sola serie. Comparar el MH-Z19C contra los SCD30 y una referencia trazable a la misma presión y en varios niveles estables. Dos sensores concordantes pueden compartir sesgo.
 - Trayecto de muestreo protegido de condensación directa mediante tubo desecante o cámara de mezcla.
 
 ### Inkbird IBS-TH2 Plus — redundancia

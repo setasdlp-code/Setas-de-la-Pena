@@ -2007,8 +2007,23 @@ const KB_SUB = {
 // que la app usa en Bitacora. Los escalares de abajo = su FALLBACK; contamAlert se conserva solo
 // porque check_kb_sync.py lo compara con la KB y nada mas lo lee.
 // contamAlert: contamination.md fija UN solo umbral (>10% revisar protocolo); el 15 previo
-// no tenia fuente y no lo lee ningun codigo. yieldPerBlock (800 g) es SETPOINT NO VALIDADO.
-const KPI = { beTarget:55, beOptimal:70, beAlert:40, contamMax:10, contamAlert:10, yieldPerBlock:800 };
+// no tenia fuente y no lo lee ningun codigo.
+//
+// yieldPerBlock: DERIVADO, no medido. Los 800 g previos no eran solo un setpoint sin
+// fuente: eran aritmeticamente imposibles. La ficha del lote 1
+// (06_operations/ficha_piloto_shiitake_30_bolsas_v1.md) fija 24 kg de materia seca para
+// 30 bolsas = 800 g secos por bloque de 2,0 kg al 60 % de humedad, asi que 800 g frescos
+// equivalen a EB = 100,0 % exacto sobre masa seca inicial. Eso queda por encima del maximo
+// de la literatura revisada por pares localizada (74,1 %) y al doble del promedio medido
+// en cinco granjas comerciales por Cornell (399 g en bloque de 2,27 kg, rango 299-617).
+// Se reemplaza por la derivacion que la propia KB prescribe en dos lugares
+// (02_substrates/substrate_library.md y 09_research/corroboracion_2026-10/djamor_ganoderma_kpi.md):
+// rendimiento fresco = BE_objetivo x masa seca del bloque = 0,55 x 800 g = 440 g.
+// Hereda la naturaleza de beTarget: un setpoint dentro de la banda documentada 40-70 %,
+// NO una medicion de esta finca. Sigue siendo un escalar unico para todas las especies y
+// para un bloque de 2,0 kg; con otra masa o especie deja de valer. SH20 se cierra midiendo
+// el lote 1, no eligiendo un numero: 440 es trazable, no verificado.
+const KPI = { beTarget:55, beOptimal:70, beAlert:40, contamMax:10, contamAlert:10, yieldPerBlock:440 };
 // Zonas de la instalación (master_blueprint.md)
 const ZONAS = [
   { n:1, name:'Preparación', tag:'Sucio' }, { n:2, name:'Inoculación', tag:'Limpio' },

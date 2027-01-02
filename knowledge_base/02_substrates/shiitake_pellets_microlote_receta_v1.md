@@ -4,7 +4,7 @@ document_id: DOC-0127
 category: substrates
 load_priority: selective
 status: active
-last_reviewed: 2026-12-23
+last_reviewed: 2027-01-02
 confidence: experimental
 primary_sources:
   - "Monte Jongas, Sustrato de shiitake con pellets de madera dura, octubre de 2026 (manual recibido, 13 páginas)"
@@ -34,7 +34,11 @@ related_documents:
 
 
 - **Base seca de la mezcla lignocelulósica/nutritiva:** pellets **80%** + salvado de trigo **20%** = 100% de la mezcla base seca.
+  > **Respaldo del 20 %, registrado el 2027-01-02 — no cambia la formulación.** El único ensayo localizado con curva completa de suplementación sobre aserrín (Moonmoon et al. 2011, *Saudi J Biol Sci*, siete niveles de 10 a 40 %) sitúa el máximo de rendimiento en **25 %** de salvado de trigo, con meseta de 20 a 30 %: el 20 % de esta receta cae **dentro** de la meseta, no en su óptimo. No existe **ningún estudio Tier 1 que mida contaminación frente a nivel de suplementación**, así que quedarse en 20 % en vez de subir a 25 % es una **decisión de riesgo declarada, no un óptimo de rendimiento** (SH21). El mismo ensayo muestra que el salvado de **arroz** rinde consistentemente menos que el de trigo, lo que respalda conservar trigo aquí. Antes de mover este porcentaje hay que cerrar SH05 (temperatura real en el núcleo del bloque a 74 kPa): el riesgo de contaminación que justificaría el techo depende de si el ciclo esteriliza de verdad.
 - **Ca(OH)₂:** **1% sobre el peso SECO de la mezcla base**; NO forma parte del 100% anterior. Se trata de *cal hidratada*, distinta del carbonato de calcio (CaCO₃) y del yeso (CaSO₄).
+  > **Estado de la evidencia de esta enmienda, verificado en fuentes primarias el 2027-01-02 — no cambia la formulación, pero es material para una decisión (SH10).** De las tres enmiendas cálcicas, **la que usa esta receta es la peor respaldada**: no se localizó **ningún estudio que ensaye Ca(OH)₂ a ~1 % con respuesta de rendimiento o EB**. En cambio, el **CaCO₃ a 0,2–0,6 %** tiene dosis-respuesta revisada por pares sobre aserrín de roble —EB de 62,3 % sin carbonato a **90,6 % con 0,4 %**— con el 1 % fuera del rango ensayado (Royse & Sánchez-Vázquez, *Bioresource Technology* 2003;90(2):225–228), y el **yeso a 1–3 %** tiene mecanismo establecido: precipita el oxalato soluble tóxico y el crecimiento micelial sube 32 % (Li et al. 2022, *Appl Microbiol Biotechnol* 106(7):2677–2688). **Ninguna publicación accesible reporta el pH de una mezcla de pellet + salvado + 1 % Ca(OH)₂, ni antes ni después del autoclave**; esa parte solo la cierra una medición propia.
+  >
+  > **Por qué esto no es académico:** [Bodega no registra cal hidratada](../06_operations/arranque_lote1_checklist.md#2-la-cal-el-inventario-no-tiene-la-que-pide-la-receta) — tiene cal viva (CaO), que no es intercambiable, y carbonato de calcio. Así que la elección entre comprar Ca(OH)₂ o reformular hacia el carbonato que ya está en inventario coincide con la enmienda mejor respaldada y a dosis menor. **Cambiar la enmienda o su dosis modifica la formulación aprobada por DEC-033 y requiere autorización del propietario**; esta nota registra la evidencia, no la decisión.
 - **Humedad del sustrato antes de inocular:** **60% base húmeda**, de la masa total del sustrato hidratado, incluido el aditivo mineral; la humedad real depende de materias primas y agua medida.
 - **Spawn:** **10% del peso húmedo del sustrato antes de inocular**. 1 kg spawn / 10 kg sustrato = 10%. La proporción en la bolsa ya inoculada es 1/11 = **9,09% del peso final**, otra base que debe identificarse siempre.
 - **La guía presupone:** pellets con 8% de humedad inicial, salvado con 12% y cal seca; son **supuestos pendientes de medición**.

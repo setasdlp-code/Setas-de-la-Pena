@@ -1,7 +1,7 @@
 ---
 title: Asignación provisional de sensores — Incubadora, CLOUDLAB 844 y Martha Tent
 document_id: DOC-SENSORES-2026-11-11
-last_reviewed: 2026-12-14
+last_reviewed: 2027-01-01
 sources:
   - "Declaración de inventario y fotografías del 2026-11-11, descritas en Evidencia e inventario reconciliado. No acreditan funcionamiento."
 category: equipment
@@ -42,7 +42,9 @@ related_documents:
 
 La exclusión histórica **EXC-SCD30-AMAZON-001** corresponde a un pedido no entregado; mantenerla como historial de compra. Las dos unidades SCD30 declaradas hoy figuran en el inventario con un registro independiente `SNS-0003`. Verificar físicamente ambas antes de cambiar el estado a «on_hand verificado».
 
-## Reserva por módulo (sin alterar DEC-002)
+## Reserva por módulo
+
+> **Actualización 2027-01-01 (DEC-039, aprobada).** Esta tabla se escribió «sin alterar DEC-002» y por eso asigna el SHT3x como primario en las dos carpas de fructificación. DEC-039 enmienda esa parte: en fructificación (85–95 % HR) el primario de HR pasa al **SHT45** y el SHT3x queda como **testigo de creep sin calentar**, porque la hoja de datos del SHT3x especifica su exactitud dentro de 20–80 % HR y su calentador es «for plausibility checking only». Las filas de CLOUDLAB 844 y Martha deben leerse con esa permuta. No ejecutado mientras los SHT45 no pasen prueba eléctrica; la identidad de las sondas Klanata sigue sin confirmar, así que su papel de secundario no cambia.
 
 | Módulo | T/HR primario propuesto | T/HR secundario / validación | CO2 diagnóstico | Consideración de seguridad |
 |---|---|---|---|---|

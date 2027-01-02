@@ -3,8 +3,8 @@ title: Estado Operacional Actual — Setas de la Peña
 document_id: DOC-0051
 category: meta
 load_priority: always
-last_updated: 2026-12-23
-last_reviewed: 2026-12-23
+last_updated: 2027-01-02
+last_reviewed: 2027-01-02
 status: active
 ---
 
@@ -36,7 +36,7 @@ Estado operacional granular. Actualizar en cada visita al cultivo o cada vez que
 
 El propietario presentó fotografías y declaró **dos sondas metálicas Klanata (modelo SHT45 por verificar), dos SCD30 (cantidad comunicada; la foto del empaque por sí sola no identifica ambas unidades), un MH-Z19C (etiqueta visible) y dos SHT45 breakout (fotografiados)**. La declaración actualiza el conteo reportado; no constituye prueba de calibración, pinout, funcionalidad ni instalación. La exclusión histórica `EXC-SCD30-AMAZON-001` corresponde a un pedido anterior no entregado y no debe utilizarse para descartar automáticamente las dos unidades ahora declaradas. Ver [plan de asignación a tres módulos](05_equipment/asignacion_sensores_tres_modulos_2026-11-11.md).
 
-CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la segunda carpa. Se conserva **DEC-002**: SHT3x como primario de T/HR para fructificación hasta comparación/calificación; Klanata como referencia candidata. El SHT45 breakout es sensor de aire de la incubadora. No se han energizado ni comisionado nuevos sensores mediante esta actualización. 
+CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la segunda carpa. **DEC-002** (SHT3x primario de T/HR) fue **enmendada el 2027-01-01 por DEC-039, aprobada por el propietario**; Klanata sigue como referencia candidata. Según DEC-039: la referencia de HR en fructificación pasa al SHT45 y el SHT3x queda como testigo de creep sin calentar, porque la hoja de datos del SHT3x especifica su exactitud dentro de 20–80 % HR y la cámara opera a 85–95 %. **El cambio no está ejecutado:** los SHT45 no tienen prueba eléctrica, así que hoy fructificación se sigue midiendo con el SHT3x y ese dato se rotula como tomado fuera de su rango recomendado. DEC-002 sigue vigente por debajo de 80 % HR. El SHT45 breakout es sensor de aire de la incubadora. No se han energizado ni comisionado nuevos sensores mediante esta actualización.
 
 ## HARDWARE — ESTADO HOY (Inventario Físico en Tenjo)
 
@@ -48,10 +48,10 @@ CLOUDLAB 844 es la carpa y CloudForge T7 el humidificador; Martha Tent es la seg
 | VIVOSUN AeroStream H05 (5 L) | 1 | Operacional (manual) | Tenjo — Humidificador auxiliar Martha Tent (sensor HR descartado) |
 | AC Infinity Cloudline H4 4" (IP65) | 2 | Operacionales | Tenjo — Extracción y FAE principal |
 | Klanata SHT45 (sonda metálica; identidad exacta por verificar) | 2 reportadas | Sin prueba eléctrica | Reserva provisional: una por cada carpa, como referencia secundaria; asignación pendiente de validación |
-| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — Referencia primaria de T/HR para fructificación según DEC-002; asignación sujeta a comparación/calificación |
+| Sensirion SHT3x (sondas AC Infinity) | 2 | Operacionales | Tenjo — **DEC-039 (aprobada 2027-01-01)** reasigna el papel primario de HR en fructificación al SHT45 y deja el SHT3x como testigo de creep sin calentar y primario por debajo de 80 % HR. Sin ejecutar mientras los SHT45 no pasen banco: hoy sigue midiendo fructificación, con el dato rotulado como fuera de su rango recomendado (20–80 % HR frente a 85–95 % de la cámara) |
 | Sensirion SHT45 Breakouts | 2 confirmados en fotos | No conectados / sin prueba | Incubadora: 1 para aire; 1 reserva de banco |
-| EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF y factor 1.369 para 2600 m |
-| Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado |
+| EC Buying MH-Z19C (NDIR CO₂) | 1 | Disponible | Tenjo — Sensor CO₂ con ABC=OFF (`automatic_baseline_calibration: false`). Factor 1,369 para 2.600 m: **aproximación declarada, no verificada para esta unidad** (el manual de Winsen no lo documenta); publicar serie cruda y corregida por separado |
+| Sensirion SCD30 (NDIR CO₂) | 2 reportados | Identidad y funcionamiento pendientes de confirmar | Reserva provisional: CLOUDLAB 844 y Martha, uno por carpa, sin control automático aprobado. Compensa altitud en el propio sensor (`altitude_compensation: 2600m`): **no lleva el multiplicador del MH-Z19C**. Con ASC desactivado y sin FRC, su deriva especificada de ±50 ppm no está vigente (ALT09) |
 | Inkbird IBS-TH2 Plus | 2 | Operacionales | Tenjo — Termohigrómetros Bluetooth para verificación cruzada |
 | ESP32-WROOM-32 ACEIRMC | 3 | Operacionales | Tenjo — Controladores de borde ESPHome |
 | Vilros Raspberry Pi 4 Model B (4GB kit) | 1 | Disponible | Tenjo — Servidor central Home Assistant OS + MQTT |

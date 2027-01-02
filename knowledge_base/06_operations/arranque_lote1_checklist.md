@@ -5,7 +5,7 @@ category: operations
 load_priority: always
 status: active
 confidence: high
-last_reviewed: 2026-12-25
+last_reviewed: 2027-01-02
 related_documents:
   - lote1_shiitake_especificacion_ambiental.md
   - ficha_piloto_shiitake_30_bolsas_v1.md
@@ -55,7 +55,9 @@ DOC-0127 especifica **cal hidratada, Ca(OH)₂**, y distingue expresamente ese c
 
 Hay entonces dos caminos, y la elección es del propietario: **conseguir 238 g de cal hidratada de grado agrícola** y ejecutar la receta aprobada, o **cambiar a carbonato**, lo que exige una versión nueva de DOC-0127 y una decisión que modifique DEC-033. La disponibilidad local de cal hidratada ya figuraba como pregunta abierta en [`pasteurization.md`](../02_substrates/pasteurization.md).
 
-Sea cual sea el compuesto, el pH de la mezcla se mide: la meta de 5,5–6,0 del manual externo no está demostrada con estos insumos, y un reporte externo calcula 9,8–10,5 para 1 % de Ca(OH)₂ sin haberlo medido (DOC-0130, SH10).
+**Actualización 2027-01-02 — la evidencia se inclina más de lo que decía esta sección, y abre una pregunta de dosis.** Verificado en fuentes primarias: **no existe ningún estudio que ensaye Ca(OH)₂ a ~1 % con respuesta de rendimiento o EB**, así que el compuesto que aprobó DEC-033 es el peor respaldado de los tres candidatos. El carbonato suma ahora una segunda fuente revisada por pares con dosis-respuesta: Royse & Sánchez-Vázquez, *Bioresource Technology* 2003;90(2):225–228, sobre aserrín de roble, con **EB de 62,3 % sin carbonato a 90,6 % con 0,4 %** y el 1 % fuera del rango ensayado. Eso **no resuelve la dosis, la abre**: Furlan 2026 respalda 1 % y Royse 2003 respalda 0,4 %, son dos fuentes de autoridad comparable a dosis distintas, y no se elige por recencia. Si el propietario toma el camino del carbonato, la versión nueva de DOC-0127 tiene que fijar **qué dosis y con qué fuente**. Tercera opción que esta sección no contemplaba: el **yeso (CaSO₄) a 1–3 %** tiene mecanismo establecido —precipita el oxalato soluble tóxico, crecimiento micelial +32 % (Li et al. 2022, *Appl Microbiol Biotechnol* 106(7):2677–2688)—, pero no está en inventario y sería otra formulación.
+
+Sea cual sea el compuesto, el pH de la mezcla se mide: la meta de 5,5–6,0 del manual externo no está demostrada con estos insumos, y un reporte externo calcula 9,8–10,5 para 1 % de Ca(OH)₂ sin haberlo medido (DOC-0130, SH10). **Ninguna publicación accesible reporta el pH de esta mezcla antes ni después del autoclave** (revisión del 2027-01-02), así que la medición propia no tiene sustituto bibliográfico. Advertencia de método que ya no conviene perder: el «óptimo de pH 3,5–4,0» que circula para shiitake se midió en medio sintético y describe el pH al que **el propio micelio lleva** el sustrato por autoacidificación, no un pH al que formular; y el «5,0–6,5» de las guías no tiene origen rastreable.
 
 # 3. Instrumentos que las compuertas exigen y no están en el inventario
 
