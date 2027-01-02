@@ -3,7 +3,7 @@ title: "Protocolo de ensayo — Salvado de arroz 15% vs 25% sobre la receta v1 d
 document_id: DOC-0173
 category: research
 load_priority: selective
-last_reviewed: 2026-12-22
+last_reviewed: 2027-01-02
 confidence: low
 status: draft
 primary_sources:
@@ -62,6 +62,20 @@ Misma cepa y mismos lotes de pellets y salvado; mismo peso por bloque, bolsa con
 - Medir por bloque: % de contaminación, días a colonización total y a pardeamiento, peso **fresco** por oleada, y diámetro del píleo en cm por ejemplar medido. Registrar deformación por separado: un ejemplar puede tener cualquier diámetro y ser deforme. Conservar el dato continuo para aplicar después los cortes acordados con el comprador (la lista anterior dejaba sin clase los diámetros de 3 a menos de 5 cm).
 - Registrar carga de esterilización y posición de cada bloque. Si A y B quedan en cargas o estantes distintos, el efecto del manejo se confunde con el del salvado. Identificar todos los bloques asignados y sus pérdidas para calcular kg comercializables por bloque iniciado, además de EB. Los bloques de una misma preparación comparten fuentes de variación. Un solo ciclo orienta una repetición independiente.
 - `EB (%) = fresco acumulado ÷ sustrato seco del bloque × 100`. No estimar: solo vale con peso fresco medido y sustrato seco real.
+
+## Actualización 2027-01-02 — hay mejor evidencia para elegir los niveles que la que respalda este diseño
+
+La investigación del 2026-12-31 localizó un ensayo **con curva completa de suplementación sobre aserrín**, que es una base más cercana a la nuestra que el bagazo de caña de Rossi: Moonmoon et al. (2011), *Saudi Journal of Biological Sciences*, con **siete niveles de 10 % a 40 %** y ambos salvados. Rendimiento por bolsa con salvado de **trigo**: 15 % → 83,5 g; 20 % → 137,3 g; 25 % → **153,3 g (máximo)**; 30 % → 147,8 g; 40 % → 125,0 g. Con salvado de **arroz** el máximo fue 105,3 g, consistentemente por debajo del de trigo.
+
+**Salvedad de denominador, obligatoria al citar estas cifras:** el estudio declara base seca pero no publica un balance de masa verificable; por aritmética inversa su «paquete de 500 g» contenía ~200 g secos (153,3 g ÷ 0,766 de EB = 200 g). Leer «153 g por bolsa de 500 g» como EB del 30,7 % se equivoca por un factor de 2,5. Las cifras de arriba son **gramos por bolsa de ese estudio**, no EB, y no son directamente comparables con nuestros bloques de 2,0 kg.
+
+Tres consecuencias para este protocolo, que **no lo invalidan** pero cambian cómo se lee:
+
+1. **Los dos brazos no rodean la meseta, la cruzan por un lado.** Si la meseta está en 20–30 %, el brazo A (15 %) cae por debajo y el brazo B (25 %) cerca del máximo. El ensayo mediría sobre todo la diferencia entre «poco» y «suficiente», no la forma de la meseta, y la receta v1 (20 %) ya está dentro de ella. Un contraste más informativo para decidir la receta sería 20 % frente a 25 % o 30 %, con el 15 % sólo si interesa confirmar el borde inferior.
+2. **La sustitución a salvado de arroz cambia dos cosas a la vez respecto de la v1.** El protocolo ya lo advierte y lo hace constante entre brazos, lo que es correcto para comparar A con B. Pero con la evidencia nueva de que el arroz rinde menos que el trigo sobre aserrín, un resultado pobre en ambos brazos admitiría dos lecturas —nivel de salvado o tipo de salvado— y no podría atribuirse. Si el objetivo es decidir la receta del proyecto, conviene un brazo de trigo como anclaje.
+3. **Sigue sin existir la evidencia que justificaría un techo.** No se localizó **ningún estudio Tier 1 que mida contaminación frente a nivel de suplementación**: el umbral habitual de «20–25 %» circula en material comercial sin datos. Por tanto el 20 % de la receta v1 es una **decisión de riesgo declarada**, no un óptimo de rendimiento; el propio Moonmoon sitúa el máximo de rendimiento más arriba, en 25 %.
+
+**Precedencia lógica, del mismo hallazgo:** a 2.600 m (~74 kPa) una autoclave a 15 psi manométricos no alcanza la temperatura de saturación de nivel del mar. Como la suplementación actúa sobre todo a través del riesgo de contaminación, y ese riesgo depende de si el ciclo térmico realmente esteriliza, **medir la temperatura en el núcleo del bloque precede a decidir el nivel de salvado**. Sin eso, un resultado malo a 25 % no distingue «demasiado salvado» de «esterilización insuficiente».
 
 ## Límites
 
