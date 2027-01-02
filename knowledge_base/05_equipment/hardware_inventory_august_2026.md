@@ -2,7 +2,7 @@
 title: Inventario Técnico de Hardware y Activos — Agosto 2026
 category: equipment
 load_priority: selective
-last_reviewed: 2026-08-09
+last_reviewed: 2027-01-02
 confidence: high
 primary_sources:
   - Inventario físico en Tenjo
@@ -16,6 +16,8 @@ status: active
 ---
 
 # Inventario Técnico de Hardware, Sensores y Materiales (BOM)
+
+> **Ubicación actualizada (2027-01-02):** CLOUDLAB 844 y Martha Tent están en la caseta de la terraza de Bogotá, una prueba piloto a escala, según el propietario. La ubicación vigente por equipo está en [CURRENT_OPERATIONS.md](../CURRENT_OPERATIONS.md). Este inventario conserva el conteo de agosto de 2026.
 
 Este documento detalla la relación completa de activos, equipamiento de climatización, sensores, calefacción, mobiliario e insumos disponibles en **Setas de la Peña (Tenjo)** confirmados a **Agosto de 2026** para el despliegue de las Fases 0 y 1.
 

@@ -3,7 +3,7 @@ title: Caseta Compacta (2× CloudLab 844) — Checklist de Construcción
 document_id: DOC-0103
 category: facility
 load_priority: selective
-last_reviewed: 2026-11-27
+last_reviewed: 2027-01-02
 confidence: LOW
 status: active
 status_note: "construcción reportada por propietario — aislamiento ejecutado; calificación térmica pendiente"
@@ -31,7 +31,9 @@ Este documento consolida las decisiones y pendientes de la sesión de diseño de
 
 El diseño visual vive en un canvas publicado (`Main.dc.html` + `ZoneCrossSection.dc.html` + `canvas.json`, en este mismo directorio). Este documento es la lista de verificación en texto; el canvas es la referencia visual. Todo lo que ya no se puede resolver por diseño remoto — mediciones físicas, pesajes, llamadas de seguimiento — está reunido en `caseta_compacta_site_visit_checklist.md` (DOC-0105), pensado para llevar a la visita en sitio.
 
-**Estado actualizado (2026-11-27):** el propietario informa que la caseta terminó con 100 mm (10 cm) de aislamiento total de poliestireno expandido (EPS, icopor) y que en general se mantiene bastante caliente durante el día. Observación cualitativa, sin temperaturas registradas. No se han confirmado espesores por superficie, continuidad, densidad del EPS, puentes térmicos, composición final del techo/piso ni estado de todos los demás elementos. El plan anterior de aislamiento sin EPS queda superado como base de dimensionamiento térmico. La calefacción se plantea para el recinto completo, no para cada carpa. El propietario aclara (2026-11-27) que no requiere refrigeración diurna en las condiciones actuales. No se contempla compra ni instalación de refrigeración en esta fase. El objetivo del acondicionamiento es la calefacción nocturna del recinto. Registrar T/HR interior y exterior día/noche y ventilación efectiva para dimensionar la calefacción; esta decisión operativa no constituye validación instrumental ni se extrapola a futuras cargas biológicas.
+**Estado actualizado (2027-01-02):** la caseta está construida en la terraza de Bogotá y es una **prueba piloto a escala**, no la instalación de producción (propietario). Aloja un CLOUDLAB 844 y una Martha Tent, no los dos CLOUDLAB 844 de este diseño. Los ítems sin marcar no se han verificado contra lo ejecutado. La ventilación, la humidificación y la calefacción propuestas están en [DOC-0220](caseta_piloto_acondicionamiento.md), que reemplaza la asignación de H4 y T7 de este documento para el montaje actual.
+
+**Estado (2026-11-27):** el propietario informa que la caseta terminó con 100 mm (10 cm) de aislamiento total de poliestireno expandido (EPS, icopor) y que en general se mantiene bastante caliente durante el día. Observación cualitativa, sin temperaturas registradas. No se han confirmado espesores por superficie, continuidad, densidad del EPS, puentes térmicos, composición final del techo/piso ni estado de todos los demás elementos. El plan anterior de aislamiento sin EPS queda superado como base de dimensionamiento térmico. La calefacción se plantea para el recinto completo, no para cada carpa. El propietario aclara (2026-11-27) que no requiere refrigeración diurna en las condiciones actuales. No se contempla compra ni instalación de refrigeración en esta fase. El objetivo del acondicionamiento es la calefacción nocturna del recinto. Registrar T/HR interior y exterior día/noche y ventilación efectiva para dimensionar la calefacción; esta decisión operativa no constituye validación instrumental ni se extrapola a futuras cargas biológicas.
 
 **Estado histórico (2026-08-29):** ninguna construcción ha iniciado. La capacidad estructural de la placa fue **aprobada** por un ingeniero estructural (ver DOC-0104) — ya no es un bloqueante. Los puntos restantes en "Bloquea la construcción" (sellado de panel, refuerzo de bloqueo) tienen especificación definida, pendiente solo de verificación de disponibilidad local antes de comprar.
 

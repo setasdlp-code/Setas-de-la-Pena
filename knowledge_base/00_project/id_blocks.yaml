@@ -48,3 +48,8 @@ blocks:
   branch: claude/corregir-doc-0179-duplicado
   reserved_on: '2026-12-30'
   status: active
+- start: 220
+  end: 239
+  branch: claude/caseta-piloto-bogota
+  reserved_on: '2027-01-02'
+  status: active

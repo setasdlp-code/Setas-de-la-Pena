@@ -3,7 +3,7 @@ title: Farm Brain — Setas de la Peña
 document_id: DOC-0049
 category: project
 load_priority: always
-last_reviewed: 2026-12-23
+last_reviewed: 2027-01-02
 confidence: high
 status: active
 ---
@@ -11,6 +11,7 @@ status: active
 # Setas de la Peña — Farm Brain
 
 **Ubicación:** Tenjo, Cundinamarca, Colombia (~2600 m s.n.m.)
+**Piloto a escala:** caseta en la terraza de Bogotá, con CLOUDLAB 844 y Martha Tent (propietario, 2027-01-02). No es la instalación de producción. [DOC-0220](04_facility/caseta_piloto_acondicionamiento.md)
 **Operación:** Remota (Sebastián) + cuidador físico. Comunicación mediante SOPs + Home Assistant.
 
 ---
@@ -39,17 +40,17 @@ status: active
 
 ---
 
-## Hardware Crítico (Inventario Físico en Tenjo Confirmado)
+## Hardware Crítico (Bogotá y Tenjo)
 
 | Función | Equipo | Estado documental / físico |
 |---|---|---|
-| Humidificación producción | AC Infinity CloudForge T7 (15 L) | Operacional en Tenjo |
-| Humidificación prototipo | VIVOSUN AeroStream H05 (5 L) | Operacional en Tenjo (solo modo manual; sensor integrado descartado) |
-| Extracción / FAE | AC Infinity Cloudline H4 IP65 ×2 | Operacionales en Tenjo |
+| Humidificación producción | AC Infinity CloudForge T7 (15 L) | Operacional; piloto de Bogotá, por verificar en sitio |
+| Humidificación prototipo | VIVOSUN AeroStream H05 (5 L) | Operacional; piloto de Bogotá, por verificar en sitio (solo modo manual; sensor integrado descartado) |
+| Extracción / FAE | AC Infinity Cloudline H4 IP65 ×2 | Operacionales; piloto de Bogotá, por verificar en sitio |
 | Sensor T/HR producción | Klanata SHT45 (sonda inox IP67) + SHT3x ×2 | Klanata disponible; SHT3x operacionales en Tenjo |
 | Sensor T/HR incubación | Sensirion SHT45 Breakouts ×2 | Disponibles en Tenjo para banco de pruebas |
 | Sensor CO₂ | Sensirion SCD30 ×2 + EC Buying MH-Z19C | Disponibles en Tenjo (compensación 2600m; ABC=OFF) |
-| Termohigrómetro verificación | Inkbird IBS-TH2 Plus ×2 | Operacionales en Tenjo (referencia cruzada Bluetooth) |
+| Termohigrómetro verificación | Inkbird IBS-TH2 Plus ×2 | Operacionales; piloto de Bogotá, por verificar en sitio (referencia cruzada Bluetooth) |
 | Microcontroladores de borde | ESP32-WROOM-32 ×3 en TICONN IP67 | Operacionales en Tenjo con ESPHome |
 | Hub central | Vilros RPi4 Model B (4GB) + RPi Zero 2 W | Disponibles en Tenjo para Home Assistant OS |
 | Esterilización | All American 1941X (39 L) + Estufa Propano | En sitio en Tenjo; comisionamiento declarado completo por el propietario (2026-12-01), registros pendientes de incorporar |

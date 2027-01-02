@@ -35,6 +35,7 @@ These documents cover specific topics in depth:
 
 ### Caseta Compacta Suite (Infraestructura Modular Rápida)
 - **[caseta_compacta_build_checklist.md](caseta_compacta_build_checklist.md)** — Protocolo de construcción paso a paso
+- **[caseta_piloto_acondicionamiento.md](caseta_piloto_acondicionamiento.md)** — Piloto a escala en Bogotá: ventilación, humidificación y calefacción propuestas
 - **[caseta_compacta_shopping_list.md](caseta_compacta_shopping_list.md)** — BOM y lista consolidada de compras de materiales
 - **[caseta_compacta_site_visit_checklist.md](caseta_compacta_site_visit_checklist.md)** — Checklist de verificación técnica in situ
 - **[caseta_compacta_structural_handoff.md](caseta_compacta_structural_handoff.md)** — Especificación estructural y entrega de obra
