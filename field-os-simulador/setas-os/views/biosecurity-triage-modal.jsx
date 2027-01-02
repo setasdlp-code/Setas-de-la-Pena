@@ -122,10 +122,12 @@ const BiosecurityTriageModal=({setShowDiagModal,setDiagLoteId,setDiagBolsaId,set
       requestLotTransition(loteConEventos, targetState, { from: currentLifecycle, logged: true });
     }
 
+    const plazo = (window.SetasTaskEngine?.REINSPECTION_DAYS ?? 3) * 86400000;
+    const fechaReinspeccion = new Date(Date.parse(contamEvent.at) + plazo).toLocaleDateString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'long' });
     setShowTriageModal(false);
     setNoticeDlg({
       title: 'Bioseguridad Aplicada',
-      msg: `Lote ${currentLote.codigo}: ${porCodigo ? (elegidas.map(b => b.codigo).join(', ') || 'ninguna bolsa') + (affectedBags === 1 ? ' marcada' : ' marcadas') + ' como contaminada' + (affectedBags === 1 ? '' : 's') : affectedBags + ' bolsas retiradas'}. Merma: ${lossCalc.lossPct}%. Pérdida estimada: ${costoTexto}.${changesState ? ` Nueva etapa: ${lifecycleLabel[targetState] || targetState}.` : ''}`
+      msg: `Lote ${currentLote.codigo}: ${porCodigo ? (elegidas.map(b => b.codigo).join(', ') || 'ninguna bolsa') + (affectedBags === 1 ? ' marcada' : ' marcadas') + ' como contaminada' + (affectedBags === 1 ? '' : 's') : affectedBags + ' bolsas retiradas'}. Merma: ${lossCalc.lossPct}%. Pérdida estimada: ${costoTexto}.${changesState ? ` Nueva etapa: ${lifecycleLabel[targetState] || targetState}.` : ''}${targetState === 'discarded' ? '' : ` Reinspección en Hoy: ${fechaReinspeccion}.`}`
     });
   };
 

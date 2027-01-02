@@ -317,3 +317,35 @@ test('reconcileTasks sin fecha de etapa no agrega tareas a un lote que ya tiene,
   assert.equal(T.reconcileTasks(sinFecha, { lotes: [loteT('fruiting')] }), sinFecha);
   assert.equal(T.reconcileTasks(sinFecha, { lotes: [] })[0].status, 'cancelled');
 });
+
+const INC = (at, decision = 'isolate_bags') => ({ type: 'contamination_incident', batchId: 'L', pathogenName: 'Moho Verde', decision, at });
+const reins = r => r.filter(t => t.type === 'reinspection');
+
+test('reconcileTasks programa la reinspección a 3 días de un incidente, igual en cualquier equipo', () => {
+  const T = taskEngine;
+  const lotes = [loteT('quarantine', [INC('2026-12-10T15:00:00Z', 'quarantine')])];
+  const r = T.reconcileTasks([], { lotes });
+  assert.equal(reins(r).length, 1);
+  assert.deepEqual([reins(r)[0].dueAt, reins(r)[0].priority, reins(r)[0].status], ['2026-12-13T15:00:00.000Z', 'high', 'pending']);
+  assert.match(reins(r)[0].reason, /Moho Verde.*cuarentena/);
+  assert.equal(T.reconcileTasks(r, { lotes }), r);
+  assert.deepEqual(reins(T.reconcileTasks([], { lotes })).map(t => t.id), reins(r).map(t => t.id));
+  // Descartado el lote, la reinspección ya no aplica.
+  assert.equal(reins(T.reconcileTasks(r, { lotes: [] }))[0].status, 'cancelled');
+});
+
+test('la reinspección la cumple una inspección en su fecha o un reporte posterior, no un riego ni una revisión del mismo día', () => {
+  const T = taskEngine;
+  const con = (...evs) => reins(T.reconcileTasks([], { lotes: [loteT('fruiting', [INC('2026-12-10T15:00:00Z'), ...evs])] })).map(t => t.status);
+  assert.deepEqual(con(EV('a', 'inspection', '2026-12-10T18:00:00Z', { observacion: 'retiradas' })), ['pending']);
+  assert.deepEqual(con(EV('a', 'inspection', '2026-12-13T18:00:00Z', { observacion: 'Riego y humedad verificados' })), ['pending']);
+  assert.deepEqual(con(EV('a', 'inspection', '2026-12-13T18:00:00Z', { observacion: 'sin manchas' })), ['done']);
+  assert.deepEqual(con(INC('2026-12-14T15:00:00Z')), ['done', 'pending']);
+});
+
+test('un diagnóstico por foto que deja la bolsa en duda también pide reinspección; una nota normal no', () => {
+  const T = taskEngine;
+  const nota = payload => reins(T.reconcileTasks([], { lotes: [loteT('fruiting', [EV('n', 'note', '2026-12-10T15:00:00Z', payload)])] })).length;
+  assert.equal(nota({ nota: 'x', reinspeccion: true }), 1);
+  assert.equal(nota({ nota: 'x' }), 0);
+});

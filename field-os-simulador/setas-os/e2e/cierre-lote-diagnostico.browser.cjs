@@ -76,6 +76,7 @@ const root=path.resolve(__dirname,'..');
   await expect(diag).toHaveCount(0);
   assert.equal((await leer('sdp_bit_bolsas'))[3].estado,'dudosa');
   await expect.poll(async()=>(await lote('INC')).lifecycleEvents?.at(-1)?.payload?.nota).toBe('Diagnóstico por foto · Bolsa INC-B04: Sana → Dudosa. Sin identificar');
+  await expect.poll(async()=>(await leer('sdp_bit_tasks')).filter(t=>t.type==='reinspection').length).toBe(1);
 
   // Con todas cosechadas, el cierre ya no avisa de bolsas pendientes.
   await abrir();

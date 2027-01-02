@@ -262,6 +262,32 @@
   const RUTINA = /^(Riego y humedad|Ventilación) verificad/;
   const COLONIZADO = Object.freeze(['maturation', 'induction', 'fruiting']);
 
+  // Plazo de la reinspección tras contaminación; el mismo de batch-sheet.js.
+  const REINSPECTION_DAYS = 3;
+  const INCIDENT_DECISIONS = Object.freeze({
+    isolate_bags: 'se retiraron las bolsas afectadas',
+    quarantine: 'el lote pasó a cuarentena',
+  });
+  const isIncident = e => e.type === 'contamination_incident' || e.action === 'contamination';
+
+  /**
+   * Reinspecciones que pide la actividad de un lote activo: una por incidente
+   * de contaminación o diagnóstico por foto que dejó una bolsa en duda.
+   */
+  const reinspectionsOf = lote => (lote.events || [])
+    .filter(e => e && Number.isFinite(Date.parse(e.at)) && (isIncident(e) || e.payload?.reinspeccion === true))
+    .map(e => createTask({
+      type: 'reinspection',
+      objectType: 'batch',
+      objectId: lote.id,
+      dueAt: new Date(Date.parse(e.at) + REINSPECTION_DAYS * DAY_MS).toISOString(),
+      priority: 'high',
+      reason: isIncident(e)
+        ? `Reinspección tras contaminación${e.pathogenName ? ` (${e.pathogenName})` : ''}${INCIDENT_DECISIONS[e.decision] ? `: ${INCIDENT_DECISIONS[e.decision]}` : ''}`
+        : 'Reinspección tras diagnóstico por foto',
+      generatedBy: { source: 'incident', ref: lote.id },
+    }));
+
   /** Registros del lote que cumplen tareas: { id, at, types, future }. */
   const recordsOf = (lote, cosechas) => {
     const out = [];
@@ -272,6 +298,8 @@
       const id = e.id || `${lote.id}-${accion}-${e.at}`;
       if (accion === 'colonization') out.push({ id, at: e.at, types: ['inspection', 'colonization_check'] }, ...(lote.fullyColonized ? [{ id, at: e.at, types: ['colonization_check'], future: true }] : []));
       else if (accion === 'inspection' && !RUTINA.test(e.payload?.observacion || '')) out.push({ id, at: e.at, types: ['inspection', 'reinspection'] });
+      // Reportar de nuevo contaminación es haber vuelto a revisar el lote.
+      else if (isIncident(e)) out.push({ id, at: e.at, types: ['reinspection'] });
       if (COLONIZADO.includes(to) && lote.state !== 'incubation' && lote.state !== 'inoculated') {
         out.push({ id, at: e.at, types: ['colonization_check'], future: true });
       }
@@ -286,7 +314,7 @@
   /**
    * Pone al día las tareas de este equipo con los lotes y cosechas, que sí se
    * sincronizan: las tareas no viajan entre equipos, se derivan en cada uno.
-   * Crea las SOP que falten de la etapa vigente, cierra las que ya cumplió un
+   * Crea las SOP que falten de la etapa vigente y las reinspecciones, cierra las que ya cumplió un
    * registro hecho en cualquier equipo y cancela las de lotes terminados.
    * Devuelve el mismo arreglo si no hay nada que cambiar.
    *
@@ -315,6 +343,7 @@
           nuevas.push(...tasksFromTransition({ batchId: lote.id, toState: state, at: base, nowMs }));
         }
       });
+      nuevas.push(...reinspectionsOf(lote));
       // Sin ids nuevos se conserva el arreglo: quien llama compara la referencia.
       const ids = new Set(out.map(t => t.id));
       if (nuevas.some(t => !ids.has(t.id))) out = mergeTasks(out, nuevas);
@@ -459,6 +488,7 @@
     fulfilledTaskIds,
     cancelForInactiveBatches,
     reconcileTasks,
+    REINSPECTION_DAYS,
     cancelTask,
     openTasksFor,
     buildTodayFromTasks,

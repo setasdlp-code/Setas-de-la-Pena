@@ -73,6 +73,7 @@ const ContaminationDiagnosisModal=({registrarEnActividad,bagStateLabels,setShowD
     if (!currentBolsa || !diagResult) return;
     const anotacion = `[IA Gemini] ${diagResult.patogeno} (${diagResult.urgencia}): ${diagResult.accion_recomendada}`;
 
+    const pideReinspeccion = ['dudosa', 'aislada', 'contaminada'].includes(nuevoEstado);
     const guardada = updateBitBolsa(currentBolsa.id, {
       estado: nuevoEstado,
       observaciones: SetasBitacora.agregarObservacion(currentBolsa, anotacion)
@@ -80,7 +81,9 @@ const ContaminationDiagnosisModal=({registrarEnActividad,bagStateLabels,setShowD
 
     if (!guardada) { setDiagError('No se pudo guardar el cambio en la bolsa. Reintentar.'); return; }
     const loteConNota = registrarEnActividad(currentLote, 'note', {
-      nota: `Diagnóstico por foto · Bolsa ${currentBolsa.codigo}: ${nombreEstado(currentBolsa.estado)} → ${nombreEstado(nuevoEstado)}. ${diagResult.patogeno || ''}`.trim()
+      nota: `Diagnóstico por foto · Bolsa ${currentBolsa.codigo}: ${nombreEstado(currentBolsa.estado)} → ${nombreEstado(nuevoEstado)}. ${diagResult.patogeno || ''}`.trim(),
+      // Hoy deriva de aquí la reinspección en todos los equipos (task-engine.js).
+      ...(pideReinspeccion ? { reinspeccion: true } : {})
     });
 
     if (workflow && currentLote) {
